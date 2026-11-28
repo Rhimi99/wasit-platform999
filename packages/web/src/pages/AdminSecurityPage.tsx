@@ -541,7 +541,7 @@ export function AdminSecurityPage() {
                           data-testid="wcdc-delegation-days"
                           type="number"
                           min={1}
-                          max={365}
+                          max={30}
                           value={grantDays}
                           onChange={(event) => setGrantDays(event.target.value)}
                           className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"

@@ -74,15 +74,45 @@ function validateScopes(scopes: string[]): SecurityReadScope[] {
   return unique as SecurityReadScope[];
 }
 
+/**
+ * Hard ceiling on a delegated read grant (WCDC-10).
+ *
+ * `SECURITY_DELEGATION_MAX_DAYS` may *lower* the window for a deployment, never
+ * raise it: this constant is compiled into the server, so neither the
+ * environment nor a request body can widen a grant past 30 days.
+ */
+export const ABSOLUTE_MAX_SECURITY_DELEGATION_DAYS = 30;
+
+/** Window used when the configuration is missing or unusable. */
+export const DEFAULT_SECURITY_DELEGATION_DAYS = ABSOLUTE_MAX_SECURITY_DELEGATION_DAYS;
+
+const DELEGATION_DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The operational ceiling for this process: the configured window when it is a
+ * usable number of days, clamped by the compiled-in maximum.
+ *
+ * A value that is missing, non-numeric, fractional, zero or negative falls back
+ * to the default rather than widening the window or disabling delegation by
+ * accident — no configuration can produce a ceiling above 30.
+ */
+export function effectiveSecurityDelegationMaxDays(configured: unknown): number {
+  const days = typeof configured === 'number' ? configured : Number(configured);
+  if (!Number.isFinite(days) || !Number.isInteger(days) || days < 1) {
+    return DEFAULT_SECURITY_DELEGATION_DAYS;
+  }
+  return Math.min(days, ABSOLUTE_MAX_SECURITY_DELEGATION_DAYS);
+}
+
 function validateExpiry(expiresAt: Date): Date {
-  const maxDays = env.SECURITY_DELEGATION_MAX_DAYS;
+  const maxDays = effectiveSecurityDelegationMaxDays(env.SECURITY_DELEGATION_MAX_DAYS);
   const now = Date.now();
   if (expiresAt.getTime() <= now) {
     throw ApiError.validation([
       { field: 'expiresAt', message: 'The expiry must be in the future', code: 'INVALID' },
     ]);
   }
-  if (expiresAt.getTime() > now + maxDays * 24 * 3600 * 1000) {
+  if (expiresAt.getTime() > now + maxDays * DELEGATION_DAY_MS) {
     throw ApiError.validation([
       {
         field: 'expiresAt',
