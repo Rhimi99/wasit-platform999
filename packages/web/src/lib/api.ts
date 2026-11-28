@@ -270,6 +270,8 @@ export interface SecurityDelegationRow {
   reason: string;
   grantedById: string;
   expiresAt: string;
+  lastAmendedById: string | null;
+  lastAmendedByEmail: string | null;
   revokedAt: string | null;
   revokedById: string | null;
   expiredAt: string | null;

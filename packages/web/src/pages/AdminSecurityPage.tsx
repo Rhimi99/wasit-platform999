@@ -268,7 +268,12 @@ export function AdminSecurityPage() {
     setBusy(true);
     setNotice(null);
     const result = await apiCall(() =>
-      api.adminSecurityAmendDelegation(row.id, { expiresInDays: Number(grantDays) || 7, reason: 'extended from the GM screen' }),
+      api.adminSecurityAmendDelegation(row.id, {
+        expiresInDays: Number(grantDays) || 7,
+        // The reason is written to the audit trail: translate it rather than
+        // freezing one language into the record.
+        reason: t('wcdc.delegation.reasonExtend'),
+      }),
     );
     setBusy(false);
     if (result.error) {
@@ -282,7 +287,9 @@ export function AdminSecurityPage() {
   async function revokeDelegation(row: SecurityDelegationRow) {
     setBusy(true);
     setNotice(null);
-    const result = await apiCall(() => api.adminSecurityRevokeDelegation(row.id, 'revoked from the GM screen'));
+    const result = await apiCall(() =>
+      api.adminSecurityRevokeDelegation(row.id, t('wcdc.delegation.reasonRevoke')),
+    );
     setBusy(false);
     if (result.error) {
       setNotice(result.error);
@@ -616,6 +623,13 @@ export function AdminSecurityPage() {
                                 </p>
                                 <p className="text-xs text-slate-400">
                                   {t('wcdc.delegation.issuedBy')}: <span dir="ltr">{row.grantedById}</span>
+                                  {row.lastAmendedByEmail ? (
+                                    <>
+                                      {' · '}
+                                      {t('wcdc.delegation.lastAmendedBy')}:{' '}
+                                      <span dir="ltr">{row.lastAmendedByEmail}</span>
+                                    </>
+                                  ) : null}
                                 </p>
                               </div>
                               <div className="flex gap-2">
