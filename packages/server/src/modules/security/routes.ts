@@ -8,6 +8,7 @@ import { writeAudit } from '../../lib/audit.js';
 import { env } from '../../lib/env.js';
 import { resolveWcdcPolicy } from '../../lib/wcdc/policy.js';
 import { ACTION_SPECS, approveAction, executeAction } from '../../lib/wcdc/response.js';
+import { invalidateBlockedIps } from '../../lib/wcdc/enforcement.js';
 import type { ResponseActionType } from '../../lib/wcdc/types.js';
 import {
   FORBIDDEN_ACTIONS,
@@ -19,6 +20,7 @@ import {
 import {
   getIncident,
   listActions,
+  liftActiveBlocksOnIp,
   listBlocks,
   listEvents,
   listIncidents,
@@ -195,6 +197,7 @@ securityRoutes.post(
         target,
         reason: body.reason,
         actorId: ctx?.user?.id ?? 'unknown',
+        actingIp: ctx?.ipAddress ?? null,
       });
       await writeAudit(db, auditContext(c), {
         action: outcome.status === 'REQUIRES_APPROVAL' ? 'SECURITY.ACTION_PENDING' : 'SECURITY.ACTION_EXECUTED',
@@ -285,6 +288,35 @@ securityRoutes.get(
     return c.json({ success: true, data: { items } });
   },
 );
+
+/**
+ * Emergency recovery — lift the block on *your own current address*.
+ *
+ * An address block is enforced before authentication, so a GM who blocks (or is
+ * caught by) the address their session runs on cannot reach any other endpoint.
+ * This route is the only path the guard lets through while blocked, and it is
+ * not a bypass: it still runs the full authentication and `SECURITY_RESPOND`
+ * check, it can only remove blocks, and only for the address this very request
+ * arrived from. It cannot lift a block on any other address, cannot add one, and
+ * cannot grant a permission.
+ */
+securityRoutes.post('/emergency-unblock', requirePermission(PERMISSIONS.SECURITY_RESPOND), async (c) => {
+  const db = getDb(c);
+  const ctx = getContext(c);
+  const ip = ctx?.ipAddress ?? null;
+  if (!ip) throw ApiError.validation([{ field: 'ip', code: 'REQUIRED', message: 'The request has no resolvable address to release' }]);
+  const { lifted } = await liftActiveBlocksOnIp(db, ip);
+  await writeAudit(db, auditContext(c), {
+    action: 'SECURITY.EMERGENCY_UNBLOCK',
+    entityType: 'security_block',
+    entityId: null,
+    after: { ip, lifted: lifted.length, blocks: lifted.map((b) => b.id) },
+    metadata: { selfRecovery: true },
+  });
+  if (lifted.length === 0) throw ApiError.notFound('No active block on this address');
+  invalidateBlockedIps();
+  return c.json({ success: true, data: { ip, lifted } });
+});
 
 /** Lifts every active block on the address of one block row. */
 securityRoutes.post('/blocks/:id/revoke', requirePermission(PERMISSIONS.SECURITY_RESPOND), async (c) => {
