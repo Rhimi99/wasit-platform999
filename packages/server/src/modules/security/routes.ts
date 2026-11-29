@@ -363,13 +363,25 @@ securityRoutes.get('/external', requireSecurityRead('external'), async (c) => {
 
 const grantScopesBody = z.array(z.string().min(2).max(40)).min(1).max(SECURITY_READ_SCOPES.length);
 
+/**
+ * ISO 8601 with an explicit zone: `Z` or a numeric offset (`+01:00`).
+ *
+ * A bare local timestamp (`2026-12-01T10:00:00`) is ambiguous — every reader
+ * would resolve it against a different clock — so Zod rejects it here and the
+ * caller has to say which zone they meant. `Zod` has already range-checked the
+ * date, so `new Date()` below cannot roll over into another day.
+ */
+const instantField = z
+  .string()
+  .datetime({ offset: true, message: 'Give an ISO 8601 instant with a zone, e.g. 2026-12-01T10:00:00Z or …+01:00' });
+
 const createGrantSchema = z
   .object({
     adminUserId: z.string().min(8).max(36).optional(),
     adminEmail: z.string().email().max(200).optional(),
     scopes: grantScopesBody,
     expiresInDays: z.coerce.number().int().min(1).max(365).optional(),
-    expiresAt: z.string().datetime().optional(),
+    expiresAt: instantField.optional(),
     reason: z.string().min(8).max(500),
   })
   .refine((value) => Boolean(value.adminUserId) !== Boolean(value.adminEmail), {
@@ -385,12 +397,18 @@ const amendGrantSchema = z
   .object({
     scopes: grantScopesBody.optional(),
     expiresInDays: z.coerce.number().int().min(1).max(365).optional(),
-    expiresAt: z.string().datetime().optional(),
+    expiresAt: instantField.optional(),
     reason: z.string().max(500).optional(),
   })
   .refine((value) => Boolean(value.scopes) || Boolean(value.expiresInDays) || Boolean(value.expiresAt), {
     message: 'Nothing to change',
     path: ['scopes'],
+  })
+  // The same rule as `create`: one way to state the expiry, never two. Accepting
+  // both would leave which one wins to the implementation.
+  .refine((value) => !(value.expiresInDays && value.expiresAt), {
+    message: 'Give either expiresInDays or expiresAt, not both',
+    path: ['expiresAt'],
   });
 
 async function resolveBeneficiaryId(
@@ -404,8 +422,24 @@ async function resolveBeneficiaryId(
   return row.id;
 }
 
+/**
+ * Turns the request's expiry into a single UTC instant.
+ *
+ * `expiresAt` may carry any zone (`Z`, `+01:00`, `-05:30`); the offset is
+ * applied once, here, and everything downstream stores and compares UTC. Zod
+ * cannot reject an offset like `+99:00`, so an unparseable value is refused
+ * before it can reach the database as `Invalid Date`.
+ */
 function expiryFrom(body: { expiresInDays?: number; expiresAt?: string }): Date {
-  if (body.expiresAt) return new Date(body.expiresAt);
+  if (body.expiresAt) {
+    const instant = new Date(body.expiresAt);
+    if (Number.isNaN(instant.getTime())) {
+      throw ApiError.validation([
+        { field: 'expiresAt', message: 'The expiry is not a valid instant', code: 'INVALID' },
+      ]);
+    }
+    return instant;
+  }
   return new Date(Date.now() + (body.expiresInDays ?? 7) * 24 * 3600 * 1000);
 }
 
