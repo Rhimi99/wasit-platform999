@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, desc, eq, gt, isNull, lte } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { ApiError, PERMISSIONS, userHasAnyRole, type UserRole } from '@wasit/shared';
 import type { DB } from '../../db/client.js';
 import { roles, userRoles, users } from '../../db/schema/auth.js';
@@ -77,6 +78,11 @@ function validateScopes(scopes: string[]): SecurityReadScope[] {
 function validateExpiry(expiresAt: Date): Date {
   const maxDays = env.SECURITY_DELEGATION_MAX_DAYS;
   const now = Date.now();
+  if (Number.isNaN(expiresAt.getTime())) {
+    throw ApiError.validation([
+      { field: 'expiresAt', message: 'The expiry is not a valid instant', code: 'INVALID' },
+    ]);
+  }
   if (expiresAt.getTime() <= now) {
     throw ApiError.validation([
       { field: 'expiresAt', message: 'The expiry must be in the future', code: 'INVALID' },
@@ -134,20 +140,23 @@ export async function listSecurityReadGrants(
     conditions.push(isNull(securityReadGrants.expiredAt));
     conditions.push(gt(securityReadGrants.expiresAt, new Date()));
   }
+  const lastAmender = alias(users, 'last_amender');
   const rows = await db
     .select({
       grant: securityReadGrants,
       adminEmail: users.email,
+      lastAmendedByEmail: lastAmender.email,
     })
     .from(securityReadGrants)
     .leftJoin(users, eq(users.id, securityReadGrants.adminUserId))
+    .leftJoin(lastAmender, eq(lastAmender.id, securityReadGrants.lastAmendedById))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(securityReadGrants.createdAt));
 
   return rows.map((row) => ({
     ...(row.grant as SecurityReadGrantRow),
     adminEmail: row.adminEmail ?? null,
-    lastAmendedByEmail: null,
+    lastAmendedByEmail: row.lastAmendedByEmail ?? null,
   }));
 }
 
