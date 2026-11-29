@@ -44,6 +44,13 @@ const TENANT_PATH = /^\/api\/(inventory|orders|products|media|ads|rfq|messages|d
 const MEDIA_PATH = /^\/api\/media(\/|$)/;
 const AUDIT_PATH = /^\/api\/admin\/(audit-logs|audit)(\/|$)/;
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+/**
+ * The one route an address block lets through. It is not a hole: the route runs
+ * the full authentication and `SECURITY_RESPOND` check, and it can only lift
+ * blocks on the address the request itself arrived from. Without it, an address
+ * block on the GM's own network would require database access to undo.
+ */
+const EMERGENCY_RECOVERY_PATH = '/api/admin/security/emergency-unblock';
 const MAX_SCAN_BYTES = 64 * 1024;
 
 let policyCache: { at: number; value: WcdcPolicy } | null = null;
@@ -435,9 +442,12 @@ export function wcdcGuard(): MiddlewareHandler {
     const db = getDb(c);
     const ip = resolveClientIp(c) ?? UNKNOWN_CLIENT_KEY;
 
+    const emergencyRecovery =
+      c.req.method.toUpperCase() === 'POST' && c.req.path === EMERGENCY_RECOVERY_PATH;
+
     if (ip !== UNKNOWN_CLIENT_KEY) {
       const blocked = await blockedIps(db);
-      if (blocked.has(ip)) {
+      if (blocked.has(ip) && !emergencyRecovery) {
         metrics.incCounter('wasit_wcdc_blocked_requests_total', { kind: 'ip' });
         // One record per address per minute, so a flood cannot grow the table.
         if (hitCounter(`blocked:${ip}`, 60).hits === 1) {
@@ -456,7 +466,7 @@ export function wcdcGuard(): MiddlewareHandler {
         );
       }
 
-      if (isTightened(ip)) {
+      if (isTightened(ip) && !emergencyRecovery) {
         const { hits } = hitCounter(`tight:${ip}`, TIGHTENED_LIMIT.windowSeconds);
         if (hits > TIGHTENED_LIMIT.max) {
           metrics.incCounter('wasit_wcdc_blocked_requests_total', { kind: 'tightened' });
@@ -472,7 +482,9 @@ export function wcdcGuard(): MiddlewareHandler {
       }
 
       const policy = await policyFor(db);
-      const burst = hitCounter(`burst:${ip}`, policy.burstWindowSeconds);
+      const burst = emergencyRecovery
+        ? { hits: 0 }
+        : hitCounter(`burst:${ip}`, policy.burstWindowSeconds);
       if (burst.hits === policy.burstMax) {
         const result = await recordSecurityEvent(db, {
           ...baseFields(c, ip),

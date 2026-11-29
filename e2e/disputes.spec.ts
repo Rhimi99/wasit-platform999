@@ -43,14 +43,40 @@ test.describe('Dispute appeal lifecycle', () => {
     await page.getByTestId('dispute-reason').selectOption('NOT_RECEIVED');
     const description = `E2E: order ${orderId} never arrived and the seller cannot be reached.`;
     await page.getByTestId('dispute-description').fill(description);
-    await page.getByTestId('dispute-create-submit').click();
+
+    // The submit handler is async: `click()` resolves on the event, not on the
+    // write. Waiting for the create response is the only signal that the row
+    // exists, so the list read below can never precede its commit.
+    const [createRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/disputes') && r.request().method() === 'POST'),
+      page.getByTestId('dispute-create-submit').click(),
+    ]);
+    expect(createRes.ok(), 'creating the dispute must succeed').toBeTruthy();
+    // The create response carries only the id; the row is identified by it below.
+    const created = ((await createRes.json()) as { data: { id: string } }).data;
 
     // The new dispute opens in the detail pane with the description just filed.
     await expect(page.getByText(description).first()).toBeVisible();
-    // And it is present in the buyer's own list via the API.
-    const listRes = await page.request.get('/api/disputes');
-    const items = (await listRes.json()).data.items as { orderId: string; status: string }[];
-    expect(items.some((d) => d.orderId === orderId && d.status === 'OPEN')).toBe(true);
+
+    // And it is present in the buyer's own list via the API. Polling the real
+    // state (not a fixed delay) keeps the assertion exactly as strict while
+    // tolerating replication/commit latency between the two requests.
+    await expect
+      .poll(
+        async () => {
+          const listRes = await page.request.get('/api/disputes');
+          const items = (await listRes.json()).data.items as {
+            id: string;
+            orderId: string;
+            status: string;
+          }[];
+          const row = items.find((d) => d.id === created.id);
+          return row ? `${row.status}:${row.orderId}` : 'MISSING';
+        },
+        { timeout: 15_000, message: 'the dispute just created must appear in the list as OPEN' },
+      )
+      // identifies this exact dispute (id) against the exact order it was filed for
+      .toBe(`OPEN:${orderId}`);
   });
 
   test('a party files an appeal, staff sees it, and the deciding admin is recused', async ({ page, browser }) => {

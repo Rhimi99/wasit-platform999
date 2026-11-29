@@ -109,8 +109,30 @@ export interface DetectionRule {
   /** How many matching signals inside the window make an incident. */
   threshold: number;
   windowSeconds: number;
-  /** Never applied without an operator: WCDC does not decide containment alone. */
+  /**
+   * Derived from `AUTO_CONTAINABLE_RULES` — never written by hand, so what
+   * `/rules` advertises and what `maybeAutoContain` will run cannot drift apart.
+   */
   autoEligible: boolean;
+  /** Why the rule is or is not auto-containable, shown next to the flag. */
+  autoNote: string;
+}
+
+/**
+ * The complete list of rules the engine will ever contain on its own.
+ *
+ * This is the single source of truth: `autoEligible` on every rule is computed
+ * from it, `/rules` reports it, and `maybeAutoContain` refuses anything else.
+ * Rules that need an operator are deliberately absent — an account-level
+ * heuristic (brute force, credential stuffing) must be recommended, never
+ * applied, because locking a real customer out is a business decision.
+ */
+export const AUTO_CONTAINABLE_RULES = ['RATE_BURST', 'RATE_LIMIT_ABUSE'] as const;
+
+export type AutoContainableRule = (typeof AUTO_CONTAINABLE_RULES)[number];
+
+export function isAutoContainable(ruleId: string): ruleId is AutoContainableRule {
+  return (AUTO_CONTAINABLE_RULES as readonly string[]).includes(ruleId);
 }
 
 /**
@@ -118,7 +140,7 @@ export interface DetectionRule {
  * mistake, a pattern of them is an attempt. They are defaults, not policy — a
  * `SECURITY`/`WCDC_RESPONSE` policy row can tighten them at runtime.
  */
-export const SECURITY_RULES: Record<string, DetectionRule> = {
+const RULE_DEFINITIONS: Record<string, Omit<DetectionRule, 'autoEligible' | 'autoNote'>> = {
   RATE_BURST: {
     id: 'RATE_BURST',
     category: 'DDOS',
@@ -128,7 +150,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     // below a flood, so a whole office does not open an incident.
     threshold: 120,
     windowSeconds: 10,
-    autoEligible: true,
   },
   RATE_LIMIT_ABUSE: {
     id: 'RATE_LIMIT_ABUSE',
@@ -137,7 +158,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'MEDIUM',
     threshold: 10,
     windowSeconds: 60,
-    autoEligible: true,
   },
   SQL_INJECTION: {
     id: 'SQL_INJECTION',
@@ -146,7 +166,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'CRITICAL',
     threshold: 1,
     windowSeconds: 300,
-    autoEligible: false,
   },
   XSS: {
     id: 'XSS',
@@ -155,7 +174,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 1,
     windowSeconds: 300,
-    autoEligible: false,
   },
   PATH_TRAVERSAL: {
     id: 'PATH_TRAVERSAL',
@@ -164,7 +182,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 1,
     windowSeconds: 300,
-    autoEligible: false,
   },
   AUTH_BRUTEFORCE: {
     id: 'AUTH_BRUTEFORCE',
@@ -173,7 +190,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 5,
     windowSeconds: 300,
-    autoEligible: true,
   },
   CREDENTIAL_STUFFING: {
     id: 'CREDENTIAL_STUFFING',
@@ -182,7 +198,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'CRITICAL',
     threshold: 6,
     windowSeconds: 600,
-    autoEligible: true,
   },
   PRIVILEGE_PROBE: {
     id: 'PRIVILEGE_PROBE',
@@ -191,7 +206,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 3,
     windowSeconds: 300,
-    autoEligible: false,
   },
   RBAC_TAMPER_ATTEMPT: {
     id: 'RBAC_TAMPER_ATTEMPT',
@@ -200,7 +214,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'CRITICAL',
     threshold: 1,
     windowSeconds: 600,
-    autoEligible: false,
   },
   CROSS_TENANT_PROBE: {
     id: 'CROSS_TENANT_PROBE',
@@ -209,7 +222,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 2,
     windowSeconds: 600,
-    autoEligible: false,
   },
   SESSION_ANOMALY: {
     id: 'SESSION_ANOMALY',
@@ -218,7 +230,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 1,
     windowSeconds: 900,
-    autoEligible: false,
   },
   CSRF_VIOLATION: {
     id: 'CSRF_VIOLATION',
@@ -227,7 +238,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'MEDIUM',
     threshold: 1,
     windowSeconds: 600,
-    autoEligible: false,
   },
   UPLOAD_REJECTED: {
     id: 'UPLOAD_REJECTED',
@@ -236,7 +246,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'MEDIUM',
     threshold: 3,
     windowSeconds: 600,
-    autoEligible: false,
   },
   MEDIA_LINK_TAMPER: {
     id: 'MEDIA_LINK_TAMPER',
@@ -245,7 +254,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'MEDIUM',
     threshold: 3,
     windowSeconds: 600,
-    autoEligible: false,
   },
   AGENT_SCOPE_VIOLATION: {
     id: 'AGENT_SCOPE_VIOLATION',
@@ -254,7 +262,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 1,
     windowSeconds: 900,
-    autoEligible: false,
   },
   AUDIT_TAMPER_ATTEMPT: {
     id: 'AUDIT_TAMPER_ATTEMPT',
@@ -263,7 +270,6 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'CRITICAL',
     threshold: 1,
     windowSeconds: 600,
-    autoEligible: false,
   },
   INTEGRITY_FAILURE: {
     id: 'INTEGRITY_FAILURE',
@@ -272,9 +278,26 @@ export const SECURITY_RULES: Record<string, DetectionRule> = {
     severity: 'HIGH',
     threshold: 1,
     windowSeconds: 900,
-    autoEligible: false,
   },
 };
+
+/**
+ * The catalogue with the auto-containment flag computed from the single
+ * allow-list. Nothing here is hand-maintained, so a rule cannot claim to be
+ * auto-eligible while the engine refuses to run it (or the reverse).
+ */
+export const SECURITY_RULES: Record<string, DetectionRule> = Object.fromEntries(
+  Object.entries(RULE_DEFINITIONS).map(([id, rule]) => [
+    id,
+    {
+      ...rule,
+      autoEligible: isAutoContainable(id),
+      autoNote: isAutoContainable(id)
+        ? 'Automatic containment may apply, and only when the security policy sets autoContainment=limited.'
+        : 'Recommended only: an operator decides; nothing is applied automatically.',
+    },
+  ]),
+);
 
 export function ruleById(id: string): DetectionRule | null {
   return SECURITY_RULES[id] ?? null;
