@@ -77,11 +77,18 @@ Two independent mechanisms:
 `create()` closes any already-expired row for that admin first, so the unique
 partial index (`one live grant per admin`) never blocks a re-issue.
 
+**Hard ceiling (WCDC-10).** `ABSOLUTE_MAX_SECURITY_DELEGATION_DAYS = 30` is
+compiled into `modules/security/delegations.ts`. The configured value can only
+lower it: a larger value is clamped to 30, and a value that is missing,
+non-numeric, fractional, zero or negative falls back to 30. The same check runs
+on create, amend and extend — the service is the only path that writes an
+expiry, so no request body can state a longer window.
+
 ## Configuration
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SECURITY_DELEGATION_MAX_DAYS` | `30` | furthest expiry the GM may set |
+| `SECURITY_DELEGATION_MAX_DAYS` | `30` | furthest expiry the GM may set — it may lower the window, never raise it |
 
 ## Proof
 

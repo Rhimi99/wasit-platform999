@@ -23,6 +23,7 @@ import {
   SECURITY_READ_SCOPES,
   amendSecurityReadGrant,
   createSecurityReadGrant,
+  effectiveSecurityDelegationMaxDays,
   findActiveSecurityReadGrant,
   listSecurityReadGrants,
   revokeSecurityReadGrant,
@@ -475,7 +476,7 @@ securityRoutes.get('/delegations', requireRole('SUPER_ADMIN'), async (c) => {
     data: {
       items,
       scopes: SECURITY_READ_SCOPES,
-      maxDays: env.SECURITY_DELEGATION_MAX_DAYS,
+      maxDays: effectiveSecurityDelegationMaxDays(env.SECURITY_DELEGATION_MAX_DAYS),
     },
   });
 });
