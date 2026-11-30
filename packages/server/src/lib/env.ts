@@ -257,6 +257,15 @@ const envSchema = z.object({
    */
   SECURITY_DELEGATION_MAX_DAYS: z.coerce.number().int().positive().catch(30).default(30),
   /**
+   * How many emergency-recovery calls one security manager may make per window
+   * (WCDC-HARDEN-01). Both values may *lower* the operational limit, never raise
+   * it: `effectiveEmergencyUnblockMax`/`…WindowSeconds` clamp them to the
+   * compiled-in ceilings (20 calls / 300s), so no environment can turn the one
+   * path that survives an address block into an unmetered endpoint.
+   */
+  SECURITY_EMERGENCY_UNBLOCK_MAX: z.coerce.number().int().positive().catch(5).default(5),
+  SECURITY_EMERGENCY_UNBLOCK_WINDOW_SECONDS: z.coerce.number().int().positive().catch(60).default(60),
+  /**
    * External edge protection (CDN/WAF/DDoS). WCDC never calls it: the value is
    * reported so the GM screen can say whether the platform sits behind an edge
    * that can absorb a volumetric flood. Configuring a provider here does not

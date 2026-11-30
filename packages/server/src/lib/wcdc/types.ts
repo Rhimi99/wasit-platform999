@@ -279,6 +279,24 @@ const RULE_DEFINITIONS: Record<string, Omit<DetectionRule, 'autoEligible' | 'aut
     threshold: 1,
     windowSeconds: 900,
   },
+  /**
+   * WCDC-HARDEN-01 — metering of the one route an address block lets through.
+   *
+   * Every call is recorded with its outcome (lifted / nothing to lift /
+   * rate-limited / unauthenticated / counter unavailable), so a stolen session
+   * looping the recovery path produces an incident instead of silence. It is
+   * deliberately absent from `AUTO_CONTAINABLE_RULES`: a signal about the
+   * recovery path may inform a GM, never tighten or block anything by itself —
+   * an automatic control on this path would be the lockout it exists to undo.
+   */
+  EMERGENCY_RECOVERY: {
+    id: 'EMERGENCY_RECOVERY',
+    category: 'AUTH',
+    title: 'Emergency security recovery attempts',
+    severity: 'MEDIUM',
+    threshold: 3,
+    windowSeconds: 600,
+  },
 };
 
 /**

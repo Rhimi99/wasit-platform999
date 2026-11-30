@@ -164,7 +164,17 @@ async function recordAction(
   return id;
 }
 
-async function notifySuperAdmins(db: DB, title: string, body: string, data: Record<string, unknown>): Promise<number> {
+/**
+ * Notifies every active SUPER_ADMIN. Exported for the recovery-path metering
+ * (WCDC-HARDEN-01), which raises the same kind of alert without being a
+ * containment action.
+ */
+export async function notifySuperAdmins(
+  db: DB,
+  title: string,
+  body: string,
+  data: Record<string, unknown>,
+): Promise<number> {
   const rows = await db
     .select({ userId: users.id })
     .from(users)
