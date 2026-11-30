@@ -574,6 +574,55 @@ export async function listBlocks(
 }
 
 /**
+ * Lifts every active block on one address and reports what was lifted.
+ *
+ * Used only by the emergency path: an address block is enforced before
+ * authentication, so the account that can undo it may be the one behind it.
+ * The caller must already be authorized for containment; this function does not
+ * widen any scope and only ever removes blocks, never adds one.
+ */
+export async function liftActiveBlocksOnIp(
+  db: DB,
+  ip: string,
+): Promise<{ lifted: SecurityBlockRow[] }> {
+  const active = await db
+    .select()
+    .from(securityBlocks)
+    .where(
+      and(
+        eq(securityBlocks.kind, 'IP'),
+        eq(securityBlocks.target, ip),
+        isNull(securityBlocks.revokedAt),
+        sql`${securityBlocks.expiresAt} > now()`,
+      ),
+    );
+  if (active.length === 0) return { lifted: [] };
+  const now = new Date();
+  await db
+    .update(securityBlocks)
+    .set({ revokedAt: now })
+    .where(
+      and(
+        eq(securityBlocks.kind, 'IP'),
+        eq(securityBlocks.target, ip),
+        isNull(securityBlocks.revokedAt),
+      ),
+    );
+  return {
+    lifted: active.map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      target: row.target,
+      reason: row.reason,
+      expiresAt: row.expiresAt.toISOString(),
+      createdAt: row.createdAt.toISOString(),
+      revokedAt: now.toISOString(),
+      active: false,
+    })),
+  };
+}
+
+/**
  * Housekeeping: drop events past the retention window and blocks that expired
  * long ago. Retention is a promise the centre makes on the GM screen, so it is
  * enforced by the scheduler rather than left to an operator.

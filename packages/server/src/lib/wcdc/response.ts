@@ -8,9 +8,11 @@ import { users, userRoles, roles } from '../../db/schema/auth';
 import { newId } from '../ids';
 import { setAiExecutionEnabled } from '../ai/kill-switch';
 import { createNotification } from '../notifications-service';
-import { invalidateBlockedIps, tightenIp } from './enforcement';
+import { invalidateBlockedIps, liftedIp, tightenIp } from './enforcement';
+import { assertAddressCanBeContained, securityManagerSessionsOnIp } from './address-guard';
 import { revokeAllSessionsForUser } from '../../modules/auth/service';
 import {
+  isAutoContainable,
   isForbiddenAction,
   isResponseActionType,
   type ResponseActionType,
@@ -100,6 +102,8 @@ export interface ActionRequest {
   reason: string;
   actorId: string;
   mode?: 'AUTO' | 'MANUAL';
+  /** Address the request came from, so a GM cannot block their own session. */
+  actingIp?: string | null;
 }
 
 export interface ActionOutcome {
@@ -214,6 +218,14 @@ export async function executeAction(
   const spec = ACTION_SPECS[request.action];
   const target = validTarget(spec.targetKind, request.target ?? null);
 
+  // Containment that refuses every request from an address must never be aimed
+  // at the address a security manager is working from: the guard runs before
+  // authentication, so that GM could neither sign in nor lift it. Checked before
+  // the action row is written, so a refused attempt leaves no "EXECUTED" history.
+  if (request.action === 'BLOCK_IP' || request.action === 'RATE_LIMIT_TIGHTEN') {
+    await assertAddressCanBeContained(db, target as string, request.actingIp ?? null);
+  }
+
   if (spec.requiresApproval) {
     const id = await recordAction(db, {
       incidentId: request.incidentId ?? null,
@@ -282,6 +294,12 @@ export async function applyAction(
   request: { incidentId?: string | null; reason: string; actorId: string },
   actionId: string,
 ): Promise<string> {
+  // Every path that can apply containment passes here — direct execution and a
+  // second GM's approval alike — so the address guard cannot be skipped by
+  // writing a different caller.
+  if (action === 'BLOCK_IP' || action === 'RATE_LIMIT_TIGHTEN') {
+    await assertAddressCanBeContained(db, target as string);
+  }
   switch (action) {
     case 'BLOCK_IP': {
       const expiresAt = new Date(Date.now() + policy.blockTtlMinutes * 60_000);
@@ -294,6 +312,26 @@ export async function applyAction(
         createdById: request.actorId,
         actionId,
       });
+      // A session can be created between the pre-check and this insert (a GM
+      // signing in from that address at that moment). Re-check and undo rather
+      // than leave the account that can lift the block outside the door.
+      const late = await securityManagerSessionsOnIp(db, target as string);
+      if (late.length > 0) {
+        await db
+          .update(securityBlocks)
+          .set({ revokedAt: new Date() })
+          .where(
+            and(
+              eq(securityBlocks.kind, 'IP'),
+              eq(securityBlocks.target, target as string),
+              isNull(securityBlocks.revokedAt),
+            ),
+          );
+        invalidateBlockedIps();
+        throw ApiError.conflict(
+          'A security-manager session appeared on this address while the block was being written; the block was revoked.',
+        );
+      }
       invalidateBlockedIps();
       await appendContainment(db, request.incidentId ?? null, { blockIp: target, until: expiresAt.toISOString() });
       return `Address blocked until ${expiresAt.toISOString()}`;
@@ -301,6 +339,14 @@ export async function applyAction(
     case 'RATE_LIMIT_TIGHTEN': {
       const until = new Date(Date.now() + policy.tightenTtlMinutes * 60_000);
       tightenIp(target as string, policy.tightenTtlMinutes);
+      // Same race as BLOCK_IP: throttling an address a manager just signed in
+      // from would 429 the recovery path, so undo it immediately.
+      if ((await securityManagerSessionsOnIp(db, target as string)).length > 0) {
+        liftedIp(target as string);
+        throw ApiError.conflict(
+          'A security-manager session appeared on this address while the limit was being tightened; the control was lifted.',
+        );
+      }
       await appendContainment(db, request.incidentId ?? null, {
         tightenedIp: target,
         until: until.toISOString(),
@@ -472,7 +518,7 @@ export async function maybeAutoContain(
 ): Promise<ActionOutcome | null> {
   if (policy.autoContainment !== 'limited') return null;
   if (!input.ipAddress) return null;
-  if (input.ruleId !== 'RATE_BURST' && input.ruleId !== 'RATE_LIMIT_ABUSE') return null;
+  if (!isAutoContainable(input.ruleId)) return null;
 
   const [existing] = await db
     .select({ id: securityBlocks.id })
@@ -486,6 +532,10 @@ export async function maybeAutoContain(
     )
     .limit(1);
   if (existing) return null;
+  // An automatic block must never land on the address a security manager works
+  // from: the engine skips it silently (the incident still records the signal)
+  // rather than failing the request or locking that account out.
+  if ((await securityManagerSessionsOnIp(db, input.ipAddress)).length > 0) return null;
 
   return executeAction(db, policy, {
     action: 'BLOCK_IP',
