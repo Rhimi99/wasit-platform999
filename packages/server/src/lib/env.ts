@@ -249,11 +249,13 @@ const envSchema = z.object({
   /** How long security events are kept before the scheduler prunes them. */
   WCDC_EVENT_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
   /**
-   * Upper bound on how far ahead a SUPER_ADMIN may set a delegated security
-   * read grant (WCDC-02). Short by design: a delegation is for a shift or a
-   * handover, not a permanent role.
+   * How far ahead the GM may set a delegated read grant (WCDC-02). This value
+   * may lower the window, never raise it: `ABSOLUTE_MAX_SECURITY_DELEGATION_DAYS`
+   * (30) is compiled into `modules/security/delegations.ts` and clamps whatever
+   * is configured here. A value that does not parse falls back to 30 instead of
+   * stopping the process, and never widens the ceiling.
    */
-  SECURITY_DELEGATION_MAX_DAYS: z.coerce.number().int().positive().max(365).default(30),
+  SECURITY_DELEGATION_MAX_DAYS: z.coerce.number().int().positive().catch(30).default(30),
   /**
    * External edge protection (CDN/WAF/DDoS). WCDC never calls it: the value is
    * reported so the GM screen can say whether the platform sits behind an edge
