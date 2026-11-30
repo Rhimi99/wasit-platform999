@@ -21,6 +21,11 @@ import {
 } from '../../lib/wcdc/types.js';
 import { auditContext, requireSecurityRead } from './guard.js';
 import {
+  emergencyAttemptAudit,
+  emergencyUnblockLimit,
+  recordEmergencyOutcome,
+} from './emergency-limit.js';
+import {
   SECURITY_READ_SCOPES,
   amendSecurityReadGrant,
   createSecurityReadGrant,
@@ -304,23 +309,41 @@ securityRoutes.get(
  * arrived from. It cannot lift a block on any other address, cannot add one, and
  * cannot grant a permission.
  */
-securityRoutes.post('/emergency-unblock', requirePermission(PERMISSIONS.SECURITY_RESPOND), async (c) => {
-  const db = getDb(c);
-  const ctx = getContext(c);
-  const ip = ctx?.ipAddress ?? null;
-  if (!ip) throw ApiError.validation([{ field: 'ip', code: 'REQUIRED', message: 'The request has no resolvable address to release' }]);
-  const { lifted } = await liftActiveBlocksOnIp(db, ip);
-  await writeAudit(db, auditContext(c), {
-    action: 'SECURITY.EMERGENCY_UNBLOCK',
-    entityType: 'security_block',
-    entityId: null,
-    after: { ip, lifted: lifted.length, blocks: lifted.map((b) => b.id) },
-    metadata: { selfRecovery: true },
-  });
-  if (lifted.length === 0) throw ApiError.notFound('No active block on this address');
-  invalidateBlockedIps();
-  return c.json({ success: true, data: { ip, lifted } });
-});
+securityRoutes.post(
+  '/emergency-unblock',
+  // Order: audit wrapper (outermost, records an RBAC refusal or a crash) →
+  // per-user meter (refuses 401/429/503 and audits each) → RBAC → handler.
+  emergencyAttemptAudit(),
+  emergencyUnblockLimit(),
+  requirePermission(PERMISSIONS.SECURITY_RESPOND),
+  async (c) => {
+    const db = getDb(c);
+    const ctx = getContext(c);
+    const ip = ctx?.ipAddress ?? null;
+    if (!ip) {
+      throw ApiError.validation([
+        { field: 'ip', code: 'REQUIRED', message: 'The request has no resolvable address to release' },
+      ]);
+    }
+    // The address is never taken from the request body: only the one this call
+    // arrived from can be released.
+    const { lifted } = await liftActiveBlocksOnIp(db, ip);
+    await writeAudit(db, auditContext(c), {
+      action: 'SECURITY.EMERGENCY_UNBLOCK',
+      entityType: 'security_block',
+      entityId: null,
+      after: { ip, lifted: lifted.length, blocks: lifted.map((b) => b.id) },
+      metadata: { selfRecovery: true, outcome: lifted.length > 0 ? 'lifted' : 'none' },
+    });
+    await recordEmergencyOutcome(c, lifted.length > 0 ? 'lifted' : 'none', {
+      lifted: lifted.length,
+      blocks: lifted.map((b) => b.id),
+    });
+    if (lifted.length === 0) throw ApiError.notFound('No active block on this address');
+    invalidateBlockedIps();
+    return c.json({ success: true, data: { ip, lifted } });
+  },
+);
 
 /** Lifts every active block on the address of one block row. */
 securityRoutes.post('/blocks/:id/revoke', requirePermission(PERMISSIONS.SECURITY_RESPOND), async (c) => {

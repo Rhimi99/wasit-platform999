@@ -701,6 +701,16 @@ npx playwright install --with-deps chromium
 - **الأدلة:** `tests/unit/dispute-summary.test.ts` (23) + `tests/ai-dispute-assistant.test.ts` (12، منها عزل نزاع A عن B ورفض CUSTOMER/SUPPORT قبل أي صف وعدم الكتابة).
 - **AI-03 يبقى مفتوحًا:** الإنشاء التلقائي لمهمة عند فتح النزاع يحتاج مالكًا من نطاق المنصة (`agent_tasks.requested_by` غير قابل للـNULL) — قرار في AD-054.
 
+## WCDC-HARDEN-01 — Emergency unblock path metered (2026-11-30)
+
+- `POST /api/admin/security/emergency-unblock` remains exempt from WCDC blocking (it must work *while* the address is blocked), but it is no longer unmetered: `modules/security/emergency-limit.ts` adds a **per-account** budget (default 5 / 60s; env `SECURITY_EMERGENCY_UNBLOCK_MAX`/`…_WINDOW_SECONDS` can only lower it — compiled ceilings 20 / 300s), keyed on the authenticated user id so rotating the source address buys nothing.
+- Counter lives in the shared rate-limit store (Postgres in a deployed tier). A store that cannot answer, or a memory store where a shared one is required, refuses the call with **503** instead of granting it.
+- Every attempt leaves exactly one audit row `SECURITY.EMERGENCY_UNBLOCK` with `metadata.outcome` ∈ `lifted | none | rate_limited | store_unavailable | forbidden | failed`; anonymous calls are refused (401) and counted, not audited, to avoid an audit-amplification vector.
+- WCDC rule `EMERGENCY_RECOVERY` (AUTH, MEDIUM, **not** auto-containable) records `lifted / none / rate_limited / store_unavailable / address_burst`; exceeding the limit also notifies every SUPER_ADMIN once per account per window (`wasit_wcdc_emergency_alerts_total`).
+- The WCDC guard now **counts** recovery-path traffic per address (never throttles it): `wasit_wcdc_emergency_recovery_requests_total` + an `address_burst` event at 30 calls in the burst window.
+- **Retention of the counters**: a bucket expires with its window (≤ 300 s here) and is swept by the scheduler every `RATE_LIMIT_PURGE_INTERVAL_MINUTES` (15) in **bounded batches** (`RATE_LIMIT_PURGE_BATCH = 5_000`, up to 5 passes per run, `rate_limit_expires_idx`); a sweep only deletes rows whose `expires_at_ms <= now`, so it can never remove an active bucket or hand a budget back early, and it is idempotent across instances. The alert slot uses the same table (`…:alert:user:<id>`), so "one alert per account per window" is decided atomically by the shared store; a failed delivery is logged/counted and never costs the audit row, the 429, or the limit.
+- Tests: `tests/wcdc-emergency-unblock-hardening.test.ts` (27) — limit, IP rotation, per-account isolation, 401/403/404, client-supplied address ignored, fail-closed store, atomic concurrency on the Postgres store, audit/WCDC/alert coverage, one-alert-per-window under concurrency, failed delivery, bounded sweep (active bucket kept, no early budget, batched), ceiling clamps, no auto-containment.
+
 ## Landing page (public marketing surface)
 
 - The homepage is the **dark navy premium** theme (`bg-ink-950`, i.e. `#050c24`). All other public routes keep the light/white header.

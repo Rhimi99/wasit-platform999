@@ -51,6 +51,12 @@ const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
  * block on the GM's own network would require database access to undo.
  */
 const EMERGENCY_RECOVERY_PATH = '/api/admin/security/emergency-unblock';
+/**
+ * Calls from one address to the recovery path inside the burst window before
+ * the address is recorded as a signal. Never a block: the path has to stay
+ * reachable while the address is blocked, which is the whole point of it.
+ */
+const EMERGENCY_ADDRESS_BURST_MAX = 30;
 const MAX_SCAN_BYTES = 64 * 1024;
 
 let policyCache: { at: number; value: WcdcPolicy } | null = null;
@@ -482,18 +488,38 @@ export function wcdcGuard(): MiddlewareHandler {
       }
 
       const policy = await policyFor(db);
-      const burst = emergencyRecovery
-        ? { hits: 0 }
-        : hitCounter(`burst:${ip}`, policy.burstWindowSeconds);
-      if (burst.hits === policy.burstMax) {
-        const result = await recordSecurityEvent(db, {
-          ...baseFields(c, ip),
-          ruleId: 'RATE_BURST',
-          source: 'HTTP',
-          metadata: { requests: burst.hits, windowSeconds: policy.burstWindowSeconds },
-          fingerprintParts: ['RATE_BURST', ip],
-        });
-        if (result?.opened) await autoContain(db, 'RATE_BURST', ip, result.incidentId);
+      if (emergencyRecovery) {
+        // WCDC-HARDEN-01: metered, not throttled. The exemption from blocking
+        // stays; what changes is that the traffic is counted and, past the
+        // threshold, recorded — so a loop on this path is visible even though it
+        // can never be refused here.
+        const { hits } = hitCounter(`emergency:${ip}`, policy.burstWindowSeconds);
+        metrics.incCounter('wasit_wcdc_emergency_recovery_requests_total', {});
+        if (hits === EMERGENCY_ADDRESS_BURST_MAX) {
+          await recordSecurityEvent(db, {
+            ...baseFields(c, ip),
+            ruleId: 'EMERGENCY_RECOVERY',
+            source: 'ADMIN',
+            metadata: {
+              outcome: 'address_burst',
+              requests: hits,
+              windowSeconds: policy.burstWindowSeconds,
+            },
+            fingerprintParts: ['EMERGENCY_RECOVERY', 'address', ip],
+          });
+        }
+      } else {
+        const burst = hitCounter(`burst:${ip}`, policy.burstWindowSeconds);
+        if (burst.hits === policy.burstMax) {
+          const result = await recordSecurityEvent(db, {
+            ...baseFields(c, ip),
+            ruleId: 'RATE_BURST',
+            source: 'HTTP',
+            metadata: { requests: burst.hits, windowSeconds: policy.burstWindowSeconds },
+            fingerprintParts: ['RATE_BURST', ip],
+          });
+          if (result?.opened) await autoContain(db, 'RATE_BURST', ip, result.incidentId);
+        }
       }
     }
 
