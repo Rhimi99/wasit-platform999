@@ -1,4 +1,4 @@
-import type { RateLimitStore } from './port';
+import { RATE_LIMIT_PURGE_BATCH, type RateLimitStore } from './port';
 
 interface Bucket {
   count: number;
@@ -34,9 +34,10 @@ export class MemoryRateLimitStore implements RateLimitStore {
     return Promise.resolve();
   }
 
-  purgeExpired(now = Date.now()): Promise<number> {
+  purgeExpired(now = Date.now(), limit = RATE_LIMIT_PURGE_BATCH): Promise<number> {
     let removed = 0;
     for (const [key, bucket] of this.buckets) {
+      if (removed >= limit) break;
       if (bucket.resetAt <= now) {
         this.buckets.delete(key);
         removed += 1;

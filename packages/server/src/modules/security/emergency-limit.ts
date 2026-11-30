@@ -1,6 +1,7 @@
 import type { Context, MiddlewareHandler, Next } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { ApiError } from '@wasit/shared';
+import type { DB } from '../../db/client.js';
 import { env } from '../../lib/env.js';
 import { getContext, getDb } from '../../lib/request-context.js';
 import { writeAudit } from '../../lib/audit.js';
@@ -180,31 +181,80 @@ export function emergencyUnblockLimit(): MiddlewareHandler {
       metrics.incCounter('wasit_wcdc_emergency_recovery_total', { outcome: 'rate_limited' });
       metrics.incCounter('wasit_wcdc_emergency_limit_exceeded_total', {});
       c.header('Retry-After', String(windowSeconds));
+      // Audit and event come first: an alert that cannot be delivered must never
+      // cost the record of what happened.
       await auditAttempt(c, 'rate_limited', { limit: max, windowSeconds, attempts: count });
       await noteEvent(c, 'rate_limited', 'HIGH', { limit: max, windowSeconds, attempts: count });
-      // One alert per account per window: the point is that a human hears about
-      // it, not that the notification table grows with the attack.
-      if (hitCounter(`emergency-alert:${user.id}`, windowSeconds).hits === 1) {
-        await notifySuperAdmins(
-          db,
-          'Emergency recovery limit exceeded',
-          `${user.email} exceeded the emergency-unblock limit (${max} per ${windowSeconds}s).`,
-          {
-            userId: user.id,
-            route: EMERGENCY_UNBLOCK_PATH,
-            limit: max,
-            windowSeconds,
-            attempts: count,
-            traceId: getContext(c)?.traceId ?? null,
-          },
-        );
-        metrics.incCounter('wasit_wcdc_emergency_alerts_total', {});
-      }
+      await alertOncePerWindow(db, c, { id: user.id, email: user.email }, max, windowSeconds, count);
       throw ApiError.tooManyRequests();
     }
 
     return next();
   };
+}
+
+/** Injectable delivery, so a test can prove a failed alert changes nothing else. */
+let deliverAlert: typeof notifySuperAdmins = notifySuperAdmins;
+
+/** Test seam only: restores the real SUPER_ADMIN notifier when passed `null`. */
+export function setEmergencyAlertSender(sender: typeof notifySuperAdmins | null): void {
+  deliverAlert = sender ?? notifySuperAdmins;
+}
+
+/**
+ * Alerts every SUPER_ADMIN once per account per window.
+ *
+ * The "once" is decided by the **shared** store, not an in-process map: a
+ * counter keyed `…:alert:user:<id>` is incremented atomically, and only the call
+ * that gets 1 notifies. Two instances racing on the same account therefore
+ * produce one notification, not one each. If that counter cannot be read (the
+ * store answered the limit a moment ago, so this is transient), the in-process
+ * counter takes over — at most one alert per process per window, never one per
+ * request.
+ *
+ * Delivery failures are logged and counted, never rethrown: the caller must
+ * still answer 429, keep the audit row, and keep enforcing the limit.
+ */
+async function alertOncePerWindow(
+  db: DB,
+  c: Context,
+  user: { id: string; email: string },
+  limit: number,
+  windowSeconds: number,
+  attempts: number,
+): Promise<void> {
+  const first = await claimAlertSlot(db, user.id, windowSeconds);
+  if (!first) return;
+  try {
+    const delivered = await deliverAlert(
+      db,
+      'Emergency recovery limit exceeded',
+      `${user.email} exceeded the emergency-unblock limit (${limit} per ${windowSeconds}s).`,
+      {
+        userId: user.id,
+        route: EMERGENCY_UNBLOCK_PATH,
+        limit,
+        windowSeconds,
+        attempts,
+        traceId: getContext(c)?.traceId ?? null,
+      },
+    );
+    metrics.incCounter('wasit_wcdc_emergency_alerts_total', { result: delivered > 0 ? 'delivered' : 'no_recipient' });
+  } catch (error) {
+    logger.error('emergency-unblock alert could not be delivered', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    metrics.incCounter('wasit_wcdc_emergency_alerts_total', { result: 'failed' });
+  }
+}
+
+async function claimAlertSlot(db: DB, userId: string, windowSeconds: number): Promise<boolean> {
+  try {
+    const store = resolveRateLimitStore(db);
+    return (await store.increment(`${LIMIT_KEY_PREFIX}:alert:user:${userId}`, windowSeconds)) === 1;
+  } catch {
+    return hitCounter(`emergency-alert:${userId}`, windowSeconds).hits === 1;
+  }
 }
 
 /**

@@ -10,6 +10,7 @@ import { scanEscalations } from '../modules/ai/escalations';
 import { escalateOverdueDisputes } from '../modules/disputes/service';
 import { runRfqExpirySweep } from '../modules/rfq/expiry';
 import { resolveRateLimitStore } from './rate-limit/resolve';
+import { RATE_LIMIT_PURGE_BATCH } from './rate-limit/port';
 import { evaluateAlerts } from './observability/alerts';
 import { logger } from './observability/logger';
 import { newId } from './ids';
@@ -151,7 +152,15 @@ export function startScheduler(options: {
 
   const runRateLimitPurge = async (): Promise<void> => {
     try {
-      const removed = await resolveRateLimitStore(db).purgeExpired();
+      // Bounded sweeps, drained a few at a time: a backlog is housekeeping, and
+      // each statement stays short enough to run alongside live traffic.
+      const store = resolveRateLimitStore(db);
+      let removed = 0;
+      for (let pass = 0; pass < 5; pass += 1) {
+        const swept = await store.purgeExpired();
+        removed += swept;
+        if (swept < RATE_LIMIT_PURGE_BATCH) break;
+      }
       if (removed > 0) {
         logger.info('rate-limit purge', { removed });
       }

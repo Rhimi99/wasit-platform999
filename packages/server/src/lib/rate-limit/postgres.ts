@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { DB } from '../../db/client';
-import type { RateLimitStore } from './port';
+import { RATE_LIMIT_PURGE_BATCH, type RateLimitStore } from './port';
 
 /**
  * Shared rate-limit store backed by Postgres.
@@ -56,10 +56,26 @@ export class PostgresRateLimitStore implements RateLimitStore {
     await this.db.execute(sql`SELECT 1 FROM rate_limit_counters LIMIT 1`);
   }
 
-  async purgeExpired(now = Date.now()): Promise<number> {
-    const result = await this.db.execute(
-      sql`DELETE FROM rate_limit_counters WHERE expires_at_ms <= ${now} RETURNING bucket_key`,
-    );
+  /**
+   * Deletes at most `limit` expired buckets, oldest expiry first.
+   *
+   * Only rows whose window already ended are eligible, so an active counter can
+   * never be removed and a budget can never be re-granted early. The subquery is
+   * served by `rate_limit_expires_idx` and the statement is idempotent, so
+   * concurrent sweeps from several instances simply do less work each.
+   */
+  async purgeExpired(now = Date.now(), limit = RATE_LIMIT_PURGE_BATCH): Promise<number> {
+    const batch = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : RATE_LIMIT_PURGE_BATCH;
+    const result = await this.db.execute(sql`
+      DELETE FROM rate_limit_counters
+      WHERE bucket_key IN (
+        SELECT bucket_key FROM rate_limit_counters
+        WHERE expires_at_ms <= ${now}
+        ORDER BY expires_at_ms
+        LIMIT ${batch}
+      )
+      RETURNING bucket_key
+    `);
     return result.rows.length;
   }
 }

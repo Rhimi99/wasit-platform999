@@ -10,10 +10,12 @@ import { roles, sessions, userRoles, users } from '../src/db/schema/auth.js';
 import { auditLogs } from '../src/db/schema/audit.js';
 import { notifications } from '../src/db/schema/messaging.js';
 import { securityBlocks, securityEvents } from '../src/db/schema/security.js';
+import { rateLimitCounters } from '../src/db/schema/rate_limit.js';
 import { resetWcdcCounters } from '../src/lib/wcdc/collector.js';
 import { invalidateBlockedIps, resetWcdcEnforcement } from '../src/lib/wcdc/enforcement.js';
 import { resetWcdcMiddlewareCache } from '../src/lib/wcdc/middleware.js';
 import { isAutoContainable } from '../src/lib/wcdc/types.js';
+import { setEmergencyAlertSender } from '../src/modules/security/emergency-limit.js';
 import {
   ABSOLUTE_MAX_EMERGENCY_UNBLOCK_MAX,
   ABSOLUTE_MAX_EMERGENCY_UNBLOCK_WINDOW_SECONDS,
@@ -429,5 +431,160 @@ describe('configuration cannot widen the ceiling', () => {
 
   it('keeps the rule out of automatic containment', () => {
     expect(isAutoContainable('EMERGENCY_RECOVERY')).toBe(false);
+  });
+});
+
+describe('alerting cannot be flooded', () => {
+  async function securityAlerts(userId: string) {
+    return db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.type, 'SECURITY_ALERT'), eq(notifications.userId, userId)));
+  }
+
+  it('raises one alert per account per window even under concurrency', async () => {
+    // The shared store decides "first": ten simultaneous refusals across
+    // processes must still produce a single notification per GM.
+    setRateLimitStore(new PostgresRateLimitStore(db));
+    for (let i = 0; i < 5; i += 1) await emergency(gm.client);
+    await Promise.all(Array.from({ length: 10 }, () => emergency(gm.client)));
+
+    expect(await securityAlerts(gm.id)).toHaveLength(1);
+  });
+
+  it('does not alert twice for two separate windows', async () => {
+    for (let i = 0; i < 6; i += 1) await emergency(gm.client);
+    expect(await securityAlerts(gm.id)).toHaveLength(1);
+
+    // A new window opens (the store starts empty): the slot is claimable again.
+    await resetRateLimitStore();
+    for (let i = 0; i < 6; i += 1) await emergency(gm.client);
+    expect(await securityAlerts(gm.id)).toHaveLength(2);
+  });
+
+  it('keeps the refusal, the audit and the limit when delivery fails', async () => {
+    setEmergencyAlertSender(() => Promise.reject(new Error('notifier down')));
+    try {
+      for (let i = 0; i < 5; i += 1) await emergency(gm.client);
+      const sixth = await emergency(gm.client);
+
+      expect(sixth.status).toBe(429);
+      expect(sixth.retryAfter).toBe('60');
+      expect(await outcomes([gm.id])).toContain('rate_limited');
+      // The budget is still spent: a failure to alert does not reset it.
+      expect((await emergency(gm.client)).status).toBe(429);
+    } finally {
+      setEmergencyAlertSender(null);
+    }
+  });
+
+  it('falls back to one alert per process when the alert counter is unreadable', async () => {
+    setRateLimitStore({
+      id: 'postgres',
+      increment: (key: string) =>
+        key.includes(':alert:user:') ? Promise.reject(new Error('counter flake')) : Promise.resolve(99),
+      reset: () => Promise.resolve(),
+      purgeExpired: () => Promise.resolve(0),
+      probe: () => Promise.resolve(),
+    });
+    await Promise.all(Array.from({ length: 8 }, () => emergency(gm.client)));
+
+    expect(await securityAlerts(gm.id)).toHaveLength(1);
+  });
+
+  it('sends alerts to SUPER_ADMINs only and carries no session material', async () => {
+    for (let i = 0; i < 6; i += 1) await emergency(gm.client);
+
+    const rows = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.type, 'SECURITY_ALERT'), eq(notifications.title, 'Emergency recovery limit exceeded')));
+    expect(rows.length).toBeGreaterThanOrEqual(1);
+
+    const recipients = [...new Set(rows.map((r) => r.userId))];
+    const staff = await db
+      .select({ userId: userRoles.userId, role: roles.name })
+      .from(userRoles)
+      .innerJoin(roles, eq(userRoles.roleId, roles.id))
+      .where(inArray(userRoles.userId, recipients));
+    for (const recipient of recipients) {
+      const held = staff.filter((r) => r.userId === recipient).map((r) => r.role);
+      expect(held, recipient).toContain('SUPER_ADMIN');
+    }
+    expect(recipients).not.toContain(admin.id);
+
+    for (const row of rows) {
+      const payload = JSON.stringify({ title: row.title, body: row.body, data: row.data }).toLowerCase();
+      for (const forbidden of ['wasit_session', 'authorization', 'bearer', 'password', 'token', 'cookie', 'sessionhash']) {
+        expect(payload, forbidden).not.toContain(forbidden);
+      }
+    }
+  });
+});
+
+describe('counter housekeeping', () => {
+  const PREFIX = `purge-${randomUUID()}`;
+  const store = new PostgresRateLimitStore(db);
+
+  afterAll(async () => {
+    await db.delete(rateLimitCounters).where(sql`bucket_key like ${`${PREFIX}%`}`);
+  });
+
+  it('never deletes a bucket whose window is still open', async () => {
+    await store.increment(`${PREFIX}:active`, 300);
+    await store.increment(`${PREFIX}:expired`, 60);
+
+    const removed = await store.purgeExpired(Date.now() + 61_000);
+
+    expect(removed).toBe(1);
+    // The active bucket keeps counting from where it was, not from zero.
+    expect(await store.increment(`${PREFIX}:active`, 300)).toBe(2);
+  });
+
+  it('does not hand back a budget before the window ends', async () => {
+    for (let i = 0; i < 5; i += 1) await emergency(gm.client);
+    await store.purgeExpired();
+
+    expect((await emergency(gm.client)).status).toBe(429);
+  });
+
+  it('frees the budget once the window has ended', async () => {
+    for (let i = 0; i < 6; i += 1) await emergency(gm.client);
+    expect((await emergency(gm.client)).status).toBe(429);
+
+    await store.purgeExpired(Date.now() + 61_000);
+    await resetRateLimitStore();
+    setRateLimitStore(new PostgresRateLimitStore(db));
+
+    expect((await emergency(gm.client)).status).not.toBe(429);
+  });
+
+  it('sweeps in bounded batches', async () => {
+    for (let i = 0; i < 3; i += 1) await store.increment(`${PREFIX}:batch:${i}`, 30);
+    const future = Date.now() + 31_000;
+
+    expect(await store.purgeExpired(future, 1)).toBe(1);
+    expect(await store.purgeExpired(future, 1)).toBe(1);
+    expect(await store.purgeExpired(future, 1)).toBe(1);
+    expect(await store.purgeExpired(future, 1)).toBe(0);
+  });
+
+  it('survives concurrent sweeps without losing an active counter', async () => {
+    const key = `${PREFIX}:contended`;
+    await store.increment(key, 300);
+
+    await Promise.all([
+      store.purgeExpired(),
+      store.purgeExpired(),
+      store.increment(key, 300),
+      store.purgeExpired(),
+    ]);
+
+    const [row] = await db
+      .select()
+      .from(rateLimitCounters)
+      .where(eq(rateLimitCounters.bucketKey, key));
+    expect(row).toBeTruthy();
+    expect(row!.count).toBeGreaterThanOrEqual(2);
   });
 });
