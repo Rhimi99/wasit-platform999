@@ -307,9 +307,13 @@ describe('P0-02 / F-06 — no default database password in the deployment stack'
   });
 
   it.skipIf(!COMPOSE_AVAILABLE)('refuses to render without a password, and names the variable', () => {
-    const { status, stderr } = composeConfig({});
+    // JWT_SECRET is supplied so POSTGRES_PASSWORD is the only missing required
+    // variable: compose reports whichever it hits first, which is not stable
+    // across versions.
+    const { status, stderr } = composeConfig({ JWT_SECRET: STRONG_JWT });
     expect(status).not.toBe(0);
     expect(`${stderr}`).toContain('POSTGRES_PASSWORD');
+    expect(`${stderr}`).not.toContain('wasit_dev_password');
   });
 
   it.skipIf(!COMPOSE_AVAILABLE)('renders the password from the environment, never from the file', () => {
