@@ -1,6 +1,12 @@
 # WASIT BUSINESS GLOBAL — production-like stack (web + api + postgres).
-# Dev credentials are placeholders: override in .env / a real secret store.
-# Never commit real secrets; this file reads them from the environment.
+#
+# There are no default credentials in this file. Every secret comes from the
+# environment (or a secret store that renders one), and the stack refuses to
+# start when a required one is missing instead of falling back to a published
+# value. See .env.staging.example for the full list.
+#
+#   staging/production : docker compose --env-file .env.staging up -d --build
+#   local development  : ./scripts/dev-compose-up.sh   (generates .env.dev)
 
 services:
   db:
@@ -8,7 +14,9 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-wasit}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wasit_dev_password}
+      # No fallback on purpose: a published password on a reachable stack is a
+      # public password. Compose aborts here when the variable is unset.
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set (generate one with: openssl rand -hex 24)}"
       POSTGRES_DB: ${POSTGRES_DB:-wasit_dev}
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -32,7 +40,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: 3000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-wasit}:${POSTGRES_PASSWORD:-wasit_dev_password}@db:5432/${POSTGRES_DB:-wasit_dev}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wasit}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-wasit_dev}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (>=32 chars)}
       APP_URL: ${APP_URL:-http://localhost:8080}
       API_URL: ${API_URL:-http://localhost:8080}
@@ -133,7 +141,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-wasit}:${POSTGRES_PASSWORD:-wasit_dev_password}@db:5432/${POSTGRES_DB:-wasit_dev}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wasit}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-wasit_dev}
       BACKUP_ROOT: /backups
       BACKUP_RETENTION_COUNT: ${BACKUP_RETENTION_COUNT:-7}
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
