@@ -16,16 +16,30 @@ on:
 permissions:
   contents: read
 
-# Cancel superseded runs on the same commit.
+# Cancel superseded runs of the *same event* on the same ref.
 #
-# Keyed on the commit under test rather than on the ref: a push to `fix/x` and
-# the `pull_request` it synchronises share one head commit but live on
-# different refs, so a ref-keyed group let both start and pay for the full gate
-# twice. `pull_request` events carry the head SHA in
-# `github.event.pull_request.head.sha`; every other event falls back to
-# `github.sha`.
+# The group carries the event name as well as the ref. A push and the
+# `pull_request` it synchronises describe the same commit but are two different
+# gates, and keying them on the commit alone put both in one group: whichever
+# started second cancelled the first. That is not theoretical — at 7d52203 the
+# push run (46182734100) was cancelled by the `pull_request` run, so the branch
+# gate and the PR's required checks raced each other.
+#
+# With the event in the key:
+#   push              → ci-push-refs/heads/fix/x           (a new push supersedes
+#                                                          the previous one on
+#                                                          the same branch)
+#   pull_request      → ci-pull_request-refs/pull/14/merge  (a new commit
+#                                                          supersedes the
+#                                                          previous run of that
+#                                                          PR)
+#   workflow_dispatch → ci-workflow_dispatch-refs/heads/fix/x (a manual re-run
+#                                                          supersedes only an
+#                                                          earlier manual run)
+# No event can cancel another event's checks, and supersede semantics are kept
+# inside each event's own scope.
 concurrency:
-  group: ci-${{ github.event.pull_request.head.sha || github.sha }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Connection strings for the ephemeral PostgreSQL service container.
