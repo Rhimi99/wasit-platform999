@@ -4,6 +4,7 @@ import type { DB } from '../../db/client';
 import { orders, sellerOrders, transactionLedger, transactions } from '../../db/schema/commerce';
 import { payouts } from '../../db/schema/payouts';
 import { resolvePaymentProviderById } from '../../lib/payments/resolve';
+import { isUniqueViolation } from '../../lib/postgres-error.js';
 import { newId } from '../../lib/ids';
 import { roundMoney, toDecimal } from '../../lib/money';
 import { writeAudit } from '../../lib/audit';
@@ -47,10 +48,6 @@ function toRecord(row: typeof payouts.$inferSelect): PayoutRecord {
     providerRef: row.providerRef,
     failureReason: row.failureReason,
   };
-}
-
-function isUniqueViolation(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { code?: string }).code === '23505';
 }
 
 export interface CreatePayoutInput {

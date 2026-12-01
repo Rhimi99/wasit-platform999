@@ -158,8 +158,11 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const visible = items.filter((i) => !i.feature || can(i.feature));
 
   const handleLogout = async () => {
+    // Leave the dashboard before the session clears. react-router 7 runs
+    // navigation inside a transition, so clearing auth first lets RequireAuth
+    // render its /login redirect and win the race against this navigate.
+    navigate('/', { replace: true, flushSync: true });
     await logout();
-    navigate('/');
   };
 
   return (

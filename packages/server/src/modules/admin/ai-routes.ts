@@ -95,7 +95,7 @@ const taskStatusQuerySchema = z.object({
 
 const scheduleCreateSchema = z.object({
   agentKey: z.string().min(1).max(64),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   intervalMinutes: z.number().int().min(MIN_SCHEDULE_INTERVAL_MINUTES),
   isActive: z.boolean().default(true),
 });
@@ -104,7 +104,7 @@ const scheduleUpdateSchema = z
   .object({
     intervalMinutes: z.number().int().min(MIN_SCHEDULE_INTERVAL_MINUTES).optional(),
     isActive: z.boolean().optional(),
-    input: z.record(z.unknown()).optional(),
+    input: z.record(z.string(), z.unknown()).optional(),
   })
   .refine((v) => v.intervalMinutes !== undefined || v.isActive !== undefined || v.input !== undefined, {
     message: 'Provide at least one of intervalMinutes, isActive, input',
@@ -382,7 +382,7 @@ const planStepSchema = z
   .object({
     stepKey: z.string().min(1).max(64),
     agentKey: z.string().min(1),
-    input: z.record(z.unknown()).default({}),
+    input: z.record(z.string(), z.unknown()).default({}),
     priority: z.number().int().min(0).max(1000).optional(),
     dependsOn: z.array(z.string().min(1).max(64)).max(25).optional(),
   })

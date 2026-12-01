@@ -54,7 +54,7 @@ const runSchema = z.object({
   user: z.string().min(1).max(20000),
   maxTokens: z.number().int().positive().max(8192).optional(),
   model: z.string().max(100).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const smartSearchSchema = z.object({
@@ -68,7 +68,7 @@ const analyzeProductSchema = z.object({
 });
 
 const createTaskSchema = z.object({
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   requestedModel: z.string().max(100).optional(),
 });
 

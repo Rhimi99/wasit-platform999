@@ -6,6 +6,7 @@ import * as schema from '../src/db/schema/index.js';
 import { db, closeDb } from '../src/db/client.js';
 import { agentRegistry } from '../src/db/schema/agents.js';
 import { AGENT_CATALOGUE, ensureAgentRegistrySeeded } from '../src/modules/ai/agents.js';
+import { postgresError } from '../src/lib/postgres-error.js';
 
 /**
  * AI-02.9 — atomic, idempotent agent-registry seeding (fix C).
@@ -46,6 +47,21 @@ afterAll(async () => {
   await poolB.end();
   await closeDb();
 });
+
+/**
+ * Asserts on the driver error behind the ORM's "Failed query" wrapper (drizzle
+ * 0.44+ keeps the SQLSTATE and trigger message on `cause`).
+ */
+async function pgError(p: Promise<unknown>): Promise<{ code?: string; message?: string }> {
+  try {
+    await p;
+  } catch (err) {
+    const pg = postgresError(err);
+    if (!pg) throw err;
+    return pg;
+  }
+  throw new Error('expected the database to reject the write, but it succeeded');
+}
 
 describe('AI-02.9 — atomic agent-registry seeding', () => {
   it('seeds every catalogue agent exactly once when called twice in sequence', async () => {
@@ -99,15 +115,14 @@ describe('AI-02.9 — atomic agent-registry seeding', () => {
       permissionsRequired: [] as never,
     });
 
-    await expect(
-      db.insert(agentRegistry).values({
-        id: 'it-ai029-uniq-2',
-        key,
-        name: 'Duplicate probe 2',
-        capabilities: [] as never,
-        permissionsRequired: [] as never,
-      }),
-    ).rejects.toMatchObject({ code: '23505' });
+    const duplicate = db.insert(agentRegistry).values({
+      id: 'it-ai029-uniq-2',
+      key,
+      name: 'Duplicate probe 2',
+      capabilities: [] as never,
+      permissionsRequired: [] as never,
+    });
+    expect((await pgError(duplicate)).code).toBe('23505');
   });
 
   it('propagates a non-unique database error instead of swallowing it', async () => {

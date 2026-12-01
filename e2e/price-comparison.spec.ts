@@ -36,10 +36,12 @@ test.describe('Price comparison (public)', () => {
     await expect(spread).toBeVisible();
     await expect(spread).not.toHaveText(/0[.,]00/);
 
-    // Prices must be ordered cheapest first.
-    const prices = await offers.getByTestId('offer-price').allInnerTexts();
-    const numeric = prices.map((p) => Number(p.replace(/[^\d.]/g, '')));
-    expect(numeric.length).toBe(2);
+    // Prices must be ordered cheapest first. Wait for the cells themselves:
+    // reading them right after the row count can catch a re-render midway and
+    // resolve to nothing, which is a race in the reader, not in the page.
+    const priceCells = offers.getByTestId('offer-price');
+    await expect(priceCells).toHaveCount(2);
+    const numeric = (await priceCells.allInnerTexts()).map((p) => Number(p.replace(/[^\d.]/g, '')));
     expect(numeric[0]).toBeLessThan(numeric[1]);
 
     // Availability is shown as a real band, never a raw quantity.

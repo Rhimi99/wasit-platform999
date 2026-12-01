@@ -33,8 +33,8 @@ const createProductSchema = z.object({
   initialQuantity: z.number().int().nonnegative().optional(),
   lowStockThreshold: z.number().int().nonnegative().optional(),
   images: z.array(z.object({ url: z.string().url(), altText: z.string().max(200).optional(), isPrimary: z.boolean().optional(), sortOrder: z.number().optional() })).max(20).optional(),
-  variants: z.array(z.object({ name: z.string().min(1).max(200), sku: z.string().min(1).max(100), price: z.string().regex(/^\d+(\.\d{1,4})?$/), attributes: z.record(z.unknown()).optional() })).max(100).optional(),
-  specifications: z.record(z.unknown()).optional(),
+  variants: z.array(z.object({ name: z.string().min(1).max(200), sku: z.string().min(1).max(100), price: z.string().regex(/^\d+(\.\d{1,4})?$/), attributes: z.record(z.string(), z.unknown()).optional() })).max(100).optional(),
+  specifications: z.record(z.string(), z.unknown()).optional(),
 });
 
 const listProductsSchema = z.object({

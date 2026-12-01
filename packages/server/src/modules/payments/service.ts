@@ -26,6 +26,7 @@ import {
 } from '../../lib/payments/webhook-retry';
 import { createNotification } from '../../lib/notifications-service.js';
 import { resolvePaymentProvider, resolvePaymentProviderById } from '../../lib/payments/resolve';
+import { isUniqueViolation } from '../../lib/postgres-error.js';
 import {
   canProveRefund,
   evidenceMatchesRefund,
@@ -1412,11 +1413,6 @@ const RESERVED_REFUND_STATUS_SQL = sql`${refunds.status} in ('REQUESTED','APPROV
 
 function badField(field: string, message: string): never {
   throw ApiError.validation([{ field, message, code: 'VALIDATION_FAILED' }]);
-}
-
-/** True when Postgres rejected the write on a unique constraint. */
-function isUniqueViolation(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { code?: string }).code === '23505';
 }
 
 /**

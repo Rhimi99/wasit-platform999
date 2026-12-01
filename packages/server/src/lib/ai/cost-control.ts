@@ -4,6 +4,7 @@ import { ApiError, type UserRole } from '@wasit/shared';
 import { platformDb, type DB } from '../../db/client';
 import { aiBudgets, aiRequests, aiUsage } from '../../db/schema/ai';
 import { newId } from '../ids';
+import { isUniqueViolation } from '../postgres-error.js';
 
 export interface BudgetSnapshot {
   requestsDelta: number;
@@ -247,7 +248,7 @@ export async function recordAiRequest(db: DB, input: RecordAiRequestInput): Prom
     });
   } catch (err) {
     // 23505 = unique_violation: a concurrent caller inserted the same key.
-    if (requestKey && (err as { code?: string }).code === '23505') {
+    if (requestKey && isUniqueViolation(err)) {
       const winner = await cfg
         .select({ id: aiRequests.id })
         .from(aiRequests)
