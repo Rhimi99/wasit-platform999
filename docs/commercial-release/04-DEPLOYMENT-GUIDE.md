@@ -45,10 +45,18 @@ and `web` (nginx serving the SPA and proxying `/api` to the API).
 
 ```bash
 cp .env.staging.example .env.staging
-# edit .env.staging: set JWT_SECRET, SESSION_SECRET, DATABASE_URL, provider keys
+# edit .env.staging: set JWT_SECRET and POSTGRES_PASSWORD (both are required and
+# have no default — the stack refuses to start on a missing or template value).
+# `openssl rand -hex 32` for the JWT secret, `openssl rand -hex 24` for the
+# database password. Provider keys are optional until a provider is enabled.
 docker compose --env-file .env.staging up -d --build
 docker compose ps
 ```
+
+For local development there is a separate, explicit path:
+`./scripts/dev-compose-up.sh` generates a git-ignored `.env.dev` with random
+credentials and refuses to run when that file claims `NODE_ENV=staging` or
+`production`. Never copy `.env.dev` to a deployed host.
 
 Then apply schema and reference data **inside the api container**:
 

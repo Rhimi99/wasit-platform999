@@ -1480,3 +1480,13 @@ npx playwright install --with-deps chromium
 - **السقف**: `SECURITY_DELEGATION_MAX_DAYS` (30). الانتهاء يُرفض عند كل طلب + يُسجَّل بـ`expired_at` من `sweepWcdcData`.
 - **E2E**: `e2e/wcdc-security.spec.ts` — يشغَّل على `wasit_dev` محلي: `DATABASE_URL=...wasit_dev E2E_API_URL=http://localhost:3100 E2E_WEB_URL=http://localhost:5199 npx playwright test e2e/wcdc-security.spec.ts` (4 اختبارات؛ الاختبار ينشئ التفويض ويسحبه بنفسه فلا يترك أثراً).
 - **التوثيق**: `docs/WCDC-02_SECURITY_READ_DELEGATION.md`.
+
+## WASIT-WCDC-P0-REMEDIATION-02 — لا إقلاع على سرّ منشور (F-04/F-05/F-06، 2026-12-01)
+
+- **`src/lib/secret-validation.ts`**: فحص واحد بلا استيرادات (يعمل أثناء تقييم `env.ts`). `jwtSecretViolations` = نمط نائب + قيمة منشورة + ضعف إحصائي؛ `deployedSecretViolations` = نمط نائب فقط لبقية بيانات الاعتماد. `secretViolations({name,value})` للاستعمال العام.
+- **أين يُفرض**: `env.ts` عند التقييم، `staging`/`production` فقط، قبل أي اتصال قاعدة. `development`/`test` يحتفظان بالسرّ التنموي الملتزم — لا تكسر `npm run dev` أو الاختبارات.
+- **`docker-compose.yml` بلا أي افتراضي سرّي**: `POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?...}"` في `db` وفي سطري `DATABASE_URL` (api + backup). `docker compose config` يفشل ويسمّي المتغيّر قبل بناء الصور. اسم قاعدة البيانات الافتراضي بقي `wasit_dev` عمدًا (تغييره يوجّه volume قائمًا إلى قاعدة غير موجودة).
+- **التطوير المحلي**: `./scripts/dev-compose-up.sh` يولّد `.env.dev` (git-ignored) بكلمة مرور وسرّ JWT عشوائيين، ويرفض `NODE_ENV=staging|production`. لا `docker-compose.dev.yml`: Compose يستبدل متغيّرات كل ملف قبل الدمج، فـ`:?` في الملف الأساسي يفشل حتى مع override.
+- **`.env.staging.example`**: `RATE_LIMIT_STORE=postgres` (وإلا رفض staging الإقلاع)، والسرّان نائبان يُرفضان حتى يُملآ — نسخ القالب كما هو يفشل مغلقًا.
+- 🛠 **فخ اختبار**: `docker compose config` يبلّغ عن **أول** متغيّر إلزامي ناقص، وترتيبه غير ثابت بين الإصدارات. ثبّت الاختبار بتعيين `JWT_SECRET` وترك `POSTGRES_PASSWORD` وحده ناقصًا.
+- **الإثبات**: `tests/p0-02-env-secrets.test.ts` (22) — 6 حالات تُقلع العملية في child process وتقرأ exit code، و2 تُشغّل `docker compose config` فعليًا؛ + إقلاع staging فعلي على قاعدة معزولة (`rateLimitStore=postgres`, `/api/health/ready`=200). القرار: AD-067.

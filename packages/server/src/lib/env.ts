@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
+import { deployedSecretViolations, jwtSecretViolations } from './secret-validation.js';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
@@ -739,19 +740,43 @@ export function reportingCurrency(): string {
 }
 
 /**
- * The committed development secret must never sign sessions on a deployed
- * environment. `staging` is reachable over the network just like production, so
- * a forgotten `JWT_SECRET` there would let anyone forge a session. Fail closed at
- * boot rather than start with a publicly known signing key.
+ * A deployed environment must not sign sessions with a value that anyone can
+ * read out of this repository or guess from a template. `staging` is reachable
+ * over the network exactly like production, so a forgotten or placeholder
+ * `JWT_SECRET` there would let anyone forge a session. Fail closed at boot
+ * rather than start with a known signing key.
+ *
+ * The same rule covers the other credentials a deployment may carry: a vendor
+ * key left at `replace-with-…` is not a credential, it is a copied template.
+ * Those are judged for being placeholders only — their real format belongs to
+ * the vendor. See `lib/secret-validation.ts` for the patterns.
+ *
+ * Local tiers keep the committed development default so `npm run dev` and the
+ * test suite stay frictionless; nothing here relaxes a deployed tier.
  */
-const DEV_JWT_SECRET = 'dev-only-secret-not-for-production-please-change-me-1234567890';
-if ((env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') && env.JWT_SECRET === DEV_JWT_SECRET) {
-  // eslint-disable-next-line no-console
-  console.error(
-    `Refusing to start: JWT_SECRET is the committed development default in ${env.NODE_ENV}. ` +
-      'Set JWT_SECRET (>=32 chars) from the environment or a secret store.',
-  );
-  process.exit(1);
+if (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') {
+  const violations = [
+    ...jwtSecretViolations(env.JWT_SECRET),
+    ...deployedSecretViolations({
+      AI_API_KEY: env.AI_API_KEY,
+      AI_SECRET_ENCRYPTION_KEY: env.AI_SECRET_ENCRYPTION_KEY,
+      PAYMENT_API_KEY: env.PAYMENT_API_KEY,
+      PAYMENT_WEBHOOK_SECRET: env.PAYMENT_WEBHOOK_SECRET,
+      PAYOUT_API_KEY: env.PAYOUT_API_KEY,
+      FLOUCI_PRIVATE_KEY: env.FLOUCI_PRIVATE_KEY,
+      CLICTOPAY_PASSWORD: env.CLICTOPAY_PASSWORD,
+      SMTP_PASSWORD: env.SMTP_PASSWORD,
+      SMS_HTTP_TOKEN: env.SMS_HTTP_TOKEN,
+      SMS_HTTP_PASSWORD: env.SMS_HTTP_PASSWORD,
+      METRICS_TOKEN: env.METRICS_TOKEN,
+      OBS_ALERT_WEBHOOK_TOKEN: env.OBS_ALERT_WEBHOOK_TOKEN,
+    }),
+  ];
+  if (violations.length > 0) {
+    // eslint-disable-next-line no-console
+    console.error(`Refusing to start: ${violations.join(' | ')}`);
+    process.exit(1);
+  }
 }
 
 /**

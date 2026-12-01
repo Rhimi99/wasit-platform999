@@ -134,11 +134,24 @@ node /app/dist-bundle/index.cjs  # تشغيل الخادم
 تشغيل:
 
 ```bash
-# JWT_SECRET إلزامي (>=32 حرفًا) — لا قيمة افتراضية في compose.
+# لا توجد أسرار افتراضية في compose — المتغيّران التاليان إلزاميان:
+#   POSTGRES_PASSWORD : لا قيمة افتراضية؛ compose يرفض الإقلاع بدونه.
+#   JWT_SECRET        : >=32 حرفًا بقيمة عشوائية حقيقية؛ الـAPI يرفض الإقلاع
+#                       في staging/production بقيمة نائبة (replace-with…، changeme…).
+export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
 export JWT_SECRET="$(openssl rand -hex 32)"
 docker compose up -d --build
 # الواجهة: http://localhost:8080  (nginx يمرّر /api و/sitemap.xml و/robots.txt إلى api:3000)
 ```
+
+للـstaging استخدم القالب الكامل بدل التصدير اليدوي:
+
+```bash
+cp .env.staging.example .env.staging   # ثم املأ السرّين بقيمتين مولّدتين
+docker compose --env-file .env.staging up -d --build
+```
+
+**التطوير المحلي** له مسار صريح منفصل: `./scripts/dev-compose-up.sh` يولّد `.env.dev` (مستثنى من Git) بكلمة مرور قاعدة وسر JWT عشوائيين عند أول تشغيل، ويرفض العمل إذا كان `NODE_ENV` في الملف staging أو production. لا تُنسخ `.env.dev` إلى خادم منشور.
 
 لا تُنشر قاعدة `db` على المضيف في compose؛ فقط `api` يصل إليها. مفاتيح الدفع تُمرَّر عبر البيئة/Secrets فقط (الافتراضي `PAYMENT_PROVIDER=noop`).
 
