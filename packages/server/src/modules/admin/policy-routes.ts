@@ -23,8 +23,12 @@ const disputeDecisions = ['IN_FAVOR_OF_BUYER', 'IN_FAVOR_OF_SELLER', 'SPLIT', 'R
  * reported as DECISION_REQUIRED. The editor therefore has to round-trip it: a
  * save that dropped the map would silently turn every buyer-favourable decision
  * into "no money moves".
+ *
+ * `partialRecord`, not `record`: zod 4 makes an enum-keyed record exhaustive,
+ * which would force an effect onto every decision and erase the "absent means
+ * DECISION_REQUIRED" rule the DISPUTE seed relies on.
  */
-const decisionEffectsSchema = z.record(
+const decisionEffectsSchema = z.partialRecord(
   z.enum(disputeDecisions),
   z.object({
     effect: z.enum(['NONE', 'REFUND_BUYER']),

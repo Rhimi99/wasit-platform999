@@ -6,6 +6,7 @@ import { policies } from '../src/db/schema/engine.js';
 import { notifications } from '../src/db/schema/messaging.js';
 import { orders, transactionLedger } from '../src/db/schema/commerce.js';
 import { paymentIntents } from '../src/db/schema/payments_extras.js';
+import { postgresError } from '../src/lib/postgres-error.js';
 import { rfqEvents, rfqQuoteLines, rfqQuotes, rfqRecipients, rfqs } from '../src/db/schema/rfq.js';
 import { RFQ_PARTICIPATION_CONSENT } from '../src/lib/consent-types.js';
 import { resetRateLimitStore } from '../src/middleware/rate-limit.js';
@@ -216,6 +217,21 @@ async function expireRfqDirectly(rfqId: string): Promise<void> {
     .update(rfqs)
     .set({ expiresAt: new Date(Date.now() - 60_000) })
     .where(eq(rfqs.id, rfqId));
+}
+
+/**
+ * Asserts on the driver error behind the ORM's "Failed query" wrapper (drizzle
+ * 0.44+ keeps the SQLSTATE and trigger message on `cause`).
+ */
+async function pgError(p: Promise<unknown>): Promise<{ code?: string; message?: string }> {
+  try {
+    await p;
+  } catch (err) {
+    const pg = postgresError(err);
+    if (!pg) throw err;
+    return pg;
+  }
+  throw new Error('expected the database to reject the write, but it succeeded');
 }
 
 describe('B2B-01 phase 2 — RFQ and quote lifecycles (real HTTP + real Postgres)', () => {
@@ -443,17 +459,17 @@ describe('B2B-01 phase 2 — RFQ and quote lifecycles (real HTTP + real Postgres
 
     // The database itself refuses to rewrite the record, even if a future code
     // path tried to: this is the guarantee the routes rely on.
-    await expect(db.execute(sql`update rfq_quote_lines set unit_price = '0.0001' where quote_id = ${rev1Id}`)).rejects.toThrow(
+    expect((await pgError(db.execute(sql`update rfq_quote_lines set unit_price = '0.0001' where quote_id = ${rev1Id}`))).message).toMatch(
       /append-only/i,
     );
-    await expect(db.execute(sql`update rfq_quotes set items_total = '1.0000' where id = ${rev1Id}`)).rejects.toThrow(
+    expect((await pgError(db.execute(sql`update rfq_quotes set items_total = '1.0000' where id = ${rev1Id}`))).message).toMatch(
       /immutable/i,
     );
-    await expect(db.execute(sql`update rfq_quotes set quote_status = 'SUBMITTED' where id = ${rev1Id}`)).rejects.toThrow(
+    expect((await pgError(db.execute(sql`update rfq_quotes set quote_status = 'SUBMITTED' where id = ${rev1Id}`))).message).toMatch(
       /terminal/i,
     );
-    await expect(db.execute(sql`delete from rfq_quotes where id = ${rev1Id}`)).rejects.toThrow(/cannot be deleted/i);
-    await expect(db.execute(sql`delete from rfq_events where rfq_id = ${rfqId}`)).rejects.toThrow(/append-only/i);
+    expect((await pgError(db.execute(sql`delete from rfq_quotes where id = ${rev1Id}`))).message).toMatch(/cannot be deleted/i);
+    expect((await pgError(db.execute(sql`delete from rfq_events where rfq_id = ${rfqId}`))).message).toMatch(/append-only/i);
 
     // Nothing above changed the row.
     const [still] = await db.select().from(rfqQuotes).where(eq(rfqQuotes.id, rev1Id));

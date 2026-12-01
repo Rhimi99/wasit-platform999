@@ -2,6 +2,7 @@ import type { Context, Next } from 'hono';
 import { ApiError } from '@wasit/shared';
 import { getTraceId, getTraceInfo } from '../lib/request-context';
 import { logger } from '../lib/observability/logger';
+import { postgresError } from '../lib/postgres-error.js';
 
 /** Converts a thrown error into a structured JSON error response. */
 export function errorBody(err: unknown, c: Context): Response {
@@ -25,13 +26,19 @@ export function errorBody(err: unknown, c: Context): Response {
   // Unhandled errors are the ones worth a structured, paged record. The trace
   // id ties the log line back to the response the client saw.
   const trace = getTraceInfo(c);
+  const pg = postgresError(err);
   logger.error('unhandled error', {
     traceId,
     spanId: trace?.spanId,
     method: c.req.method,
     path: c.req.path,
     errorName: err instanceof Error ? err.name : typeof err,
-    errorMessage: err instanceof Error ? err.message : String(err),
+    // The ORM's wrapper says only "Failed query"; the driver's own message and
+    // SQLSTATE are what make the log line actionable. Query text and parameters
+    // are deliberately not logged.
+    errorMessage: pg?.message ?? (err instanceof Error ? err.message : String(err)),
+    pgCode: pg?.code,
+    pgConstraint: pg?.constraint,
     stack: err instanceof Error ? err.stack : undefined,
   });
   const apiErr = ApiError.internal('Internal server error');

@@ -24,7 +24,7 @@ import { parsePositiveIntParam } from '../../lib/query';
 const reportSchema = z.object({
   reportCode: z.string().min(2).max(100),
   title: z.string().min(1).max(200),
-  reportData: z.record(z.unknown()).optional(),
+  reportData: z.record(z.string(), z.unknown()).optional(),
 });
 
 const unitEconomicsQuerySchema = z.object({
@@ -166,7 +166,7 @@ adminAnalyticsRoutes.post('/daily-kpis/rollup', async (c) => {
 // Admin capture (e.g. for an admin-owned event stream).
 const adminCaptureSchema = z.object({
   eventName: z.string().min(1).max(100),
-  properties: z.record(z.unknown()).optional(),
+  properties: z.record(z.string(), z.unknown()).optional(),
 });
 adminAnalyticsRoutes.post('/events', requirePermission(PERMISSIONS.ADMIN_ANALYTICS), validateBody(adminCaptureSchema), async (c) => {
   const ctx = getContext(c);

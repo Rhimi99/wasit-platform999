@@ -31,7 +31,7 @@ export const DEFAULT_LEASE_SECONDS = 300;
 
 export const agentScheduleInputSchema = z.object({
   agentKey: z.string().min(1).max(64),
-  input: z.record(z.unknown()).default({}),
+  input: z.record(z.string(), z.unknown()).default({}),
   intervalMinutes: z.number().int().positive(),
   isActive: z.boolean().default(true),
 });

@@ -17,7 +17,7 @@ const EVENT_NAME_RE = /^[a-z0-9._-]{1,100}$/i;
 
 const captureEventSchema = z.object({
   eventName: z.string().regex(EVENT_NAME_RE, 'Invalid event name'),
-  properties: z.record(z.unknown()).optional(),
+  properties: z.record(z.string(), z.unknown()).optional(),
 });
 
 const overviewQuerySchema = z.object({

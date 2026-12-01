@@ -28,25 +28,24 @@
     "voices:brief": "tsx src/scripts/voice-recording-brief.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^1.19.19",
+    "@hono/node-server": "^2.1.11",
     "@wasit/shared": "*",
     "argon2": "^0.41.0",
     "cookie": "^1.0.0",
     "decimal.js": "^10.6.0",
     "dotenv": "^16.4.0",
-    "drizzle-orm": "^0.36.0",
+    "drizzle-orm": "^0.45.4",
     "ffmpeg-static": "^5.3.0",
-    "hono": "^4.13.21",
-    "nodemailer": "^6.10.1",
+    "hono": "^4.13.23",
+    "nodemailer": "^10.6.2",
     "pg": "^8.13.0",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/decimal.js": "^0.0.32",
     "@types/node": "^22.0.0",
-    "@types/nodemailer": "^6.4.24",
     "@types/pg": "^8.11.0",
-    "drizzle-kit": "^0.28.0",
+    "drizzle-kit": "^0.31.11",
     "esbuild": "^0.24.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",

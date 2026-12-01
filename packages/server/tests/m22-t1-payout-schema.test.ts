@@ -6,6 +6,7 @@ import { orders, sellerOrders, transactions } from '../src/db/schema/commerce.js
 import { payouts } from '../src/db/schema/payouts.js';
 import { suppliers } from '../src/db/schema/trade.js';
 import { users } from '../src/db/schema/auth.js';
+import { postgresError } from '../src/lib/postgres-error.js';
 
 /**
  * M2.2-T1 — Payout schema for independent per-seller-suborder payouts.
@@ -113,6 +114,21 @@ function payoutRow(over: Partial<typeof payouts.$inferInsert> & { id: string; or
   };
 }
 
+/**
+ * Asserts on the driver error behind the ORM's "Failed query" wrapper (drizzle
+ * 0.44+ keeps the SQLSTATE and trigger message on `cause`).
+ */
+async function pgError(p: Promise<unknown>): Promise<{ code?: string; message?: string }> {
+  try {
+    await p;
+  } catch (err) {
+    const pg = postgresError(err);
+    if (!pg) throw err;
+    return pg;
+  }
+  throw new Error('expected the database to reject the write, but it succeeded');
+}
+
 describe('M2.2-T1 payout schema (real PostgreSQL)', () => {
   it('accepts a legacy payout with seller_order_id = NULL', async () => {
     const { sellerId } = await makeSeller();
@@ -130,18 +146,16 @@ describe('M2.2-T1 payout schema (real PostgreSQL)', () => {
     // A real suborder, but of a DIFFERENT parent order/seller.
     const otherParent = await makeParentOrder(b.sellerId);
     const foreignSub = await makeSuborder(otherParent.orderId, b.sellerId);
-    await expect(
-      db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId: a.sellerId, sellerOrderId: foreignSub })),
-    ).rejects.toThrow(/payouts_suborder_fk|foreign key/i);
+    const badSuborder = db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId: a.sellerId, sellerOrderId: foreignSub }));
+    expect((await pgError(badSuborder)).message).toMatch(/payouts_suborder_fk|foreign key/i);
   });
 
   it('blocks a second live/completed payout for the same unit (legacy: same transaction)', async () => {
     const { sellerId } = await makeSeller();
     const { orderId, txId } = await makeParentOrder(sellerId);
     await db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId }));
-    await expect(
-      db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId, status: 'COMPLETED', payoutRef: `ref-${stamp()}` })),
-    ).rejects.toThrow(/payouts_unit_live_idx|duplicate key/i);
+    const secondLive = db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId, status: 'COMPLETED', payoutRef: `ref-${stamp()}` }));
+    expect((await pgError(secondLive)).message).toMatch(/payouts_unit_live_idx|duplicate key/i);
   });
 
   it('allows an independent payout unit per seller suborder on the SAME parent transaction', async () => {
@@ -161,9 +175,8 @@ describe('M2.2-T1 payout schema (real PostgreSQL)', () => {
     const { orderId, txId } = await makeParentOrder(sellerId);
     const sub = await makeSuborder(orderId, sellerId);
     await db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId, sellerOrderId: sub }));
-    await expect(
-      db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId, sellerOrderId: sub })),
-    ).rejects.toThrow(/payouts_unit_live_idx|duplicate key/i);
+    const duplicateSuborder = db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId, transactionId: txId, sellerId, sellerOrderId: sub }));
+    expect((await pgError(duplicateSuborder)).message).toMatch(/payouts_unit_live_idx|duplicate key/i);
   });
 
   it('still enforces unique payout_ref', async () => {
@@ -173,8 +186,7 @@ describe('M2.2-T1 payout schema (real PostgreSQL)', () => {
     const ob = await makeParentOrder(b.sellerId);
     const ref = `ref-uniq-${stamp()}`;
     await db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId: oa.orderId, transactionId: oa.txId, sellerId: a.sellerId, payoutRef: ref }));
-    await expect(
-      db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId: ob.orderId, transactionId: ob.txId, sellerId: b.sellerId, payoutRef: ref })),
-    ).rejects.toThrow(/payouts_payout_ref_idx|duplicate key/i);
+    const duplicateRef = db.insert(payouts).values(payoutRow({ id: randomUUID(), orderId: ob.orderId, transactionId: ob.txId, sellerId: b.sellerId, payoutRef: ref }));
+    expect((await pgError(duplicateRef)).message).toMatch(/payouts_payout_ref_idx|duplicate key/i);
   });
 });

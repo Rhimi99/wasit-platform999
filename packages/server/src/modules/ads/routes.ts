@@ -38,8 +38,8 @@ const createCampaignSchema = z.object({
   currencyCode: z.string().length(3).default('TND'),
   startsAt: z.string().min(1),
   endsAt: z.string().optional().nullable(),
-  targeting: z.record(z.unknown()).optional().nullable(),
-  adUnits: z.record(z.unknown()).optional().nullable(),
+  targeting: z.record(z.string(), z.unknown()).optional().nullable(),
+  adUnits: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 
 const updateCampaignSchema = z.object({
@@ -47,8 +47,8 @@ const updateCampaignSchema = z.object({
   budget: z.string().regex(/^\d+(\.\d{1,4})?$/, 'Invalid budget').optional(),
   startsAt: z.string().min(1).optional(),
   endsAt: z.string().optional().nullable(),
-  targeting: z.record(z.unknown()).optional().nullable(),
-  adUnits: z.record(z.unknown()).optional().nullable(),
+  targeting: z.record(z.string(), z.unknown()).optional().nullable(),
+  adUnits: z.record(z.string(), z.unknown()).optional().nullable(),
   status: campaignStatusEnum.optional(),
 }).refine((v) => Object.keys(v).length > 0, { message: 'At least one field required' });
 
@@ -67,7 +67,7 @@ const createEventSchema = z.object({
   creativeId: z.string().min(1).max(36).optional().nullable(),
   eventType: eventTypeEnum,
   sessionId: z.string().max(100).optional().nullable(),
-  metadata: z.record(z.unknown()).optional().nullable(),
+  metadata: z.record(z.string(), z.unknown()).optional().nullable(),
 }).refine((v) => v.eventType !== 'CONVERSION' || v.metadata !== undefined, {
   message: 'Conversion events require metadata (e.g. cost, orderId)',
 });
