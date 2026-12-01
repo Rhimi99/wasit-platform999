@@ -1,20 +1,45 @@
 name: CI
 
 on:
+  # Integration branches keep the behaviour they have always had. The `feat/**`
+  # and `fix/**` patterns make the same gate run on a working branch: a stacked
+  # pull request is based on another feature branch, not on `master`, so a
+  # base-branch filter of `main/master/develop` alone never fired for it.
   push:
-    branches: [main, master, develop]
+    branches: [main, master, develop, 'feat/**', 'fix/**']
   pull_request:
-    branches: [main, master, develop]
-  # Lets a working branch run the gate on demand (the push filter above covers
-  # only the integration branches), so a fix can be proven before it is merged.
+    branches: [main, master, develop, 'feat/**', 'fix/**']
+  # Kept for a commit that has no event of its own — a first push that never
+  # fired, or a deliberate re-run of the gate on an existing head.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Cancel superseded runs on the same ref.
+# Cancel superseded runs of the *same event* on the same ref.
+#
+# The group carries the event name as well as the ref. A push and the
+# `pull_request` it synchronises describe the same commit but are two different
+# gates, and keying them on the commit alone put both in one group: whichever
+# started second cancelled the first. That is not theoretical — at 7d52203 the
+# push run (46182734100) was cancelled by the `pull_request` run, so the branch
+# gate and the PR's required checks raced each other.
+#
+# With the event in the key:
+#   push              → ci-push-refs/heads/fix/x           (a new push supersedes
+#                                                          the previous one on
+#                                                          the same branch)
+#   pull_request      → ci-pull_request-refs/pull/14/merge  (a new commit
+#                                                          supersedes the
+#                                                          previous run of that
+#                                                          PR)
+#   workflow_dispatch → ci-workflow_dispatch-refs/heads/fix/x (a manual re-run
+#                                                          supersedes only an
+#                                                          earlier manual run)
+# No event can cancel another event's checks, and supersede semantics are kept
+# inside each event's own scope.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Connection strings for the ephemeral PostgreSQL service container.
