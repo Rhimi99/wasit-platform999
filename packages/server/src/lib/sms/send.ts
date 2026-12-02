@@ -1,7 +1,6 @@
 import { env } from '../env';
-import { newId } from '../ids';
 import type { DB } from '../../db/client';
-import { auditLogs } from '../../db/schema/audit';
+import { writeAudit } from '../audit';
 import { resolveSmsTransport } from './resolve';
 import type { SmsMessage } from './port';
 import { maskPhone } from './log';
@@ -22,32 +21,28 @@ export async function sendSms(db: DB, message: SmsMessage): Promise<void> {
   const transport = resolveSmsTransport();
   try {
     await transport.send(message);
-    await db.insert(auditLogs).values({
-      id: newId(),
-      actorId: null,
-      action: 'SMS.SENT',
-      entityType: 'SMS',
-      entityId: null,
-      before: null,
-      after: { to: maskPhone(message.to) },
-      ipAddress: null,
-      userAgent: null,
-      metadata: { transport: transport.id, environment: env.NODE_ENV },
-    });
+    await writeAudit(
+      db,
+      { actorId: null, actorType: 'SYSTEM' },
+      {
+        action: 'SMS.SENT',
+        entityType: 'SMS',
+        after: { to: maskPhone(message.to) },
+        metadata: { transport: transport.id, environment: env.NODE_ENV },
+      },
+    );
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(`[sms] delivery failed via ${transport.id}:`, (err as Error).message);
-    await db.insert(auditLogs).values({
-      id: newId(),
-      actorId: null,
-      action: 'SMS.FAILED',
-      entityType: 'SMS',
-      entityId: null,
-      before: null,
-      after: { to: maskPhone(message.to) },
-      ipAddress: null,
-      userAgent: null,
-      metadata: { transport: transport.id, error: (err as Error).message },
-    });
+    await writeAudit(
+      db,
+      { actorId: null, actorType: 'SYSTEM' },
+      {
+        action: 'SMS.FAILED',
+        entityType: 'SMS',
+        after: { to: maskPhone(message.to) },
+        metadata: { transport: transport.id, error: (err as Error).message },
+      },
+    );
   }
 }

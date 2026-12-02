@@ -24,6 +24,8 @@
     "typecheck": "tsc --noEmit",
     "load:smoke": "tsx src/scripts/load-smoke.ts",
     "verify:videos": "tsx src/scripts/verify-marketing-videos.ts",
+    "audit:verify": "tsx src/scripts/verify-audit-chain.ts",
+    "test:f07": "vitest run --config vitest.f07.config.ts",
     "install:tts": "bash ../../scripts/install-tts.sh",
     "voices:brief": "tsx src/scripts/voice-recording-brief.ts"
   },
