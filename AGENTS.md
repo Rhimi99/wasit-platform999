@@ -1490,3 +1490,16 @@ npx playwright install --with-deps chromium
 - **`.env.staging.example`**: `RATE_LIMIT_STORE=postgres` (وإلا رفض staging الإقلاع)، والسرّان نائبان يُرفضان حتى يُملآ — نسخ القالب كما هو يفشل مغلقًا.
 - 🛠 **فخ اختبار**: `docker compose config` يبلّغ عن **أول** متغيّر إلزامي ناقص، وترتيبه غير ثابت بين الإصدارات. ثبّت الاختبار بتعيين `JWT_SECRET` وترك `POSTGRES_PASSWORD` وحده ناقصًا.
 - **الإثبات**: `tests/p0-02-env-secrets.test.ts` (22) — 6 حالات تُقلع العملية في child process وتقرأ exit code، و2 تُشغّل `docker compose config` فعليًا؛ + إقلاع staging فعلي على قاعدة معزولة (`rateLimitStore=postgres`, `/api/health/ready`=200). القرار: AD-067.
+
+## WASIT-WCDC-P1-F07 — أقل صلاحيات للقاعدة + سلسلة تجزئة للتدقيق (2026-12-02، فرع `wcdc-p1-f07-db-least-privilege`)
+
+- **قبل**: حساب التشغيل = مالك القاعدة (DDL كامل)، `db:migrate` بالحساب نفسه، و`audit_logs` قابل للتعديل/الحذف (10 ملفات اختبار تحذف منه).
+- **بعد (تصميم + كود، غير مطبّق)**: `wasit_migrator` (DDL/مالك) · `wasit_app` (DML فقط، بلا DDL، بلا UPDATE/DELETE/TRUNCATE على جدولَي التدقيق) · `wasit_audit_verifier` (SELECT فقط). السكربتات `scripts/db/01..03-f07-*.sql` — **لم تُشغَّل**.
+- **`MIGRATION_DATABASE_URL`** يُقرأ قبل `DATABASE_URL` في `src/db/migrate.ts` و`drizzle.config.ts`؛ غيابه = fallback (التطوير/الاختبارات كما هي).
+- **سلسلة التجزئة**: migration `0052_wcdc_f07_audit_integrity.sql` — `audit_log_chain(seq, audit_id, prev_hash, entry_hash)` + `audit_chain_state` (مرساة: `genesis_hash = sha256('wasit-audit-chain-genesis|' || legacy_row_count)`). الـtrigger `SECURITY DEFINER` يأخذ `pg_advisory_xact_lock` ثم يضيف دخولاً — **لا تُكتب السلسلة من التطبيق**.
+- **الحمولة القانونية v1** في `src/lib/audit-chain.ts` = نفس ترتيب `wasit_audit_canonical` في SQL: كل حقل متغيّر يُهشَّر منفرداً (لا التباس `|`)، و`created_at` يُنسَّق في SQL (`to_char … US"Z"`) ويُقرأ كنص. اختبار يفرض تطابق الترتيب بين الملفين — **أي تعديل على أحدهما يجب أن يعدّل الآخر**.
+- **التحقق**: `npm run audit:verify -w @wasit/server` (قراءة فقط؛ `AUDIT_VERIFY_DATABASE_URL`). يكشف: `entry_hash_mismatch` · `missing_audit_row` · `sequence_gap` · `prev_hash_mismatch` · `genesis_mismatch`. exit 0/1/2.
+- **append-only**: triggers `BEFORE UPDATE/DELETE/TRUNCATE` ترفع `42501` لأي دور **لا يملك** الجدول؛ المالك يُستثنى (كي لا تنكسر الاختبارات التي تحذف سجلات التنظيف). مخرج صيانة للمالك: `SET LOCAL wasit.audit_allow_mutation='on'`.
+- 🛠 **حدود معلنة**: ليست WORM — مالك/سوبر‑يوزر يستطيع إعادة حساب السلسلة؛ و`session_replication_role=replica` يعطّل الـtriggers. الإغلاق يحتاج تصدير الرأس خارجياً + توقيع KMS (`DECISION REQUIRED` في AD-068).
+- **اختبارات بلا قاعدة بيانات**: `npm run test:f07 -w @wasit/server` (40 اختباراً: حمولة/هاش/كشف العبث + فحص SQL النصي). لا تشغّل `vitest` العادي لهذه المهمة إن كان الترحيل ممنوعاً — `vitest.config.ts` فيه `globalSetup` يطبّق الترحيلات على `wasit_test`.
+- **مسار واحد للكتابة**: `mail`/`sms` صارا عبر `writeAudit` (كانا يُدرجان مباشرة) — اختبار يفشل إن ظهر مسار إدراج ثالث خارج `src/lib/audit.ts`.

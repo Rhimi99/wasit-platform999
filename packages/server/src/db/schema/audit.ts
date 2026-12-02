@@ -1,5 +1,7 @@
 import {
+  bigint,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -81,3 +83,37 @@ export const searchHistory = pgTable(
     userIdx: index('search_history_user_idx').on(t.userId),
   }),
 );
+/**
+ * Append-only hash chain over `audit_logs`.
+ *
+ * Rows are written by the `wasit_audit_chain_append` trigger only: the runtime
+ * role is granted SELECT and nothing else on this table, and the trigger that
+ * fills it is SECURITY DEFINER. `seq` is contiguous from 1; `prev_hash` binds
+ * each entry to its predecessor. See `lib/audit-chain.ts` for the canonical
+ * payload and `docs/WCDC-F07_DATABASE_LEAST_PRIVILEGE.md` for the limits.
+ */
+export const auditLogChain = pgTable(
+  'audit_log_chain',
+  {
+    seq: bigint('seq', { mode: 'number' }).primaryKey(),
+    auditId: varchar('audit_id', { length: 36 }).notNull().unique(),
+    prevHash: varchar('prev_hash', { length: 64 }).notNull(),
+    entryHash: varchar('entry_hash', { length: 64 }).notNull(),
+    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    recordedIdx: index('audit_log_chain_recorded_idx').on(t.recordedAt),
+  }),
+);
+
+/**
+ * Single-row anchor. `legacy_row_count` is how many audit rows existed before
+ * the chain started; the verifier re-counts unchained rows and reports a
+ * mismatch, so deleting pre-chain history is visible too.
+ */
+export const auditChainState = pgTable('audit_chain_state', {
+  id: integer('id').primaryKey(),
+  genesisHash: varchar('genesis_hash', { length: 64 }).notNull(),
+  legacyRowCount: bigint('legacy_row_count', { mode: 'number' }).notNull(),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+});
