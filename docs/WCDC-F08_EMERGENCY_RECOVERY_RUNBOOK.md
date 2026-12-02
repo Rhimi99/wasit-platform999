@@ -74,7 +74,7 @@
 | الدليل | أين |
 | --- | --- |
 | استجابة `200` مع `lifted[]` غير فارغ | الشاشة أو سجل الشبكة |
-| `GET /api/admin/security/recovery` يعيد `addressBlocks: []` | بعد التحديث، من عنوان صار غير محظور |
+| `GET /api/admin/security/recovery` يعيد `addressBlocks: []` | بعد التحديث، من عنوان صار غير محظور (أثناء الحظر تُرفض هذه القراءة نفسها — المعاينة هي سطح القراءة) |
 | `GET /api/admin/security/blocks?activeOnly=true` لا يعرض عنوانك | مركز الأمان |
 | صف تدقيق `SECURITY.EMERGENCY_UNBLOCK` بـ`metadata.outcome = "lifted"` و`after.lifted > 0` | `GET /api/admin/audit-logs` أو تبويب التدقيق |
 | حدث `EMERGENCY_RECOVERY` بـ`outcome = "lifted"` | مركز الأمان ← الأحداث |

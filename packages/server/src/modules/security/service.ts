@@ -654,6 +654,7 @@ export async function recentEmergencyAttempts(db: DB, limit = 20): Promise<Emerg
       id: auditLogs.id,
       createdAt: auditLogs.createdAt,
       actorId: auditLogs.actorId,
+      after: auditLogs.after,
       metadata: auditLogs.metadata,
     })
     .from(auditLogs)
@@ -665,16 +666,22 @@ export async function recentEmergencyAttempts(db: DB, limit = 20): Promise<Emerg
   const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 
   return rows.map((row) => {
-    const meta = (row.metadata ?? {}) as Record<string, unknown>;
+    // The address and the count live in `after` on rows written by the route;
+    // `metadata` wins when it carries them so a caller can override a value
+    // without rewriting the record of what changed.
+    const payload = {
+      ...((row.after ?? {}) as Record<string, unknown>),
+      ...((row.metadata ?? {}) as Record<string, unknown>),
+    };
     return {
       id: row.id,
       at: row.createdAt.toISOString(),
       actorId: row.actorId ?? null,
-      outcome: str(meta.outcome) ?? 'unknown',
-      ip: str(meta.ip),
-      lifted: num(meta.lifted) ?? 0,
-      limit: num(meta.limit),
-      windowSeconds: num(meta.windowSeconds),
+      outcome: str(payload.outcome) ?? 'unknown',
+      ip: str(payload.ip),
+      lifted: num(payload.lifted) ?? 0,
+      limit: num(payload.limit),
+      windowSeconds: num(payload.windowSeconds),
     };
   });
 }

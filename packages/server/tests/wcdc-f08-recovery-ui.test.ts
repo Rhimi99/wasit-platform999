@@ -257,17 +257,37 @@ describe('who may read the recovery state', () => {
     expect(data.store === null || typeof data.store.id === 'string').toBe(true);
   });
 
-  it('shows the block with the rule and the expiry behind it', async () => {
+  it('reads the block with its rule and expiry through the preview, while blocked', async () => {
+    // The read model cannot show a block that is being enforced on this very
+    // request — the middleware refuses the read first. The preview is the
+    // documented way to see reason, rule and expiry before lifting, so it is
+    // the surface that must carry them.
     await blockWithRule(GM_IP, 'RATE_BURST');
 
-    const res = await gm.client.req(RECOVERY);
-    expect(res.status).toBe(200);
-    const [block] = res.data.data.addressBlocks;
+    expect((await gm.client.req(RECOVERY)).status).toBe(403);
+
+    const preview = await gm.client.req(`${EMERGENCY}?preview=true`, { method: 'POST' });
+    expect(preview.status).toBe(200);
+    const [block] = preview.data.data.active;
     expect(block.id).toBeTruthy();
     expect(block.reason).toBe('blocked by the fixture rule');
     expect(block.ruleId).toBe('RATE_BURST');
     expect(block.severity).toBe('HIGH');
     expect(Date.parse(block.expiresAt)).toBeGreaterThan(Date.now());
+  });
+
+  it('reports an empty block list once the address is free again', async () => {
+    const id = await blockIp(GM_IP);
+    expect((await gm.client.req(EMERGENCY, { method: 'POST' })).status).toBe(200);
+
+    const res = await gm.client.req(RECOVERY);
+    expect(res.status).toBe(200);
+    expect(res.data.data.addressBlocks).toEqual([]);
+    // The lifted row is still visible in the trail, with the address it came from.
+    const liftedRow = res.data.data.attempts.find((a: { outcome: string }) => a.outcome === 'lifted');
+    expect(liftedRow.ip).toBe(GM_IP);
+    expect(liftedRow.lifted).toBe(1);
+    expect((await activeBlocksOn(GM_IP)).some((row) => row.id === id)).toBe(false);
   });
 });
 
