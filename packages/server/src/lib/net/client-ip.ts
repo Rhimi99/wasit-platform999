@@ -73,6 +73,31 @@ export function clientIpDiagnostics(): ClientIpDiagnostics {
 }
 
 /**
+ * The subset of the diagnostics that is safe on an unauthenticated endpoint.
+ *
+ * `/api/health/channels` is public, so it must not describe the network layout
+ * (how many proxies are declared, how many networks are allowlisted) nor leak
+ * traffic volume through monotonic counters. What an operator actually needs
+ * from outside is: is the forwarded chain in use, and are headers arriving
+ * while being ignored — a forgotten `TRUSTED_PROXY_HOPS`. Those are booleans.
+ */
+export interface PublicClientIpDiagnostics {
+  mode: 'socket' | 'forwarded';
+  forwardedHeadersSeen: boolean;
+  forwardedHeadersIgnored: boolean;
+  chainRejected: boolean;
+}
+
+export function publicClientIpDiagnostics(): PublicClientIpDiagnostics {
+  return {
+    mode: env.TRUSTED_PROXY_HOPS > 0 ? 'forwarded' : 'socket',
+    forwardedHeadersSeen: counters.forwardedSeen > 0,
+    forwardedHeadersIgnored: counters.forwardedIgnored > 0,
+    chainRejected: counters.chainRejected > 0,
+  };
+}
+
+/**
  * Whether an address is one of the proxies this deployment declared.
  *
  * Containment uses this: blocking a declared proxy would refuse every visitor
@@ -90,25 +115,16 @@ export function isConfiguredTrustedProxy(address: string | null | undefined): bo
 const MAX_FORWARDED_LENGTH = 2048;
 const MAX_HOPS = 20;
 
-const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
-const IPV6_RE = /^[0-9a-f:]+$/i;
-
-function isIpv4(value: string): boolean {
-  const match = IPV4_RE.exec(value);
-  if (!match) return false;
-  return match.slice(1).every((octet) => Number(octet) <= 255);
-}
-
-function isIpv6(value: string): boolean {
-  if (!value.includes(':') || !IPV6_RE.test(value)) return false;
-  return value.split(':').every((group) => group.length <= 4);
-}
-
-/** Whether a token is a syntactically plausible IPv4/IPv6 literal. */
+/**
+ * Whether a token is an address the rest of the system can actually parse.
+ *
+ * A character-class check is not enough: `:::::` and `1:2:3:4:5:6:7:8:9` look
+ * like IPv6 to a regex but are not addresses, and accepting them would let a
+ * malformed chain through instead of failing closed and would turn an arbitrary
+ * string into a rate-limit bucket key and an audit value.
+ */
 export function isIpLiteral(value: string): boolean {
-  const token = value.toLowerCase();
-  if (token.startsWith('::ffff:') && isIpv4(token.slice(7))) return true;
-  return isIpv4(token) || isIpv6(token);
+  return toAddress(value) !== null;
 }
 
 /** The real TCP peer address, or null when the runtime exposes none. */
@@ -122,17 +138,53 @@ export function socketAddress(c: Context): string | null {
 }
 
 /**
- * Canonical form of an address for use as a bucket key: an IPv4-mapped IPv6
- * address (`::ffff:1.2.3.4`) is rendered as its IPv4 form so the same client
- * yields one key regardless of which socket form the runtime reported.
+ * Canonical form of an address for use as a bucket key and an audit value.
+ *
+ * One address must yield one string, whichever spelling reached us: an
+ * IPv4-mapped IPv6 address (`::ffff:1.2.3.4`) becomes its IPv4 form, and an
+ * IPv6 address is rendered in RFC 5952 form (lowercase, no leading zeros,
+ * longest zero run compressed). Otherwise `2001:DB8::1`, `2001:0db8:0000::1`
+ * and `2001:db8::1` would be three identities for one client.
+ *
+ * Returns null for anything that is not an address, so callers fail closed
+ * instead of storing the raw token.
  */
 export function canonicalIp(address: string | null): string | null {
   if (!address) return null;
-  if (!address.includes(':')) return address;
   const parsed = toAddress(address);
-  if (!parsed || parsed.v4 === null) return address;
-  const v4 = parsed.v4;
-  return [v4 >> 24n, (v4 >> 16n) & 0xffn, (v4 >> 8n) & 0xffn, v4 & 0xffn].map(String).join('.');
+  if (!parsed) return null;
+  if (parsed.v4 !== null) return formatIpv4(parsed.v4);
+  return formatIpv6(parsed.v6);
+}
+
+function formatIpv4(value: bigint): string {
+  return [value >> 24n, (value >> 16n) & 0xffn, (value >> 8n) & 0xffn, value & 0xffn].map(String).join('.');
+}
+
+function formatIpv6(value: bigint): string {
+  const groups: number[] = [];
+  for (let shift = 112n; shift >= 0n; shift -= 16n) {
+    groups.push(Number((value >> shift) & 0xffffn));
+  }
+  let bestStart = -1;
+  let bestLength = 0;
+  for (let i = 0; i < groups.length; ) {
+    if (groups[i] !== 0) {
+      i += 1;
+      continue;
+    }
+    let end = i;
+    while (end < groups.length && groups[end] === 0) end += 1;
+    if (end - i > bestLength) {
+      bestStart = i;
+      bestLength = end - i;
+    }
+    i = end;
+  }
+  const hex = groups.map((group) => group.toString(16));
+  // RFC 5952 §4.2.2: a single zero group is written as `0`, never compressed.
+  if (bestLength < 2) return hex.join(':');
+  return `${hex.slice(0, bestStart).join(':')}::${hex.slice(bestStart + bestLength).join(':')}`;
 }
 
 // The allowlist is rebuilt whenever the raw setting changes, so tests that

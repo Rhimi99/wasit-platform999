@@ -3,13 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Hono } from 'hono';
+import argon2 from 'argon2';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { createApp } from '../src/app.js';
 import { db } from '../src/db/client.js';
 import { securityBlocks, securityEvents } from '../src/db/schema/security.js';
+import { roles, userRoles, users } from '../src/db/schema/auth.js';
 import {
+  canonicalIp,
   clientIpDiagnostics,
   isConfiguredTrustedProxy,
+  parseForwardedFor,
+  publicClientIpDiagnostics,
   resetClientIpDiagnostics,
   resolveClientIp,
 } from '../src/lib/net/client-ip.js';
@@ -374,5 +379,87 @@ describe('EDGE-02 — misconfiguration is observable', () => {
       expect(diagnostics.hops).toBe(1);
       expect(diagnostics.trustedProxies).toBe(1);
     });
+  });
+});
+
+describe('EDGE-02 — review findings (strict literals, canonical keys, exposure)', () => {
+  it('21. rejects chain tokens that only look like IPv6 and fails closed', async () => {
+    for (const token of [':::::', ':::', '1:2:3:4:5:6:7:8:9']) {
+      expect(parseForwardedFor(token), token).toBeNull();
+    }
+    const ip = await withEnv({ TRUSTED_PROXY_HOPS: 1, TRUSTED_PROXY_CIDRS: `${PROXY}/32` }, () =>
+      resolved(PROXY, { 'x-forwarded-for': ':::::' }),
+    );
+    expect(ip).toBeNull();
+    expect(clientIpDiagnostics().chainRejected).toBe(1);
+  });
+
+  it('22. one IPv6 address yields one key whichever spelling arrived', () => {
+    const forms = ['2001:DB8::1', '2001:db8::1', '2001:0db8:0000::1', '2001:0db8:0:0:0:0:0:1'];
+    expect(new Set(forms.map((form) => canonicalIp(form)))).toEqual(new Set(['2001:db8::1']));
+    expect(canonicalIp('::ffff:203.0.113.9')).toBe('203.0.113.9');
+    expect(canonicalIp('not-an-ip')).toBeNull();
+  });
+
+  it('23. a chain longer than the declared hops still selects the declared client', async () => {
+    const ip = await withEnv({ TRUSTED_PROXY_HOPS: 2, TRUSTED_PROXY_CIDRS: `${PROXY}/32` }, () =>
+      resolved(PROXY, { 'x-forwarded-for': `${FORGED}, ${CLIENT_A}, ${PROXY}` }),
+    );
+    expect(ip).toBe(CLIENT_A);
+    expect(ip).not.toBe(FORGED);
+  });
+
+  it('24. the public health payload describes no topology and no volume', async () => {
+    await withEnv({ TRUSTED_PROXY_HOPS: 1, TRUSTED_PROXY_CIDRS: `${PROXY}/32` }, async () => {
+      await resolved(PROXY, proxyChain(CLIENT_A));
+      const res = await app.request('/api/health/channels');
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { clientIp: Record<string, unknown> };
+      expect(Object.keys(body.clientIp).sort()).toEqual([
+        'chainRejected',
+        'forwardedHeadersIgnored',
+        'forwardedHeadersSeen',
+        'mode',
+      ]);
+      expect(body.clientIp.mode).toBe('forwarded');
+      expect(body.clientIp.forwardedHeadersSeen).toBe(true);
+      expect(JSON.stringify(body)).not.toContain('203.0.113');
+    });
+    expect(publicClientIpDiagnostics()).not.toHaveProperty('hops');
+    expect(publicClientIpDiagnostics()).not.toHaveProperty('trustedProxies');
+  });
+
+  it('25. the full diagnostics are staff-only', async () => {
+    const anonymous = await app.request('/api/admin/observability/client-ip');
+    expect(anonymous.status).toBe(401);
+
+    const id = randomUUID();
+    const email = `edge02-admin-${randomUUID()}@wasit.tn`;
+    const password = 'Passw0rd!Edge02';
+    await db.insert(users).values({
+      id,
+      email,
+      passwordHash: await argon2.hash(password),
+      firstName: 'edge02',
+      isActive: true,
+      emailVerified: true,
+    });
+    const [roleRow] = await db.select().from(roles).where(eq(roles.name, 'SUPER_ADMIN')).limit(1);
+    if (roleRow) await db.insert(userRoles).values({ id: randomUUID(), userId: id, roleId: roleRow.id });
+
+    const login = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    expect(login.status).toBe(200);
+    const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0];
+
+    const res = await app.request('/api/admin/observability/client-ip', { headers: { Cookie: cookie } });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { data: Record<string, unknown> };
+    expect(body.data).toMatchObject({ mode: expect.any(String), hops: expect.any(Number), trustedProxies: expect.any(Number) });
+
+    await db.delete(users).where(eq(users.id, id));
   });
 });

@@ -16,6 +16,7 @@ import {
 } from '../../lib/observability/alerts';
 import { alertStatus } from '../../lib/observability/resolve-notifier';
 import { alertEvents } from '../../db/schema/observability';
+import { clientIpDiagnostics } from '../../lib/net/client-ip';
 
 /**
  * Public Prometheus scrape endpoint. Mounted at `/metrics`, outside `/api`, so
@@ -76,6 +77,13 @@ adminObservabilityRoutes.get('/metrics', (c) => {
     },
   });
 });
+
+// The full client-address resolution state, including the hop count and how many
+// proxy networks are allowlisted. Kept behind ADMIN_SYSTEM because the public
+// health endpoint must not describe the network layout.
+adminObservabilityRoutes.get('/client-ip', (c) =>
+  c.json({ success: true, data: clientIpDiagnostics() }),
+);
 
 adminObservabilityRoutes.get('/logs', validateQuery(logsQuerySchema), (c) => {
   const query = getValidatedQuery<z.infer<typeof logsQuerySchema>>(c);
