@@ -1503,3 +1503,11 @@ npx playwright install --with-deps chromium
 - 🛠 **حدود معلنة**: ليست WORM — مالك/سوبر‑يوزر يستطيع إعادة حساب السلسلة؛ و`session_replication_role=replica` يعطّل الـtriggers. الإغلاق يحتاج تصدير الرأس خارجياً + توقيع KMS (`DECISION REQUIRED` في AD-068).
 - **اختبارات بلا قاعدة بيانات**: `npm run test:f07 -w @wasit/server` (40 اختباراً: حمولة/هاش/كشف العبث + فحص SQL النصي). لا تشغّل `vitest` العادي لهذه المهمة إن كان الترحيل ممنوعاً — `vitest.config.ts` فيه `globalSetup` يطبّق الترحيلات على `wasit_test`.
 - **مسار واحد للكتابة**: `mail`/`sms` صارا عبر `writeAudit` (كانا يُدرجان مباشرة) — اختبار يفشل إن ظهر مسار إدراج ثالث خارج `src/lib/audit.ts`.
+
+## WCDC-P1-F08 — واجهة الاسترداد الطارئ ودليل التشغيل (فرع المهمة)
+
+- **المشكلة**: الحظر يُنفَّذ **قبل** المصادقة، فـ`/api/me` مرفوض أيضاً ⇒ GM المحظور لا يقرأ سبب الحظر ولا وقت انتهائه، والمنفذ الطارئ كان يُستدعى بـcurl فقط.
+- **الحل بلا إعفاء جديد من الحظر**: (1) `POST /api/admin/security/emergency-unblock?preview=true` — قراءة فقط على المنفذ القائم نفسه (نفس التدقيق → الميزانية → `SECURITY_RESPOND`)، لا يرفع شيئاً، يُدقَّق `outcome = "preview"` ويُحتسب من الميزانية؛ (2) `GET /api/admin/security/recovery` — قراءة بـ`requireSecurityRead('blocks')` تعيد العنوان الحالي + الحظر مع `ruleId`/`expiresAt` + سجل المحاولات + الحد + حالة المخزن + `canRespond`؛ (3) شاشة `AdminRecoveryPage` على `/admin/security/recovery` و`/security/recovery` (الثانية بلا غلاف إداري لأن `/api/me` مرفوض أثناء الحظر).
+- **ملفات**: `packages/server/src/modules/security/{routes,service,emergency-limit}.ts` · `packages/web/src/pages/AdminRecoveryPage.tsx` · `packages/web/src/lib/api.ts` (types + 3 دوال) · `App.tsx`/`AppSidebar.tsx` · `i18n.ts` (`wcdc.recovery.*` ×4 لغات) · `docs/WCDC-F08_EMERGENCY_RECOVERY_RUNBOOK.md` · AD-069.
+- **اختبارات**: `tests/wcdc-f08-recovery-ui.test.ts` (خادم، قاعدة حقيقية، CI) · `packages/web/tests/wcdc-f08-recovery-i18n.test.ts` (بلا قاعدة) · `e2e/admin-security-recovery.spec.ts` (**لا تنفيذ استرداد حقيقي**: يتحقق أن زر التنفيذ يبقى معطّلاً حتى التأكيد، وأن المعاينة لا ترفع شيئاً).
+- **قواعد ثابتة**: لا تمنح `SECURITY_RESPOND` من الواجهة؛ `canRespond` للعرض فقط والخادم يقرر؛ لا ترسل عنواناً من العميل (الخادم يستعمل عنوان الطلب)؛ لا تعطّل WCDC/الـkill switch؛ `preview` يستهلك محاولة من الميزانية — لا تجعله مجانياً.

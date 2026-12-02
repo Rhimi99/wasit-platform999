@@ -41,6 +41,7 @@ import { AdminAiPage } from './pages/AdminAiPage';
 import { AdminGmPage } from './pages/AdminGmPage';
 import { AdminObservabilityPage } from './pages/AdminObservabilityPage';
 import { AdminSecurityPage } from './pages/AdminSecurityPage';
+import { AdminRecoveryPage } from './pages/AdminRecoveryPage';
 import { AdminPrivacyPage } from './pages/AdminPrivacyPage';
 import { AdminAdsPage } from './pages/AdminAdsPage';
 import { AdminStaffPage } from './pages/AdminStaffPage';
@@ -163,6 +164,12 @@ export default function App() {
       <Route path="/admin/gm" element={<RequireAuth><AdminOnly><AdminGmPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/observability" element={<RequireAuth><AdminOnly><AdminObservabilityPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/security" element={<RequireAuth><AdminOnly><AdminSecurityPage /></AdminOnly></RequireAuth>} />
+      <Route path="/admin/security/recovery" element={<RequireAuth><AdminOnly><AdminRecoveryPage /></AdminOnly></RequireAuth>} />
+      {/* Reachable without the authenticated shell on purpose: an address block is
+          enforced before authentication, so `/api/me` is refused while it is active
+          and the admin layout cannot mount. The screen below calls only the two
+          routes the block lets through, and both authenticate the session themselves. */}
+      <Route path="/security/recovery" element={<AdminRecoveryPage />} />
       <Route path="/admin/privacy" element={<RequireAuth><AdminOnly><AdminPrivacyPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/ads" element={<RequireAuth><AdminOnly><AdminAdsPage /></AdminOnly></RequireAuth>} />
 
