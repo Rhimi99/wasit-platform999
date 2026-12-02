@@ -30,9 +30,15 @@ import { env } from '../src/lib/env.js';
 
 const app = createApp();
 const createdUserIds: string[] = [];
+const fixtureActionIds: string[] = [];
+const fixtureIncidentIds: string[] = [];
 const PASSWORD = 'Recovery!2026-xyz';
 const RECOVERY = '/api/admin/security/recovery';
 const EMERGENCY = '/api/admin/security/emergency-unblock';
+// Same /24 as the other WCDC fixtures so their `like` cleanup removes ours, but
+// host numbers no other spec asserts on: the hardening spec counts EXECUTED
+// actions for 198.51.100.11, and a fixture action of ours on that address would
+// be read as a real containment.
 const IP_PREFIX = '198.51.100.';
 
 let baseUrl = '';
@@ -132,6 +138,7 @@ async function recoveryEvents() {
 
 async function blockWithRule(ip: string, ruleId: string): Promise<string> {
   const incidentId = randomUUID();
+  fixtureIncidentIds.push(incidentId);
   await db.insert(securityIncidents).values({
     id: incidentId,
     ruleId,
@@ -144,6 +151,7 @@ async function blockWithRule(ip: string, ruleId: string): Promise<string> {
     summary: 'f08 fixture incident',
   });
   const actionId = randomUUID();
+  fixtureActionIds.push(actionId);
   await db.insert(securityActions).values({
     id: actionId,
     incidentId,
@@ -160,9 +168,9 @@ async function blockWithRule(ip: string, ruleId: string): Promise<string> {
 let gm: Awaited<ReturnType<typeof createUser>>;
 let admin: Awaited<ReturnType<typeof createUser>>;
 
-const GM_IP = `${IP_PREFIX}11`;
-const ADMIN_IP = `${IP_PREFIX}12`;
-const OTHER_IP = `${IP_PREFIX}13`;
+const GM_IP = `${IP_PREFIX}211`;
+const ADMIN_IP = `${IP_PREFIX}212`;
+const OTHER_IP = `${IP_PREFIX}213`;
 
 beforeAll(async () => {
   env.TRUSTED_PROXY_HOPS = 1;
@@ -199,6 +207,22 @@ afterAll(async () => {
   env.TRUSTED_PROXY_CIDRS = savedCidrs;
   env.SECURITY_EMERGENCY_UNBLOCK_MAX = savedMax;
   env.SECURITY_EMERGENCY_UNBLOCK_WINDOW_SECONDS = savedWindow;
+  // Leave nothing behind: another spec counts EXECUTED actions and blocks per
+  // address, so a fixture row outliving this file would read as a real
+  // containment.
+  await db.delete(securityBlocks).where(sql`${securityBlocks.target} like ${`${IP_PREFIX}%`}`);
+  await db.delete(securityEvents).where(eq(securityEvents.ruleId, 'EMERGENCY_RECOVERY'));
+  await db.delete(auditLogs).where(eq(auditLogs.action, 'SECURITY.EMERGENCY_UNBLOCK'));
+  if (fixtureActionIds.length > 0) {
+    await db.delete(securityActions).where(inArray(securityActions.id, fixtureActionIds));
+  }
+  if (fixtureIncidentIds.length > 0) {
+    await db.delete(securityIncidents).where(inArray(securityIncidents.id, fixtureIncidentIds));
+  }
+  resetWcdcCounters();
+  resetWcdcEnforcement();
+  resetWcdcMiddlewareCache();
+  invalidateBlockedIps();
   await resetRateLimitStore();
   if (server) await new Promise<void>((resolve) => server?.close(() => resolve()));
   if (createdUserIds.length > 0) {
@@ -211,7 +235,7 @@ afterAll(async () => {
 
 describe('who may read the recovery state', () => {
   it('refuses an anonymous caller', async () => {
-    const anonymous = makeClient(`${IP_PREFIX}90`);
+    const anonymous = makeClient(`${IP_PREFIX}250`);
     expect((await anonymous.req(RECOVERY)).status).toBe(401);
     expect((await anonymous.req(`${EMERGENCY}?preview=true`, { method: 'POST' })).status).toBe(401);
   });
