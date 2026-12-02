@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { ApiError, PERMISSIONS } from '@wasit/shared';
+import { ApiError, PERMISSIONS, userHasAnyRole } from '@wasit/shared';
 import { requireAuth, requirePermission, requireRole } from '../../middleware/auth.js';
 import { getValidatedBody, getValidatedQuery, validateBody, validateQuery } from '../../middleware/validate.js';
 import { getContext, getDb } from '../../lib/request-context.js';
@@ -11,6 +11,7 @@ import { env } from '../../lib/env.js';
 import { resolveWcdcPolicy } from '../../lib/wcdc/policy.js';
 import { ACTION_SPECS, approveAction, executeAction } from '../../lib/wcdc/response.js';
 import { invalidateBlockedIps } from '../../lib/wcdc/enforcement.js';
+import { rateLimitStoreRequired, resolveRateLimitStore } from '../../lib/rate-limit/resolve.js';
 import type { ResponseActionType } from '../../lib/wcdc/types.js';
 import {
   FORBIDDEN_ACTIONS,
@@ -21,8 +22,10 @@ import {
 } from '../../lib/wcdc/types.js';
 import { auditContext, requireSecurityRead } from './guard.js';
 import {
+  EMERGENCY_UNBLOCK_PATH,
   emergencyAttemptAudit,
   emergencyUnblockLimit,
+  emergencyUnblockLimitNow,
   recordEmergencyOutcome,
 } from './emergency-limit.js';
 import {
@@ -35,10 +38,12 @@ import {
   revokeSecurityReadGrant,
 } from './delegations.js';
 import {
+  activeBlocksOnIp,
   getIncident,
   listActions,
   liftActiveBlocksOnIp,
   listBlocks,
+  recentEmergencyAttempts,
   listEvents,
   listIncidents,
   scanAuditSignals,
@@ -299,6 +304,50 @@ securityRoutes.get(
 );
 
 /**
+ * What the GM needs *before* deciding to recover (WCDC-P1-F08).
+ *
+ * Reads only: the caller's own address, the blocks sitting on it with the rule
+ * and expiry behind them, the recovery path's own audit trail, the limit this
+ * process enforces, and whether the caller actually holds `SECURITY_RESPOND`.
+ * `canRespond` is computed with the same predicate the route guard uses, so the
+ * screen can disable the button without becoming the control: the server still
+ * decides on the POST.
+ */
+securityRoutes.get('/recovery', requireSecurityRead('blocks'), async (c) => {
+  const db = getDb(c);
+  const ctx = getContext(c);
+  const ip = ctx?.ipAddress ?? null;
+
+  const [addressBlocks, attempts] = await Promise.all([
+    ip ? activeBlocksOnIp(db, ip) : Promise.resolve([]),
+    recentEmergencyAttempts(db, 20),
+  ]);
+
+  // Display-only: a store that cannot be resolved is reported as unknown. The
+  // recovery route itself still refuses (503) when the counter is unavailable.
+  let store: { id: 'memory' | 'postgres'; durable: boolean; required: boolean } | null = null;
+  try {
+    const resolved = resolveRateLimitStore(db);
+    store = { id: resolved.id, durable: resolved.id !== 'memory', required: rateLimitStoreRequired() };
+  } catch {
+    store = null;
+  }
+
+  return c.json({
+    success: true,
+    data: {
+      endpoint: EMERGENCY_UNBLOCK_PATH,
+      currentAddress: ip,
+      addressBlocks,
+      attempts,
+      limit: emergencyUnblockLimitNow(),
+      store,
+      canRespond: Boolean(ctx?.user && userHasAnyRole(ctx.user.roles, PERMISSIONS.SECURITY_RESPOND)),
+    },
+  });
+});
+
+/**
  * Emergency recovery — lift the block on *your own current address*.
  *
  * An address block is enforced before authentication, so a GM who blocks (or is
@@ -308,6 +357,11 @@ securityRoutes.get(
  * check, it can only remove blocks, and only for the address this very request
  * arrived from. It cannot lift a block on any other address, cannot add one, and
  * cannot grant a permission.
+ *
+ * `?preview=true` answers the same question without changing anything: it is
+ * the only way to read the block's reason and expiry while the address is
+ * blocked, and it costs one attempt from the same budget, is audited the same
+ * way, and cannot lift, add or widen anything.
  */
 securityRoutes.post(
   '/emergency-unblock',
@@ -327,6 +381,21 @@ securityRoutes.post(
     }
     // The address is never taken from the request body: only the one this call
     // arrived from can be released.
+    if (c.req.query('preview') === 'true') {
+      const active = await activeBlocksOnIp(db, ip);
+      await writeAudit(db, auditContext(c), {
+        action: 'SECURITY.EMERGENCY_UNBLOCK',
+        entityType: 'security_block',
+        entityId: null,
+        after: { ip, preview: true, active: active.length, blocks: active.map((b) => b.id) },
+        metadata: { selfRecovery: true, outcome: 'preview' },
+      });
+      await recordEmergencyOutcome(c, 'preview', {
+        active: active.length,
+        blocks: active.map((b) => b.id),
+      });
+      return c.json({ success: true, data: { ip, preview: true, active } });
+    }
     const { lifted } = await liftActiveBlocksOnIp(db, ip);
     await writeAudit(db, auditContext(c), {
       action: 'SECURITY.EMERGENCY_UNBLOCK',

@@ -573,6 +573,112 @@ export async function listBlocks(
   }));
 }
 
+export interface AddressBlockRow extends SecurityBlockRow {
+  /** Rule that produced the block, resolved through its action and incident. */
+  ruleId: string | null;
+  incidentId: string | null;
+  severity: SecuritySeverity | null;
+}
+
+/**
+ * Active blocks on one address, read-only, with the rule behind them.
+ *
+ * The recovery screen has to show the reason and the expiry *before* lifting;
+ * `liftActiveBlocksOnIp` only reports blocks after it has removed them. This
+ * reads the same rows and adds the rule and incident the block came from, when
+ * the block was produced by a response action.
+ */
+export async function activeBlocksOnIp(db: DB, ip: string): Promise<AddressBlockRow[]> {
+  const rows = await db
+    .select({
+      id: securityBlocks.id,
+      kind: securityBlocks.kind,
+      target: securityBlocks.target,
+      reason: securityBlocks.reason,
+      expiresAt: securityBlocks.expiresAt,
+      createdAt: securityBlocks.createdAt,
+      actionId: securityBlocks.actionId,
+      incidentId: securityActions.incidentId,
+      ruleId: securityIncidents.ruleId,
+      severity: securityIncidents.severity,
+    })
+    .from(securityBlocks)
+    .leftJoin(securityActions, eq(securityActions.id, securityBlocks.actionId))
+    .leftJoin(securityIncidents, eq(securityIncidents.id, securityActions.incidentId))
+    .where(
+      and(
+        eq(securityBlocks.kind, 'IP'),
+        eq(securityBlocks.target, ip),
+        isNull(securityBlocks.revokedAt),
+        sql`${securityBlocks.expiresAt} > now()`,
+      ),
+    )
+    .orderBy(desc(securityBlocks.createdAt));
+
+  return rows.map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    target: row.target,
+    reason: row.reason,
+    expiresAt: row.expiresAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+    revokedAt: null,
+    active: true,
+    ruleId: row.ruleId ?? null,
+    incidentId: row.incidentId ?? null,
+    severity: row.severity ?? null,
+  }));
+}
+
+export interface EmergencyAttemptRow {
+  id: string;
+  at: string;
+  actorId: string | null;
+  outcome: string;
+  ip: string | null;
+  lifted: number;
+  limit: number | null;
+  windowSeconds: number | null;
+}
+
+/**
+ * The audit trail of the recovery path, newest first.
+ *
+ * Only the fields the screen renders are read out of `metadata`; the row is
+ * never spread, so a field added to the audit later cannot leak through here.
+ * Nothing identifying a session is selected.
+ */
+export async function recentEmergencyAttempts(db: DB, limit = 20): Promise<EmergencyAttemptRow[]> {
+  const rows = await db
+    .select({
+      id: auditLogs.id,
+      createdAt: auditLogs.createdAt,
+      actorId: auditLogs.actorId,
+      metadata: auditLogs.metadata,
+    })
+    .from(auditLogs)
+    .where(eq(auditLogs.action, 'SECURITY.EMERGENCY_UNBLOCK'))
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(Math.min(Math.max(limit, 1), 100));
+
+  const str = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+  const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+  return rows.map((row) => {
+    const meta = (row.metadata ?? {}) as Record<string, unknown>;
+    return {
+      id: row.id,
+      at: row.createdAt.toISOString(),
+      actorId: row.actorId ?? null,
+      outcome: str(meta.outcome) ?? 'unknown',
+      ip: str(meta.ip),
+      lifted: num(meta.lifted) ?? 0,
+      limit: num(meta.limit),
+      windowSeconds: num(meta.windowSeconds),
+    };
+  });
+}
+
 /**
  * Lifts every active block on one address and reports what was lifted.
  *

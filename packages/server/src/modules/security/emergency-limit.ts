@@ -102,7 +102,7 @@ function eventFields(c: Context, actorId: string | null, actorRoles: string[] | 
 
 async function noteEvent(
   c: Context,
-  outcome: 'rate_limited' | 'unauthenticated' | 'store_unavailable' | 'lifted' | 'none',
+  outcome: 'rate_limited' | 'unauthenticated' | 'store_unavailable' | 'lifted' | 'none' | 'preview',
   severity: 'LOW' | 'MEDIUM' | 'HIGH',
   metadata: Record<string, unknown> = {},
 ): Promise<void> {
@@ -292,9 +292,11 @@ export function emergencyAttemptAudit(): MiddlewareHandler {
 /** Outcome of a completed recovery, for the handler's audit row and WCDC event. */
 export async function recordEmergencyOutcome(
   c: Context,
-  outcome: 'lifted' | 'none',
+  outcome: 'lifted' | 'none' | 'preview',
   details: Record<string, unknown>,
 ): Promise<void> {
   metrics.incCounter('wasit_wcdc_emergency_recovery_total', { outcome });
-  await noteEvent(c, outcome, outcome === 'lifted' ? 'LOW' : 'MEDIUM', details);
+  // A preview changes nothing, so it is recorded at the lowest severity: it is
+  // still an attempt on the recovery path and must be visible in the trail.
+  await noteEvent(c, outcome, outcome === 'none' ? 'MEDIUM' : 'LOW', details);
 }

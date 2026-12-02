@@ -249,6 +249,42 @@ export interface SecurityBlockRow {
   active: boolean;
 }
 
+/** A block on the caller's own address, with the rule behind it (WCDC-P1-F08). */
+export interface SecurityRecoveryBlock extends SecurityBlockRow {
+  ruleId: string | null;
+  incidentId: string | null;
+  severity: SecuritySeverity | null;
+}
+
+/** One row of the recovery path's audit trail, as the screen renders it. */
+export interface SecurityRecoveryAttempt {
+  id: string;
+  at: string;
+  actorId: string | null;
+  outcome: string;
+  ip: string | null;
+  lifted: number;
+  limit: number | null;
+  windowSeconds: number | null;
+}
+
+export interface SecurityRecoveryState {
+  endpoint: string;
+  currentAddress: string | null;
+  addressBlocks: SecurityRecoveryBlock[];
+  attempts: SecurityRecoveryAttempt[];
+  limit: { max: number; windowSeconds: number };
+  store: { id: 'memory' | 'postgres'; durable: boolean; required: boolean } | null;
+  canRespond: boolean;
+}
+
+export interface SecurityRecoveryResult {
+  ip: string;
+  preview?: true;
+  active?: SecurityRecoveryBlock[];
+  lifted?: SecurityBlockRow[];
+}
+
 export const SECURITY_READ_SCOPES = [
   'overview',
   'incidents',
@@ -1923,6 +1959,27 @@ export const api = {
       `/api/admin/security/blocks/${id}/revoke`,
       { method: 'POST' },
     );
+  },
+  /**
+   * What the recovery screen reads: the caller's own address, its active blocks
+   * with the rule behind them, the recovery audit trail, the enforced limit and
+   * whether the caller holds `SECURITY_RESPOND`.
+   */
+  async adminSecurityRecovery() {
+    return request<SecurityRecoveryState>('/api/admin/security/recovery');
+  },
+  /** Reads the blocks on the caller's address without lifting them. */
+  async adminSecurityRecoveryPreview() {
+    return request<SecurityRecoveryResult>('/api/admin/security/emergency-unblock?preview=true', {
+      method: 'POST',
+    });
+  },
+  /**
+   * Lifts the blocks on the caller's own address. The address is never sent: the
+   * server uses the one the request arrived from, and re-checks the permission.
+   */
+  async adminSecurityEmergencyUnblock() {
+    return request<SecurityRecoveryResult>('/api/admin/security/emergency-unblock', { method: 'POST' });
   },
   async adminSecurityDelegations(includeClosed = false) {
     return request<{ items: SecurityDelegationRow[]; scopes: readonly string[]; maxDays: number }>(
