@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import { ApiError, PERMISSIONS, ROLE_PERMISSIONS, roleHasPermission, type UserRole } from '@wasit/shared';
 import type { DB } from '../../db/client';
+import { isConfiguredTrustedProxy } from '../net/client-ip';
 import { roles, sessions, userRoles, users } from '../../db/schema/auth';
 
 /**
@@ -126,6 +127,15 @@ export async function assertAddressCanBeContained(
   ip: string,
   actingIp?: string | null,
 ): Promise<void> {
+  // A declared proxy is never a containment target: its address stands for every
+  // visitor behind it, so a block aimed at "the attacker" would refuse the whole
+  // platform. This is the guard against a proxy misconfiguration turning a
+  // containment action into an outage.
+  if (isConfiguredTrustedProxy(ip)) {
+    throw ApiError.conflict(
+      'This address is a declared reverse proxy, not a client. Blocking it would refuse every visitor behind it; check TRUSTED_PROXY_HOPS/TRUSTED_PROXY_CIDRS so the client address is resolved before containing.',
+    );
+  }
   if (actingIp && normalizeIp(actingIp) === normalizeIp(ip)) {
     throw ApiError.conflict(
       'This is the address of the current request. Blocking it would refuse your own session; use another address or ask a second GM.',

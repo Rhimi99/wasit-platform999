@@ -1,0 +1,83 @@
+# EDGE-02 — nginx for the local lab (rendered by run-lab.sh).
+#
+# Mirrors the parts of deploy/nginx.conf that the trust chain depends on:
+# `real_ip` from the simulator only, and a one-entry X-Forwarded-For written by
+# nginx. The two WAF lines are a stand-in for Cloudflare's WAF, nothing more.
+#
+# Placeholders replaced by run-lab.sh: __LAB_DIR__ __API_PORT__ __EDGE_PORT__
+
+worker_processes 1;
+pid __LAB_DIR__/nginx.pid;
+error_log __LAB_DIR__/nginx-error.log warn;
+
+events {
+    worker_connections 64;
+}
+
+http {
+    access_log __LAB_DIR__/nginx-access.log;
+
+    # Unprivileged run: every temp path must live inside the lab directory.
+    client_body_temp_path __LAB_DIR__/tmp/body;
+    proxy_temp_path       __LAB_DIR__/tmp/proxy;
+    fastcgi_temp_path     __LAB_DIR__/tmp/fastcgi;
+    uwsgi_temp_path       __LAB_DIR__/tmp/uwsgi;
+    scgi_temp_path        __LAB_DIR__/tmp/scgi;
+
+    # Only the simulator is a proxy we declared. A direct connection to this
+    # port (127.0.0.1) is therefore an ordinary client whose CF-* headers are
+    # ignored by real_ip.
+    set_real_ip_from 127.0.0.2;
+    real_ip_header CF-Connecting-IP;
+    real_ip_recursive on;
+
+    upstream wasit_api {
+        server 127.0.0.1:__API_PORT__;
+    }
+
+    server {
+        listen 127.0.0.1:__EDGE_PORT__ ssl;
+        server_name localhost;
+
+        ssl_certificate     __LAB_DIR__/server.pem;
+        ssl_certificate_key __LAB_DIR__/server.key;
+        ssl_protocols       TLSv1.2 TLSv1.3;
+
+        # Authenticated Origin Pulls, simulated: only a client presenting the
+        # lab CA's certificate may reach the API through this port.
+        ssl_client_certificate __LAB_DIR__/ca.pem;
+        ssl_verify_client on;
+
+        # --- WAF stand-in (simulation only, not Cloudflare) ------------------
+        # Blocks the two payload families the lab exercises, and nothing else.
+        # Encoded forms are matched too: nginx does not decode $query_string.
+        if ($query_string ~* "(union.*select|or.*1(%20|\+| )*%3D1|1(%20|\+| )*%3D1|<script|%3Cscript)") {
+            return 403;
+        }
+
+        location /api/ {
+            proxy_pass http://wasit_api;
+            # A distinct source address for the proxy hop, so the lab can tell a
+            # request that came through nginx (127.0.0.3) from one sent straight
+            # to the API (127.0.0.1).
+            proxy_bind 127.0.0.3;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            # Replace, never append: the chain the API counts has one entry and
+            # nginx is its author.
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Port __EDGE_PORT__;
+            client_max_body_size 20m;
+            # Lab-only observability of the hop itself.
+            add_header X-Lab-Remote $remote_addr always;
+            add_header X-Lab-Xff $http_x_forwarded_for always;
+        }
+
+        location / {
+            return 404;
+        }
+    }
+}

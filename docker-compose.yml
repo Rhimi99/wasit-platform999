@@ -96,6 +96,14 @@ services:
       # so tests see the source; a deployment turns it on with a TTL it accepts.
       CACHE_ENABLED: ${CACHE_ENABLED:-false}
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
+      # EDGE-02: nginx is the only hop in front of the API in this stack, so the
+      # client is read from a one-entry chain authored by nginx. The allowlist is
+      # a single address (the `web` service on the `edge` network), not the whole
+      # subnet: a co-tenant container must not be able to forge a client.
+      # With both unset the API ignores forwarded headers and every request looks
+      # like nginx — `/api/health/channels` reports that as `clientIp.mode=socket`.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-172.28.0.10/32}
       # Marketing videos are written to private storage; the volume below keeps
       # them across container restarts instead of losing them with the layer.
       MEDIA_STORAGE: local
@@ -110,6 +118,9 @@ services:
     command: sh -c "npx drizzle-kit migrate && node /app/dist-bundle/seed.cjs && node /app/dist-bundle/index.cjs"
     expose:
       - "3000"
+    networks:
+      default:
+      edge:
 
   web:
     build:
@@ -120,6 +131,16 @@ services:
       - api
     ports:
       - "${WEB_PORT:-8080}:80"
+    # EDGE-02: a fixed address so the API's allowlist can name exactly this
+    # proxy. Behind a CDN, mount the generated real_ip ranges over the snippet
+    # (see deploy/nginx/wasit-real-ip.cloudflare.conf.example):
+    #   EDGE_REAL_IP_CONF=./deploy/nginx/wasit-real-ip.cloudflare.conf.example
+    volumes:
+      - ${EDGE_REAL_IP_CONF:-./deploy/nginx/wasit-real-ip.conf}:/etc/nginx/wasit/real-ip.conf:ro
+    networks:
+      default:
+      edge:
+        ipv4_address: 172.28.0.10
     # Probe through nginx itself so the check covers the edge, not just the
     # container being up. `api` is a declared dependency, so by the time nginx
     # serves traffic the upstream name resolves.
@@ -162,6 +183,15 @@ services:
           /scripts/backup-db.sh || echo "backup run failed (will retry next interval)"
           sleep "$${BACKUP_INTERVAL_SECONDS}"
         done
+
+networks:
+  # Dedicated network for the proxy hop. Its subnet is fixed so the API's
+  # allowlist is a constant; override EDGE_SUBNET/TRUSTED_PROXY_CIDRS together if
+  # it collides with an existing network.
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.28.0.0/24}
 
 volumes:
   db-data:
