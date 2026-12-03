@@ -1511,3 +1511,17 @@ npx playwright install --with-deps chromium
 - **ملفات**: `packages/server/src/modules/security/{routes,service,emergency-limit}.ts` · `packages/web/src/pages/AdminRecoveryPage.tsx` · `packages/web/src/lib/api.ts` (types + 3 دوال) · `App.tsx`/`AppSidebar.tsx` · `i18n.ts` (`wcdc.recovery.*` ×4 لغات) · `docs/WCDC-F08_EMERGENCY_RECOVERY_RUNBOOK.md` · AD-069.
 - **اختبارات**: `tests/wcdc-f08-recovery-ui.test.ts` (خادم، قاعدة حقيقية، CI) · `packages/web/tests/wcdc-f08-recovery-i18n.test.ts` (بلا قاعدة) · `e2e/admin-security-recovery.spec.ts` (**لا تنفيذ استرداد حقيقي**: يتحقق أن زر التنفيذ يبقى معطّلاً حتى التأكيد، وأن المعاينة لا ترفع شيئاً).
 - **قواعد ثابتة**: لا تمنح `SECURITY_RESPOND` من الواجهة؛ `canRespond` للعرض فقط والخادم يقرر؛ لا ترسل عنواناً من العميل (الخادم يستعمل عنوان الطلب)؛ لا تعطّل WCDC/الـkill switch؛ `preview` يستهلك محاولة من الميزانية — لا تجعله مجانياً.
+
+## WASIT-WCDC-EDGE-02 — الثقة بالبروكسي ومختبر Cloudflare المحلي (فرع `fix/wcdc-edge-02-trusted-proxy-lab`)
+
+- **G4 مُصلَح**: `resolveClientIp` لا يقرأ السلسلة إلا إذا كان **الـpeer** داخل `TRUSTED_PROXY_CIDRS`، ويأخذ العميل من اليمين بعدد `TRUSTED_PROXY_HOPS`. ما دون ذلك ⇒ عنوان المقبس أو `unknown` (fail-closed).
+- **`CF-Connecting-IP` لا يُقرأ في طبقة التطبيق إطلاقاً** — الـAPI يتحدث إلى nginx لا إلى Cloudflare. قراءته هنا = تزوير مباشر.
+- **nginx**: `proxy_set_header X-Forwarded-For $remote_addr` (استبدال لا إضافة). `$proxy_add_x_forwarded_for` ممنوع: يُبقي بادئة العميل فتنجو في السلسلة التي تُحسب منها القفزات.
+- **`deploy/nginx/wasit-real-ip.conf` يُشحن فارغاً** ⇒ لا `set_real_ip_from` ⇒ لا ثقة ضمنية. عند جعل Cloudflare المدخل الوحيد، ركّب `wasit-real-ip.cloudflare.conf.example` فوقه (22 نطاقاً، مأخوذة 2026-12-02).
+- **الاحتواء لا يستهدف بروكسياً معلناً**: `assertAddressCanBeContained` يرمي 409 إن كان العنوان في `TRUSTED_PROXY_CIDRS` (عنوانه يمثل كل الزوار). القائمة صريحة فقط — لا loopback/private ضمنياً.
+- **تشخيص عام على `GET /api/health/channels` → `clientIp`**: `mode` (`socket`/`forwarded`) + `forwardedHeadersSeen`/`forwardedHeadersIgnored`/`chainRejected` كقيم **منطقية** فقط. `mode=socket` مع `forwardedHeadersSeen=true` = نسيان `TRUSTED_PROXY_HOPS` (دلو معدل واحد لكل الزوار). التفصيل الرقمي (`hops`, `trustedProxies`, العدّادات) على `GET /api/admin/observability/client-ip` (`admin:system`) — الـhealth عام ولا يصف بنية الشبكة.
+- **تحليل العناوين صارم**: `isIpLiteral` يستخدم `toAddress` لا regex (كان يقبل `:::::` و`1:2:3:4:5:6:7:8:9`)، و`canonicalIp` يُصدر صيغة RFC 5952 ويعيد `null` لغير العناوين. مفتاح واحد لكل عنوان مهما كانت صياغته — وإلا تعددت دلوات المعدل ومدخلات التدقيق لنفس الزائر.
+- **docker-compose**: شبكة `edge` بعنوان ثابت `172.28.0.10` لـ`web`، و`TRUSTED_PROXY_CIDRS=172.28.0.10/32` (عنوان واحد لا الشبكة).
+- **المختبر** `scripts/edge/lab/run-lab.sh`: nginx حقيقي + API + PostgreSQL على loopback + محاكٍ لسلوك Cloudflare الموثّق. 13 فحصاً، منها L5 (دلوان منفصلان) وL13 (قائمة فارغة ⇒ لا ثقة). **لا يُثبت شيئاً عن خدمة Cloudflare نفسها** — يحتاج نطاقاً حقيقياً.
+- 🛠 **فخ في المختبر**: `npx tsx` يشتق عملية فرعية؛ قتل الغلاف يُبقي الخادم يعمل فتُختبر إعدادات المرحلة السابقة بصمت. الحل المطبّق: `setsid` + `kill -- -PGID` + رفض البدء إن كان المنفذ يخدم API (exit 6).
+- 🛠 **فخ ثانٍ**: المحاكي يجب أن يتصل بـnginx من العنوان المعلن (`localAddress`) وإلا فلا يطابق `set_real_ip_from` فتبدو السلسلة غير موثوقة.

@@ -10,6 +10,7 @@ import { checkRateLimitStoreReadiness } from '../../lib/rate-limit/readiness.js'
 import { alertStatus } from '../../lib/observability/resolve-notifier.js';
 import { describeMediaProviders } from '../../lib/media/resolve.js';
 import { readCacheStatus } from '../../lib/cache/resolve.js';
+import { publicClientIpDiagnostics } from '../../lib/net/client-ip.js';
 
 export const healthRoutes = new Hono();
 
@@ -70,6 +71,7 @@ healthRoutes.get('/channels', async (c) =>
     mail: mailStatus(),
     sms: smsStatus(),
     rateLimit: { ...rateLimitStoreStatus(getDb(c)), ...(await checkRateLimitStoreReadiness(getDb(c))) },
+    clientIp: publicClientIpDiagnostics(),
     cache: await readCacheStatus(),
     observability: { alerts: alertStatus() },
     media: await describeMediaProviders(),

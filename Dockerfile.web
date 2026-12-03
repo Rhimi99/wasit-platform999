@@ -15,6 +15,9 @@ RUN npm run build -w @wasit/web
 
 FROM nginx:1.27-alpine AS runtime
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+# real_ip snippet: empty by default (nothing trusted). A deployment behind a CDN
+# mounts the generated ranges over this path — see deploy/nginx/wasit-real-ip.conf.
+COPY deploy/nginx/wasit-real-ip.conf /etc/nginx/wasit/real-ip.conf
 COPY --from=build /app/packages/web/dist /usr/share/nginx/html
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
