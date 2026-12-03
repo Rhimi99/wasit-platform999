@@ -286,6 +286,108 @@ export async function getLanguageByCode(db: DB, code: string): Promise<LanguageR
   return rows[0];
 }
 
+export interface MarketRow {
+  id: string;
+  code: string;
+  iso3: string | null;
+  name: string;
+  nameAr: string | null;
+  nameFr: string | null;
+  currencyCode: string;
+  currencySymbol: string | null;
+  currencyDecimals: number;
+  defaultLanguage: string;
+  /** Market operating mode declared by the country's policy config. */
+  mode: 'trade' | 'browse';
+  /** True when the market may transact (orders/payments), not merely be browsed. */
+  tradeEnabled: boolean;
+  /** A configured tax rule exists for this jurisdiction. */
+  taxConfigured: boolean;
+  productCount: number;
+  regionCount: number;
+}
+
+export interface MarketList {
+  defaultMarket: string | null;
+  items: MarketRow[];
+}
+
+/** Reads the `market` block of a country's policy config without trusting its shape. */
+function readMarketConfig(policyConfig: string | null): { mode: 'trade' | 'browse'; tradeEnabled: boolean; isDefault: boolean } {
+  const fallback = { mode: 'browse' as const, tradeEnabled: false, isDefault: false };
+  if (!policyConfig) return fallback;
+  try {
+    const parsed = JSON.parse(policyConfig) as { market?: { mode?: unknown; tradeEnabled?: unknown; isDefault?: unknown } };
+    const market = parsed?.market;
+    if (!market) return fallback;
+    const mode = market.mode === 'trade' ? 'trade' : 'browse';
+    return {
+      mode,
+      // Browsing a market never implies it can transact: trade needs an explicit opt-in.
+      tradeEnabled: mode === 'trade' && market.tradeEnabled === true,
+      isDefault: market.isDefault === true,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Markets = active countries plus the commercial configuration that actually
+ * makes them usable: currency, default language, operating mode, tax readiness
+ * and how much catalogue they hold. Only `isActive` countries are listed — an
+ * inactive row is a candidate, not a market.
+ */
+export async function listMarkets(db: DB): Promise<MarketList> {
+  const rows = await db
+    .select({
+      id: countries.id,
+      code: countries.code,
+      iso3: countries.iso3,
+      name: countries.name,
+      nameAr: countries.nameAr,
+      nameFr: countries.nameFr,
+      currencyCode: countries.currencyCode,
+      defaultLanguage: countries.defaultLanguage,
+      policyConfig: countries.policyConfig,
+      currencySymbol: currencies.symbol,
+      currencyDecimals: currencies.decimals,
+      productCount: sql<number>`(select count(*)::int from products p where p.country_id = ${countries.id} and p.status = 'ACTIVE')`,
+      regionCount: sql<number>`(select count(*)::int from regions r where r.country_id = ${countries.id} and r.is_active = true)`,
+      taxConfigured: sql<boolean>`exists (select 1 from tax_jurisdictions t where t.country_id = ${countries.id} and t.status = 'CONFIGURED')`,
+    })
+    .from(countries)
+    .leftJoin(currencies, eq(currencies.code, countries.currencyCode))
+    .where(eq(countries.isActive, true))
+    .orderBy(asc(countries.name));
+
+  const items: MarketRow[] = rows.map((row) => {
+    const config = readMarketConfig(row.policyConfig);
+    return {
+      id: row.id,
+      code: row.code,
+      iso3: row.iso3,
+      name: row.name,
+      nameAr: row.nameAr,
+      nameFr: row.nameFr,
+      currencyCode: row.currencyCode,
+      currencySymbol: row.currencySymbol,
+      currencyDecimals: row.currencyDecimals ?? 2,
+      defaultLanguage: row.defaultLanguage,
+      mode: config.mode,
+      tradeEnabled: config.tradeEnabled,
+      taxConfigured: Boolean(row.taxConfigured),
+      productCount: Number(row.productCount ?? 0),
+      regionCount: Number(row.regionCount ?? 0),
+    };
+  });
+
+  const declared = rows.find((row) => readMarketConfig(row.policyConfig).isDefault);
+  const fallbackDefault = items.find((m) => m.code === 'TN') ?? items[0];
+
+  return { defaultMarket: declared?.code ?? fallbackDefault?.code ?? null, items };
+}
+
 export async function listExchangeRates(
   db: DB,
   query: { fromCode?: string; toCode?: string } = {},

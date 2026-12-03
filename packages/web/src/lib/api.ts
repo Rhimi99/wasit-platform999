@@ -2040,13 +2040,17 @@ function directoryQuery(params: { q?: string; page?: number; pageSize?: number; 
   return qs.toString();
 }
 
-export function formatMoney(value: string | number | undefined | null, currencyCode = 'TND'): string {
+export function formatMoney(
+  value: string | number | undefined | null,
+  currencyCode = 'TND',
+  locale = 'fr-TN',
+): string {
   if (value === undefined || value === null || value === '') return '—';
   const num = Number(value);
   if (Number.isNaN(num)) return String(value);
   // An empty code would make Intl throw and blank the page; a quote with no
   // priceable line legitimately has none.
-  return new Intl.NumberFormat('fr-TN', { style: 'currency', currency: currencyCode || 'TND' }).format(num);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode || 'TND' }).format(num);
 }
 
 export function formatDate(value: string | Date | undefined | null): string {
