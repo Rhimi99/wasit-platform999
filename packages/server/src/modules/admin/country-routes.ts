@@ -4,7 +4,7 @@ import { asc, eq } from 'drizzle-orm';
 import { ApiError, PERMISSIONS } from '@wasit/shared';
 import { getContext } from '../../lib/request-context';
 import { validateBody, getValidatedBody } from '../../middleware/validate';
-import { requireAuth, requirePermission } from '../../middleware/auth';
+import { requireAuth, requirePermission, requireRole } from '../../middleware/auth';
 import { countries } from '../../db/schema/geo';
 import { writeAudit } from '../../lib/audit';
 import { invalidateCache } from '../../lib/cache/resolve';
@@ -46,7 +46,9 @@ adminCountryRoutes.get('/', async (c) => {
 });
 
 /** Activates or deactivates a market. */
-adminCountryRoutes.put('/:id/activation', validateBody(activationSchema), async (c) => {
+// Activation is a market decision, not an operational edit: ADMIN holds
+// `admin:policies` for the policy pages, but only SUPER_ADMIN may open a market.
+adminCountryRoutes.put('/:id/activation', requireRole('SUPER_ADMIN'), validateBody(activationSchema), async (c) => {
   const ctx = getContext(c);
   const { isActive, reason } = getValidatedBody<z.infer<typeof activationSchema>>(c);
   const id = c.req.param('id')!;

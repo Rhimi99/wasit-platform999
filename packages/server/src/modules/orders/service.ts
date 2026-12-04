@@ -25,6 +25,7 @@ import { reserveStock, commitReservationToSale, restoreStockForCancelledOrder, r
 import { resolveCommission } from '../../lib/commission.js';
 import { settleSellerSuborder } from '../settlements/service.js';
 import { resolveBuyerIdentity, type BuyerType } from './buyer-identity.js';
+import { resolveOrderMarket } from '../../lib/market-policy.js';
 
 export interface OrderItemInput {
   productId: string;
@@ -565,6 +566,20 @@ export async function createOrder(
   const firstProduct = loaded.values().next().value;
   if (!firstProduct) throw ApiError.validation([{ field: 'items', message: 'No valid products', code: 'VALIDATION_FAILED' }]);
 
+  // GMI-01 — every order belongs to exactly one market, and that market must be
+  // open for trade. This runs in the service layer, so a direct API call cannot
+  // skip it the way a UI-only guard would allow.
+  const orderMarket = await resolveOrderMarket(
+    db,
+    [...loaded.values()].map((p) => ({
+      id: p.id,
+      countryId: p.countryId,
+      sellerId: p.sellerId,
+      sellerType: p.sellerType as 'SUPPLIER' | 'MERCHANT' | 'COMPANY',
+    })),
+    ctx.actorId,
+  );
+
   // One order is settled in exactly one currency (the parent carries a single
   // `currencyCode`, and one payment covers the whole basket). A basket mixing
   // currencies could not be paid or settled correctly, so it is refused rather
@@ -691,6 +706,16 @@ export async function createOrder(
       notes: input.notes ?? null,
       metadata: {
         sellerCount: sellerGroups.length,
+        // The market is snapshotted at creation time: later policy changes must
+        // not silently re-attribute an existing order to another jurisdiction.
+        market: {
+          code: orderMarket.market.code,
+          countryId: orderMarket.market.countryId,
+          mode: orderMarket.market.policy.mode,
+          tradeEnabled: orderMarket.market.policy.tradeEnabled,
+          source: orderMarket.source,
+          resolvedAt: new Date().toISOString(),
+        },
         ...(input.negotiated
           ? {
               rfq: {

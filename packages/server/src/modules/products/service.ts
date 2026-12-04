@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { ApiError, type UserRole } from '@wasit/shared';
 import type { DB } from '../../db/client.js';
 import {
@@ -10,6 +10,13 @@ import {
 import { writeAudit } from '../../lib/audit.js';
 import { newId } from '../../lib/ids.js';
 import { toDecimal, assertNonNegative } from '../../lib/money.js';
+import {
+  isTradeEnabled,
+  loadMarketByCountryId,
+  resolveSellerCountryId,
+  singleTradeMarket,
+  tradeEnabledCountryIds,
+} from '../../lib/market-policy.js';
 import { ensureInventoryItem } from '../../lib/inventory-engine.js';
 import { inventoryItems } from '../../db/schema/commerce_extras.js';
 import { resolveOwnedSellerIds, listOwnedSellerEntities, type OwnedSellerEntity } from '../../lib/seller-ownership.js';
@@ -198,6 +205,36 @@ export async function createProduct(
   }
   assertNonNegative(input.basePrice, 'basePrice');
 
+  // GMI-01 — a listing belongs to exactly one market and is only sellable where
+  // trade is enabled. The country is resolved once (declared → seller entity →
+  // the single trade market) and persisted, so no product is ever unattributed.
+  const declaredCountryId =
+    input.countryId ??
+    (await resolveSellerCountryId(db, input.sellerId, input.sellerType)) ??
+    (await singleTradeMarket(db))?.countryId ??
+    null;
+  if (!declaredCountryId) {
+    throw new ApiError(
+      409,
+      'MARKET_UNRESOLVED',
+      'This listing cannot be attributed to a market. Set a country on the seller entity or on the product.',
+    );
+  }
+  const listingMarket = await loadMarketByCountryId(db, declaredCountryId);
+  if (!listingMarket) {
+    throw new ApiError(409, 'MARKET_NOT_FOUND', 'The product country does not match a configured market.');
+  }
+  if (!listingMarket.isActive) {
+    throw new ApiError(409, 'MARKET_INACTIVE', `The ${listingMarket.code} market is not active.`);
+  }
+  if (!isTradeEnabled(listingMarket) && !listingMarket.policy.allowListingsInBrowse) {
+    throw new ApiError(
+      409,
+      'MARKET_BROWSE_ONLY',
+      `The ${listingMarket.code} market is browse-only. Publishing is disabled until a SUPER_ADMIN enables trade for it.`,
+    );
+  }
+
   const sellerCheck = await db
     .select()
     .from(products)
@@ -243,7 +280,7 @@ export async function createProduct(
     brand: input.brand ?? null,
     sku: input.sku,
     barcode: input.barcode ?? null,
-    countryId: input.countryId ?? null,
+    countryId: listingMarket.countryId,
     currencyCode: input.currencyCode,
     basePrice: toDecimal(input.basePrice).toFixed(4),
     moq: input.moq ?? 1,
@@ -361,7 +398,19 @@ export async function listProducts(db: DB, query: ListProductsQuery) {
   if (query.categoryId) conditions.push(eq(products.categoryId, query.categoryId));
   if (query.sellerId) conditions.push(eq(products.sellerId, query.sellerId));
   if (query.sellerType) conditions.push(eq(products.sellerType, query.sellerType));
-  if (query.countryId) conditions.push(eq(products.countryId, query.countryId));
+  if (query.countryId) {
+    // An explicit market scopes the feed to that market only: no cross-market leakage.
+    conditions.push(eq(products.countryId, query.countryId));
+  } else {
+    // The global feed carries trade-enabled markets plus legacy rows that predate
+    // market attribution; a browse-only market is never mixed into it.
+    const tradeIds = await tradeEnabledCountryIds(db);
+    conditions.push(
+      tradeIds.length > 0
+        ? or(isNull(products.countryId), inArray(products.countryId, tradeIds))!
+        : isNull(products.countryId),
+    );
+  }
   if (query.minPrice) conditions.push(sql`${products.basePrice} >= ${query.minPrice}`);
   if (query.maxPrice) conditions.push(sql`${products.basePrice} <= ${query.maxPrice}`);
 
@@ -565,7 +614,19 @@ export async function updateProduct(
   if (input.description !== undefined) patch.description = blankToNull(input.description);
   if (input.brand !== undefined) patch.brand = blankToNull(input.brand);
   if (input.barcode !== undefined) patch.barcode = blankToNull(input.barcode);
-  if (input.countryId !== undefined) patch.countryId = blankToNull(input.countryId);
+  if (input.countryId !== undefined) {
+    const target = blankToNull(input.countryId);
+    if (target !== null) {
+      const targetMarket = await loadMarketByCountryId(db, target);
+      if (!targetMarket) {
+        throw new ApiError(409, 'MARKET_NOT_FOUND', 'The product country does not match a configured market.');
+      }
+      if (!isTradeEnabled(targetMarket) && !targetMarket.policy.allowListingsInBrowse) {
+        throw new ApiError(409, 'MARKET_BROWSE_ONLY', `The ${targetMarket.code} market is browse-only.`);
+      }
+    }
+    patch.countryId = target;
+  }
   if (input.basePrice !== undefined) {
     assertNonNegative(input.basePrice, 'basePrice');
     patch.basePrice = toDecimal(input.basePrice).toFixed(4);

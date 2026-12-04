@@ -46,7 +46,17 @@ export type ErrorCode =
   // AI-SPEND-GUARD-01 — a paid provider is not callable because the deployment
   // has no active GLOBAL daily+monthly cost cap. Distinct from a spent limit
   // (429): this is a missing configuration, fixed by setting the caps.
-  | 'SPEND_GUARD_REQUIRED';
+  | 'SPEND_GUARD_REQUIRED'
+  // GMI-01 — market enforcement. Distinct codes so a client can explain why a
+  // commercial action is refused in a browse-only market, and so an operator
+  // sees which prerequisite blocks a market from being opened for trade.
+  | 'MARKET_NOT_FOUND'
+  | 'MARKET_INACTIVE'
+  | 'MARKET_BROWSE_ONLY'
+  | 'MARKET_MIXED_BASKET'
+  | 'MARKET_UNRESOLVED'
+  | 'MARKET_READINESS_INCOMPLETE'
+  | 'MARKET_CONFIG_INVALID';
 
 export interface ApiErrorBody {
   error: {

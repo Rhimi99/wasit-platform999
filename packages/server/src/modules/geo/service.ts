@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import { ApiError } from '@wasit/shared';
 import type { DB } from '../../db/client';
 import { cities, countries, currencies, exchangeRates, languages, regions } from '../../db/schema/geo';
+import { parseMarketPolicy } from '../../lib/market-policy';
 
 type CountryRow = typeof countries.$inferSelect;
 type RegionRow = typeof regions.$inferSelect;
@@ -312,26 +313,6 @@ export interface MarketList {
   items: MarketRow[];
 }
 
-/** Reads the `market` block of a country's policy config without trusting its shape. */
-function readMarketConfig(policyConfig: string | null): { mode: 'trade' | 'browse'; tradeEnabled: boolean; isDefault: boolean } {
-  const fallback = { mode: 'browse' as const, tradeEnabled: false, isDefault: false };
-  if (!policyConfig) return fallback;
-  try {
-    const parsed = JSON.parse(policyConfig) as { market?: { mode?: unknown; tradeEnabled?: unknown; isDefault?: unknown } };
-    const market = parsed?.market;
-    if (!market) return fallback;
-    const mode = market.mode === 'trade' ? 'trade' : 'browse';
-    return {
-      mode,
-      // Browsing a market never implies it can transact: trade needs an explicit opt-in.
-      tradeEnabled: mode === 'trade' && market.tradeEnabled === true,
-      isDefault: market.isDefault === true,
-    };
-  } catch {
-    return fallback;
-  }
-}
-
 /**
  * Markets = active countries plus the commercial configuration that actually
  * makes them usable: currency, default language, operating mode, tax readiness
@@ -362,7 +343,7 @@ export async function listMarkets(db: DB): Promise<MarketList> {
     .orderBy(asc(countries.name));
 
   const items: MarketRow[] = rows.map((row) => {
-    const config = readMarketConfig(row.policyConfig);
+    const config = parseMarketPolicy(row.policyConfig);
     return {
       id: row.id,
       code: row.code,
@@ -382,7 +363,7 @@ export async function listMarkets(db: DB): Promise<MarketList> {
     };
   });
 
-  const declared = rows.find((row) => readMarketConfig(row.policyConfig).isDefault);
+  const declared = rows.find((row) => parseMarketPolicy(row.policyConfig).isDefault);
   const fallbackDefault = items.find((m) => m.code === 'TN') ?? items[0];
 
   return { defaultMarket: declared?.code ?? fallbackDefault?.code ?? null, items };
