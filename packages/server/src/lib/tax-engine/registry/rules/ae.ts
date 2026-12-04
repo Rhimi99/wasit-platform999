@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const ae: CountryTaxProfile = {
+  countryCode: 'AE',
+  name: { en: 'United Arab Emirates', ar: 'الإمارات العربية المتحدة', fr: 'Émirats arabes unis' },
+  currencyCode: 'AED',
+  languages: ['ar', 'en'],
+  authority: {
+    name: 'Federal Tax Authority (FTA)',
+    nameLocal: 'الهيئة الاتحادية للضرائب',
+    url: 'https://tax.gov.ae',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.09',
+    notes: 'Federal corporate tax 9% above the threshold (0% below); free-zone regimes differ.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'Corporate tax', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'PHASING_IN',
+    model: 'PEPPOL-based e-invoicing',
+    notes: 'Phased rollout announced; the mandatory dates must be confirmed with the FTA.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'E-invoicing', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'No deemed-supplier rule identified for goods marketplaces.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'VAT for e-commerce', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'No general withholding on services identified.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'Withholding tax', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT 5% plus customs duty on most goods; free-zone movements have special rules.',
+    citations: [cite({ authority: 'Federal Customs Authority', title: 'Customs duty', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'AE-VAT-STANDARD',
+      countryCode: 'AE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.05',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Federal Tax Authority', title: 'VAT rates', notes: SECONDARY })],
+      notes: 'Standard VAT 5% since 2018.',
+    }),
+    rule({
+      id: 'AE-VAT-ZERO',
+      countryCode: 'AE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Federal Tax Authority', title: 'Zero-rated supplies', notes: SECONDARY })],
+      notes: 'Zero-rated categories include exports and certain healthcare/education supplies.',
+    }),
+    rule({
+      id: 'AE-VAT-EXPORT-ZERO',
+      countryCode: 'AE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [cite({ authority: 'Federal Tax Authority', title: 'Exports', notes: SECONDARY })],
+      notes: 'Exports outside the GCC are zero-rated with conditions.',
+    }),
+  ],
+};

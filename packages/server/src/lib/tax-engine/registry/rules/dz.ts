@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const dz: CountryTaxProfile = {
+  countryCode: 'DZ',
+  name: { en: 'Algeria', ar: 'الجزائر', fr: 'Algérie' },
+  currencyCode: 'DZD',
+  languages: ['ar', 'fr'],
+  authority: {
+    name: 'Direction Générale des Impôts (DGI)',
+    nameLocal: 'المديرية العامة للضرائب',
+    url: 'https://www.mfdgi.gov.dz',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.23',
+    notes: 'Corporate income tax (IBS) at 23% for most activities; 26% for certain sectors.',
+    citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Impôt sur les bénéfices des sociétés', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'NEEDS_VERIFICATION',
+    model: null,
+    notes: 'No general e-invoicing mandate confirmed; Jibayatic is the declaration and payment portal.',
+    citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Jibayatic', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'Non-resident digital-service providers are taxed; no deemed-supplier rule for goods identified.',
+    citations: [cite({ authority: 'Direction Générale des Impôts', title: 'TVA des services numériques', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'Withholding applies to certain foreign service payments; fact-specific.',
+    citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Retenue à la source', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT and duties at the border; exports zero-rated.',
+    citations: [cite({ authority: 'Direction Générale des Douanes', title: 'Importation', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'DZ-VAT-STANDARD',
+      countryCode: 'DZ',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.19',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Code des taxes sur le chiffre d’affaires — taux normal', notes: SECONDARY })],
+      notes: 'Standard rate 19%.',
+    }),
+    rule({
+      id: 'DZ-VAT-REDUCED-9',
+      countryCode: 'DZ',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'REDUCED',
+      rate: '0.09',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Direction Générale des Impôts', title: 'CTCA — taux réduit 9%', notes: SECONDARY })],
+      notes: 'Reduced rate 9% for basic goods.',
+    }),
+    rule({
+      id: 'DZ-VAT-EXPORT-ZERO',
+      countryCode: 'DZ',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [cite({ authority: 'Direction Générale des Impôts', title: 'CTCA — exportations', notes: SECONDARY })],
+      notes: 'Exports are zero-rated.',
+    }),
+  ],
+};

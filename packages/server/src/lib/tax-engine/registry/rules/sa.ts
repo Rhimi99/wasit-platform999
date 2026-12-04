@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const sa: CountryTaxProfile = {
+  countryCode: 'SA',
+  name: { en: 'Saudi Arabia', ar: 'المملكة العربية السعودية', fr: 'Arabie saoudite' },
+  currencyCode: 'SAR',
+  languages: ['ar', 'en'],
+  authority: {
+    name: 'Zakat, Tax and Customs Authority (ZATCA)',
+    nameLocal: 'هيئة الزكاة والضريبة والجمارك',
+    url: 'https://zatca.gov.sa',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.20',
+    notes: 'Corporate income tax 20% for foreign-owned shares; zakat for Saudi-owned shares.',
+    citations: [cite({ authority: 'ZATCA', title: 'Income tax and zakat', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'MANDATORY',
+    model: 'FATOORA (clearance + reporting)',
+    notes: 'Phase 1 generation and phase 2 integration are mandatory for VAT-registered businesses, in waves.',
+    citations: [cite({ authority: 'ZATCA', title: 'E-invoicing (FATOORA)', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'No deemed-supplier rule identified; the seller remains the taxable person.',
+    citations: [cite({ authority: 'ZATCA', title: 'VAT for e-commerce', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'Withholding on payments to non-residents for services (5% typical); confirm with ZATCA.',
+    citations: [cite({ authority: 'ZATCA', title: 'Withholding tax', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT 15% plus customs duties; the importer is the declarant.',
+    citations: [cite({ authority: 'ZATCA', title: 'Customs', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'SA-VAT-STANDARD',
+      countryCode: 'SA',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.15',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'ZATCA', title: 'VAT rates', notes: SECONDARY })],
+      notes: 'Standard VAT 15% (raised from 5% in 2020).',
+    }),
+    rule({
+      id: 'SA-VAT-ZERO',
+      countryCode: 'SA',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'ZATCA', title: 'Zero-rated supplies', notes: SECONDARY })],
+      notes: 'Zero-rated categories include exports and qualifying healthcare/education.',
+    }),
+    rule({
+      id: 'SA-VAT-EXPORT-ZERO',
+      countryCode: 'SA',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [cite({ authority: 'ZATCA', title: 'Exports', notes: SECONDARY })],
+      notes: 'Exports are zero-rated with documentation conditions.',
+    }),
+  ],
+};

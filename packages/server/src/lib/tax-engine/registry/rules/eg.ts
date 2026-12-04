@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const eg: CountryTaxProfile = {
+  countryCode: 'EG',
+  name: { en: 'Egypt', ar: 'مصر', fr: 'Égypte' },
+  currencyCode: 'EGP',
+  languages: ['ar', 'en'],
+  authority: {
+    name: 'Egyptian Tax Authority (ETA)',
+    nameLocal: 'مصلحة الضرائب المصرية',
+    url: 'https://www.eta.gov.eg',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.225',
+    notes: 'Corporate income tax 22.5% on taxable profits.',
+    citations: [cite({ authority: 'Egyptian Tax Authority', title: 'Income tax law', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'MANDATORY',
+    model: 'ETA clearance + e-receipt',
+    notes: 'B2B invoices are cleared through the ETA platform; B2C e-receipts run in parallel.',
+    citations: [cite({ authority: 'Egyptian Tax Authority', title: 'E-invoicing', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'No deemed-supplier rule identified; the seller remains the taxable person.',
+    citations: [cite({ authority: 'Egyptian Tax Authority', title: 'E-commerce VAT', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'Withholding on certain services and on payments to non-residents; fact-specific.',
+    citations: [cite({ authority: 'Egyptian Tax Authority', title: 'Withholding tax', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT and duties at the border; exports zero-rated.',
+    citations: [cite({ authority: 'Egyptian Customs Authority', title: 'Import procedures', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'EG-VAT-STANDARD',
+      countryCode: 'EG',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.14',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Egyptian Tax Authority', title: 'VAT law — standard rate', notes: SECONDARY })],
+      notes: 'Standard rate 14%.',
+    }),
+    rule({
+      id: 'EG-VAT-EXEMPT',
+      countryCode: 'EG',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'EXEMPT',
+      rate: null,
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: exemptSupply(),
+      citations: [cite({ authority: 'Egyptian Tax Authority', title: 'VAT law — exemptions', notes: SECONDARY })],
+      notes: 'Exempt categories include banking, medicines and healthcare.',
+    }),
+    rule({
+      id: 'EG-VAT-EXPORT-ZERO',
+      countryCode: 'EG',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [cite({ authority: 'Egyptian Tax Authority', title: 'VAT law — exports', notes: SECONDARY })],
+      notes: 'Exports are zero-rated.',
+    }),
+  ],
+};

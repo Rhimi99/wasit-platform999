@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const ca: CountryTaxProfile = {
+  countryCode: 'CA',
+  name: { en: 'Canada', ar: 'كندا', fr: 'Canada' },
+  currencyCode: 'CAD',
+  languages: ['en', 'fr'],
+  authority: {
+    name: 'Canada Revenue Agency (CRA)',
+    nameLocal: 'Agence du revenu du Canada',
+    url: 'https://www.canada.ca/en/revenue-agency.html',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.15',
+    notes: 'Federal corporate income tax 15% plus provincial taxes.',
+    citations: [cite({ authority: 'CRA', title: 'Corporation tax rates', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'NEEDS_VERIFICATION',
+    model: null,
+    notes: 'No general federal B2B e-invoicing mandate identified.',
+    citations: [cite({ authority: 'CRA', title: 'E-invoicing', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'Marketplace facilitator rules exist for GST/HST and some provincial taxes; not modelled here.',
+    citations: [cite({ authority: 'CRA', title: 'GST/HST and digital marketplaces', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'Withholding on payments to non-residents for services rendered in Canada (Regulation 105); fact-specific.',
+    citations: [cite({ authority: 'CRA', title: 'Regulation 105 withholding', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'GST/HST at importation plus duties; provincial sales taxes vary.',
+    citations: [cite({ authority: 'Canada Border Services Agency', title: 'Importing — taxes and duties', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'CA-GST-STANDARD',
+      countryCode: 'CA',
+      taxType: 'GST',
+      regime: 'GST',
+      category: 'STANDARD',
+      rate: '0.05',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'CRA', title: 'GST/HST rates', notes: SECONDARY })],
+      notes: 'Federal GST 5%; HST provinces combine provincial portions and must be modelled per province.',
+    }),
+    rule({
+      id: 'CA-GST-ZERO',
+      countryCode: 'CA',
+      taxType: 'GST',
+      regime: 'GST',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'CRA', title: 'Zero-rated supplies', notes: SECONDARY })],
+      notes: 'Zero-rated supplies listed in Schedule VI.',
+    }),
+    rule({
+      id: 'CA-GST-EXPORT-ZERO',
+      countryCode: 'CA',
+      taxType: 'GST',
+      regime: 'GST',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [cite({ authority: 'CRA', title: 'Exports — zero-rated', notes: SECONDARY })],
+      notes: 'Exports are zero-rated.',
+    }),
+  ],
+};

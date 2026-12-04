@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const de: CountryTaxProfile = {
+  countryCode: 'DE',
+  name: { en: 'Germany', ar: 'ألمانيا', fr: 'Allemagne' },
+  currencyCode: 'EUR',
+  languages: ['de'],
+  authority: {
+    name: 'Bundesministerium der Finanzen / Landesfinanzämter',
+    nameLocal: 'Bundesministerium der Finanzen',
+    url: 'https://www.bundesfinanzministerium.de',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.15',
+    notes: 'Corporate income tax 15% plus solidarity surcharge; trade tax varies by municipality. Not verified against the statute here.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Körperschaftsteuer', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'MANDATORY',
+    model: 'XRechnung / ZUGFeRD (B2G), E-Rechnung (B2B phasing)',
+    notes: 'Structured e-invoicing for B2B is being phased in; B2G already requires XRechnung.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'E-Rechnung', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'No deemed-supplier rule identified; the seller of record remains liable.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Umsatzsteuer bei Marktplätzen', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'Withholding applies to certain cross-border and construction services; fact-specific.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Abzugsteuer', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT is collected at importation; intra-EU B2B supplies are reverse-charged.',
+    citations: [cite({ authority: 'Zoll', title: 'Einfuhrumsatzsteuer', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'DE-VAT-STANDARD',
+      countryCode: 'DE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.19',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Umsatzsteuergesetz § 12 Abs. 1', article: '§ 12 Abs. 1 UStG', notes: SECONDARY })],
+      notes: 'Standard rate 19%.',
+    }),
+    rule({
+      id: 'DE-VAT-REDUCED-7',
+      countryCode: 'DE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'REDUCED',
+      rate: '0.07',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Umsatzsteuergesetz § 12 Abs. 2', article: '§ 12 Abs. 2 UStG', notes: SECONDARY })],
+      notes: 'Reduced rate 7% for the listed supplies.',
+    }),
+    rule({
+      id: 'DE-VAT-EXPORT-ZERO',
+      countryCode: 'DE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Umsatzsteuergesetz § 4 Nr. 1a', article: '§ 4 Nr. 1a UStG', notes: SECONDARY })],
+      notes: 'Exports are tax-free; intra-EU B2B supplies are reverse-charged.',
+    }),
+  ],
+};

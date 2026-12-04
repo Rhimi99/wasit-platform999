@@ -1525,3 +1525,15 @@ npx playwright install --with-deps chromium
 - **المختبر** `scripts/edge/lab/run-lab.sh`: nginx حقيقي + API + PostgreSQL على loopback + محاكٍ لسلوك Cloudflare الموثّق. 13 فحصاً، منها L5 (دلوان منفصلان) وL13 (قائمة فارغة ⇒ لا ثقة). **لا يُثبت شيئاً عن خدمة Cloudflare نفسها** — يحتاج نطاقاً حقيقياً.
 - 🛠 **فخ في المختبر**: `npx tsx` يشتق عملية فرعية؛ قتل الغلاف يُبقي الخادم يعمل فتُختبر إعدادات المرحلة السابقة بصمت. الحل المطبّق: `setsid` + `kill -- -PGID` + رفض البدء إن كان المنفذ يخدم API (exit 6).
 - 🛠 **فخ ثانٍ**: المحاكي يجب أن يتصل بـnginx من العنوان المعلن (`localAddress`) وإلا فلا يطابق `set_real_ip_from` فتبدو السلسلة غير موثوقة.
+
+## WASIT GLOBAL TAX ENGINE (2026-11-20) — 17 سوقاً · 60 قاعدة · 0 ACTIVE
+
+- **المسار**: `packages/server/src/lib/tax-engine/` — `registry/` (دراسة لكل دولة في ملف مستقل) + `rules-engine` + `responsibility` + `calculation` + `invoice` + `compliance` + `audit` + `versioning` + `reporting` + `integration`.
+- **الحالة عند التسليم**: 17 دولة، 60 قاعدة، **0 ACTIVE**، 11 VERIFIED (FR 4 · ES 3 · GB 3 · CI 1)، 49 NEEDS_VERIFICATION.
+- **قاعدة صارمة**: لا نسبة في المنطق، ولا `ACTIVE` تلقائياً. `commit` يقبل `ACTIVE` فقط؛ `preview` يقبل `VERIFIED/APPROVED`. `effectiveFrom: null` = تاريخ سريان غير مثبت ⇒ القاعدة غير قابلة للاستخدام (لا تواريخ بديلة).
+- **WASIT وسيط**: أي قاعدة تفرض تحصيلاً على المنصة تحمل `requiresOwnerApproval` و`assertPlatformMayCollect()` يرفضها.
+- **الضريبة ≠ العمولة**: `commissionBase()` + `assertCommissionIndependent()` يثبتان أن العمولة 4% على البضاعة فقط (2%+2%) ولا تتراكب مع الضريبة.
+- **الاختبارات**: `tests/global-tax-engine.test.ts` — **55/55**، نقية بلا قاعدة بيانات (لا globalSetup، لا DB).
+- **تقرير الجاهزية**: `npx tsx src/scripts/tax-engine-report.ts` → `docs/TAX-ENGINE/COUNTRY_MATRIX.md`.
+- **لا migration ولا seed ولا جدول جديد** لهذه المرحلة؛ الطبقة P1 (`lib/tax.ts` + `order_tax_decisions`) تبقى المسار المخزَّن الوحيد.
+- **قرارات مفتوحة**: `docs/TAX-ENGINE/DECISIONS.md` (D1 تفعيل القواعد، D2 تواريخ السريان، D3 تحصيل المنصة، D4 US، D5 CA، D6 الفوترة الإلكترونية، D7 الربط بالطلبات، D8 الاقتطاع).
