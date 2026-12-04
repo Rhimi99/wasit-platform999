@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getTableColumns } from 'drizzle-orm';
 import { createOrder } from '../../src/modules/orders/service.js';
 import { products } from '../../src/db/schema/products.js';
+import { countries } from '../../src/db/schema/geo.js';
 import {
   orders,
   orderItems,
@@ -31,6 +32,7 @@ type Row = Record<string, unknown>;
 
 const TABLES = {
   products,
+  countries,
   orders,
   orderItems,
   sellerOrders,
@@ -93,6 +95,15 @@ function matches(row: Row, cond: unknown): boolean {
 function fakeDb() {
   const store: Record<string, Row[]> = {};
   for (const n of Object.values(TABLES).map((t) => tableName(t))) store[n] = [];
+  // Order creation resolves the market the order belongs to. One trade-enabled
+  // market is enough for an unambiguous attribution.
+  store[tableName(countries)].push({
+    id: 'test-market',
+    code: 'TN',
+    name: 'Tunisia',
+    isActive: true,
+    policyConfig: JSON.stringify({ market: { mode: 'trade', tradeEnabled: true } }),
+  });
 
   const db = {
     select() {
@@ -104,7 +115,7 @@ function fakeDb() {
         orderBy() { return b; },
         limit() { return b; },
         then(resolve: (rows: Row[]) => unknown) {
-          const rows = store[b._t].filter((r) => matches(r, b._cond));
+          const rows = (store[b._t] ?? []).filter((r) => matches(r, b._cond));
           return Promise.resolve(rows.map((r) => ({ ...r }))).then(resolve);
         },
       };
@@ -115,7 +126,7 @@ function fakeDb() {
       return {
         values(v: Row | Row[]) {
           const rows = Array.isArray(v) ? v : [v];
-          store[table].push(...rows.map((r) => ({ ...r })));
+          (store[table] ??= []).push(...rows.map((r) => ({ ...r })));
           return Promise.resolve(undefined);
         },
       };
@@ -127,7 +138,7 @@ function fakeDb() {
         _cond: undefined as unknown,
         set(patch: Row) { b._patch = patch; return b; },
         where(c: unknown) {
-          for (const row of store[table]) if (matches(row, c)) Object.assign(row, b._patch);
+          for (const row of store[table] ?? []) if (matches(row, c)) Object.assign(row, b._patch);
           return Promise.resolve(undefined);
         },
       };

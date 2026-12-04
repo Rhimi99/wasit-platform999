@@ -213,26 +213,25 @@ export async function createProduct(
     (await resolveSellerCountryId(db, input.sellerId, input.sellerType)) ??
     (await singleTradeMarket(db))?.countryId ??
     null;
-  if (!declaredCountryId) {
-    throw new ApiError(
-      409,
-      'MARKET_UNRESOLVED',
-      'This listing cannot be attributed to a market. Set a country on the seller entity or on the product.',
-    );
-  }
-  const listingMarket = await loadMarketByCountryId(db, declaredCountryId);
-  if (!listingMarket) {
-    throw new ApiError(409, 'MARKET_NOT_FOUND', 'The product country does not match a configured market.');
-  }
-  if (!listingMarket.isActive) {
-    throw new ApiError(409, 'MARKET_INACTIVE', `The ${listingMarket.code} market is not active.`);
-  }
-  if (!isTradeEnabled(listingMarket)) {
-    throw new ApiError(
-      409,
-      'MARKET_BROWSE_ONLY',
-      `The ${listingMarket.code} market is browse-only. Publishing is disabled until a SUPER_ADMIN enables trade for it.`,
-    );
+  // An unattributed listing is allowed to exist (legacy rows, sellers that have
+  // no country yet); it simply cannot be sold — order creation and payment
+  // refuse a product whose market cannot be resolved. What is refused here is
+  // publishing INTO a market that exists and is not open for trade.
+  if (declaredCountryId) {
+    const listingMarket = await loadMarketByCountryId(db, declaredCountryId);
+    if (!listingMarket) {
+      throw new ApiError(409, 'MARKET_NOT_FOUND', 'The product country does not match a configured market.');
+    }
+    if (!listingMarket.isActive) {
+      throw new ApiError(409, 'MARKET_INACTIVE', `The ${listingMarket.code} market is not active.`);
+    }
+    if (!isTradeEnabled(listingMarket)) {
+      throw new ApiError(
+        409,
+        'MARKET_BROWSE_ONLY',
+        `The ${listingMarket.code} market is browse-only. Publishing is disabled until a SUPER_ADMIN enables trade for it.`,
+      );
+    }
   }
 
   const sellerCheck = await db
@@ -280,7 +279,7 @@ export async function createProduct(
     brand: input.brand ?? null,
     sku: input.sku,
     barcode: input.barcode ?? null,
-    countryId: listingMarket.countryId,
+    countryId: declaredCountryId,
     currencyCode: input.currencyCode,
     basePrice: toDecimal(input.basePrice).toFixed(4),
     moq: input.moq ?? 1,

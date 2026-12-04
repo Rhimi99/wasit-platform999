@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterAll, describe, it, expect } from 'vitest';
 import argon2 from 'argon2';
 import { eq } from 'drizzle-orm';
 import { createApp } from '../src/app.js';
@@ -45,6 +45,23 @@ function makeClient() {
   };
 }
 
+const createdMarkets: string[] = [];
+
+/**
+ * Fixtures must not survive the file: other specs (geo pagination, order market
+ * resolution) read the same database while this file runs in parallel. A
+ * leftover active market would push TN off page 1 and make `singleTradeMarket`
+ * ambiguous for unattributed orders.
+ */
+afterAll(async () => {
+  for (const id of createdMarkets) {
+    await db
+      .update(countries)
+      .set({ isActive: false, policyConfig: JSON.stringify({ market: { mode: 'browse', tradeEnabled: false } }) })
+      .where(eq(countries.id, id));
+  }
+});
+
 let seq = 0;
 const uniq = (prefix: string) => `${prefix}-${Date.now()}-${++seq}`;
 
@@ -66,6 +83,7 @@ async function insertMarket(code: string, mode: 'trade' | 'browse', tradeEnabled
     activatedAt: isActive ? new Date() : null,
     policyConfig: JSON.stringify({ market: { mode, tradeEnabled, isDefault: false } }),
   });
+  createdMarkets.push(id);
   return id;
 }
 

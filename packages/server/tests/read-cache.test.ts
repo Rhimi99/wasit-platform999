@@ -43,7 +43,7 @@ async function createAdmin() {
   const email = `it-cache-admin-${Date.now()}-${Math.floor(Math.random() * 1e5)}@wasit.tn`;
   const passwordHash = await argon2.hash('CachePass123!');
   await db.insert(users).values({ id, email, passwordHash, firstName: 'ADMIN', isActive: true, emailVerified: true });
-  const [role] = await db.select().from(roles).where(eq(roles.name, 'ADMIN')).limit(1);
+  const [role] = await db.select().from(roles).where(eq(roles.name, 'SUPER_ADMIN')).limit(1);
   if (role) await db.insert(userRoles).values({ id: randomUUID(), userId: id, roleId: role.id });
   const c = makeClient();
   const login = await c.req('/api/auth/login', {

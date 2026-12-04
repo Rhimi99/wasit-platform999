@@ -36,7 +36,7 @@ function makeClient() {
   };
 }
 
-async function createStaff(roleName: 'ADMIN' | 'SUPPORT') {
+async function createStaff(roleName: 'SUPER_ADMIN' | 'SUPPORT') {
   const id = randomUUID();
   const email = `it-country-${roleName.toLowerCase()}-${Date.now()}-${Math.floor(Math.random() * 1e5)}@wasit.tn`;
   const passwordHash = await argon2.hash('StaffPass123!');
@@ -66,7 +66,7 @@ afterAll(async () => {
 
 describe('B4 — admin-controlled country activation', () => {
   it('lists countries including inactive candidates', async () => {
-    const { client } = await createStaff('ADMIN');
+    const { client } = await createStaff('SUPER_ADMIN');
     const r = await client.req('/api/admin/countries');
     expect(r.status).toBe(200);
     const codes = r.data.data.items.map((c: { code: string }) => c.code);
@@ -77,7 +77,7 @@ describe('B4 — admin-controlled country activation', () => {
   });
 
   it('activates a candidate market and records activatedAt + audit', async () => {
-    const { client } = await createStaff('ADMIN');
+    const { client } = await createStaff('SUPER_ADMIN');
     const fr = await countryByCode('FR');
     touched.push(fr.id);
 
@@ -99,7 +99,7 @@ describe('B4 — admin-controlled country activation', () => {
   });
 
   it('rejects an unknown country with a structured 404', async () => {
-    const { client } = await createStaff('ADMIN');
+    const { client } = await createStaff('SUPER_ADMIN');
     const res = await client.req(`/api/admin/countries/${randomUUID()}/activation`, {
       method: 'PUT',
       body: { isActive: true, reason: 'Attempt on a missing country.' },
@@ -109,7 +109,7 @@ describe('B4 — admin-controlled country activation', () => {
   });
 
   it('validates the payload (short reason is refused)', async () => {
-    const { client } = await createStaff('ADMIN');
+    const { client } = await createStaff('SUPER_ADMIN');
     const fr = await countryByCode('FR');
     const res = await client.req(`/api/admin/countries/${fr.id}/activation`, {
       method: 'PUT',
@@ -129,7 +129,7 @@ describe('B4 — admin-controlled country activation', () => {
   });
 
   it('deactivates a market again and records the audit entry', async () => {
-    const { client } = await createStaff('ADMIN');
+    const { client } = await createStaff('SUPER_ADMIN');
     const fr = await countryByCode('FR');
     touched.push(fr.id);
 
