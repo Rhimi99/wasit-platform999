@@ -227,7 +227,7 @@ export async function createProduct(
   if (!listingMarket.isActive) {
     throw new ApiError(409, 'MARKET_INACTIVE', `The ${listingMarket.code} market is not active.`);
   }
-  if (!isTradeEnabled(listingMarket) && !listingMarket.policy.allowListingsInBrowse) {
+  if (!isTradeEnabled(listingMarket)) {
     throw new ApiError(
       409,
       'MARKET_BROWSE_ONLY',
@@ -621,7 +621,7 @@ export async function updateProduct(
       if (!targetMarket) {
         throw new ApiError(409, 'MARKET_NOT_FOUND', 'The product country does not match a configured market.');
       }
-      if (!isTradeEnabled(targetMarket) && !targetMarket.policy.allowListingsInBrowse) {
+      if (!isTradeEnabled(targetMarket)) {
         throw new ApiError(409, 'MARKET_BROWSE_ONLY', `The ${targetMarket.code} market is browse-only.`);
       }
     }

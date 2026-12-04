@@ -1028,6 +1028,35 @@ export const api = {
       body: JSON.stringify(data),
     });
   },
+  // ---- GMI-01: market desk (read for admin:policies, write for SUPER_ADMIN) ----
+  async adminMarkets() {
+    return request<{
+      items: {
+        countryId: string;
+        code: string;
+        name: string;
+        isActive: boolean;
+        mode: 'trade' | 'browse';
+        tradeEnabled: boolean;
+        isDefault: boolean;
+        currencyCode: string | null;
+        defaultLanguage: string | null;
+        ready: boolean;
+        missing: string[];
+        checks: { key: string; label: string; mandatory: boolean; passed: boolean; detail?: string }[];
+      }[];
+    }>('/api/admin/markets');
+  },
+  async setAdminMarketMode(code: string, data: { mode: 'trade' | 'browse'; reason: string; confirm: true }) {
+    return request<{
+      code: string;
+      before: { mode: 'trade' | 'browse'; tradeEnabled: boolean };
+      after: { mode: 'trade' | 'browse'; tradeEnabled: boolean };
+    }>(`/api/admin/markets/${encodeURIComponent(code)}/mode`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
   async listDisputeAppeals(id: string) {
     return request<{ items: DisputeAppealRow[] }>(`/api/disputes/${id}/appeals`);
   },

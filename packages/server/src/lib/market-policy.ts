@@ -27,7 +27,6 @@ export interface MarketPolicySnapshot {
   taxStatus: string | null;
   catalogue: string | null;
   /** Explicit opt-in to publish listings while the market is browse-only. */
-  allowListingsInBrowse: boolean;
 }
 
 const SAFE_DEFAULT: MarketPolicySnapshot = {
@@ -38,7 +37,6 @@ const SAFE_DEFAULT: MarketPolicySnapshot = {
   defaultLanguage: null,
   taxStatus: null,
   catalogue: null,
-  allowListingsInBrowse: false,
 };
 
 /** Parses a stored market config defensively; malformed JSON never opens a market. */
@@ -63,7 +61,6 @@ export function parseMarketPolicy(raw: string | null | undefined): MarketPolicyS
     defaultLanguage: typeof market.defaultLanguage === 'string' ? market.defaultLanguage : null,
     taxStatus: typeof market.taxStatus === 'string' ? market.taxStatus : null,
     catalogue: typeof market.catalogue === 'string' ? market.catalogue : null,
-    allowListingsInBrowse: market.allowListingsInBrowse === true,
   };
 }
 
@@ -91,9 +88,13 @@ function toResolvedMarket(row: {
   };
 }
 
-/** True only when the market is live and its policy says trade is enabled. */
+/**
+ * True only when the market is live AND its policy says trade is enabled.
+ * The mode is checked as well as the flag: a row whose mode and flag disagree
+ * (a direct database edit, a half-applied config) must stay closed.
+ */
 export function isTradeEnabled(market: ResolvedMarket | null | undefined): boolean {
-  return Boolean(market && market.isActive && market.policy.tradeEnabled);
+  return Boolean(market && market.isActive && market.policy.mode === 'trade' && market.policy.tradeEnabled);
 }
 
 export async function loadMarketByCountryId(db: DB, countryId: string): Promise<ResolvedMarket | null> {

@@ -37,7 +37,6 @@ describe('parseMarketPolicy', () => {
     const p = parseMarketPolicy(null);
     expect(p.mode).toBe('browse');
     expect(p.tradeEnabled).toBe(false);
-    expect(p.allowListingsInBrowse).toBe(false);
   });
 
   it('treats malformed JSON as browse-only instead of failing open', () => {
@@ -52,10 +51,16 @@ describe('parseMarketPolicy', () => {
     expect(parseMarketPolicy(TRADE_CONFIG).tradeEnabled).toBe(true);
   });
 
-  it('reads the default flag and catalogue opt-in', () => {
-    const p = parseMarketPolicy(JSON.stringify({ market: { mode: 'browse', isDefault: true, allowListingsInBrowse: true } }));
+  it('reads the default flag', () => {
+    const p = parseMarketPolicy(JSON.stringify({ market: { mode: 'browse', isDefault: true } }));
     expect(p.isDefault).toBe(true);
-    expect(p.allowListingsInBrowse).toBe(true);
+  });
+
+  it('ignores a stored listing override in a browse market (no bypass)', () => {
+    const p = parseMarketPolicy(JSON.stringify({ market: { mode: 'browse', tradeEnabled: false, allowListingsInBrowse: true } }));
+    expect(p.mode).toBe('browse');
+    expect(p.tradeEnabled).toBe(false);
+    expect('allowListingsInBrowse' in p).toBe(false);
   });
 });
 

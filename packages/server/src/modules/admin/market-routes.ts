@@ -44,6 +44,8 @@ adminMarketRoutes.get('/', async (c) => {
         mode: r.market.policy.mode,
         tradeEnabled: r.market.policy.tradeEnabled,
         isDefault: r.market.policy.isDefault,
+        currencyCode: r.market.policy.currencyCode,
+        defaultLanguage: r.market.policy.defaultLanguage,
         ready: r.ready,
         missing: r.missing,
         checks: r.checks,
