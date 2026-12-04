@@ -54,7 +54,7 @@ export const tn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Code de la TVA — taux normal', notes: SECONDARY })],
-      notes: 'Standard rate reported at 19%.',
+      notes: "The Ministry of Finance publishes a 2017 VAT code showing 18% (with 6% reduced). The 19% rate in this registry comes from the 2018 Finance Law and is NOT confirmed by the official page retrieved, which is out of date. Stays unusable until the JORT text of the amending law is cited.",
     }),
     rule({
       id: 'TN-VAT-REDUCED-13',
@@ -69,7 +69,7 @@ export const tn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Code de la TVA — taux réduit 13%', notes: SECONDARY })],
-      notes: 'Reduced rate reported for listed goods and services.',
+      notes: "The official VAT code retrieved shows 12%, not 13%; the 13% band was introduced by the 2018 Finance Law. Stays unusable until the JORT text is cited.",
     }),
     rule({
       id: 'TN-VAT-REDUCED-7',
@@ -84,7 +84,7 @@ export const tn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Code de la TVA — taux réduit 7%', notes: SECONDARY })],
-      notes: 'Reduced rate reported for tourism, transport and listed goods.',
+      notes: "The official VAT code retrieved shows 6%, not 7%; the 7% band was introduced by the 2018 Finance Law. Stays unusable until the JORT text is cited.",
     }),
     rule({
       id: 'TN-VAT-EXPORT-ZERO',

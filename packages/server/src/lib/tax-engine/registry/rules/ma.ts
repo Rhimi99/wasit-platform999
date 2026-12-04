@@ -54,7 +54,7 @@ export const ma: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Code Général des Impôts — TVA taux normal', notes: SECONDARY })],
-      notes: 'Standard rate 20%.',
+      notes: "Rate stable at 20% (CGI art. 98). The 2026 convergence was reported only by secondary sources; the official Finance Law 2026 text was not retrieved.",
     }),
     rule({
       id: 'MA-VAT-REDUCED-10',
@@ -69,7 +69,7 @@ export const ma: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'CGI — taux réduit 10%', notes: SECONDARY })],
-      notes: 'Reduced rate 10% (hotels, restaurants, transport, water).',
+      notes: "CGI art. 99. Secondary sources report an expanded 10% band from 2026; official text not retrieved.",
     }),
     rule({
       id: 'MA-VAT-REDUCED-7',
@@ -84,7 +84,7 @@ export const ma: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'CGI — taux réduit 7%', notes: 'The 7% band is being phased out under the 2024–2026 reform; confirm the current list.' })],
-      notes: 'Reduced rate 7%, being phased out.',
+      notes: "Secondary sources report that the 7% and 14% bands were abolished and the structure converges to 20%/10% by 1 January 2026 (loi-cadre 69-19, Finance Laws 2024-2026). If confirmed this rule is EXPIRED; the official DGI text was not retrieved, so it is kept but flagged.",
     }),
     rule({
       id: 'MA-VAT-EXPORT-ZERO',

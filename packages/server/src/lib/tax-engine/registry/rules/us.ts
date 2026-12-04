@@ -54,7 +54,7 @@ export const us: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'State departments of revenue', title: 'State sales and use tax', notes: 'Rates are set per state and locality; no national rate exists. A per-state registry is required before any computation.' })],
-      notes: 'Deliberately carries no rate: the United States has no single national sales-tax rate.',
+      notes: "There is no federal sales tax; rates are state and local and marketplace-facilitator duties differ per state. A single national rule would be a fabricated average, so the rate stays null.",
     }),
     rule({
       id: 'US-EXPORT-ZERO',

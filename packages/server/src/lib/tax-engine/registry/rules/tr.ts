@@ -54,7 +54,7 @@ export const tr: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'GİB', title: 'KDV Kanunu No. 3065 — genel oran', article: 'Law 3065', notes: SECONDARY })],
-      notes: 'Standard rate 20% since July 2023.',
+      notes: "Law 3065 art. 28 sets the statutory rate at 10% and empowers the President to raise it up to four times. The 20% applied today comes from a Presidential decision (10 July 2023) that was not retrieved from the Resmi Gazete; the statute alone does not prove 20%.",
     }),
     rule({
       id: 'TR-VAT-REDUCED-10',
@@ -69,7 +69,7 @@ export const tr: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'GİB', title: 'KDV — indirimli oran %10', notes: SECONDARY })],
-      notes: 'Reduced rate 10%.',
+      notes: "10% corresponds to the statutory rate in art. 28; its application to specific supplies rests on Presidential decisions not retrieved here.",
     }),
     rule({
       id: 'TR-VAT-REDUCED-1',
@@ -84,7 +84,7 @@ export const tr: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'GİB', title: 'KDV — indirimli oran %1', notes: SECONDARY })],
-      notes: 'Super-reduced rate 1%.',
+      notes: "The 1% band rests on Presidential decisions taken under art. 28; the decisions were not retrieved from the Resmi Gazete.",
     }),
     rule({
       id: 'TR-VAT-EXPORT-ZERO',

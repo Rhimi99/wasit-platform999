@@ -54,7 +54,7 @@ export const it: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Agenzia delle Entrate', title: 'DPR 633/1972 — aliquota ordinaria', article: 'art. 16 DPR 633/1972', notes: SECONDARY })],
-      notes: 'Standard rate 22%.',
+      notes: "Statute (DPR 633/1972 art. 16) states 22%. The 1 October 2013 commencement is reported only by secondary sources (art. 11 D.L. 76/2013); no official Normattiva version date was retrieved, so the rule stays unusable.",
     }),
     rule({
       id: 'IT-VAT-REDUCED-10',
@@ -69,7 +69,7 @@ export const it: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Agenzia delle Entrate', title: 'DPR 633/1972 — Tabella A, Parte III', article: 'Tabella A, Parte III', notes: SECONDARY })],
-      notes: 'Reduced rate 10%.',
+      notes: "DPR 633/1972 art. 16 and Tabella A, parte III set 10%. Commencement of the current wording not established from an official source.",
     }),
     rule({
       id: 'IT-VAT-REDUCED-5',
@@ -84,7 +84,7 @@ export const it: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Agenzia delle Entrate', title: 'DPR 633/1972 — Tabella A, Parte II-bis', article: 'Tabella A, Parte II-bis', notes: SECONDARY })],
-      notes: 'Reduced rate 5%.',
+      notes: "DPR 633/1972 art. 16 and Tabella A, parte II-bis set 5%. Commencement of the current wording not established from an official source.",
     }),
     rule({
       id: 'IT-VAT-REDUCED-4',
@@ -99,7 +99,7 @@ export const it: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Agenzia delle Entrate', title: 'DPR 633/1972 — Tabella A, Parte II', article: 'Tabella A, Parte II', notes: SECONDARY })],
-      notes: 'Reduced rate 4% for basic foodstuffs.',
+      notes: "DPR 633/1972 art. 16 and Tabella A, parte II set 4%. Commencement of the current wording not established from an official source.",
     }),
     rule({
       id: 'IT-VAT-EXPORT-ZERO',

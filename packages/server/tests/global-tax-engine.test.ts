@@ -495,6 +495,117 @@ describe('reporting and readiness', () => {
   });
 });
 
+describe('source verification (official-sources pass)', () => {
+  const OFFICIAL_DOMAINS = [
+    'legifrance.gouv.fr',
+    'impots.gouv.fr',
+    'boe.es',
+    'agenciatributaria.gob.es',
+    'gov.uk',
+    'gesetze-im-internet.de',
+    'bundesfinanzministerium.de',
+    'canada.ca',
+    'irs.gov',
+    'uaelegislation.gov.ae',
+    'tax.gov.ae',
+    'zatca.gov.sa',
+    'tax.gov.ma',
+    'mfdgi.gov.dz',
+    'aapi.dz',
+    'eta.gov.eg',
+    'gib.gov.tr',
+    'chinatax.gov.cn',
+    'impotsetdomaines.gouv.sn',
+    'tresor.gouv.ci',
+    'finances.gov.tn',
+    'oecd.org',
+    'europa.eu',
+  ];
+
+  const isOfficialUrl = (url: string) => {
+    try {
+      const host = new URL(url).hostname.replace(/^www\./, '');
+      return OFFICIAL_DOMAINS.some((d) => host === d || host.endsWith('.' + d));
+    } catch {
+      return false;
+    }
+  };
+
+  it('keeps exactly 60 rules and no duplicate identifiers', () => {
+    const all = listRules();
+    expect(all).toHaveLength(60);
+    expect(new Set(all.map((r) => r.id)).size).toBe(60);
+  });
+
+  it('gives every OFFICIAL_VERIFIED citation a resolvable https URL on a government domain', () => {
+    for (const rule of listRules()) {
+      for (const citation of rule.citations) {
+        if (citation.confidence !== 'OFFICIAL_VERIFIED') continue;
+        expect(citation.url, rule.id).toBeTruthy();
+        expect(citation.url!.startsWith('https://'), rule.id).toBe(true);
+        expect(isOfficialUrl(citation.url!), `${rule.id} -> ${citation.url}`).toBe(true);
+      }
+    }
+  });
+
+  it('never marks a rule VERIFIED on the strength of a secondary source', () => {
+    for (const rule of listRules().filter((r) => r.status === 'VERIFIED')) {
+      const hasOfficial = rule.citations.some((c) => c.confidence === 'OFFICIAL_VERIFIED');
+      expect(hasOfficial, rule.id).toBe(true);
+    }
+  });
+
+  it('records a verified commencement date for every VERIFIED rule', () => {
+    for (const rule of listRules().filter((r) => r.status === 'VERIFIED')) {
+      expect(rule.effectiveFrom, rule.id).not.toBeNull();
+      expect(Number.isNaN(Date.parse(rule.effectiveFrom!)), rule.id).toBe(false);
+    }
+  });
+
+  it('records the check date for every citation of a VERIFIED rule', () => {
+    for (const rule of listRules().filter((r) => r.status === 'VERIFIED')) {
+      for (const citation of rule.citations) {
+        expect(citation.lastCheckedAt, rule.id).not.toBeNull();
+      }
+    }
+  });
+
+  it('never guesses a rate: every rate is a decimal fraction inside 0..1', () => {
+    for (const rule of listRules()) {
+      if (rule.rate === null) continue;
+      const value = Number(rule.rate);
+      expect(value, rule.id).toBeGreaterThanOrEqual(0);
+      expect(value, rule.id).toBeLessThanOrEqual(1);
+      expect(rule.rate, rule.id).toMatch(/^\d+\.\d+$/);
+    }
+  });
+
+  it('keeps a null rate where a national rate would be a fabrication (US)', () => {
+    const us = getCountryProfile('US');
+    expect(us).not.toBeNull();
+    expect(us!.rules.every((r) => r.rate === null || r.scope === 'EXPORT')).toBe(true);
+  });
+
+  it('leaves nothing APPROVED or ACTIVE after the verification pass', () => {
+    const decided = listRules().filter((r) => r.status === 'APPROVED' || r.status === 'ACTIVE');
+    expect(decided).toEqual([]);
+  });
+
+  it('does not let a rule escape its own country', () => {
+    for (const rule of listRules()) {
+      const profile = getCountryProfile(rule.countryCode);
+      expect(profile?.countryCode, rule.id).toBe(rule.countryCode);
+    }
+  });
+
+  it('reports each market with an honest readiness verdict', () => {
+    for (const profile of listCountryProfiles()) {
+      const verdict = readinessGaps(profile);
+      expect(verdict.length, profile.countryCode).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe('integration with the WASIT money model', () => {
   it('maps only ACTIVE rules into the P1 tax port', () => {
     const committed = resolveRegistryTax(getCountryProfile('FR'), {
@@ -509,13 +620,23 @@ describe('integration with the WASIT money model', () => {
   });
 
   it('refuses to preview a verified rule that has no verified commencement date', () => {
-    const preview = resolveRegistryTax(
-      getCountryProfile('FR'),
-      { countryCode: 'FR', taxType: 'VAT', at: '2026-06-15', scope: 'DOMESTIC', party: 'B2C' },
-      'preview',
-    );
+    const undated = fixtureRule({ status: 'VERIFIED', effectiveFrom: null });
+    const preview = resolveRegistryTax(fixtureProfile([undated]), q(), 'preview');
     expect(preview.status).toBe('DECISION_REQUIRED');
     expect(preview.reason).toBe('RULE_DATE_UNKNOWN');
+  });
+
+  it('keeps every verified registry rule unusable for a transaction until it is ACTIVE', () => {
+    const verified = listRules().filter((r) => r.status === 'VERIFIED');
+    expect(verified.length).toBeGreaterThan(0);
+    for (const rule of verified) {
+      const resolved = resolveRegistryTax(
+        getCountryProfile(rule.countryCode),
+        { countryCode: rule.countryCode, taxType: rule.taxType, at: '2026-06-15', scope: rule.scope, party: 'B2C' },
+        'commit',
+      );
+      expect(resolved.status, rule.id).toBe('DECISION_REQUIRED');
+    }
   });
 
   it('previews a verified rule once its commencement date is established', () => {

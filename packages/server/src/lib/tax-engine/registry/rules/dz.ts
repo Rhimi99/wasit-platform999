@@ -54,7 +54,7 @@ export const dz: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'Code des taxes sur le chiffre d’affaires — taux normal', notes: SECONDARY })],
-      notes: 'Standard rate 19%.',
+      notes: "Agence Algerienne de Promotion de l'Investissement (official) states a 19% normal rate; the CTCA article is art. 23. Commencement not stated on that page.",
     }),
     rule({
       id: 'DZ-VAT-REDUCED-9',
@@ -69,7 +69,7 @@ export const dz: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Direction Générale des Impôts', title: 'CTCA — taux réduit 9%', notes: SECONDARY })],
-      notes: 'Reduced rate 9% for basic goods.',
+      notes: "AAPI (official) states a 9% reduced rate for the operations listed in art. 23 CTCA. Commencement not stated on that page.",
     }),
     rule({
       id: 'DZ-VAT-EXPORT-ZERO',

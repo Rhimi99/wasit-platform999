@@ -115,3 +115,64 @@ treaty, and the nature of the service. It cannot be a single per-country boolean
 
 **Decision needed:** whether WASIT withholds on any payment it makes (supplier
 payouts, AI provider fees, advertising), and in which markets.
+
+---
+
+# Raised by the official-sources pass (2026-11-20)
+
+## D9. Tunisia — the official code contradicts the registry
+
+**State:** the Ministry of Finance publishes the VAT code (2017 edition) showing
+**18% / 12% / 6%**. The registry carries **19% / 13% / 7%**, which comes from the
+2018 Finance Law.
+
+**Why it is blocked:** the only official document retrieved is older than the
+change it is supposed to prove. Citing it would document the wrong rate.
+
+**Decision needed:** obtain the JORT publication of the amending Finance Law and
+cite it per article, or keep TN non-computable.
+
+---
+
+## D10. Morocco — the 7% band may no longer exist
+
+**State:** the registry carries 20% / 10% / 7%. Secondary sources report that the
+7% and 14% bands were abolished and the structure converged to 20% / 10% on
+1 January 2026 (loi-cadre 69-19, Finance Laws 2024-2026).
+
+**Why it is blocked:** if confirmed, `MA-VAT-REDUCED-7` is not merely unverified
+— it is **expired**, and applying it would under-collect. The DGI text was not
+retrieved.
+
+**Decision needed:** confirm against the Finance Law 2026 published text and, if
+confirmed, move the rule to `EXPIRED` with `effectiveTo = 2025-12-31` (a dated
+decision, not an engineering guess).
+
+---
+
+## D11. Turkey — the statute does not contain the rate applied today
+
+**State:** Law 3065 art. 28 fixes the statutory rate at **10%** and empowers the
+President to raise it up to four times. The **20%** applied since 10 July 2023
+comes from a Presidential decision, not from the statute.
+
+**Why it is blocked:** a citation to art. 28 alone would "prove" 10%, not 20%.
+The decree was not retrieved from the Resmî Gazete.
+
+**Decision needed:** cite the Presidential decision (number and Resmî Gazete
+date) for each band, or treat TR as non-computable.
+
+---
+
+## D12. China — a new VAT Law replaced the interim regulations
+
+**State:** the VAT Law adopted 25 December 2024 took effect **1 January 2026**
+(art. 10: 13% / 9% / 6% / 0%, art. 11: 3% simplified). The registry's rules were
+written against the interim regulations.
+
+**Why it is blocked:** the rates survived the recodification, but the legal basis,
+the definitions and the digital-platform reporting duties (State Council Decree
+810/2025) changed. Only secondary sources were retrieved.
+
+**Decision needed:** obtain the NPC text and the Implementing Regulations
+(Decree 826), then re-cite all four CN rules against the new law.

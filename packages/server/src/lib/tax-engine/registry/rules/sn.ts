@@ -54,7 +54,7 @@ export const sn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'DGID', title: 'Code Général des Impôts — TVA taux normal', notes: SECONDARY })],
-      notes: 'Standard rate 18%.',
+      notes: "CGI art. 369 sets 18% (Loi 2015-06 du 23 mars 2015). The text retrieved is a private consolidated edition, not the DGID publication, so the rule stays unusable. A 10% band exists for approved tourist accommodation and is not modelled.",
     }),
     rule({
       id: 'SN-VAT-EXPORT-ZERO',

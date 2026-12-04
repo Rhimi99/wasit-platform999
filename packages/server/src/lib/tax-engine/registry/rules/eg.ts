@@ -54,7 +54,7 @@ export const eg: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'Egyptian Tax Authority', title: 'VAT law — standard rate', notes: SECONDARY })],
-      notes: 'Standard rate 14%.',
+      notes: "Law No. 67 of 2016 art. 3 sets 13% for FY2016/2017 and 14% from FY2017/2018. The ETA official page could not be retrieved, so neither the rate page nor the commencement is officially confirmed here.",
     }),
     rule({
       id: 'EG-VAT-EXEMPT',

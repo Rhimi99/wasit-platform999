@@ -81,10 +81,10 @@ export const ci: CountryTaxProfile = {
       scope: 'DOMESTIC',
       party: 'B2B',
       effectiveFrom: null,
-      status: 'VERIFIED',
+      status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
-      citations: [official({ authority: 'Direction Générale du Trésor et de la Comptabilité Publique', title: 'TVA de 18% sur les commissions des opérateurs de plateformes', url: 'https://tresor.gouv.ci/tres/extension-de-lassiette-fiscale-la-tva-de-18-appliquee-desormais-sur-les-commissions-des-operateurs-des-plateformes-de-vente-en-ligne', lastCheckedAt: '2026-11-20' })],
-      notes: 'VAT applies to WASIT’s own commission, not to the seller’s goods.',
+      citations: [official({ authority: "Direction Generale du Tresor et de la Comptabilite Publique (CI)", title: "Extension de l assiette fiscale: TVA de 18% sur les commissions des operateurs de plateformes de vente en ligne", url: "https://tresor.gouv.ci/tres/extension-de-lassiette-fiscale-la-tva-de-18-appliquee-desormais-sur-les-commissions-des-operateurs-des-plateformes-de-vente-en-ligne", lastCheckedAt: "2026-11-20", notes: "Official treasury page confirms 18% VAT applies to the commission earned by online marketplaces. It does not state the commencement date." })],
+      notes: "The measure is confirmed by the Treasury, but no commencement date is published on that page, so the rule is demoted from VERIFIED. If activated it taxes WASIT commission, not the seller goods.",
     }),
     rule({
       id: 'CI-VAT-EXPORT-ZERO',

@@ -54,7 +54,7 @@ export const ca: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'CRA', title: 'GST/HST rates', notes: SECONDARY })],
-      notes: 'Federal GST 5%; HST provinces combine provincial portions and must be modelled per province.',
+      notes: "CRA confirms 5% GST and that the rate depends on the place of supply. No official commencement date on that page. Nova Scotia HST fell to 14% on 1 April 2025; HST/QST provincial blends are not modelled.",
     }),
     rule({
       id: 'CA-GST-ZERO',

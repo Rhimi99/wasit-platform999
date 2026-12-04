@@ -1537,3 +1537,13 @@ npx playwright install --with-deps chromium
 - **تقرير الجاهزية**: `npx tsx src/scripts/tax-engine-report.ts` → `docs/TAX-ENGINE/COUNTRY_MATRIX.md`.
 - **لا migration ولا seed ولا جدول جديد** لهذه المرحلة؛ الطبقة P1 (`lib/tax.ts` + `order_tax_decisions`) تبقى المسار المخزَّن الوحيد.
 - **قرارات مفتوحة**: `docs/TAX-ENGINE/DECISIONS.md` (D1 تفعيل القواعد، D2 تواريخ السريان، D3 تحصيل المنصة، D4 US، D5 CA، D6 الفوترة الإلكترونية، D7 الربط بالطلبات، D8 الاقتطاع).
+
+## TAX OFFICIAL-SOURCES PASS (2026-11-20) — 9 VERIFIED · 51 NEEDS_VERIFICATION
+
+- الفرع: `feature/tax-official-sources-verification-01` (من `b985f6c`). **لا قاعدة ACTIVE ولا APPROVED.**
+- **الشرط الجديد للترقية**: لا تُرقّى قاعدة إلى `VERIFIED` إلا بدليل رسمي يثبت النسبة **ونطاقها وتاريخ سريانها**. نسبة بلا تاريخ = `NEEDS_VERIFICATION`.
+- **المتحقق (9)**: FR 20/10/5.5/2.1 (Legifrance + تواريخ «en vigueur depuis») · DE 19% (BMF: seit 1.1.2007) · ES 21% (BOE: efectos 1.9.2012) · GB 20% (gov.uk: 4.1.2011) · AE 5% (Art.3+Art.85 ⇒ 2018-01-01) · SA 15% (ZATCA + Royal Order A/638 ⇒ 2020-07-01).
+- **خُفّضت 5** لأن السعر مؤكد بلا تاريخ سريان رسمي: ES 10/4 · GB 5/0 · CI عمولة المنصة.
+- **تنبيهات جوهرية**: TN (قانون المالية الرسمي 2017 يعرض 18/12/6 لا 19/13/7) · MA (7% يُرجّح إلغاؤه 2026-01-01) · TR (المادة 28 تقول 10% لا 20%؛ الـ20% بمرسوم رئاسي) · CN (قانون VAT جديد ساري 2026-01-01).
+- **الاختبارات**: `tests/global-tax-engine.test.ts` — **66/66** (أُضيف بلوك `source verification`: 60 قاعدة، لا تكرار، نطاقات رسمية https، لا VERIFIED بمصدر ثانوي، تاريخ سريان لكل VERIFIED).
+- التفاصيل: `docs/TAX-ENGINE/SOURCES.md` (سجل التحقق) + `DECISIONS.md` (D9–D12).

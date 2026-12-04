@@ -54,7 +54,7 @@ export const cn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'State Taxation Administration', title: 'VAT Law of the PRC — art. 10', article: 'art. 10', notes: SECONDARY })],
-      notes: '13% for goods, processing/repair services and imports.',
+      notes: "The VAT Law adopted 25 December 2024 takes effect 1 January 2026 (art. 10: 13% / 9% / 6%). Only secondary sources were retrieved; the NPC text was not, so the new statute is recorded as a limitation rather than as proof.",
     }),
     rule({
       id: 'CN-VAT-REDUCED-9',
@@ -69,7 +69,7 @@ export const cn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'State Taxation Administration', title: 'VAT Law of the PRC — art. 10', article: 'art. 10', notes: SECONDARY })],
-      notes: '9% for transport, construction, immovable property and listed goods.',
+      notes: "VAT Law art. 10(2) (in force 1 January 2026) covers 9% supplies. Official text not retrieved in this environment.",
     }),
     rule({
       id: 'CN-VAT-SERVICES-6',
@@ -84,7 +84,7 @@ export const cn: CountryTaxProfile = {
       status: 'NEEDS_VERIFICATION',
       liability: sellerVat(),
       citations: [cite({ authority: 'State Taxation Administration', title: 'VAT Law of the PRC — art. 10', article: 'art. 10', notes: SECONDARY })],
-      notes: '6% for other services and intangible assets.',
+      notes: "VAT Law art. 10(3) (in force 1 January 2026) covers 6% services and intangibles. Official text not retrieved in this environment.",
     }),
     rule({
       id: 'CN-VAT-EXPORT-ZERO',
