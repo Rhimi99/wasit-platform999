@@ -316,6 +316,20 @@ describe('operations — the protocol is the only path', () => {
     expect(body.data.operations[0].evidence.recorded).toBe(true);
   });
 
+  it('reports a recorded operation at the last step, not at step zero', async () => {
+    const app = appFor('ADMIN');
+    await post(app, '/operations', operation('SYN-op-index'));
+    await advanceToRecord(app, 'SYN-op-index', false);
+
+    const body = (await (await get(app, '/operations')).json()) as {
+      data: { operations: { stage: string; stageIndex: number; steps: { reached: boolean }[] }[] };
+    };
+    const op = body.data.operations[0];
+    expect(op.stage).toBe('RECORDED');
+    expect(op.stageIndex).toBe(9);
+    expect(op.steps.every((step) => step.reached)).toBe(true);
+  });
+
   it('cancels an operation without producing commission', async () => {
     const app = appFor('ADMIN');
     await post(app, '/operations', operation('SYN-op-cancel'));

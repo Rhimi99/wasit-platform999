@@ -40,7 +40,9 @@ const EVIDENCE_COLOR: Record<string, 'green' | 'teal' | 'amber' | 'red' | 'slate
 };
 
 const money = (v: string | null, currency = 'TND') =>
-  v === null ? '—' : `${Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${currency}`;
+  v === null
+    ? '—'
+    : `${Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 
 function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: string }) {
   return (

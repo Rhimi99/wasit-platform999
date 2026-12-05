@@ -286,7 +286,12 @@ export function operationView(c: PilotCase, transaction: PilotTransaction | null
     c.closedAs === 'COMPLETED' || c.closedAs === 'CANCELLED' || c.closedAs === 'REFUNDED'
       ? c.closedAs
       : 'IN_PROGRESS';
-  const stageIndex = Math.max(0, PILOT_STEPS.indexOf(c.stage));
+  // RECORDED, CANCELLED and REFUNDED are terminal and outside PILOT_STEPS; a
+  // completed case must not report stage 0 to a consumer that trusts the index.
+  const stageIndex =
+    c.stage === 'RECORDED'
+      ? PILOT_STEPS.length - 1
+      : Math.max(0, PILOT_STEPS.indexOf(c.stage));
   const unknowns = transaction ? Object.values(flattenEvidence(transaction)).filter((e) => e.evidence === 'UNKNOWN').length : 0;
   const measured = transaction
     ? Object.values(flattenEvidence(transaction)).filter((e) => e.evidence === 'MEASURED' || e.evidence === 'VERIFIED').length
