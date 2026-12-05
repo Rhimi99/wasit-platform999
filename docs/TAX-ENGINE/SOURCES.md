@@ -1,10 +1,10 @@
 # Official sources — verification ledger
 
-Last pass: **2026-11-20** (branch `feature/tax-official-sources-verification-01`).
-Scope: all 60 rules across the 17 markets, including a re-check of the 11 that
-were previously marked `VERIFIED`.
+Last pass: **2026-11-20**, branch `feature/tax-remaining-51-verification-01`.
+Scope: the 51 rules left `NEEDS_VERIFICATION` after the first pass, plus a
+re-check of the 9 rules already verified.
 
-Result: **9 VERIFIED · 51 NEEDS_VERIFICATION · 0 APPROVED · 0 ACTIVE.**
+Result: **25 VERIFIED · 34 NEEDS_VERIFICATION · 1 EXPIRED · 0 APPROVED · 0 ACTIVE.**
 
 A rule is `VERIFIED` only when an official source proves **the rate, its scope,
 and its commencement date**. A rate without a dated source stays
@@ -12,87 +12,80 @@ and its commencement date**. A rate without a dated source stays
 
 ---
 
-## 1. Rules verified in this pass (9)
+## 1. Verified rules (25)
 
-| Rule | Country | Rate | Effective from | Article | Source |
+| Rule | Country | Rate | From | Legal basis | Source |
 | --- | --- | --- | --- | --- | --- |
-| FR-VAT-STANDARD | France | 20% | 2014-01-01 | Art. 278 CGI | https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000026950057 |
-| FR-VAT-REDUCED-10 | France | 10% | 2023-01-01 | Art. 278 bis CGI | https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006069577/LEGISCTA000006191654 |
-| FR-VAT-REDUCED-55 | France | 5.5% | 2026-03-01 | Art. 278-0 bis CGI | https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047622738 |
-| FR-VAT-SUPER-REDUCED-21 | France | 2.1% | 2022-01-01 | Art. 281 octies CGI | https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042686056 |
-| DE-VAT-STANDARD | Germany | 19% | 2007-01-01 | § 12 Abs. 1 UStG | https://www.gesetze-im-internet.de/ustg_1980/__12.html + BMF Monatsbericht 12/2019 |
-| ES-VAT-STANDARD | Spain | 21% | 2012-09-01 | Art. 90.Uno LIVA | https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740 |
+| TN-VAT-STANDARD | Tunisia | 19% | 2018-01-01 | Loi 2017-66 art. 43(1), art. 67(1) | https://lake.jort.tn/journal-officiel/fr/2017/101.pdf |
+| TN-VAT-REDUCED-13 | Tunisia | 13% | 2018-01-01 | Loi 2017-66 art. 43(3) | same JORT n°101 |
+| TN-VAT-REDUCED-7 | Tunisia | 7% | 2018-01-01 | Loi 2017-66 art. 43(2) | same JORT n°101 |
+| MA-VAT-STANDARD | Morocco | 20% | 2026-01-01 | CGI art. 99-A (LF 2026 art. 7) | https://www.sgg.gov.ma/BO/FR/2873/2025/BO_7465-bis_fr.pdf |
+| MA-VAT-REDUCED-10 | Morocco | 10% | 2026-01-01 | CGI art. 99-B (LF 2026 art. 7) | same BO n°7465 bis |
+| TR-VAT-STANDARD | Turkey | 20% | 2023-07-10 | Decision 7346, Resmî Gazete 32241 | https://gib.gov.tr/mevzuat/kanun/436/ozelge/32101 |
+| TR-VAT-REDUCED-10 | Turkey | 10% | 2023-07-10 | Decision 7346, list II | same GİB page |
+| CN-VAT-STANDARD-13 | China | 13% | 2026-01-01 | VAT Law art. 10(1) | https://shanghai.chinatax.gov.cn/gate/big5/shanghai.chinatax.gov.cn/zcfw/zcfgk/zzs/202412/t474694.html |
+| CN-VAT-REDUCED-9 | China | 9% | 2026-01-01 | VAT Law art. 10(2) | same |
+| CN-VAT-SERVICES-6 | China | 6% | 2026-01-01 | VAT Law art. 10(3) | same |
+| CN-VAT-EXPORT-ZERO | China | 0% | 2026-01-01 | VAT Law art. 10(4)-(5) | same |
+| IT-VAT-STANDARD | Italy | 22% | 2013-10-01 | art. 40 c.1-ter DL 98/2011; art. 16 DPR 633/72 | Agenzia delle Entrate Circolare 32/E of 2013-11-05 |
+| CA-GST-STANDARD | Canada | 5% | 2008-01-01 | ETA s. 165(1); S.C. 2007 c. 35 | https://laws-lois.justice.gc.ca/eng/acts/E-15/section-165.html |
+| ES-VAT-REDUCED-10 | Spain | 10% | 2012-09-01 | art. 91.Uno LIVA (RDL 20/2012) | https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740 |
+| AE-VAT-ZERO | UAE | 0% | 2018-01-01 | FDL 8/2017, zero-rate chapter + art. 85 | https://uaelegislation.gov.ae/en/legislations/1227/download |
+| AE-VAT-EXPORT-ZERO | UAE | 0% | 2018-01-01 | FDL 8/2017 art. 45 + art. 85 | same |
+| FR-VAT-STANDARD | France | 20% | 2014-01-01 | art. 278 CGI | Legifrance |
+| FR-VAT-REDUCED-10 | France | 10% | 2023-01-01 | art. 278 bis CGI | Legifrance |
+| FR-VAT-REDUCED-55 | France | 5.5% | 2026-03-01 | art. 278-0 bis CGI | Legifrance |
+| FR-VAT-SUPER-REDUCED-21 | France | 2.1% | 2022-01-01 | art. 281 octies CGI | Legifrance |
+| DE-VAT-STANDARD | Germany | 19% | 2007-01-01 | § 12 Abs. 1 UStG | gesetze-im-internet + BMF 12/2019 |
+| ES-VAT-STANDARD | Spain | 21% | 2012-09-01 | art. 90.Uno LIVA | BOE |
 | GB-VAT-STANDARD | United Kingdom | 20% | 2011-01-04 | VAT Act 1994 | https://www.gov.uk/vat-rates |
-| AE-VAT-STANDARD | UAE | 5% | 2018-01-01 | Art. 3 + Art. 85, FDL 8/2017 | https://uaelegislation.gov.ae/en/legislations/1227/download |
-| SA-VAT-STANDARD | Saudi Arabia | 15% | 2020-07-01 | Art. 2 VAT Law + Royal Order A/638 | https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx |
+| AE-VAT-STANDARD | UAE | 5% | 2018-01-01 | FDL 8/2017 art. 3 + art. 85 | official portal |
+| SA-VAT-STANDARD | Saudi Arabia | 15% | 2020-07-01 | VAT Law art. 2 + Royal Order A/638 | https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx |
 
-Notes that matter operationally:
+## 2. Expired (1)
 
-- **FR**: art. 278 is listed as abrogated by Ordonnance n°2025-1247 (recast into
-  the code des impositions sur les biens et services). The rate is proven for the
-  current period, but the governing text must be re-checked once the recast
-  applies. The FR 5.5% and 10% dates are the dates the *current wording* took
-  effect, not the date the band first appeared.
-- **ES**: the 21% rate covers the mainland and the Balearics only. Ceuta, Melilla
-  (IPSI) and the Canary Islands (IGIC) do not apply IVA.
-- **DE**: the BMF monthly report states the 19% standard rate applies "seit dem
-  1. Januar 2007". Trade tax (Gewerbesteuer) is a separate municipal tax.
-- **SA**: Zakat, not corporate income tax, applies to Saudi/GCC-owned entities.
+| Rule | Rate | Ended | Basis |
+| --- | --- | --- | --- |
+| MA-VAT-REDUCED-7 | 7% | 2025-12-31 | The amended CGI art. 99 (LF 2026) lists only 20% and 10%. The 7% and 14% bands are gone from 2026-01-01. |
 
-## 2. Demoted in this pass (5)
+Kept as history, not deleted: transactions dated before 2026 still need an
+explanation, and the rule now cannot match a later date.
 
-These carried `VERIFIED` before. The rate is confirmed, but **no official source
-states when it took effect**, so they were moved back to `NEEDS_VERIFICATION`.
+## 3. What changed in this pass
 
-| Rule | Why demoted |
+- **Newly verified (16):** TN ×3, MA ×2, TR ×2, CN ×4, IT, CA, ES 10%, AE zero ×2.
+- **Expired (1):** MA 7%.
+- **Re-checked and left as they were (9):** the first-pass set.
+- **Still open (34):** see §4.
+
+## 4. Still `NEEDS_VERIFICATION` (34) and why
+
+| Country | Open rules | Missing element |
+| --- | --- | --- |
+| FR | export | art. 262 version and date not established |
+| DE | 7%, export | statute gives 7% but only the year 1983; export exemption version undated |
+| IT | 10%, 5%, 4%, export | rates in DPR 633/1972, no official commencement for the current wording |
+| ES | 4%, export | the 4% band predates 2012; its own commencement is not established |
+| GB | 5%, 0%, export | HMRC publishes the rates but no commencement date |
+| US | 2 | no federal rate exists; state/local + marketplace-facilitator duties are 50 regimes |
+| CA | zero-rated, export | ETA Schedule VI, no dated commencement |
+| SA | zero-rated, export | zero-rate list and its date not confirmed on the ZATCA page |
+| MA | export | zero-rating article and date not confirmed |
+| DZ | 3 | AAPI confirms 19%/9% but no commencement date |
+| EG | 3 | eta.gov.eg not reachable; law 67/2016 art. 3 seen only via secondary text |
+| TR | 1%, export | the 1% list predates decision 7346 and its commencement is not in the GİB table |
+| SN | 2 | CGI art. 369 (18%) seen only in private consolidated editions |
+| CI | 4 | Treasury confirms 18% on commissions but publishes no date; the 9% band and exports unconfirmed |
+
+## 5. Sources that could not be reached
+
+| Source | Result |
 | --- | --- |
-| ES-VAT-REDUCED-10 | Art. 91 states 10%; commencement of the current wording not isolated from the BOE version history |
-| ES-VAT-REDUCED-4 | Art. 91 states 4%; same reason |
-| GB-VAT-REDUCED-5 | gov.uk confirms 5% but publishes no commencement date |
-| GB-VAT-ZERO | gov.uk confirms 0% but publishes no commencement date |
-| CI-VAT-PLATFORM-COMMISSION | tresor.gouv.ci confirms 18% on marketplace commissions; no date on the page |
-
-## 3. Per-country outcome (17 markets)
-
-| Country | Verified | Blocking finding |
-| --- | --- | --- |
-| TN | 0/4 | **The official Ministry of Finance VAT code (2017) still shows 18% / 12% / 6%.** The 19% / 13% / 7% structure in the registry comes from the 2018 Finance Law and is not confirmed by any page retrieved. The JORT text of the amending law must be cited. |
-| FR | 4/5 | Verified above. Export rule awaits the art. 262 version. |
-| DE | 1/3 | 19% verified. 7% is confirmed by the statute but BMF only gives the year 1983, not a day. Export exemption version undated. |
-| IT | 0/5 | DPR 633/1972 art. 16 states 22% / 10% / 5% / 4%, but the 1 October 2013 commencement appears only in secondary sources. No Normattiva version date retrieved. |
-| ES | 1/4 | 21% verified; reduced bands demoted (see above). |
-| GB | 1/4 | 20% verified with its date; 5% and 0% demoted; export rule undated. |
-| US | 0/2 | No federal sales tax exists. State and local rates plus marketplace-facilitator duties cannot be collapsed into one national rule; the rate stays `null`. |
-| CA | 0/3 | CRA confirms 5% GST and place-of-supply logic, but no commencement date. HST (13%/15%) and QST (9.975%) are separate provincial obligations and are not modelled. Nova Scotia HST fell to 14% on 1 April 2025. |
-| AE | 1/3 | 5% verified from the official decree (Art. 3 + Art. 85). Zero-rated and designated-zone treatment not verified. |
-| SA | 1/3 | 15% verified with the Royal Order date. Zero-rated list not verified. |
-| MA | 0/4 | **The 7% band appears to have been abolished on 1 January 2026** as the structure converges to 20% / 10% (loi-cadre 69-19, Finance Laws 2024-2026). Secondary sources only; the DGI text was not retrieved. The rule is flagged, not silently deleted. |
-| DZ | 0/3 | AAPI (official government agency) states 19% / 9% with art. 23 CTCA, but no commencement date. |
-| EG | 0/3 | Law 67/2016 art. 3 sets 13% for FY2016/17 and 14% from FY2017/18. The ETA site was not retrievable, so neither rate nor date is officially confirmed here. |
-| TR | 0/4 | **Law 3065 art. 28 sets the statutory rate at 10%**, with the President empowered to raise it up to 4×. Today's 20% comes from a Presidential decision (10 July 2023) that was not retrieved from the Resmî Gazete. The statute alone does not prove 20%. |
-| CN | 0/4 | A new **VAT Law took effect 1 January 2026** (art. 10: 13% / 9% / 6%), replacing the 1993 interim regulations. Only secondary sources were retrieved; the NPC text was not. |
-| SN | 0/2 | CGI art. 369 sets 18% (Loi 2015-06), but the text retrieved is a private consolidated edition. A 10% band for approved tourist accommodation and the non-resident digital registration (art. 355 bis, since July 2024) are not modelled. |
-| CI | 0/4 | Treasury confirms 18% on marketplace **commissions** (not on the seller's goods); no date. |
-
-## 4. Sources that could not be reached
-
-| Source | Attempted | Result |
-| --- | --- | --- |
-| eta.gov.eg (Egyptian Tax Authority) | search + domain filter | no official rate page retrieved |
-| chinatax.gov.cn (State Taxation Administration) | search | no official VAT Law text retrieved |
-| gib.gov.tr / mevzuat.gov.tr (Turkey) | search | only secondary reproductions of art. 28 |
-| tax.gov.ma / DGI Morocco | search | only secondary summaries of the 2026 convergence |
-| impotsetdomaines.gouv.sn (DGID Senegal) | search | only private consolidated CGI editions |
-| tax.gov.ae (FTA UAE) | extract | page is script-rendered; the official legislation portal was used instead |
-| Normattiva (Italy) | search | article text via secondary sources only; no version metadata |
-| Resmî Gazete (Turkey) | search | Presidential decision 2023 not retrieved |
-| DGI Tunisia | domain-filtered search | official PDF is the 2017 code (18/12/6), outdated |
-
-## 5. Rules that need specialised legal review
-
-See `DECISIONS.md`: D1 activation, D2 commencement dates, D3 platform collection,
-D4 US state layer, D5 Canada provincial layer, D6 e-invoicing providers,
-D7 order wiring, D8 withholding, plus **D9 Tunisia**, **D10 Morocco**, **D11 Turkey** and **D12 China** raised by this pass.
+| eta.gov.eg | no official rate page retrieved |
+| impotsetdomaines.gouv.sn (DGID) | only private CGI editions |
+| mfdgi.gov.dz (DGI Algeria) | no dated page; AAPI used instead |
+| tax.gov.ae | script-rendered; official legislation portal used instead |
+| Resmî Gazete (Turkey) | decision text not retrieved, but GİB reproduces the decision's content and dates |
 
 ## 6. Rules for adding a source (unchanged)
 
@@ -105,3 +98,5 @@ D7 order wiring, D8 withholding, plus **D9 Tunisia**, **D10 Morocco**, **D11 Tur
    makes a rule usable.
 5. Never fill a missing value with a plausible one. `NEEDS_VERIFICATION` is the
    correct answer, and the engine expects it.
+6. `VERIFIED` is not `APPROVED` and not `ACTIVE`: activation stays an owner and
+   legal decision.

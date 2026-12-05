@@ -80,14 +80,14 @@ npx tsx src/scripts/tax-engine-report.ts
 
 ## What is deliberately absent
 
-- **Rates as fact.** The registry records the study; **9 of 60** rules carry an
+- **Rates as fact.** The registry records the study; **25 of 60** rules carry an
   official citation *and* a commencement date established from that source
-  (FR ×4, DE, ES, GB, AE, SA). The rest are `NEEDS_VERIFICATION` and cannot be
-  used. See `SOURCES.md` for the per-country ledger and `DECISIONS.md` for what
-  is blocked.
-- **A rising VERIFIED count.** The official-sources pass of 2026-11-20 verified
-  3 rules and demoted 5 that had a rate but no provable commencement date. A
-  smaller, defensible set is the goal; a larger, unprovable one is not.
+  (TN ×3, MA ×2, TR ×2, CN ×4, FR ×4, IT, CA, ES ×2, AE ×3, DE, GB, SA). One
+  rule is `EXPIRED` (MA 7%). The remaining 34 are `NEEDS_VERIFICATION` and
+  cannot be used. See `SOURCES.md` and `DECISIONS.md`.
+- **A rising VERIFIED count is not the goal.** The 2026-11-20 passes verified 19
+  rules and demoted 5 whose rate was confirmed but whose commencement was not.
+  A smaller, defensible set is the objective; a larger, unprovable one is not.
 - **`ACTIVE` rules.** Zero at delivery, by design: activation is an owner and
   legal decision, not an engineering one.
 - **Database persistence.** No migration, no seed and no table was added or

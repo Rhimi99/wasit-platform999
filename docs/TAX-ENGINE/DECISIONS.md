@@ -176,3 +176,44 @@ the definitions and the digital-platform reporting duties (State Council Decree
 
 **Decision needed:** obtain the NPC text and the Implementing Regulations
 (Decree 826), then re-cite all four CN rules against the new law.
+
+---
+
+# Resolution of D9–D12 (2026-11-20, second pass)
+
+**D9 Tunisia — RESOLVED.** JORT n°101 of 19 December 2017 (Law 2017-66) art. 43
+sets 19% / 13% / 7%, and art. 67(1) applies the law from 1 January 2018. The
+three rates are `VERIFIED`. The Ministry of Finance summary page is out of date
+and must not be used as a source.
+
+**D10 Morocco — RESOLVED.** Bulletin Officiel n°7465 bis of 16 December 2025
+(Finance Law 2026 art. 7) applies the amended CGI art. 99 from 1 January 2026,
+with only two rates: 20% (A) and 10% (B). The 7% band is now `EXPIRED`
+(effectiveTo 2025-12-31).
+
+**D11 Turkey — RESOLVED.** Presidential Decision 7346, Resmî Gazete 7 July 2023
+n°32241, in force 10 July 2023: 20% general, 10% for list II, list I unchanged at
+1%. GİB reproduces both the decision and its dates. The 1% band stays
+`NEEDS_VERIFICATION` because its own commencement is not in that table.
+
+**D12 China — RESOLVED.** The VAT Law of 25 December 2024 took effect
+1 January 2026; art. 10 fixes 13% / 9% / 6% / 0%. All four CN rules are
+`VERIFIED` against the State Taxation Administration text.
+
+## D13. US sales tax — still no national rule (open)
+
+**State:** there is no federal sales tax. Fifty states plus localities set their
+own rates, and marketplace-facilitator duties differ per state.
+
+**Decision needed:** either model state-by-state (a large, dated dataset with an
+economic-nexus rule) or keep the US non-computable. A national average would be
+a fabricated rate, so `rate` stays `null`.
+
+## D14. Canada provincial layer (open)
+
+**State:** the 5% federal GST is verified. HST (13%/15%), QST (9.975%) and the
+Alberta/GST-only provinces are separate obligations. Nova Scotia HST fell to 14%
+on 1 April 2025.
+
+**Decision needed:** confirm whether WASIT will register for GST/HST in each
+province or stay federal-only, and model the provincial rates with their dates.

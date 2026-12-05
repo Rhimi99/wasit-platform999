@@ -505,11 +505,14 @@ describe('source verification (official-sources pass)', () => {
     'gesetze-im-internet.de',
     'bundesfinanzministerium.de',
     'canada.ca',
+    'justice.gc.ca',
     'irs.gov',
     'uaelegislation.gov.ae',
     'tax.gov.ae',
     'zatca.gov.sa',
     'tax.gov.ma',
+    'sgg.gov.ma',
+    'finances.gov.ma',
     'mfdgi.gov.dz',
     'aapi.dz',
     'eta.gov.eg',
@@ -518,6 +521,8 @@ describe('source verification (official-sources pass)', () => {
     'impotsetdomaines.gouv.sn',
     'tresor.gouv.ci',
     'finances.gov.tn',
+    'jort.tn',
+    'agenziaentrate.gov.it',
     'oecd.org',
     'europa.eu',
   ];
@@ -589,6 +594,27 @@ describe('source verification (official-sources pass)', () => {
   it('leaves nothing APPROVED or ACTIVE after the verification pass', () => {
     const decided = listRules().filter((r) => r.status === 'APPROVED' || r.status === 'ACTIVE');
     expect(decided).toEqual([]);
+  });
+
+  it('gives every EXPIRED rule an end date and a reason', () => {
+    const expired = listRules().filter((r) => r.status === 'EXPIRED');
+    expect(expired.length).toBeGreaterThan(0);
+    for (const rule of expired) {
+      expect(rule.effectiveTo, rule.id).not.toBeNull();
+      expect(Number.isNaN(Date.parse(rule.effectiveTo!)), rule.id).toBe(false);
+      expect(rule.notes, rule.id).toMatch(/EXPIRED/);
+    }
+  });
+
+  it('never leaves an EXPIRED rule usable for a later transaction', () => {
+    for (const rule of listRules().filter((r) => r.status === 'EXPIRED')) {
+      const resolved = resolveRegistryTax(
+        getCountryProfile(rule.countryCode),
+        { countryCode: rule.countryCode, taxType: rule.taxType, at: '2026-06-15', scope: rule.scope, party: 'B2C' },
+        'commit',
+      );
+      expect(resolved.status, rule.id).toBe('DECISION_REQUIRED');
+    }
   });
 
   it('does not let a rule escape its own country', () => {

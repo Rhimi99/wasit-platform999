@@ -1547,3 +1547,12 @@ npx playwright install --with-deps chromium
 - **تنبيهات جوهرية**: TN (قانون المالية الرسمي 2017 يعرض 18/12/6 لا 19/13/7) · MA (7% يُرجّح إلغاؤه 2026-01-01) · TR (المادة 28 تقول 10% لا 20%؛ الـ20% بمرسوم رئاسي) · CN (قانون VAT جديد ساري 2026-01-01).
 - **الاختبارات**: `tests/global-tax-engine.test.ts` — **66/66** (أُضيف بلوك `source verification`: 60 قاعدة، لا تكرار، نطاقات رسمية https، لا VERIFIED بمصدر ثانوي، تاريخ سريان لكل VERIFIED).
 - التفاصيل: `docs/TAX-ENGINE/SOURCES.md` (سجل التحقق) + `DECISIONS.md` (D9–D12).
+
+## TAX REMAINING-51 PASS (2026-11-20) — 25 VERIFIED · 34 NEEDS · 1 EXPIRED
+
+- الفرع: `feature/tax-remaining-51-verification-01` (من `a17eedf`). **لا ACTIVE ولا APPROVED.**
+- **رُقّيت 16 قاعدة**: TN 19/13/7 (JORT n°101, Loi 2017-66 art. 43 + art. 67 ⇒ 2018-01-01) · MA 20/10 (BO art. 99، LF 2026 ⇒ 2026-01-01) · TR 20/10 (قرار 7346، RG 32241 ⇒ 2023-07-10) · CN 13/9/6/0 (قانون VAT art. 10 ⇒ 2026-01-01) · IT 22% (Circolare 32/E ⇒ 2013-10-01) · CA 5% GST (ETA s.165 + S.C. 2007 c.35 ⇒ 2008-01-01) · ES 10% (BOE art. 91 ⇒ 2012-09-01) · AE zero/export (FDL 8/2017 ⇒ 2018-01-01).
+- **EXPIRED**: `MA-VAT-REDUCED-7` (`effectiveTo: 2025-12-31`) — المادة 99 المعدّلة تسرد 20% و10% فقط.
+- **بقي 34**: US (لا ضريبة فيدرالية) · CA provincial · EG (ETA غير متاح) · DZ · SN · CI · DE 7% · IT reduced · GB 5/0 · ES 4% · TR 1% · AE/SA/MA/FR/CA zero-export.
+- **درس مهم**: صفحة وزارة المالية التونسية تعرض 18/12/6 (قديمة) — المصدر الصحيح هو JORT. لا تثق بصفحات الملخص الرسمية دون تاريخ.
+- **الاختبارات**: 68/68 (`global-tax-engine.test.ts`) — أُضيف فحص EXPIRED (تاريخ انتهاء + سبب + غير قابل للاستخدام).
