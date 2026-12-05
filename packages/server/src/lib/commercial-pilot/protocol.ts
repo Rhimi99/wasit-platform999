@@ -766,3 +766,217 @@ export function protocolGateState(
     reasons,
   };
 }
+
+/* ------------------------------------------------------------------------- *
+ * Operational records for the admin centre.
+ *
+ * A condition cannot be closed by a click: it needs a document reference and a
+ * hash, who attached it and when. The evidence list is append-only, and the
+ * store writes an audit entry for every change.
+ * ------------------------------------------------------------------------- */
+
+export type ConditionCode =
+  | 'TAX_COMMISSION_TREATMENT_UNRESOLVED'
+  | 'PAYMENT_PROVIDERS_UNKNOWN'
+  | 'COMPLIANCE_PROGRAMS_UNKNOWN'
+  | 'LEGAL_CONTRACT_REVIEW_PENDING'
+  | 'PLATFORM_OWNER_APPROVAL_MISSING';
+
+export type ConditionEvidenceKind =
+  | 'TAX_RULING'
+  | 'PAYMENT_PROVIDER_OFFER'
+  | 'COMPLIANCE_PROGRAM'
+  | 'LEGAL_REVIEW'
+  | 'OWNER_APPROVAL';
+
+/** What a condition accepts. Enforced when evidence is attached. */
+export const CONDITION_EVIDENCE_KIND: Record<ConditionCode, ConditionEvidenceKind> = {
+  TAX_COMMISSION_TREATMENT_UNRESOLVED: 'TAX_RULING',
+  PAYMENT_PROVIDERS_UNKNOWN: 'PAYMENT_PROVIDER_OFFER',
+  COMPLIANCE_PROGRAMS_UNKNOWN: 'COMPLIANCE_PROGRAM',
+  LEGAL_CONTRACT_REVIEW_PENDING: 'LEGAL_REVIEW',
+  PLATFORM_OWNER_APPROVAL_MISSING: 'OWNER_APPROVAL',
+};
+
+export interface ConditionEvidence {
+  id: string;
+  kind: ConditionEvidenceKind;
+  /** Where the document lives. Never a claim that it exists. */
+  reference: string;
+  /** SHA-256 of the document, so the same paper cannot be swapped later. */
+  documentHash: string;
+  issuedAt: string;
+  attachedAt: string;
+  attachedBy: string;
+  note: string | null;
+}
+
+export interface PilotConditionRecord {
+  code: ConditionCode;
+  status: 'OPEN' | 'CLOSED';
+  /** Why it is open, in words. Required on close: what the evidence settled. */
+  reason: string;
+  evidence: ConditionEvidence[];
+  lastUpdatedAt: string;
+  updatedBy: string;
+}
+
+export function emptyCondition(code: ConditionCode, at: string): PilotConditionRecord {
+  const spec = (PILOT_PROTOCOL.transitionConditions as readonly TransitionCondition[]).find((c) => c.code === code);
+  return {
+    code,
+    status: 'OPEN',
+    reason: spec?.requirement ?? 'required before a real transaction',
+    evidence: [],
+    lastUpdatedAt: at,
+    updatedBy: 'protocol',
+  };
+}
+
+export class ConditionEvidenceRequired extends Error {
+  constructor(public code: string, message: string) {
+    super(`${code}: ${message}`);
+    this.name = 'ConditionEvidenceRequired';
+  }
+}
+
+/** Attaches a document. Refuses a placeholder dressed as evidence. */
+export function attachConditionEvidence(
+  record: PilotConditionRecord,
+  input: {
+    reference: string;
+    documentHash: string;
+    issuedAt: string;
+    attachedBy: string;
+    note?: string | null;
+    id: string;
+    at: string;
+  },
+): PilotConditionRecord {
+  if (record.status === 'CLOSED') {
+    throw new ConditionEvidenceRequired(record.code, 'a closed condition is not reopened by attaching more evidence');
+  }
+  if (input.reference.trim().length < 8) {
+    throw new ConditionEvidenceRequired(record.code, 'the reference must identify a real document');
+  }
+  if (!/^[a-f0-9]{64}$/i.test(input.documentHash)) {
+    throw new ConditionEvidenceRequired(record.code, 'documentHash must be a SHA-256 hex digest');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}/.test(input.issuedAt)) {
+    throw new ConditionEvidenceRequired(record.code, 'issuedAt must be an ISO date');
+  }
+  const evidence: ConditionEvidence = {
+    id: input.id,
+    kind: CONDITION_EVIDENCE_KIND[record.code],
+    reference: input.reference,
+    documentHash: input.documentHash.toLowerCase(),
+    issuedAt: input.issuedAt,
+    attachedAt: input.at,
+    attachedBy: input.attachedBy,
+    note: input.note ?? null,
+  };
+  return {
+    ...record,
+    evidence: [...record.evidence, evidence],
+    lastUpdatedAt: input.at,
+    updatedBy: input.attachedBy,
+  };
+}
+
+/** Closing requires at least one document and a sentence saying what it settled. */
+export function closeCondition(
+  record: PilotConditionRecord,
+  input: { reason: string; actor: string; at: string },
+): PilotConditionRecord {
+  if (record.status === 'CLOSED') {
+    throw new ConditionEvidenceRequired(record.code, 'already closed');
+  }
+  if (record.evidence.length === 0) {
+    throw new ConditionEvidenceRequired(record.code, 'no evidence attached: the condition stays open');
+  }
+  if (input.reason.trim().length < 12) {
+    throw new ConditionEvidenceRequired(record.code, 'closing needs a reason that names what the evidence settled');
+  }
+  return {
+    ...record,
+    status: 'CLOSED',
+    reason: input.reason,
+    lastUpdatedAt: input.at,
+    updatedBy: input.actor,
+  };
+}
+
+export function reopenCondition(
+  record: PilotConditionRecord,
+  input: { reason: string; actor: string; at: string },
+): PilotConditionRecord {
+  if (record.status === 'OPEN') throw new ConditionEvidenceRequired(record.code, 'already open');
+  return {
+    ...record,
+    status: 'OPEN',
+    reason: input.reason.trim().length >= 12 ? input.reason : 'reopened: the evidence no longer holds',
+    lastUpdatedAt: input.at,
+    updatedBy: input.actor,
+  };
+}
+
+export type PartyKind = 'B2B' | 'B2C';
+export type PartyRole = 'SELLER' | 'BUYER';
+
+export interface PilotParty {
+  id: string;
+  kind: PartyKind;
+  role: PartyRole;
+  /** Synthetic identities are never "verified" in the real sense. */
+  verification: 'SYNTHETIC_UNVERIFIED' | 'SYNTHETIC_VERIFIED';
+  registeredAt: string;
+  eligible: boolean;
+  synthetic: true;
+  /** Which channel/scope the party is meant to exercise. */
+  channel: Channel;
+}
+
+const PII_PATTERNS = [/@/, /\+?\d[\d\s-]{7,}/, /\b(cin|passport|rib|iban)\b/i];
+
+/** Refuses anything that looks like a real person or company record. */
+export function assertNoPersonalData(payload: unknown, path = 'party'): void {
+  const text = JSON.stringify(payload);
+  for (const pattern of PII_PATTERNS) {
+    if (pattern.test(text)) {
+      throw new ProtocolViolation('PERSONAL_DATA', `${path}: real contact or identity data is not allowed in the pilot`);
+    }
+  }
+}
+
+export function createParty(
+  input: { id: string; kind: PartyKind; role: PartyRole; channel: Channel; at: string },
+): PilotParty {
+  assertSyntheticIdentity(input.id);
+  if (!/^SYN-/.test(input.id)) throw new ProtocolViolation('IDENTITY_NOT_SYNTHETIC', 'pilot parties are synthetic');
+  assertNoPersonalData({ id: input.id, kind: input.kind, role: input.role });
+  return {
+    id: input.id,
+    kind: input.kind,
+    role: input.role,
+    verification: 'SYNTHETIC_UNVERIFIED',
+    registeredAt: input.at,
+    eligible: false,
+    synthetic: true,
+    channel: input.channel,
+  };
+}
+
+/** Eligibility is a decision with a name on it, not a default. */
+export function markPartyEligible(
+  party: PilotParty,
+  input: { eligible: boolean; actor: string; reason: string },
+): PilotParty {
+  if (input.reason.trim().length < 8) {
+    throw new ProtocolViolation('REASON_REQUIRED', 'eligibility changes need a reason');
+  }
+  return {
+    ...party,
+    verification: input.eligible ? 'SYNTHETIC_VERIFIED' : 'SYNTHETIC_UNVERIFIED',
+    eligible: input.eligible,
+  };
+}

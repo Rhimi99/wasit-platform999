@@ -40,6 +40,7 @@ import { AdminMarketsPage } from './pages/AdminMarketsPage';
 import { AdminMarketEntryPage } from './pages/AdminMarketEntryPage';
 import { AdminMarketEconomicsPage } from './pages/AdminMarketEconomicsPage';
 import { AdminPilotPage } from './pages/AdminPilotPage';
+import { AdminPilotCenterPage } from './pages/AdminPilotCenterPage';
 import { AdminSubscriptionsPage } from './pages/AdminSubscriptionPages';
 import { AdminAiPage } from './pages/AdminAiPage';
 import { AdminGmPage } from './pages/AdminGmPage';
@@ -167,6 +168,7 @@ export default function App() {
       <Route path="/admin/market-entry" element={<RequireAuth><AdminOnly><AdminMarketEntryPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/market-economics" element={<RequireAuth><AdminOnly><AdminMarketEconomicsPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/pilot" element={<RequireAuth><AdminOnly><AdminPilotPage /></AdminOnly></RequireAuth>} />
+      <Route path="/admin/pilot/center" element={<RequireAuth><AdminOnly><AdminPilotCenterPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/subscriptions" element={<RequireAuth><AdminOnly><AdminSubscriptionsPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/ai" element={<RequireAuth><AdminOnly><AdminAiPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/gm" element={<RequireAuth><AdminOnly><AdminGmPage /></AdminOnly></RequireAuth>} />

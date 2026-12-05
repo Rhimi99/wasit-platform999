@@ -13,3 +13,4 @@ export * from './engine.js';
 export * from './gate.js';
 export * from './protocol.js';
 export * from './scenarios.js';
+export * from './operations.js';

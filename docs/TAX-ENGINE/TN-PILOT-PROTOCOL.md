@@ -109,3 +109,38 @@ Twelve scenarios, all synthetic, all run through the real lifecycle and store:
 `runArithmeticRehearsal()` builds the 30-record sample in memory to exercise the
 aggregate path. It refuses to run when `PILOT_DATA_PATH` is set: the rehearsal is
 arithmetic, not a measurement, and must never reach a real store.
+
+## 7. Operations centre
+
+`/admin/pilot/center` (staff only) is one screen over the engines above. It adds
+no business rule of its own: every transition it offers calls the same functions
+`protocol.ts` exposes, and the numbers come from `metrics.ts`, `engine.ts` and
+`gate.ts`.
+
+| Tab | What it shows |
+| --- | --- |
+| Status | Pilot status, gate decision and basis, real vs synthetic counts, sample progress, party counts |
+| Conditions | The five transition conditions with reason, evidence kind, last update, owner, and the attached documents |
+| Parties | Synthetic sellers and buyers, verification state, eligibility with a recorded reason |
+| Operations | Every case with its ten steps, current stage, commission, evidence state and blockers |
+| Evidence | The five evidence classes, the four warnings, and every field with its source and author |
+| Economics | Measured results, synthetic data (clearly illustrative), HT/TTC/SPLIT readings, fixed costs |
+| Events | The audit chain, its integrity, and the gate blockers |
+
+API (all under `/api/admin/pilot`, `requireAuth` + `requireRole('ADMIN','SUPER_ADMIN')`):
+
+```
+GET  /operations/dashboard   GET  /operations        POST /operations
+POST /operations/:id/advance GET  /conditions        POST /conditions/:code/evidence
+POST /conditions/:code/close POST /conditions/:code/reopen
+GET  /parties                POST /parties           POST /parties/:id/eligibility
+GET  /evidence               GET  /economics         GET  /events
+```
+
+Rules the routes enforce:
+
+- a condition cannot be closed without at least one attached document (reference +
+  SHA-256 digest + issue date) and a reason that says what it settled;
+- a party must be synthetic (`SYN-…`) and eligibility changes need a reason;
+- an operation cannot skip a step — the protocol's stage guard answers 409;
+- nothing can activate the market, record a real transaction or move money.

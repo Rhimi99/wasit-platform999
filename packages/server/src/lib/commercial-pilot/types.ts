@@ -105,7 +105,14 @@ export interface EvidenceAuditEntry {
   seq: number;
   at: string;
   actor: string;
-  action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED' | 'IDEMPOTENCY_CONFLICT';
+  action:
+    | 'CREATED'
+    | 'EVIDENCE_UPDATED'
+    | 'FIXED_COSTS_UPDATED'
+    | 'IDEMPOTENCY_CONFLICT'
+    | 'CASE_UPDATED'
+    | 'CONDITION_UPDATED'
+    | 'PARTY_REGISTERED';
   recordId: string;
   field: string | null;
   before: unknown;

@@ -489,6 +489,143 @@ export interface PilotFeasibility {
   };
 }
 
+// ---- Pilot operations centre ----
+export type PilotStatus = 'NOT_STARTED' | 'PREPARATION' | 'BLOCKED' | 'READY_FOR_APPROVAL';
+
+export interface PilotConditionEvidence {
+  id: string;
+  kind: string;
+  reference: string;
+  documentHash: string;
+  issuedAt: string;
+  attachedAt: string;
+  attachedBy: string;
+  note: string | null;
+}
+
+export interface PilotCondition {
+  code: string;
+  status: 'OPEN' | 'CLOSED';
+  requirement: string;
+  owner: string;
+  reason: string;
+  evidenceKind: string;
+  evidenceCount: number;
+  lastUpdatedAt: string;
+  updatedBy: string;
+  evidence: PilotConditionEvidence[];
+}
+
+export interface PilotParty {
+  id: string;
+  kind: 'B2B' | 'B2C';
+  role: 'SELLER' | 'BUYER';
+  verification: 'SYNTHETIC_UNVERIFIED' | 'SYNTHETIC_VERIFIED';
+  registeredAt: string;
+  eligible: boolean;
+  synthetic: true;
+  channel: 'B2B' | 'B2C';
+}
+
+export interface PilotOperationStep {
+  stage: string;
+  reached: boolean;
+  at: string | null;
+  actor: string | null;
+}
+
+export interface PilotOperation {
+  id: string;
+  channel: string;
+  scope: string;
+  category: string;
+  goodsValue: string;
+  sellerId: string;
+  buyerId: string;
+  stage: string;
+  stageIndex: number;
+  steps: PilotOperationStep[];
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED';
+  lastUpdated: string;
+  commission: string;
+  evidence: { unknowns: number; measured: number; recorded: boolean };
+  blockers: string[];
+  history: { stage: string; at: string; actor: string; detail: string }[];
+}
+
+export interface PilotDashboard {
+  status: PilotStatus;
+  statusNote: string;
+  gate: {
+    decision: 'GO' | 'REVIEW' | 'NO-GO';
+    basis: string;
+    activation: 'BLOCKED';
+    costEvidence: string;
+    reasons: string[];
+    conditions: { code: string; owner: string; status: string; requirement: string }[];
+  };
+  counts: {
+    real: number;
+    synthetic: number;
+    completed: number;
+    cancelled: number;
+    refunded: number;
+    pending: number;
+    rejected: number;
+    inProgress: number;
+    b2b: number;
+    b2c: number;
+    domestic: number;
+    crossBorder: number;
+  };
+  sample: {
+    targetOrders: number;
+    targetDays: number;
+    completed: number;
+    days: number;
+    percent: number;
+    complete: boolean;
+    checks: { code: string; ok: boolean; detail: string }[];
+    split: { b2b: number; b2c: number; domestic: number; crossBorder: number };
+  };
+  parties: { total: number; sellers: number; buyers: number; b2b: number; b2c: number; eligible: number; items: PilotParty[] };
+  conditions: PilotCondition[];
+  capabilities: {
+    canActivateMarket: false;
+    canRecordRealTransaction: false;
+    canCloseConditionWithoutEvidence: false;
+    requiresOwnerApproval: true;
+  };
+}
+
+export interface PilotEvidenceReview {
+  classes: { evidence: string; fields: number; records: number }[];
+  warnings: { code: string; severity: 'ERROR' | 'WARNING'; detail: string; count: number }[];
+  rows: {
+    recordId: string;
+    synthetic: boolean;
+    field: string;
+    evidence: string;
+    value: string | null;
+    source: string | null;
+    measuredAt: string | null;
+    enteredBy: string;
+  }[];
+}
+
+export interface PilotEconomicsPanel {
+  actual: { metrics: PilotMetrics; report: PilotFeasibility; summary: { basis: string; caveats: string[] }; label: string };
+  synthetic: { metrics: PilotMetrics; report: PilotFeasibility; illustrativeOnly: true; label: string };
+  conventions: { convention: string; revenue: string; contribution: string; note: string }[];
+  fixedCosts: { monthly: string; period: string | null } | null;
+}
+
+export interface PilotEventLog {
+  integrity: { ok: boolean; brokenAt: number | null };
+  entries: { seq: number; at: string; actor: string; action: string; recordId: string; field: string | null; reason: string | null }[];
+  gateBlockers: string[];
+}
+
 export interface PilotSummary {
   metrics: PilotMetrics;
   report: PilotFeasibility;
@@ -1270,6 +1407,87 @@ export const api = {
     return request<{ entries: PilotAuditEntry[]; integrity: { ok: boolean; brokenAt: number | null } }>(
       '/api/admin/pilot/audit',
     );
+  },
+
+  // ---- Pilot operations centre (staff only; never activates the market) ----
+  async pilotDashboard() {
+    return request<PilotDashboard>('/api/admin/pilot/operations/dashboard');
+  },
+
+  async pilotOperations() {
+    return request<{ operations: PilotOperation[] }>('/api/admin/pilot/operations');
+  },
+
+  async pilotOpenOperation(payload: {
+    id: string;
+    channel: 'B2B' | 'B2C';
+    scope: 'DOMESTIC' | 'CROSS_BORDER';
+    category: string;
+    goodsValue: string;
+    sellerId: string;
+    buyerId: string;
+    idempotencyKey?: string | null;
+  }) {
+    return request<PilotOperation>('/api/admin/pilot/operations', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async pilotAdvanceOperation(id: string, payload: Record<string, unknown>) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/operations/${encodeURIComponent(id)}/advance`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async pilotConditions() {
+    return request<{ conditions: PilotCondition[]; status: PilotStatus }>('/api/admin/pilot/conditions');
+  },
+
+  async pilotAttachConditionEvidence(code: string, payload: { reference: string; documentHash: string; issuedAt: string; note?: string | null }) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/conditions/${encodeURIComponent(code)}/evidence`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async pilotCloseCondition(code: string, reason: string) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/conditions/${encodeURIComponent(code)}/close`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  async pilotReopenCondition(code: string, reason: string) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/conditions/${encodeURIComponent(code)}/reopen`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  async pilotParties() {
+    return request<{ parties: PilotParty[] }>('/api/admin/pilot/parties');
+  },
+
+  async pilotRegisterParty(payload: { id: string; kind: 'B2B' | 'B2C'; role: 'SELLER' | 'BUYER'; channel: 'B2B' | 'B2C' }) {
+    return request<PilotParty>('/api/admin/pilot/parties', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async pilotSetPartyEligibility(id: string, eligible: boolean, reason: string) {
+    return request<PilotParty>(`/api/admin/pilot/parties/${encodeURIComponent(id)}/eligibility`, {
+      method: 'POST',
+      body: JSON.stringify({ eligible, reason }),
+    });
+  },
+
+  async pilotEvidence() {
+    return request<PilotEvidenceReview>('/api/admin/pilot/evidence');
+  },
+
+  async pilotEconomics() {
+    return request<PilotEconomicsPanel>('/api/admin/pilot/economics');
+  },
+
+  async pilotEvents() {
+    return request<PilotEventLog>('/api/admin/pilot/events');
   },
 
   async pilotRecordTransaction(payload: unknown) {

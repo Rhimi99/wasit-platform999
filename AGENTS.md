@@ -1663,3 +1663,14 @@ npx playwright install --with-deps chromium
 - **CLI**: `npx tsx src/scripts/pilot-protocol.ts --scenarios`.
 - **قيود الكيان**: `PaymentStatus` أضيف `NOT_ATTEMPTED`؛ الملغاة/المسترجعة تحمل عمولة 0 مع بقاء `goodsValue` (لا يُخفى ما كانت قيمته).
 - **اختبارات**: `tests/pilot-protocol.test.ts` (34) — الإجمالي 361/361.
+
+## TN PILOT ADMIN OPERATIONS (2026-11-20)
+
+- **الفرع**: `feature/tn-pilot-admin-operations-01` (من `026acef`).
+- **`lib/commercial-pilot/operations.ts`**: يجمع لوحة الإدارة من المحركات القائمة (`operationsDashboard`, `advanceCase`, `attachEvidence`, `closeConditionWithEvidence`, `registerParty`, `reviewEvidence`, `economicsPanel`, `eventLog`, `derivePilotStatus`).
+- **حالة التجربة مشتقة لا مضبوطة**: `NOT_STARTED` (لا بيانات) → `PREPARATION` (العينة ناقصة) → `BLOCKED` (عينة كاملة + شرط مفتوح) → `READY_FOR_APPROVAL` (الشروط التقنية الأربعة مغلقة، بانتظار المالك). ليست إذناً.
+- **الشرط لا يُغلق بلا مستند**: `attachConditionEvidence` يشترط مرجعاً + SHA-256 + تاريخ إصدار، و`closeCondition` يشترط سبباً ≥12 محرفاً.
+- **`PilotStore` v4**: snapshot يضيف `cases`/`conditions`/`parties` (متوافق مع v3) + تدقيق `CASE_UPDATED`/`CONDITION_UPDATED`/`PARTY_REGISTERED`.
+- **مسارات**: `/api/admin/pilot/{operations,operations/:id/advance,conditions,parties,evidence,economics,events}` — كلها `requireRole('ADMIN','SUPER_ADMIN')`؛ لا مسار يفعّل السوق.
+- **الواجهة**: `AdminPilotCenterPage.tsx` على `/admin/pilot/center` بسبعة تبويبات + i18n ar/en/fr.
+- **اختبارات**: `tests/pilot-admin-operations.test.ts` (31) — الإجمالي 392/392.

@@ -19,6 +19,22 @@ import {
   type FixedCostRecord,
   type PilotTransaction,
 } from '../../lib/commercial-pilot/index.js';
+import {
+  advanceCase,
+  attachEvidence,
+  closeConditionWithEvidence,
+  economicsPanel,
+  eventLog,
+  listOperations,
+  openCase,
+  operationsDashboard,
+  registerParty,
+  reopenConditionRecord,
+  reviewEvidence,
+  setPartyEligibility,
+  type AdvanceInput,
+} from '../../lib/commercial-pilot/operations.js';
+import { ConditionEvidenceRequired, ProtocolViolation, type ConditionCode } from '../../lib/commercial-pilot/protocol.js';
 import { evaluateOne } from '../../lib/market-entry/index.js';
 import { resolveBaseCommissionPolicy } from '../market-entry/service.js';
 
@@ -283,6 +299,282 @@ pilotRoutes.get('/gate', async (c) => {
       activation: 'NONE — the pilot desk never enables a market.',
     },
   });
+});
+
+/* ------------------------------------------------------------------------- *
+ * Operations centre.
+ *
+ * Every route below is staff-only (the router-level guard above) and none of
+ * them can activate the market, charge a card or write to the ledger. The
+ * lifecycle transitions are delegated to protocol.ts: this file validates the
+ * payload, picks the step and translates a protocol refusal into a 409.
+ * ------------------------------------------------------------------------- */
+
+const CONDITION_CODES = [
+  'TAX_COMMISSION_TREATMENT_UNRESOLVED',
+  'PAYMENT_PROVIDERS_UNKNOWN',
+  'COMPLIANCE_PROGRAMS_UNKNOWN',
+  'LEGAL_CONTRACT_REVIEW_PENDING',
+  'PLATFORM_OWNER_APPROVAL_MISSING',
+] as const;
+
+const conditionCode = z.enum(CONDITION_CODES);
+
+const sha256 = z.string().regex(/^[a-f0-9]{64}$/i, 'must be a SHA-256 hex digest');
+
+const termsSchema = z
+  .object({
+    deliveryBy: z.enum(['SELLER', 'THIRD_PARTY']),
+    custodianOfFunds: z.enum(['SELLER', 'THIRD_PARTY']),
+    paymentRoute: z.literal('DIRECT_SELLER'),
+    offPlatform: z.boolean(),
+    deliveryFeeBy: z.enum(['BUYER', 'SELLER']),
+  })
+  .strict();
+
+const caseSchema = z
+  .object({
+    id: z.string().regex(/^SYN-[A-Za-z0-9-]{4,60}$/, 'operations are synthetic only'),
+    channel: z.enum(['B2B', 'B2C']),
+    scope: z.enum(['DOMESTIC', 'CROSS_BORDER']),
+    category: z.string().min(3).max(60),
+    goodsValue: decimal,
+    sellerId: z.string().regex(/^SYN-[A-Za-z0-9-]{4,60}$/),
+    buyerId: z.string().regex(/^SYN-[A-Za-z0-9-]{4,60}$/),
+    idempotencyKey: z.string().regex(/^[A-Za-z0-9_.:-]{8,128}$/).nullable().optional(),
+  })
+  .strict();
+
+const paymentSchema = z
+  .object({
+    status: z.enum(['PAID', 'FAILED', 'PENDING', 'REFUNDED']),
+    provider: z.string().min(2).max(60),
+    reference: z.string().min(4).max(120),
+    feeAmount: decimal.nullable(),
+    feeEvidence: z.enum(['MEASURED', 'UNKNOWN']),
+    refundFee: decimal.nullable(),
+  })
+  .strict();
+
+const advanceSchema = z
+  .object({
+    step: z.enum([
+      'register_seller',
+      'list_offer',
+      'request_purchase',
+      'accept',
+      'confirm_terms',
+      'compute_commission',
+      'verify_payment',
+      'issue_invoices',
+      'close',
+      'cancel',
+      'refund',
+      'record',
+    ]),
+    terms: termsSchema.optional(),
+    treatment: z.enum(['HT', 'TTC', 'SPLIT', 'UNKNOWN']).optional(),
+    policy: z.object({ sellerRate: decimal, buyerRate: decimal }).strict().optional(),
+    payment: paymentSchema.optional(),
+    reason: z.string().max(500).optional(),
+    record: z
+      .object({
+        synthetic: z.boolean(),
+        recordedBy: z.string().min(2).max(120),
+        recordedAt: z.string().max(40),
+        costs: z
+          .object({
+            acquisition: z.object({ value: decimal, evidence: z.enum(['MEASURED', 'ESTIMATED', 'ASSUMED']) }),
+            operations: z.object({ value: decimal, evidence: z.enum(['MEASURED', 'ESTIMATED', 'ASSUMED']) }),
+            support: z.object({ value: decimal, evidence: z.enum(['MEASURED', 'ESTIMATED', 'ASSUMED']) }),
+            compliance: z.object({ value: decimal, evidence: z.enum(['MEASURED', 'ESTIMATED', 'ASSUMED']) }),
+          })
+          .strict(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+const evidenceAttachmentSchema = z
+  .object({
+    reference: z.string().min(8).max(300),
+    documentHash: sha256,
+    issuedAt: isoDate,
+    note: z.string().max(500).nullable().optional(),
+  })
+  .strict();
+
+const conditionCloseSchema = z.object({ reason: z.string().min(12).max(500) }).strict();
+
+const partySchema = z
+  .object({
+    id: z.string().regex(/^SYN-[A-Za-z0-9-]{4,60}$/, 'parties are synthetic only'),
+    kind: z.enum(['B2B', 'B2C']),
+    role: z.enum(['SELLER', 'BUYER']),
+    channel: z.enum(['B2B', 'B2C']),
+  })
+  .strict();
+
+const eligibilitySchema = z
+  .object({ eligible: z.boolean(), reason: z.string().min(8).max(300) })
+  .strict();
+
+/** Protocol refusals are conflicts, not server faults. */
+function protocolError(err: unknown): never {
+  if (err instanceof ConditionEvidenceRequired) {
+    throw ApiError.conflict(err.message);
+  }
+  if (err instanceof ProtocolViolation) {
+    if (err.code === 'CASE_NOT_FOUND' || err.code === 'PARTY_NOT_FOUND') throw ApiError.notFound(err.message);
+    throw ApiError.conflict(err.message);
+  }
+  throw err;
+}
+
+const today = () => new Date().toISOString();
+
+pilotRoutes.get('/operations/dashboard', (c) => {
+  return c.json({ success: true, data: operationsDashboard(resolvePilotStore(), today()) });
+});
+
+pilotRoutes.get('/operations', (c) => {
+  return c.json({ success: true, data: { operations: listOperations(resolvePilotStore()) } });
+});
+
+pilotRoutes.post('/operations', validateBody(caseSchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof caseSchema>>(c);
+  const ctx = getContext(c);
+  try {
+    const created = openCase(resolvePilotStore(), body as never, actorOf(ctx), today());
+    return c.json({ success: true, data: created }, 201);
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.post('/operations/:id/advance', validateBody(advanceSchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof advanceSchema>>(c);
+  const ctx = getContext(c);
+  const id = c.req.param('id')!;
+  try {
+    const next = advanceCase(resolvePilotStore(), {
+      id,
+      actor: actorOf(ctx),
+      at: today(),
+      ...body,
+    } as AdvanceInput);
+    return c.json({ success: true, data: next });
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.get('/conditions', (c) => {
+  const data = operationsDashboard(resolvePilotStore(), today());
+  return c.json({ success: true, data: { conditions: data.conditions, status: data.status } });
+});
+
+pilotRoutes.post('/conditions/:code/evidence', validateBody(evidenceAttachmentSchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof evidenceAttachmentSchema>>(c);
+  const ctx = getContext(c);
+  const code = c.req.param('code') as ConditionCode;
+  if (!(CONDITION_CODES as readonly string[]).includes(code)) throw ApiError.notFound('Unknown condition');
+  try {
+    const record = attachEvidence(resolvePilotStore(), {
+      code,
+      reference: body.reference,
+      documentHash: body.documentHash,
+      issuedAt: body.issuedAt,
+      note: body.note ?? null,
+      actor: actorOf(ctx),
+      at: today(),
+    });
+    return c.json({ success: true, data: record }, 201);
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.post('/conditions/:code/close', validateBody(conditionCloseSchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof conditionCloseSchema>>(c);
+  const ctx = getContext(c);
+  const code = c.req.param('code') as ConditionCode;
+  if (!(CONDITION_CODES as readonly string[]).includes(code)) throw ApiError.notFound('Unknown condition');
+  try {
+    const record = closeConditionWithEvidence(resolvePilotStore(), {
+      code,
+      reason: body.reason,
+      actor: actorOf(ctx),
+      at: today(),
+    });
+    return c.json({ success: true, data: record });
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.post('/conditions/:code/reopen', validateBody(conditionCloseSchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof conditionCloseSchema>>(c);
+  const ctx = getContext(c);
+  const code = c.req.param('code') as ConditionCode;
+  if (!(CONDITION_CODES as readonly string[]).includes(code)) throw ApiError.notFound('Unknown condition');
+  try {
+    const record = reopenConditionRecord(resolvePilotStore(), {
+      code,
+      reason: body.reason,
+      actor: actorOf(ctx),
+      at: today(),
+    });
+    return c.json({ success: true, data: record });
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.get('/parties', (c) => {
+  const store = resolvePilotStore();
+  return c.json({ success: true, data: { parties: store.listParties() } });
+});
+
+pilotRoutes.post('/parties', validateBody(partySchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof partySchema>>(c);
+  const ctx = getContext(c);
+  try {
+    const party = registerParty(resolvePilotStore(), { ...body, actor: actorOf(ctx), at: today() });
+    return c.json({ success: true, data: party }, 201);
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.post('/parties/:id/eligibility', validateBody(eligibilitySchema), (c) => {
+  const body = getValidatedBody<z.infer<typeof eligibilitySchema>>(c);
+  const ctx = getContext(c);
+  try {
+    const party = setPartyEligibility(resolvePilotStore(), {
+      id: c.req.param('id')!,
+      eligible: body.eligible,
+      reason: body.reason,
+      actor: actorOf(ctx),
+      at: today(),
+    });
+    return c.json({ success: true, data: party });
+  } catch (err) {
+    return protocolError(err);
+  }
+});
+
+pilotRoutes.get('/evidence', (c) => {
+  return c.json({ success: true, data: reviewEvidence(resolvePilotStore()) });
+});
+
+pilotRoutes.get('/economics', (c) => {
+  return c.json({ success: true, data: economicsPanel(resolvePilotStore()) });
+});
+
+pilotRoutes.get('/events', (c) => {
+  return c.json({ success: true, data: eventLog(resolvePilotStore()) });
 });
 
 export { pilotRoutes };

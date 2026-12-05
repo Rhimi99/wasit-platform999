@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import type { EvidenceAuditEntry, FixedCostRecord, PilotTransaction } from './types.js';
 import { assertSafePatchPath, transactionFingerprint } from './types.js';
+import type { PilotCase, PilotConditionRecord, PilotParty } from './protocol.js';
 
 /**
  * Where pilot measurements live.
@@ -49,6 +50,14 @@ export interface PilotStore {
     incomingFingerprint: string;
     existingFingerprint: string;
   }): void;
+  /** Protocol cases in flight, so the desk can see a stage before a record exists. */
+  listCases(): PilotCase[];
+  getCase(id: string): PilotCase | null;
+  saveCase(next: PilotCase, previous: PilotCase | null, actor: string): PilotCase;
+  listConditions(): PilotConditionRecord[];
+  saveCondition(next: PilotConditionRecord, previous: PilotConditionRecord | null, actor: string): PilotConditionRecord;
+  listParties(): PilotParty[];
+  addParty(party: PilotParty, actor: string): PilotParty;
   audit(): EvidenceAuditEntry[];
   /** Recomputes the hash chain. Returns the first broken position, or null. */
   verifyAudit(): { ok: boolean; brokenAt: number | null };
@@ -98,6 +107,9 @@ export class MemoryPilotStore implements PilotStore {
   protected transactions = new Map<string, PilotTransaction>();
   protected entries: EvidenceAuditEntry[] = [];
   protected fixed: FixedCostRecord | null = null;
+  protected cases = new Map<string, PilotCase>();
+  protected conditions = new Map<string, PilotConditionRecord>();
+  protected parties = new Map<string, PilotParty>();
   protected clock: () => string;
   protected revisionCounter = 0;
   private idempotency = new Map<string, { recordId: string; fingerprint: string }>();
@@ -246,6 +258,71 @@ export class MemoryPilotStore implements PilotStore {
     this.revisionCounter += 1;
   }
 
+  listCases(): PilotCase[] {
+    return [...this.cases.values()].sort((a, b) => a.id.localeCompare(b.id));
+  }
+
+  getCase(id: string): PilotCase | null {
+    return this.cases.get(id) ?? null;
+  }
+
+  saveCase(next: PilotCase, previous: PilotCase | null, actor: string): PilotCase {
+    this.cases.set(next.id, next);
+    this.append({
+      at: this.clock(),
+      actor,
+      action: 'CASE_UPDATED',
+      recordId: next.id,
+      field: 'stage',
+      before: { stage: previous?.stage ?? null, closedAs: previous?.closedAs ?? null },
+      after: { stage: next.stage, closedAs: next.closedAs },
+      reason: previous === null ? 'case opened' : `${previous.stage} → ${next.stage}`,
+    });
+    this.revisionCounter += 1;
+    return next;
+  }
+
+  listConditions(): PilotConditionRecord[] {
+    return [...this.conditions.values()].sort((a, b) => a.code.localeCompare(b.code));
+  }
+
+  saveCondition(next: PilotConditionRecord, previous: PilotConditionRecord | null, actor: string): PilotConditionRecord {
+    this.conditions.set(next.code, next);
+    this.append({
+      at: this.clock(),
+      actor,
+      action: 'CONDITION_UPDATED',
+      recordId: next.code,
+      field: 'status',
+      before: previous ? { status: previous.status, evidence: previous.evidence.length } : null,
+      after: { status: next.status, evidence: next.evidence.length },
+      reason: next.reason,
+    });
+    this.revisionCounter += 1;
+    return next;
+  }
+
+  listParties(): PilotParty[] {
+    return [...this.parties.values()].sort((a, b) => a.id.localeCompare(b.id));
+  }
+
+  addParty(party: PilotParty, actor: string): PilotParty {
+    const previous = this.parties.get(party.id) ?? null;
+    this.parties.set(party.id, party);
+    this.append({
+      at: this.clock(),
+      actor,
+      action: 'PARTY_REGISTERED',
+      recordId: party.id,
+      field: 'eligibility',
+      before: previous ? { eligible: previous.eligible, verification: previous.verification } : null,
+      after: { kind: party.kind, role: party.role, channel: party.channel, eligible: party.eligible },
+      reason: null,
+    });
+    this.revisionCounter += 1;
+    return party;
+  }
+
   audit(): EvidenceAuditEntry[] {
     return [...this.entries];
   }
@@ -271,11 +348,20 @@ export class MemoryPilotStore implements PilotStore {
     fixedCosts?: FixedCostRecord | null;
     audit?: EvidenceAuditEntry[];
     revision?: number;
+    cases?: PilotCase[];
+    conditions?: PilotConditionRecord[];
+    parties?: PilotParty[];
   }): void {
     this.transactions.clear();
     this.entries = [];
     this.fixed = null;
     this.idempotency.clear();
+    this.cases.clear();
+    this.conditions.clear();
+    this.parties.clear();
+    for (const c of snapshot.cases ?? []) this.cases.set(c.id, c);
+    for (const c of snapshot.conditions ?? []) this.conditions.set(c.code, c);
+    for (const p of snapshot.parties ?? []) this.parties.set(p.id, p);
     for (const tx of snapshot.transactions ?? []) {
       this.transactions.set(tx.id, tx);
       if (tx.idempotencyKey) {
@@ -289,11 +375,14 @@ export class MemoryPilotStore implements PilotStore {
 }
 
 interface Snapshot {
-  version: 3;
+  version: 4;
   revision: number;
   transactions: PilotTransaction[];
   fixedCosts: FixedCostRecord | null;
   audit: EvidenceAuditEntry[];
+  cases: PilotCase[];
+  conditions: PilotConditionRecord[];
+  parties: PilotParty[];
 }
 
 const LOCK_TIMEOUT_MS = 5_000;
@@ -384,11 +473,14 @@ export class FilePilotStore implements PilotStore {
 
   private writeSnapshot(): void {
     const snapshot: Snapshot = {
-      version: 3,
+      version: 4,
       revision: this.inner.revision(),
       transactions: this.inner.listTransactions(),
       fixedCosts: this.inner.getFixedCosts(),
       audit: this.inner.audit(),
+      cases: this.inner.listCases(),
+      conditions: this.inner.listConditions(),
+      parties: this.inner.listParties(),
     };
     mkdirSync(dirname(this.path), { recursive: true, mode: 0o700 });
     const tmp = `${this.path}.tmp`;
@@ -456,6 +548,34 @@ export class FilePilotStore implements PilotStore {
       this.inner.recordConflict(details);
       return { value: undefined, changed: true };
     });
+  }
+
+  listCases(): PilotCase[] {
+    return this.inner.listCases();
+  }
+
+  getCase(id: string): PilotCase | null {
+    return this.inner.getCase(id);
+  }
+
+  saveCase(next: PilotCase, previous: PilotCase | null, actor: string): PilotCase {
+    return this.transact(() => ({ value: this.inner.saveCase(next, previous, actor), changed: true }));
+  }
+
+  listConditions(): PilotConditionRecord[] {
+    return this.inner.listConditions();
+  }
+
+  saveCondition(next: PilotConditionRecord, previous: PilotConditionRecord | null, actor: string): PilotConditionRecord {
+    return this.transact(() => ({ value: this.inner.saveCondition(next, previous, actor), changed: true }));
+  }
+
+  listParties(): PilotParty[] {
+    return this.inner.listParties();
+  }
+
+  addParty(party: PilotParty, actor: string): PilotParty {
+    return this.transact(() => ({ value: this.inner.addParty(party, actor), changed: true }));
   }
 
   audit(): EvidenceAuditEntry[] {
