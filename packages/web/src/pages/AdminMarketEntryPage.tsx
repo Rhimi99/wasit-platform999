@@ -229,7 +229,36 @@ export function AdminMarketEntryPage() {
                     <div><dt className="text-slate-500">{t('marketEntry.commissionTax')}</dt><dd>{pct(current.tax.commissionRate)}</dd></div>
                     <div><dt className="text-slate-500">{t('marketEntry.eInvoicing')}</dt><dd>{t(`marketEntry.einv.${current.tax.eInvoicing}`)}</dd></div>
                     <div><dt className="text-slate-500">{t('marketEntry.expired')}</dt><dd>{current.tax.expiredRules.length}</dd></div>
+                    <div>
+                      <dt className="text-slate-500">{t('marketEntry.commissionTaxStatus')}</dt>
+                      <dd>
+                        <Badge color={current.tax.commissionTaxSettled ? 'green' : current.tax.commissionTaxStatus === 'LEGAL_REVIEW_REQUIRED' ? 'red' : 'amber'}>
+                          {t(`marketEntry.ctStatus.${current.tax.commissionTaxStatus}`)}
+                        </Badge>{' '}
+                        {pct(current.tax.commissionTaxRate)}
+                      </dd>
+                    </div>
                   </dl>
+
+                  {current.commissionTax?.responsible && (
+                    <div className="mt-3 rounded border border-slate-200 p-2 text-xs text-slate-600">
+                      <p className="font-semibold text-slate-700">{t('marketEntry.responsible')}</p>
+                      <p>{t('marketEntry.registrant')}: {current.commissionTax.responsible.registrant}</p>
+                      <p>{t('marketEntry.filer')}: {current.commissionTax.responsible.filer}</p>
+                      <p>{t('marketEntry.payer')}: {current.commissionTax.responsible.payer}</p>
+                    </div>
+                  )}
+
+                  {current.commissionTax && current.commissionTax.openQuestions.length > 0 && (
+                    <div className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+                      <p className="font-semibold">{t('marketEntry.openQuestions')}</p>
+                      <ul className="mt-1 list-disc ps-4">
+                        {current.commissionTax.openQuestions.slice(0, 4).map((q) => (
+                          <li key={q}>{q}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {current.sources.length > 0 && (
                     <>
                       <h4 className="mt-3 text-xs font-semibold uppercase text-slate-500">{t('marketEntry.sources')}</h4>

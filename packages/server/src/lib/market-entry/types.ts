@@ -220,6 +220,11 @@ export interface TaxEvidence {
   /** Rules that are neither VERIFIED nor usable at the evaluation date. */
   unusableRules: string[];
   eInvoicing: string;
+  /** Intermediary-commission study: does the WASIT fee bear tax, and is it settled? */
+  commissionTaxStatus: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';
+  commissionTaxRate: string | null;
+  commissionTaxSettled: boolean;
+  commissionTaxResponsible: { registrant: string; filer: string; payer: string } | null;
   marketplaceCollectsTax: boolean | null;
   withholdingApplies: boolean | null;
   citations: string[];
@@ -244,6 +249,16 @@ export interface MarketEvaluation {
     stress: ScenarioStress;
     inputs: Record<string, SourcedValue<unknown>>;
   };
+  /** The commission-tax position, as studied, with who is responsible. */
+  commissionTax: {
+    status: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';
+    rate: string | null;
+    settled: boolean;
+    responsible: { registrant: string; filer: string; payer: string; invoiceIssuer: string } | null;
+    reverseCharge: boolean | null;
+    openQuestions: string[];
+    citations: string[];
+  } | null;
   /** Every citation used, deduplicated. */
   sources: string[];
   /** Version of the registry the evaluation ran against. */

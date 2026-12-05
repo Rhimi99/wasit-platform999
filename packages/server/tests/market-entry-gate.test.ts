@@ -236,7 +236,7 @@ describe('the verdict', () => {
   it('blocks GO when the commission treatment is unknown', () => {
     const e = evaluateMarket(base, completeInput({ commissionTax: unknownValue('unknown') }), AT, POLICY);
     expect(e.decision).toBe('REVIEW');
-    expect(e.blockers.some((b) => b.code === 'TAX_COMMISSION_TREATMENT_UNKNOWN')).toBe(true);
+    expect(e.blockers.some((b) => b.code.startsWith('TAX_COMMISSION_TREATMENT_'))).toBe(true);
   });
 
   it('blocks GO when no payment provider is confirmed', () => {

@@ -1,5 +1,7 @@
 import Decimal from 'decimal.js';
 import type { CountryTaxProfile, TaxRule } from '../tax-engine/types.js';
+import { commissionTaxGate } from '../intermediary-tax/resolver.js';
+import type { CommissionTaxGate } from '../intermediary-tax/types.js';
 import {
   DEFAULT_STRESS,
   MANDATORY_INPUTS,
@@ -72,6 +74,7 @@ export function buildTaxEvidence(profile: CountryTaxProfile, at: string): TaxEvi
   const expired = rules.filter((r) => r.status === 'EXPIRED' || (r.effectiveTo !== null && r.effectiveTo < at));
   const unusable = rules.filter((r) => !usableAt(r, at) && !expired.includes(r));
 
+  const gate = commissionTaxGate(profile.countryCode);
   const citations = new Set<string>();
   for (const rule of rules) {
     for (const c of rule.citations) if (c.url) citations.add(c.url);
@@ -101,6 +104,12 @@ export function buildTaxEvidence(profile: CountryTaxProfile, at: string): TaxEvi
     expiredRules: expired.map((r) => r.id),
     unusableRules: unusable.map((r) => r.id),
     eInvoicing: profile.eInvoicing.status,
+    commissionTaxStatus: gate?.status ?? 'NO_STUDY',
+    commissionTaxRate: gate?.rate ?? null,
+    commissionTaxSettled: gate?.settled ?? false,
+    commissionTaxResponsible: gate
+      ? { registrant: gate.responsible.registrant, filer: gate.responsible.filer, payer: gate.responsible.payer }
+      : null,
     marketplaceCollectsTax: profile.marketplace.platformCollectsTax,
     withholdingApplies: profile.withholding.applies,
     citations: [...citations],
@@ -113,6 +122,10 @@ export function resolveCommissionTax(
   tax: TaxEvidence,
   input: MarketEntryInput,
 ): { rate: Decimal; source: string } | null {
+  const gate = commissionTaxGate(tax.countryCode);
+  if (gate?.settled && gate.rate !== null) {
+    return { rate: assertRate(gate.rate, 'commission tax'), source: `intermediary-tax:${tax.countryCode}:${gate.status}` };
+  }
   if (tax.commissionRuleId && tax.commissionRate) {
     return { rate: assertRate(tax.commissionRate, 'commission tax'), source: `registry:${tax.commissionRuleId}` };
   }
@@ -324,6 +337,7 @@ export function evaluateMarket(
 ): MarketEvaluation {
   const tax = buildTaxEvidence(profile, at);
   const commissionTax = resolveCommissionTax(tax, input);
+  const gate: CommissionTaxGate | null = commissionTaxGate(profile.countryCode);
   const stress = input.stress ?? DEFAULT_STRESS;
 
   const canCompute =
@@ -339,11 +353,19 @@ export function evaluateMarket(
 
   const blockers = decide(input, tax, scenarios);
   if (!commissionTax) {
-    blockers.push({
-      code: 'TAX_COMMISSION_TREATMENT_UNKNOWN',
-      category: 'TAX',
-      message: 'How VAT treats the WASIT commission is not established for this market.',
-    });
+    blockers.push(
+      gate
+        ? {
+            code: 'TAX_COMMISSION_TREATMENT_UNRESOLVED',
+            category: 'TAX',
+            message: `The commission-tax position is ${gate.status}: the rate cannot be used until it is settled.`,
+          }
+        : {
+            code: 'TAX_COMMISSION_TREATMENT_UNKNOWN',
+            category: 'TAX',
+            message: 'How VAT treats the WASIT commission is not established for this market.',
+          },
+    );
   }
 
   const decision = verdict(blockers);
@@ -353,6 +375,7 @@ export function evaluateMarket(
   });
 
   const sources = new Set<string>(tax.citations);
+  for (const url of gate?.citations ?? []) sources.add(url);
   for (const value of Object.values(input)) {
     if (value && typeof value === 'object' && 'source' in value) {
       const s = (value as { source: string | null }).source;
@@ -371,6 +394,17 @@ export function evaluateMarket(
     blockers,
     missingInputs: [...missingInputs],
     tax,
+    commissionTax: gate
+      ? {
+          status: gate.status,
+          rate: gate.rate,
+          settled: gate.settled,
+          responsible: gate.responsible,
+          reverseCharge: gate.reverseCharge,
+          openQuestions: gate.openQuestions,
+          citations: gate.citations,
+        }
+      : null,
     scenarios,
     assumptions: {
       commissionPolicy,

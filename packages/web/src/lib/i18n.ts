@@ -20,6 +20,18 @@ export const LOCALES: { code: Locale; label: string; dir: 'rtl' | 'ltr' }[] = [
 type Dict = Record<string, string>;
 
 const ar: Dict = {
+  // ---- intermediary commission tax ----
+  'marketEntry.commissionTaxStatus': 'ضريبة عمولة الوساطة',
+  'marketEntry.responsible': 'المسؤول قانونياً',
+  'marketEntry.registrant': 'من يسجّل',
+  'marketEntry.filer': 'من يصرّح',
+  'marketEntry.payer': 'من يسدد',
+  'marketEntry.openQuestions': 'أسئلة قانونية مفتوحة',
+  'marketEntry.ctStatus.VERIFIED': 'مثبت',
+  'marketEntry.ctStatus.NEEDS_VERIFICATION': 'يحتاج تحققاً',
+  'marketEntry.ctStatus.LEGAL_REVIEW_REQUIRED': 'يحتاج رأياً قانونياً',
+  'marketEntry.ctStatus.NOT_APPLICABLE': 'غير منطبق',
+  'marketEntry.ctStatus.NO_STUDY': 'لا دراسة',
   // ---- TAX & MARKET ENTRY GATE ----
   'marketEntry.title': 'بوابة الضرائب ودخول الأسواق',
   'marketEntry.subtitle': 'تقييم الجدوى الاقتصادية والضريبية والتشغيلية قبل السماح بدخول أي سوق',
@@ -2667,6 +2679,18 @@ const ar: Dict = {
 };
 
 const en: Dict = {
+  // ---- intermediary commission tax ----
+  'marketEntry.commissionTaxStatus': 'Commission tax position',
+  'marketEntry.responsible': 'Legally responsible',
+  'marketEntry.registrant': 'Registers',
+  'marketEntry.filer': 'Files',
+  'marketEntry.payer': 'Pays',
+  'marketEntry.openQuestions': 'Open legal questions',
+  'marketEntry.ctStatus.VERIFIED': 'Verified',
+  'marketEntry.ctStatus.NEEDS_VERIFICATION': 'Needs verification',
+  'marketEntry.ctStatus.LEGAL_REVIEW_REQUIRED': 'Legal review required',
+  'marketEntry.ctStatus.NOT_APPLICABLE': 'Not applicable',
+  'marketEntry.ctStatus.NO_STUDY': 'No study',
   // ---- TAX & MARKET ENTRY GATE ----
   'marketEntry.title': 'Tax & market entry gate',
   'marketEntry.subtitle': 'Economic, tax and operating viability before any market is entered',
@@ -5276,6 +5300,18 @@ const en: Dict = {
 
 // French and Chinese inherit from English where not overridden (fallback).
 const fr: Dict = {
+  // ---- intermediary commission tax ----
+  'marketEntry.commissionTaxStatus': 'Fiscalité de la commission',
+  'marketEntry.responsible': 'Responsable légal',
+  'marketEntry.registrant': 'S\'immatricule',
+  'marketEntry.filer': 'Déclare',
+  'marketEntry.payer': 'Paie',
+  'marketEntry.openQuestions': 'Questions juridiques ouvertes',
+  'marketEntry.ctStatus.VERIFIED': 'Vérifié',
+  'marketEntry.ctStatus.NEEDS_VERIFICATION': 'À vérifier',
+  'marketEntry.ctStatus.LEGAL_REVIEW_REQUIRED': 'Revue juridique requise',
+  'marketEntry.ctStatus.NOT_APPLICABLE': 'Non applicable',
+  'marketEntry.ctStatus.NO_STUDY': 'Aucune étude',
   // ---- TAX & MARKET ENTRY GATE ----
   'marketEntry.title': 'Portail fiscal et entrée marché',
   'marketEntry.subtitle': 'Viabilité économique, fiscale et opérationnelle avant toute entrée',

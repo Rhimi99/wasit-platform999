@@ -1568,3 +1568,14 @@ npx playwright install --with-deps chromium
 - **الوضع الحالي**: 17/17 = REVIEW (لا سوق يملك سلة مقاسة/مزود دفع/برنامج امتثال)، 0 GO، 0 NO-GO.
 - **الاختبارات**: 47/47 (`tests/market-entry-gate.test.ts`، بلا DB). التشغيل: `npx vitest run tests/market-entry-gate.test.ts` (يتطلب `TEST_DATABASE_URL` لبقية الملفات فقط).
 - **غير مربوط بالطلبات/المدفوعات**: المحرك لا يحتفظ بأموال ولا يحرّكها، ولا يغيّر وضع أي سوق.
+
+## INTERMEDIARY COMMISSION TAX (2026-11-20) — دراسة ضريبة عمولة الوساطة
+
+- الفرع: `feature/intermediary-commission-tax-legal-01` (من `83a7d48`).
+- **الوحدة**: `src/lib/intermediary-tax/` — `types.ts` (4 حالات لكل سوق + فصل المسؤوليات السبع) · `profiles.ts` (17 سوقاً) · `resolver.ts` (`commissionTaxGate`).
+- **النتيجة**: 2 VERIFIED (DE, GB) · 9 NEEDS_VERIFICATION · 6 LEGAL_REVIEW_REQUIRED · 0 NOT_APPLICABLE. **لا APPROVED/ACTIVE**.
+- **المصادر التي قُرئت فعلاً**: §1(1) و§3a(2) UStG (gesetze-im-internet) · VATA s.4 (legislation.gov.uk) · VAT Notice 741A + gov.uk/vat-rates · ZATCA (للمعدل).
+- **قاعدة صلبة**: `rateFor()` يعيد `null` لأي معالجة غير محسومة — حتى لو سُجّل معدل استرشادي. الاختبار يفرض ذلك.
+- **التكامل**: بوابة دخول السوق تعرض `commissionTax.status/rate/responsible/openQuestions`، وتُصدر `TAX_COMMISSION_TREATMENT_UNRESOLVED` الذي يمنع GO.
+- **الاختبارات**: 138/138 (23 دراسة + 47 بوابة + 68 محرك ضرائب) — بلا DB.
+- **درس**: لا تفترض أن تقسيم 2%+2% يعني خدمتين ضريبيتين؛ ولا أن غياب النص = لا ضريبة.

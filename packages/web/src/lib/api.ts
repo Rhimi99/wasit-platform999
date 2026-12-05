@@ -384,11 +384,24 @@ export interface MarketEntryEvaluation {
     expiredRules: string[];
     unusableRules: string[];
     eInvoicing: string;
+    commissionTaxStatus: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';
+    commissionTaxRate: string | null;
+    commissionTaxSettled: boolean;
+    commissionTaxResponsible: { registrant: string; filer: string; payer: string } | null;
     marketplaceCollectsTax: boolean | null;
     withholdingApplies: boolean | null;
     citations: string[];
     notes: string[];
   };
+  commissionTax: {
+    status: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';
+    rate: string | null;
+    settled: boolean;
+    responsible: { registrant: string; filer: string; payer: string; invoiceIssuer: string } | null;
+    reverseCharge: boolean | null;
+    openQuestions: string[];
+    citations: string[];
+  } | null;
   scenarios: MarketEntryScenario[];
   assumptions: {
     commissionPolicy: { sellerRate: string; buyerRate: string; policyRef: string };
