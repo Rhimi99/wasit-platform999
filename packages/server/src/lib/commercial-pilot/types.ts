@@ -78,6 +78,12 @@ export interface PilotTransaction {
   goodsVat: EvidencedValue<string>;
   recordedAt: string;
   recordedBy: string;
+  /**
+   * True for a record created to exercise the instrument. Synthetic records are
+   * stored and audited like any other, but they never count towards the measured
+   * totals and never count towards gate sufficiency.
+   */
+  synthetic: boolean;
 }
 
 export interface FixedCostRecord {
@@ -88,6 +94,8 @@ export interface FixedCostRecord {
 }
 
 export interface EvidenceAuditEntry {
+  /** Monotonic position in the chain, starting at 1. */
+  seq: number;
   at: string;
   actor: string;
   action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED';
@@ -96,6 +104,28 @@ export interface EvidenceAuditEntry {
   before: unknown;
   after: unknown;
   reason: string | null;
+  /** Hash of the previous entry (64 zeros for the first one). */
+  prevHash: string;
+  /** SHA-256 over the entry's own fields plus prevHash. */
+  hash: string;
+}
+
+/** Keys a patch may never touch: identity and provenance are not editable. */
+export const IMMUTABLE_FIELDS = ['id', 'market', 'recordedAt', 'recordedBy', 'synthetic'] as const;
+
+/** Prototype-polluting path segments. */
+export const FORBIDDEN_SEGMENTS = ['__proto__', 'constructor', 'prototype'] as const;
+
+export function assertSafePatchPath(path: string): void {
+  const segments = path.split('.');
+  for (const segment of segments) {
+    if ((FORBIDDEN_SEGMENTS as readonly string[]).includes(segment)) {
+      throw new Error(`Forbidden field in patch: ${path}`);
+    }
+  }
+  if ((IMMUTABLE_FIELDS as readonly string[]).includes(segments[0])) {
+    throw new Error(`Field is immutable: ${path}`);
+  }
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}/;
@@ -168,6 +198,7 @@ export function validateTransaction(tx: PilotTransaction, options: { sellerRate:
   if (!DATE.test(tx.occurredAt)) problems.push('occurredAt: must be an ISO date');
   if (tx.market !== 'TN') problems.push('market: the pilot records TN only');
   if (!/^[A-Z]{3}$/.test(tx.currency)) problems.push('currency: must be a 3-letter code');
+  if (typeof tx.synthetic !== 'boolean') problems.push('synthetic: must be true or false');
 
   checkValue('goodsValue', tx.goodsValue, problems);
   checkValue('goodsVat', tx.goodsVat, problems);
@@ -226,6 +257,13 @@ export function validateFixedCosts(costs: FixedCostRecord): string[] {
   checkValue('fixed.otherMonthly', costs.otherMonthly, problems);
   if (!costs.period) problems.push('fixed.period: required (e.g. 2026-11)');
   return problems;
+}
+
+/** Fields a PATCH is allowed to change: evidence and status, nothing else. */
+export function isPatchableField(path: string): boolean {
+  const root = path.split('.')[0];
+  if ((IMMUTABLE_FIELDS as readonly string[]).includes(root)) return false;
+  return ['goodsValue', 'goodsVat', 'commission', 'payment', 'costs', 'status'].includes(root);
 }
 
 /** Every field that is still UNKNOWN, with the label a reviewer needs. */

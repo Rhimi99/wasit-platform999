@@ -28,6 +28,10 @@ evidence class, its source, its date and its author.
 | `ASSUMED` | An experimental assumption | `note` explaining it |
 | `UNKNOWN` | Not available | value must be `null` |
 
+Every record also carries `synthetic: true|false`. Synthetic records are stored
+and audited like any other, but they are excluded from every measured figure and
+from gate sufficiency — a test file can never clear a blocker.
+
 `UNKNOWN` is never zero. A missing payment fee is reported as missing and drags
 confidence down; it is not silently added as 0.
 
@@ -51,9 +55,20 @@ value, or when a cancelled transaction carries commission.
 
 `docs/TAX-ENGINE/tn-pilot-record.example.json` is a complete, valid record.
 
+### Immutability and the audit chain
+
+A PATCH may only change evidence and status. `id`, `market`, `recordedAt`,
+`recordedBy` and `synthetic` are refused, as are `__proto__`/`constructor`/
+`prototype` path segments. Each audit entry carries `seq`, `prevHash` and a
+SHA-256 `hash` over its own fields, so deleting or editing an entry breaks the
+chain. `GET /api/admin/pilot/audit` returns `integrity: { ok, brokenAt }`, and a
+store file whose chain does not verify refuses to load.
+
 ### Where records live
 
-- `PILOT_DATA_PATH=/abs/path/pilot.json` → file store (atomic write, survives restart).
+- `PILOT_DATA_PATH=/abs/path/pilot.json` → file store: temp file + `rename`, an
+  exclusive lock file, mode `0600`, and a corrupt file is refused (never
+  overwritten).
 - Unset → memory store: the desk works, but a restart forgets. Never silently
   writes anywhere else.
 

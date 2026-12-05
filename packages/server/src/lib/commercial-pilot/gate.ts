@@ -26,6 +26,11 @@ export interface EvidenceSufficiency {
 
 export function evidenceSufficiency(metrics: PilotMetrics): EvidenceSufficiency {
   const reasons: string[] = [];
+  // Synthetic records never make a sample. They exist to exercise the
+  // instrument, and counting them would let a test file clear the gate.
+  if (metrics.synthetic.total > 0 && metrics.completed === 0) {
+    reasons.push(`${metrics.synthetic.total} synthetic record(s) are excluded: they are not measurements.`);
+  }
   if (metrics.completed < SUFFICIENCY.completedTransactions) {
     reasons.push(`${metrics.completed} completed transactions measured; ${SUFFICIENCY.completedTransactions} are needed.`);
   }
@@ -124,6 +129,9 @@ export function pilotGateSummary(metrics: PilotMetrics, report: FeasibilityRepor
         'The pilot sample cannot carry an economic verdict yet:',
         ...sufficiency.reasons,
         'Nothing here is a market result; it is a measurement in progress.',
+        ...(metrics.synthetic.total > 0
+          ? [`${metrics.synthetic.total} synthetic record(s) are stored but excluded from every figure here.`]
+          : []),
       ],
     };
   }
@@ -143,6 +151,9 @@ export function pilotGateSummary(metrics: PilotMetrics, report: FeasibilityRepor
     conservativeNetProfit: conservative ? conservative.contribution : null,
     caveats: [
       `Measured on ${metrics.completed} completed transactions over ${metrics.days} days.`,
+      ...(metrics.synthetic.total > 0
+        ? [`${metrics.synthetic.total} synthetic record(s) are stored but excluded from every figure here.`]
+        : []),
       'Commission VAT is still UNKNOWN: profit is stated before it, and the TTC reading is shown as the conservative case.',
       'Goods VAT is a pass-through paid by the buyer and is excluded from revenue and profit.',
     ],

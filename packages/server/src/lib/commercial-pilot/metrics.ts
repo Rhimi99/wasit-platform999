@@ -42,7 +42,13 @@ export interface PilotMetrics {
   currency: string;
   /** Records admitted to the store, whatever their status. */
   totalRecords: number;
+  /** Real completed transactions. Synthetic records never enter this count. */
   completed: number;
+  /**
+   * Synthetic records are kept, audited and displayed, but they are excluded
+   * from every measured figure and from gate sufficiency.
+   */
+  synthetic: { total: number; completed: number; excluded: boolean };
   gmv: string;
   averageBasket: string;
   commission: {
@@ -56,6 +62,8 @@ export interface PilotMetrics {
     fees: string;
     refundFees: string;
     settlementFees: string;
+    /** Fees actually incurred on refunded orders: money moved, so it counts. */
+    refundedFees: string;
     /** True when any completed transaction has an UNKNOWN payment fee. */
     hasUnknownFees: boolean;
   };
@@ -131,7 +139,11 @@ export function computeMetrics(
   fixedCosts: FixedCostRecord | null = null,
   currency = 'TND',
 ): PilotMetrics {
-  const completed = transactions.filter((t) => t.status === 'COMPLETED');
+  const real = transactions.filter((t) => !t.synthetic);
+  const completed = real.filter((t) => t.status === 'COMPLETED');
+  // A refunded order earned no commission, but it did cost a payment fee and a
+  // refund fee. Those are real money and belong in the cost side, not in GMV.
+  const refunded = real.filter((t) => t.status === 'REFUNDED');
   const goods = completed.map((t) => t.goodsValue.value).filter((v): v is string => v !== null);
   const gmv = sum(goods);
 
@@ -149,6 +161,10 @@ export function computeMetrics(
   const settlementFees = sum(
     completed.map((t) => t.payment.settlementFee.value).filter((v): v is string => v !== null),
   );
+  const refundedFees = sum(
+    refunded.flatMap((t) => [t.payment.feeAmount.value, t.payment.refundFee.value, t.payment.settlementFee.value])
+      .filter((v): v is string => v !== null),
+  );
 
   const costOf = (pick: (t: PilotTransaction) => string | null) =>
     sum(completed.map(pick).filter((v): v is string => v !== null));
@@ -158,7 +174,12 @@ export function computeMetrics(
   const compliance = costOf((t) => t.costs.compliance.value);
   const costTotal = acquisition.plus(operations).plus(support).plus(compliance);
 
-  const netContribution = totalCommission.minus(fees).minus(refundFees).minus(settlementFees).minus(costTotal);
+  const netContribution = totalCommission
+    .minus(fees)
+    .minus(refundFees)
+    .minus(settlementFees)
+    .minus(costTotal)
+    .minus(refundedFees);
   const perOrder = completed.length > 0 ? netContribution.div(completed.length) : D(0);
 
   const goodsVat = sum(
@@ -166,14 +187,14 @@ export function computeMetrics(
   );
 
   const missingMap = new Map<string, number>();
-  for (const t of transactions) {
+  for (const t of real) {
     for (const field of unknownFields(t)) missingMap.set(field, (missingMap.get(field) ?? 0) + 1);
   }
   const missing = [...missingMap.entries()]
     .map(([field, records]) => ({ field, records }))
     .sort((a, b) => b.records - a.records);
 
-  const dates = transactions.map((t) => t.occurredAt).sort();
+  const dates = real.map((t) => t.occurredAt).sort();
   const first = dates[0] ?? null;
   const last = dates[dates.length - 1] ?? null;
   const days =
@@ -202,8 +223,8 @@ export function computeMetrics(
   });
 
   const statusSplit: StatusSplit[] = (['COMPLETED', 'PENDING', 'CANCELLED', 'REFUNDED'] as const).map((status) => {
-    const count = transactions.filter((t) => t.status === status).length;
-    return { status, count, share: share(count, transactions.length) };
+    const count = real.filter((t) => t.status === status).length;
+    return { status, count, share: share(count, real.length) };
   });
 
   const confidence = assessConfidence({
@@ -221,10 +242,17 @@ export function computeMetrics(
       ])
     : null;
 
+  const syntheticRows = transactions.filter((t) => t.synthetic);
+
   return {
     currency,
-    totalRecords: transactions.length,
+    totalRecords: real.length,
     completed: completed.length,
+    synthetic: {
+      total: syntheticRows.length,
+      completed: syntheticRows.filter((t) => t.status === 'COMPLETED').length,
+      excluded: syntheticRows.length > 0,
+    },
     gmv: gmv.toFixed(2),
     averageBasket: completed.length > 0 ? gmv.div(completed.length).toFixed(2) : '0.00',
     commission: {
@@ -237,6 +265,7 @@ export function computeMetrics(
       fees: fees.toFixed(2),
       refundFees: refundFees.toFixed(2),
       settlementFees: settlementFees.toFixed(2),
+      refundedFees: refundedFees.toFixed(2),
       hasUnknownFees,
     },
     costs: {

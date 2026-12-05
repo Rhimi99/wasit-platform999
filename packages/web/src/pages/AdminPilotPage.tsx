@@ -36,6 +36,7 @@ export function AdminPilotPage() {
   const [summary, setSummary] = useState<PilotSummary | null>(null);
   const [gate, setGate] = useState<PilotGateResult | null>(null);
   const [audit, setAudit] = useState<PilotAuditEntry[]>([]);
+  const [auditOk, setAuditOk] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -47,6 +48,7 @@ export function AdminPilotPage() {
       setSummary(s);
       setGate(g);
       setAudit(a.entries);
+      setAuditOk(a.integrity.ok);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -72,6 +74,13 @@ export function AdminPilotPage() {
       <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
         {t('pilot.noActivation')}
       </div>
+
+      {m.synthetic.excluded ? (
+        <div className="mb-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-900">
+          {t('pilot.syntheticNotice')} — {m.synthetic.total} {t('pilot.records')} ({m.synthetic.completed}{' '}
+          {t('pilot.kpi.records')})
+        </div>
+      ) : null}
 
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
         <span className="text-slate-500">{t('pilot.confidence')}:</span>
@@ -193,6 +202,9 @@ export function AdminPilotPage() {
       ) : null}
 
       <h3 className="mb-2 mt-6 text-sm font-semibold text-slate-700">{t('pilot.auditTitle')}</h3>
+      <p className={`mb-2 text-[11px] ${auditOk ? 'text-emerald-700' : 'text-rose-700'}`}>
+        {auditOk ? t('pilot.auditOk') : t('pilot.auditBroken')}
+      </p>
       {audit.length === 0 ? (
         <p className="text-xs text-slate-500">{t('pilot.noAudit')}</p>
       ) : (

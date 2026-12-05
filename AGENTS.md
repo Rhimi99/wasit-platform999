@@ -1633,3 +1633,14 @@ npx playwright install --with-deps chromium
 - **الواجهة**: `/admin/pilot` (`AdminPilotPage`) بستة أقسام مفصولة: مقاس / HT-TTC-SPLIT / إسقاط / مجهول / بوابة / تدقيق.
 - **سكربت**: `npx tsx src/scripts/pilot-validate.ts <file.json> 0.02 0.02` يتحقق من تصدير قبل إدخاله.
 - **اختبارات**: `tests/commercial-pilot.test.ts` (38) — الإجمالي مع حزم الضريبة 267/267.
+
+## TN PILOT OPERATIONAL VALIDATION (2026-11-20)
+
+- **الفرع**: `feature/tn-commercial-pilot-readiness-01` (من `39b6ac5`).
+- **أربع ثغرات أُصلحت**: (1) `load()` كان يمحو سجل التدقيق ويولّد قيود `restore` — الآن استعادة حرفية؛ (2) ملف تالف كان يُستبدل صامتاً — الآن `PilotStoreCorruptError` والملف يبقى كما هو؛ (3) `__proto__` في PATCH — الآن `assertSafePatchPath`؛ (4) السجلات الاصطناعية كانت تُحتسب كقياسات وتفتح البوابة — الآن `synthetic` مستبعد من كل رقم ومن الكفاية.
+- **سلسلة تدقيق**: كل قيد يحمل `seq`/`prevHash`/`hash` (SHA-256)؛ `verifyAudit()` يكشف الحذف والتعديل؛ `/api/admin/pilot/audit` يعيد `integrity`.
+- **التخزين**: قفل `wx` + استصلاح قفل قديم + `tmp`+`rename` + `mode 0600` + رفض التحميل عند سلسلة مكسورة.
+- **PATCH**: يسمح فقط بـ `goodsValue/goodsVat/commission/payment/costs/status`؛ `id`/`market`/`recordedAt`/`recordedBy`/`synthetic` محصّنة.
+- **المسترجعة**: لا عمولة، لكن رسومها (`refundedFees`) تُخصم — كانت تختفي سابقاً.
+- **اختبارات**: `tests/pilot-operational-validation.test.ts` (34) — الإجمالي 301/301.
+- **R4 مفتوح**: `pilotGateInput` يستخدم `fixedCosts.monthly` لكل من compliance وoperating (ازدواج). يحتاج حقلين منفصلين في `FixedCostRecord`.

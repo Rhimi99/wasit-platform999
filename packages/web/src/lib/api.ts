@@ -434,10 +434,11 @@ export interface PilotMetrics {
   currency: string;
   totalRecords: number;
   completed: number;
+  synthetic: { total: number; completed: number; excluded: boolean };
   gmv: string;
   averageBasket: string;
   commission: { seller: string; buyer: string; total: string; integrityOk: boolean };
-  payment: { fees: string; refundFees: string; settlementFees: string; hasUnknownFees: boolean };
+  payment: { fees: string; refundFees: string; settlementFees: string; refundedFees: string; hasUnknownFees: boolean };
   costs: { acquisition: string; operations: string; support: string; compliance: string; total: string };
   netContribution: string;
   contributionPerOrder: string;
@@ -504,6 +505,7 @@ export interface PilotGateResult {
 }
 
 export interface PilotAuditEntry {
+  seq: number;
   at: string;
   actor: string;
   action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED';
@@ -1265,7 +1267,9 @@ export const api = {
   },
 
   async pilotAudit() {
-    return request<{ entries: PilotAuditEntry[] }>('/api/admin/pilot/audit');
+    return request<{ entries: PilotAuditEntry[]; integrity: { ok: boolean; brokenAt: number | null } }>(
+      '/api/admin/pilot/audit',
+    );
   },
 
   async pilotRecordTransaction(payload: unknown) {

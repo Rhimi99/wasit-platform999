@@ -11,6 +11,7 @@ import {
   pilotGateInput,
   pilotGateSummary,
   resolvePilotStore,
+  isPatchableField,
   validateFixedCosts,
   validateTransaction,
   type FixedCostRecord,
@@ -89,6 +90,7 @@ const transactionSchema = z
     goodsVat: evidenceSchema,
     recordedAt: z.string().max(40),
     recordedBy: z.string().min(2).max(120),
+    synthetic: z.boolean(),
   })
   .strict();
 
@@ -169,13 +171,22 @@ pilotRoutes.patch('/transactions/:id/evidence', validateBody(evidencePatchSchema
   // in the record, though the attempt itself is not silently discarded either.
   const candidate = structuredClone(current) as unknown as Record<string, unknown>;
   for (const [path, value] of Object.entries(body.patch)) {
+    if (!isPatchableField(path)) {
+      throw ApiError.validation([
+        { field: path, message: 'Field is immutable or not patchable', code: 'EVIDENCE' },
+      ]);
+    }
     const segments = path.split('.');
     let node = candidate;
     for (const segment of segments.slice(0, -1)) {
       node = node[segment] as Record<string, unknown>;
       if (!node) throw ApiError.validation([{ field: path, message: 'Unknown field', code: 'EVIDENCE' }]);
     }
-    node[segments[segments.length - 1]] = value;
+    const leaf = segments[segments.length - 1];
+    if (!(leaf in node)) {
+      throw ApiError.validation([{ field: path, message: 'Unknown field', code: 'EVIDENCE' }]);
+    }
+    node[leaf] = value;
   }
 
   const policy = await resolveBaseCommissionPolicy(ctx.db);
@@ -200,7 +211,13 @@ pilotRoutes.put('/fixed-costs', validateBody(fixedCostsSchema), async (c) => {
   return c.json({ success: true, data: { period: body.period } });
 });
 
-pilotRoutes.get('/audit', async (c) => c.json({ success: true, data: { entries: resolvePilotStore().audit() } }));
+pilotRoutes.get('/audit', async (c) => {
+  const store = resolvePilotStore();
+  return c.json({
+    success: true,
+    data: { entries: store.audit(), integrity: store.verifyAudit() },
+  });
+});
 
 /** The gate, evaluated on measured data only. */
 pilotRoutes.get('/gate', async (c) => {

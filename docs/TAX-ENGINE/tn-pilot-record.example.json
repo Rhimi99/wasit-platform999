@@ -5,30 +5,134 @@
     "market": "TN",
     "channel": "B2C",
     "scope": "DOMESTIC",
-    "goodsValue": { "value": "250.00", "evidence": "MEASURED", "source": "order export 2026-11-10", "measuredAt": "2026-11-10", "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": null },
+    "goodsValue": {
+      "value": "250.00",
+      "evidence": "MEASURED",
+      "source": "order export 2026-11-10",
+      "measuredAt": "2026-11-10",
+      "currency": "TND",
+      "unit": null,
+      "enteredBy": "staff-1",
+      "note": null
+    },
     "currency": "TND",
     "status": "COMPLETED",
     "commission": {
-      "sellerRate": "0.02", "buyerRate": "0.02",
-      "sellerAmount": "5.00", "buyerAmount": "5.00", "totalAmount": "10.00",
+      "sellerRate": "0.02",
+      "buyerRate": "0.02",
+      "sellerAmount": "5.00",
+      "buyerAmount": "5.00",
+      "totalAmount": "10.00",
       "taxTreatment": "UNKNOWN",
-      "taxRate": { "value": null, "evidence": "UNKNOWN", "source": null, "measuredAt": null, "currency": null, "unit": null, "enteredBy": "staff-1", "note": "art. 44 LF 2018 not retrieved" }
+      "taxRate": {
+        "value": null,
+        "evidence": "UNKNOWN",
+        "source": null,
+        "measuredAt": null,
+        "currency": null,
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": "art. 44 LF 2018 not retrieved"
+      }
     },
     "payment": {
-      "provider": { "value": "Paymee", "evidence": "MEASURED", "source": "provider statement", "measuredAt": "2026-11-11", "currency": "TND", "unit": "text", "enteredBy": "staff-1", "note": null },
-      "feeAmount": { "value": "4.75", "evidence": "MEASURED", "source": "provider statement", "measuredAt": "2026-11-11", "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": null },
-      "refundFee": { "value": "0", "evidence": "MEASURED", "source": "provider statement", "measuredAt": "2026-11-11", "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": "no refund" },
-      "settlementFee": { "value": null, "evidence": "UNKNOWN", "source": null, "measuredAt": null, "currency": null, "unit": null, "enteredBy": "staff-1", "note": "not published by provider" },
-      "status": "PAID", "reference": "pm-ref-1"
+      "provider": {
+        "value": "Paymee",
+        "evidence": "MEASURED",
+        "source": "provider statement",
+        "measuredAt": "2026-11-11",
+        "currency": "TND",
+        "unit": "text",
+        "enteredBy": "staff-1",
+        "note": null
+      },
+      "feeAmount": {
+        "value": "4.75",
+        "evidence": "MEASURED",
+        "source": "provider statement",
+        "measuredAt": "2026-11-11",
+        "currency": "TND",
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": null
+      },
+      "refundFee": {
+        "value": "0",
+        "evidence": "MEASURED",
+        "source": "provider statement",
+        "measuredAt": "2026-11-11",
+        "currency": "TND",
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": "no refund"
+      },
+      "settlementFee": {
+        "value": null,
+        "evidence": "UNKNOWN",
+        "source": null,
+        "measuredAt": null,
+        "currency": null,
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": "not published by provider"
+      },
+      "status": "PAID",
+      "reference": "pm-ref-1"
     },
     "costs": {
-      "acquisition": { "value": "0", "evidence": "MEASURED", "source": "no paid acquisition in pilot", "measuredAt": "2026-11-10", "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": null },
-      "operations": { "value": "0.50", "evidence": "ESTIMATED", "source": null, "measuredAt": null, "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": "hosting per order" },
-      "support": { "value": "0.20", "evidence": "ASSUMED", "source": null, "measuredAt": null, "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": "assumes 12 min per order" },
-      "compliance": { "value": "0.10", "evidence": "ASSUMED", "source": null, "measuredAt": null, "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": "no compliance programme yet" }
+      "acquisition": {
+        "value": "0",
+        "evidence": "MEASURED",
+        "source": "no paid acquisition in pilot",
+        "measuredAt": "2026-11-10",
+        "currency": "TND",
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": null
+      },
+      "operations": {
+        "value": "0.50",
+        "evidence": "ESTIMATED",
+        "source": null,
+        "measuredAt": null,
+        "currency": "TND",
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": "hosting per order"
+      },
+      "support": {
+        "value": "0.20",
+        "evidence": "ASSUMED",
+        "source": null,
+        "measuredAt": null,
+        "currency": "TND",
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": "assumes 12 min per order"
+      },
+      "compliance": {
+        "value": "0.10",
+        "evidence": "ASSUMED",
+        "source": null,
+        "measuredAt": null,
+        "currency": "TND",
+        "unit": null,
+        "enteredBy": "staff-1",
+        "note": "no compliance programme yet"
+      }
     },
-    "goodsVat": { "value": "47.50", "evidence": "MEASURED", "source": "invoice", "measuredAt": "2026-11-10", "currency": "TND", "unit": null, "enteredBy": "staff-1", "note": null },
+    "goodsVat": {
+      "value": "47.50",
+      "evidence": "MEASURED",
+      "source": "invoice",
+      "measuredAt": "2026-11-10",
+      "currency": "TND",
+      "unit": null,
+      "enteredBy": "staff-1",
+      "note": null
+    },
     "recordedAt": "2026-11-10T09:00:00Z",
-    "recordedBy": "staff-1"
+    "recordedBy": "staff-1",
+    "synthetic": false
   }
 ]
