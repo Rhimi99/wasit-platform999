@@ -1597,3 +1597,15 @@ npx playwright install --with-deps chromium
 - `POST /api/admin/market-entry/economics/:code` — تعديل أي مدخل بـ`{value, quality, source, asOf}` أو تعديل فروق السيناريو الثلاثة. **لا يحفظ شيئاً**؛ override بلا `source` يبقى `ASSUMED` فلا يُنتج GO.
 - `MarketEconomics` صار يحمل `scenarioDefinition` (الفروق المستخدمة) و`responsible` (من يسجّل/يصرّح/يسدد/يصدر الفاتورة) و`inputs` (كل قيمة بجودتها ومصدرها).
 - الاختبارات: **170/170** (32 اقتصادية).
+
+## TN MEASURED ECONOMIC PILOT (2026-11-20)
+
+- **الفرع**: `feature/tn-measured-economic-pilot-01` (من `8fe234d`). الوحدة: `src/lib/tn-pilot/`.
+- **سجل الأدلة** `evidence.ts`: 26 مدخلاً (8 MEASURED · 6 ESTIMATED · 9 ASSUMED · 3 UNKNOWN) + `validateEvidenceRegister()` يفرض القواعد بالكود (MEASURED يحتاج رابطاً وتاريخاً، UNKNOWN = null، الافتراض لا يدّعي جهة رسمية، النسب كسور عشرية).
+- **السلة المشتقة**: (412م دولار ÷ 20.2م عملية) × 3.10 = **63.23 TND** — ESTIMATED لأن سعر الصرف افتراض.
+- **النتيجة**: عند 500 عملية/شهر صافي الربح **−1,010 TND**، التعادل **1,356 عملية** (≈ حجم موقع تونسي متوسط). السبب ليس الضريبة بل السلة الصغيرة: رسوم الدفع 49% من الإيراد.
+- **قراءتان للعمولة**: HT (ضريبة تُحصَّل وتُورَّد، تكلفة 0) وTTC (خسارة 19/119 = 201.97). الفرق قرار مالك.
+- **البوابة**: REVIEW — `TAX_COMMISSION_TREATMENT_UNRESOLVED` · `ECONOMICS_ILLUSTRATIVE_ONLY` · `COMPLIANCE_PROGRAMS_UNKNOWN` · `PAYMENT_PROVIDERS_UNKNOWN`.
+- **`tnGateInput()`** يحوّل كل ASSUMED إلى UNKNOWN قبل البوابة — لا تبييض للافتراضات.
+- **إعادة التوليد**: `npx tsx src/scripts/tn-pilot-report.ts` → `evidence-register.md` + `scenarios.md`.
+- **اختبارات**: 203/203 (33 للـpilot).
