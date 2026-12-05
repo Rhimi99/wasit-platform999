@@ -79,6 +79,7 @@ function makeTx(overrides: Partial<PilotTransaction> = {}): PilotTransaction {
     goodsVat: ev('47.50', 'MEASURED'),
     recordedAt: '2026-11-10T09:00:00Z',
     recordedBy: ACTOR,
+    idempotencyKey: null,
     synthetic: false,
     ...overrides,
   };

@@ -83,7 +83,15 @@ export interface PilotMetrics {
   firstOccurredAt: string | null;
   lastOccurredAt: string | null;
   days: number;
-  fixedCosts: { monthly: string; period: string | null; evidenced: boolean } | null;
+  fixedCosts: {
+    /** operationsMonthly + complianceMonthly + otherMonthly, summed once. */
+    monthly: string;
+    operations: string;
+    compliance: string;
+    other: string;
+    period: string | null;
+    evidenced: boolean;
+  } | null;
 }
 
 function sum(list: string[]): Decimal {
@@ -290,6 +298,9 @@ export function computeMetrics(
     fixedCosts: fixedCosts
       ? {
           monthly: fixedMonthly!.toFixed(2),
+          operations: D(fixedCosts.operationsMonthly.value ?? '0').toFixed(2),
+          compliance: D(fixedCosts.complianceMonthly.value ?? '0').toFixed(2),
+          other: D(fixedCosts.otherMonthly.value ?? '0').toFixed(2),
           period: fixedCosts.period,
           evidenced:
             fixedCosts.operationsMonthly.evidence === 'MEASURED' || fixedCosts.complianceMonthly.evidence === 'MEASURED',

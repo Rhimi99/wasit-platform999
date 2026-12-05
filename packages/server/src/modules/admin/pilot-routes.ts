@@ -10,8 +10,10 @@ import {
   feasibilityReport,
   pilotGateInput,
   pilotGateSummary,
+  IdempotencyConflictError,
   resolvePilotStore,
   isPatchableField,
+  transactionFingerprint,
   validateFixedCosts,
   validateTransaction,
   type FixedCostRecord,
@@ -91,6 +93,10 @@ const transactionSchema = z
     recordedAt: z.string().max(40),
     recordedBy: z.string().min(2).max(120),
     synthetic: z.boolean(),
+    idempotencyKey: z
+      .string()
+      .regex(/^[A-Za-z0-9_.:-]{8,128}$/, 'must be 8-128 chars of [A-Za-z0-9_.:-]')
+      .nullable(),
   })
   .strict();
 
@@ -152,8 +158,38 @@ pilotRoutes.post('/transactions', validateBody(transactionSchema), async (c) => 
     throw ApiError.validation(problemsToFieldErrors(problems), 'The record cannot be admitted without evidence.');
   }
 
-  store.createTransaction(body, actor);
-  return c.json({ success: true, data: { id: body.id } }, 201);
+  try {
+    const result = store.createTransaction(body, actor);
+    // A replay returns the record that already exists: the caller learns it was
+    // not counted twice, and no commission or GMV is added.
+    return c.json(
+      {
+        success: true,
+        data: {
+          id: result.transaction.id,
+          deduplicated: result.replayed,
+          fingerprint: transactionFingerprint(result.transaction),
+        },
+      },
+      result.replayed ? 200 : 201,
+    );
+  } catch (err) {
+    if (err instanceof IdempotencyConflictError) {
+      // Same key, different payload: refuse, and leave a trace of the attempt.
+      store.recordConflict({
+        recordId: body.id,
+        actor,
+        key: err.key,
+        existingId: err.existingId,
+        incomingFingerprint: transactionFingerprint(body),
+        existingFingerprint: transactionFingerprint(store.getTransaction(err.existingId)!),
+      });
+      throw ApiError.conflict(
+        `Idempotency key ${err.key} was already used for a different submission (${err.existingId}).`,
+      );
+    }
+    throw err;
+  }
 });
 
 const evidencePatchSchema = z.object({ patch: z.record(z.string(), z.unknown()), reason: z.string().max(500).nullable() }).strict();

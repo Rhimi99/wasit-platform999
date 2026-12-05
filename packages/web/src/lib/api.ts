@@ -1273,7 +1273,7 @@ export const api = {
   },
 
   async pilotRecordTransaction(payload: unknown) {
-    return request<{ id: string }>('/api/admin/pilot/transactions', {
+    return request<{ id: string; deduplicated: boolean; fingerprint: string }>('/api/admin/pilot/transactions', {
       method: 'POST',
       body: JSON.stringify(payload),
     });

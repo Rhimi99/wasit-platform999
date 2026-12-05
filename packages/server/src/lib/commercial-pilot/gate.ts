@@ -91,8 +91,20 @@ export function pilotGateInput(metrics: PilotMetrics) {
       source,
       metrics.lastOccurredAt,
     ),
-    complianceCostMonthly: asSourced(metrics.fixedCosts?.monthly ?? null, 'WASIT fixed-cost record', metrics.fixedCosts?.period ?? null),
-    operatingCostMonthly: asSourced(metrics.fixedCosts?.monthly ?? null, 'WASIT fixed-cost record', metrics.fixedCosts?.period ?? null),
+    // Each fixed bucket is mapped to exactly one gate field. Sending the total
+    // to both (as this did before) counted the same money twice.
+    complianceCostMonthly: asSourced(
+      metrics.fixedCosts?.compliance ?? null,
+      'WASIT fixed-cost record (compliance)',
+      metrics.fixedCosts?.period ?? null,
+    ),
+    operatingCostMonthly: asSourced(
+      metrics.fixedCosts
+        ? (Number(metrics.fixedCosts.operations) + Number(metrics.fixedCosts.other)).toFixed(2)
+        : null,
+      'WASIT fixed-cost record (operations + other)',
+      metrics.fixedCosts?.period ?? null,
+    ),
   };
 }
 

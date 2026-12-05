@@ -55,6 +55,25 @@ value, or when a cancelled transaction carries commission.
 
 `docs/TAX-ENGINE/tn-pilot-record.example.json` is a complete, valid record.
 
+### Duplicate submissions
+
+Each record may carry `idempotencyKey` (8–128 chars of `[A-Za-z0-9_.:-]`).
+Resubmitting the same key with the same payload returns the existing record
+(`200`, `deduplicated: true`) and adds no commission or GMV. The same key with a
+different payload is a `409` and is written to the audit trail as
+`IDEMPOTENCY_CONFLICT` — the attempt itself is evidence.
+
+Two legitimate transactions that happen to share a date and an amount are never
+merged: without a key, or with different keys, they are two records.
+
+### Concurrent writers
+
+A file mutation is a read-modify-write inside an exclusive lock: re-read the
+file, apply, write, release. A writer that loaded the file minutes ago therefore
+sees the other writer's records before it writes its own snapshot. This is what
+removes last-writer-wins; the hash chain stays valid because the reload
+validates it before every write.
+
 ### Immutability and the audit chain
 
 A PATCH may only change evidence and status. `id`, `market`, `recordedAt`,

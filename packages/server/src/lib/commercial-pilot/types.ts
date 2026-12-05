@@ -10,6 +10,8 @@
  * degrades to ESTIMATED, ASSUMED or UNKNOWN — and UNKNOWN is `null`, never 0.
  */
 
+import { createHash } from 'node:crypto';
+
 export type EvidenceClass = 'MEASURED' | 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
 export type Channel = 'B2B' | 'B2C';
 export type Scope = 'DOMESTIC' | 'CROSS_BORDER';
@@ -76,6 +78,11 @@ export interface PilotTransaction {
   costs: CostRecord;
   /** VAT on the goods. The buyer pays it; it is never platform revenue. */
   goodsVat: EvidencedValue<string>;
+  /**
+   * Caller-supplied idempotency key. Two submissions with the same key are the
+   * same act; two legitimate transactions that merely look alike are not.
+   */
+  idempotencyKey: string | null;
   recordedAt: string;
   recordedBy: string;
   /**
@@ -98,7 +105,7 @@ export interface EvidenceAuditEntry {
   seq: number;
   at: string;
   actor: string;
-  action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED';
+  action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED' | 'IDEMPOTENCY_CONFLICT';
   recordId: string;
   field: string | null;
   before: unknown;
@@ -129,6 +136,7 @@ export function assertSafePatchPath(path: string): void {
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}/;
+const IDEMPOTENCY = /^[A-Za-z0-9_.:-]{8,128}$/;
 const DECIMAL = /^-?\d+(\.\d{1,6})?$/;
 const OPAQUE_ID = /^[A-Za-z0-9_-]{6,64}$/;
 
@@ -199,6 +207,9 @@ export function validateTransaction(tx: PilotTransaction, options: { sellerRate:
   if (tx.market !== 'TN') problems.push('market: the pilot records TN only');
   if (!/^[A-Z]{3}$/.test(tx.currency)) problems.push('currency: must be a 3-letter code');
   if (typeof tx.synthetic !== 'boolean') problems.push('synthetic: must be true or false');
+  if (tx.idempotencyKey !== null && !IDEMPOTENCY.test(tx.idempotencyKey)) {
+    problems.push('idempotencyKey: must be 8-128 chars of [A-Za-z0-9_.:-] or null');
+  }
 
   checkValue('goodsValue', tx.goodsValue, problems);
   checkValue('goodsVat', tx.goodsVat, problems);
@@ -282,4 +293,49 @@ export function unknownFields(tx: PilotTransaction): string[] {
     ['costs.compliance', tx.costs.compliance],
   ];
   return fields.filter(([, v]) => v.evidence === 'UNKNOWN').map(([k]) => k);
+}
+
+/**
+ * The identity of a submission, independent of its storage id and of who typed
+ * it. Two records with the same fingerprint are the same act; two records with
+ * different fingerprints are different acts even if every amount matches.
+ *
+ * Provenance (source, measuredAt, enteredBy, note) is deliberately excluded:
+ * re-entering the same fact with a better source is a correction, not a new
+ * transaction — and corrections go through PATCH, not POST.
+ */
+export function transactionFingerprint(tx: PilotTransaction): string {
+  const payload = {
+    occurredAt: tx.occurredAt,
+    market: tx.market,
+    channel: tx.channel,
+    scope: tx.scope,
+    currency: tx.currency,
+    status: tx.status,
+    goodsValue: tx.goodsValue.value,
+    goodsVat: tx.goodsVat.value,
+    commission: {
+      sellerRate: tx.commission.sellerRate,
+      buyerRate: tx.commission.buyerRate,
+      sellerAmount: tx.commission.sellerAmount,
+      buyerAmount: tx.commission.buyerAmount,
+      totalAmount: tx.commission.totalAmount,
+      taxTreatment: tx.commission.taxTreatment,
+    },
+    payment: {
+      provider: tx.payment.provider.value,
+      feeAmount: tx.payment.feeAmount.value,
+      refundFee: tx.payment.refundFee.value,
+      settlementFee: tx.payment.settlementFee.value,
+      status: tx.payment.status,
+      reference: tx.payment.reference,
+    },
+    costs: {
+      acquisition: tx.costs.acquisition.value,
+      operations: tx.costs.operations.value,
+      support: tx.costs.support.value,
+      compliance: tx.costs.compliance.value,
+    },
+  };
+  return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
 }

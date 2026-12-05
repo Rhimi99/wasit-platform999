@@ -133,6 +133,7 @@
     },
     "recordedAt": "2026-11-10T09:00:00Z",
     "recordedBy": "staff-1",
-    "synthetic": false
+    "synthetic": false,
+    "idempotencyKey": "tn-2026-11-0001-paymee"
   }
 ]

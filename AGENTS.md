@@ -1644,3 +1644,13 @@ npx playwright install --with-deps chromium
 - **المسترجعة**: لا عمولة، لكن رسومها (`refundedFees`) تُخصم — كانت تختفي سابقاً.
 - **اختبارات**: `tests/pilot-operational-validation.test.ts` (34) — الإجمالي 301/301.
 - **R4 مفتوح**: `pilotGateInput` يستخدم `fixedCosts.monthly` لكل من compliance وoperating (ازدواج). يحتاج حقلين منفصلين في `FixedCostRecord`.
+
+## TN PILOT RELIABILITY CLOSURE (2026-11-20)
+
+- **الفرع**: `feature/tn-pilot-reliability-closure-01` (من `81c32a3`).
+- **R1 idempotency**: `idempotencyKey` (8–128 من `[A-Za-z0-9_.:-]`) + `transactionFingerprint()` (SHA-256 لحقول الهوية بلا مصدر/مُدخِل). نفس المفتاح+نفس البصمة ⇒ `200 deduplicated:true` بلا أثر؛ نفس المفتاح+بصمة مختلفة ⇒ 409 + قيد `IDEMPOTENCY_CONFLICT`. بلا مفتاح ⇒ لا إدماج أبداً (سجلان حتى لو تطابق كل شيء).
+- **R2 concurrency**: كل تغيير = قفل `wx` → `reload()` من القرص (يتحقق من السلسلة) → تعديل → `tmp`+`rename` → تحرير. `revision` عدّاد كتابة في اللقطة. لا Last-Writer-Wins.
+- **R3 permissions**: هارنس يضع هوية على السياق ويمرّر الطلب عبر `requireAuth`/`requireRole` الحقيقيين (loadAuthUser يعود مبكراً بلا كوكي). CUSTOMER/SUPPLIER/MERCHANT/COMPANY/SUPPORT ⇒ 403.
+- **R4 fixed costs**: `metrics.fixedCosts` = `{monthly, operations, compliance, other}`؛ `pilotGateInput` يرسل compliance→compliance وoperations+other→operating. كل تكلفة مرة واحدة.
+- **اختبارات**: `tests/pilot-reliability-closure.test.ts` (26) — الإجمالي 327/327.
+- **إثبات تزامن حقيقي**: عمليتان OS × 10 تحديثات ⇒ 20/20 محفوظة، chain ok.

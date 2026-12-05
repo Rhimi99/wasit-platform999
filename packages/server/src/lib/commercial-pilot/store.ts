@@ -2,7 +2,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statS
 import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import type { EvidenceAuditEntry, FixedCostRecord, PilotTransaction } from './types.js';
-import { assertSafePatchPath } from './types.js';
+import { assertSafePatchPath, transactionFingerprint } from './types.js';
 
 /**
  * Where pilot measurements live.
@@ -11,14 +11,27 @@ import { assertSafePatchPath } from './types.js';
  * dataset is a document with an audit trail, not operational state. The port has
  * two implementations — memory for tests, an atomically written JSON file for a
  * real pilot — and the routes pick one from the environment.
+ *
+ * Two properties are load-bearing and tested:
+ *  - a submission is deduplicated by an explicit idempotency key plus a payload
+ *    fingerprint, never by "looks the same";
+ *  - a file mutation is a read-modify-write inside an exclusive lock, so two
+ *    writers cannot silently overwrite each other's records.
  */
 
 const GENESIS = '0'.repeat(64);
 
+export interface CreateResult {
+  transaction: PilotTransaction;
+  /** True when this submission was a replay of an already-recorded key. */
+  replayed: boolean;
+}
+
 export interface PilotStore {
   listTransactions(): PilotTransaction[];
   getTransaction(id: string): PilotTransaction | null;
-  createTransaction(tx: PilotTransaction, actor: string): void;
+  /** Returns the stored record, or the existing one for an idempotent replay. */
+  createTransaction(tx: PilotTransaction, actor: string): CreateResult;
   updateEvidence(
     id: string,
     patch: Partial<Record<string, unknown>>,
@@ -27,9 +40,20 @@ export interface PilotStore {
   ): PilotTransaction;
   getFixedCosts(): FixedCostRecord | null;
   setFixedCosts(costs: FixedCostRecord, actor: string): void;
+  /** Records a rejected submission in the audit trail. */
+  recordConflict(details: {
+    recordId: string;
+    actor: string;
+    key: string;
+    existingId: string;
+    incomingFingerprint: string;
+    existingFingerprint: string;
+  }): void;
   audit(): EvidenceAuditEntry[];
   /** Recomputes the hash chain. Returns the first broken position, or null. */
   verifyAudit(): { ok: boolean; brokenAt: number | null };
+  /** Monotonic write counter, for proving that a write actually happened. */
+  revision(): number;
 }
 
 /** Thrown when a store file exists but cannot be understood. Never overwritten. */
@@ -37,6 +61,17 @@ export class PilotStoreCorruptError extends Error {
   constructor(public path: string, cause: string) {
     super(`Pilot store at ${path} is unreadable (${cause}). It was left untouched.`);
     this.name = 'PilotStoreCorruptError';
+  }
+}
+
+/** Thrown when a key is reused for a materially different submission. */
+export class IdempotencyConflictError extends Error {
+  constructor(
+    public key: string,
+    public existingId: string,
+  ) {
+    super(`Idempotency key ${key} was already used for a different submission (${existingId}).`);
+    this.name = 'IdempotencyConflictError';
   }
 }
 
@@ -64,19 +99,11 @@ export class MemoryPilotStore implements PilotStore {
   protected entries: EvidenceAuditEntry[] = [];
   protected fixed: FixedCostRecord | null = null;
   protected clock: () => string;
-  private onWrite: (() => void) | null = null;
+  protected revisionCounter = 0;
+  private idempotency = new Map<string, { recordId: string; fingerprint: string }>();
 
   constructor(options: { now?: () => string } = {}) {
     this.clock = options.now ?? (() => new Date().toISOString());
-  }
-
-  /** Subclass hook: runs after every successful mutation. */
-  protected afterMutation(): void {
-    this.onWrite?.();
-  }
-
-  setWriteHook(hook: (() => void) | null): void {
-    this.onWrite = hook;
   }
 
   private append(entry: Omit<EvidenceAuditEntry, 'seq' | 'prevHash' | 'hash'>): void {
@@ -97,9 +124,30 @@ export class MemoryPilotStore implements PilotStore {
     return this.transactions.get(id) ?? null;
   }
 
-  createTransaction(tx: PilotTransaction, actor: string): void {
+  createTransaction(tx: PilotTransaction, actor: string): CreateResult {
+    if (tx.idempotencyKey !== null && !/^[A-Za-z0-9_.:-]{8,128}$/.test(tx.idempotencyKey)) {
+      throw new Error('idempotencyKey: must be 8-128 chars of [A-Za-z0-9_.:-]');
+    }
+
+    // The key is checked before the id: a replay may arrive with a regenerated
+    // id, and it is still the same act.
+    if (tx.idempotencyKey) {
+      const seen = this.idempotency.get(tx.idempotencyKey);
+      if (seen) {
+        const fingerprint = transactionFingerprint(tx);
+        if (seen.fingerprint === fingerprint) {
+          return { transaction: this.transactions.get(seen.recordId)!, replayed: true };
+        }
+        throw new IdempotencyConflictError(tx.idempotencyKey, seen.recordId);
+      }
+    }
+
     if (this.transactions.has(tx.id)) throw new Error(`Transaction ${tx.id} already recorded`);
+
     this.transactions.set(tx.id, tx);
+    if (tx.idempotencyKey) {
+      this.idempotency.set(tx.idempotencyKey, { recordId: tx.id, fingerprint: transactionFingerprint(tx) });
+    }
     this.append({
       at: this.clock(),
       actor,
@@ -110,7 +158,8 @@ export class MemoryPilotStore implements PilotStore {
       after: { status: tx.status, goodsValue: tx.goodsValue.value, synthetic: tx.synthetic },
       reason: null,
     });
-    this.afterMutation();
+    this.revisionCounter += 1;
+    return { transaction: tx, replayed: false };
   }
 
   updateEvidence(
@@ -152,7 +201,7 @@ export class MemoryPilotStore implements PilotStore {
       after: patch,
       reason,
     });
-    this.afterMutation();
+    this.revisionCounter += 1;
     return updated;
   }
 
@@ -173,7 +222,28 @@ export class MemoryPilotStore implements PilotStore {
       after: costs,
       reason: null,
     });
-    this.afterMutation();
+    this.revisionCounter += 1;
+  }
+
+  recordConflict(details: {
+    recordId: string;
+    actor: string;
+    key: string;
+    existingId: string;
+    incomingFingerprint: string;
+    existingFingerprint: string;
+  }): void {
+    this.append({
+      at: this.clock(),
+      actor: details.actor,
+      action: 'IDEMPOTENCY_CONFLICT',
+      recordId: details.recordId,
+      field: 'idempotencyKey',
+      before: { key: details.key, existingId: details.existingId, fingerprint: details.existingFingerprint },
+      after: { key: details.key, fingerprint: details.incomingFingerprint },
+      reason: 'The same idempotency key arrived with a different payload.',
+    });
+    this.revisionCounter += 1;
   }
 
   audit(): EvidenceAuditEntry[] {
@@ -191,23 +261,36 @@ export class MemoryPilotStore implements PilotStore {
     return { ok: true, brokenAt: null };
   }
 
+  revision(): number {
+    return this.revisionCounter;
+  }
+
   /** Restores a snapshot verbatim, without inventing audit entries. */
   restore(snapshot: {
     transactions?: PilotTransaction[];
     fixedCosts?: FixedCostRecord | null;
     audit?: EvidenceAuditEntry[];
+    revision?: number;
   }): void {
     this.transactions.clear();
     this.entries = [];
     this.fixed = null;
-    for (const tx of snapshot.transactions ?? []) this.transactions.set(tx.id, tx);
+    this.idempotency.clear();
+    for (const tx of snapshot.transactions ?? []) {
+      this.transactions.set(tx.id, tx);
+      if (tx.idempotencyKey) {
+        this.idempotency.set(tx.idempotencyKey, { recordId: tx.id, fingerprint: transactionFingerprint(tx) });
+      }
+    }
     for (const entry of snapshot.audit ?? []) this.entries.push(entry);
     this.fixed = snapshot.fixedCosts ?? null;
+    this.revisionCounter = snapshot.revision ?? 0;
   }
 }
 
 interface Snapshot {
-  version: 2;
+  version: 3;
+  revision: number;
   transactions: PilotTransaction[];
   fixedCosts: FixedCostRecord | null;
   audit: EvidenceAuditEntry[];
@@ -226,13 +309,10 @@ function sleep(ms: number): void {
 /**
  * File-backed store.
  *
- * Guarantees:
- *  - a write goes to `<path>.tmp` and is renamed into place, so a crash leaves
- *    the previous complete snapshot rather than a truncated one;
- *  - writers take an exclusive lock file, so two processes never interleave;
- *  - a file that exists but does not parse raises `PilotStoreCorruptError` and
- *    is left untouched — it is never silently replaced with an empty dataset;
- *  - the file is created with mode 0600.
+ * Every mutation runs as: acquire lock → re-read the file → apply → write →
+ * release. The re-read is what prevents last-writer-wins: a writer that loaded
+ * the file ten seconds ago still sees the other writer's record before it
+ * computes its own snapshot.
  */
 export class FilePilotStore implements PilotStore {
   private inner: MemoryPilotStore;
@@ -248,16 +328,18 @@ export class FilePilotStore implements PilotStore {
     this.lockPath = `${path}.lock`;
     this.lockTimeoutMs = options.lockTimeoutMs ?? LOCK_TIMEOUT_MS;
     this.lockStaleMs = options.lockStaleMs ?? LOCK_STALE_MS;
-    this.load();
-    this.inner.setWriteHook(() => this.persist());
+    this.reload();
   }
 
-  private load(): void {
+  private reload(): void {
     let raw: string;
     try {
       raw = readFileSync(this.path, 'utf8');
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return; // first run
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+        this.inner.restore({});
+        return;
+      }
       throw new PilotStoreCorruptError(this.path, (err as Error).message);
     }
     if (raw.trim() === '') throw new PilotStoreCorruptError(this.path, 'file is empty');
@@ -300,19 +382,28 @@ export class FilePilotStore implements PilotStore {
     }
   }
 
-  private persist(): void {
+  private writeSnapshot(): void {
+    const snapshot: Snapshot = {
+      version: 3,
+      revision: this.inner.revision(),
+      transactions: this.inner.listTransactions(),
+      fixedCosts: this.inner.getFixedCosts(),
+      audit: this.inner.audit(),
+    };
+    mkdirSync(dirname(this.path), { recursive: true, mode: 0o700 });
+    const tmp = `${this.path}.tmp`;
+    writeFileSync(tmp, JSON.stringify(snapshot, null, 2), { encoding: 'utf8', mode: 0o600 });
+    renameSync(tmp, this.path);
+  }
+
+  /** Read-modify-write under an exclusive lock. */
+  private transact<T>(fn: () => { value: T; changed: boolean }): T {
     this.acquireLock();
     try {
-      const snapshot: Snapshot = {
-        version: 2,
-        transactions: this.inner.listTransactions(),
-        fixedCosts: this.inner.getFixedCosts(),
-        audit: this.inner.audit(),
-      };
-      mkdirSync(dirname(this.path), { recursive: true, mode: 0o700 });
-      const tmp = `${this.path}.tmp`;
-      writeFileSync(tmp, JSON.stringify(snapshot, null, 2), { encoding: 'utf8', mode: 0o600 });
-      renameSync(tmp, this.path);
+      this.reload();
+      const { value, changed } = fn();
+      if (changed) this.writeSnapshot();
+      return value;
     } finally {
       rmSync(this.lockPath, { force: true });
     }
@@ -326,8 +417,11 @@ export class FilePilotStore implements PilotStore {
     return this.inner.getTransaction(id);
   }
 
-  createTransaction(tx: PilotTransaction, actor: string): void {
-    this.inner.createTransaction(tx, actor);
+  createTransaction(tx: PilotTransaction, actor: string): CreateResult {
+    return this.transact(() => {
+      const result = this.inner.createTransaction(tx, actor);
+      return { value: result, changed: !result.replayed };
+    });
   }
 
   updateEvidence(
@@ -336,7 +430,7 @@ export class FilePilotStore implements PilotStore {
     actor: string,
     reason: string | null,
   ): PilotTransaction {
-    return this.inner.updateEvidence(id, patch, actor, reason);
+    return this.transact(() => ({ value: this.inner.updateEvidence(id, patch, actor, reason), changed: true }));
   }
 
   getFixedCosts(): FixedCostRecord | null {
@@ -344,7 +438,24 @@ export class FilePilotStore implements PilotStore {
   }
 
   setFixedCosts(costs: FixedCostRecord, actor: string): void {
-    this.inner.setFixedCosts(costs, actor);
+    this.transact(() => {
+      this.inner.setFixedCosts(costs, actor);
+      return { value: undefined, changed: true };
+    });
+  }
+
+  recordConflict(details: {
+    recordId: string;
+    actor: string;
+    key: string;
+    existingId: string;
+    incomingFingerprint: string;
+    existingFingerprint: string;
+  }): void {
+    this.transact(() => {
+      this.inner.recordConflict(details);
+      return { value: undefined, changed: true };
+    });
   }
 
   audit(): EvidenceAuditEntry[] {
@@ -353,6 +464,10 @@ export class FilePilotStore implements PilotStore {
 
   verifyAudit(): { ok: boolean; brokenAt: number | null } {
     return this.inner.verifyAudit();
+  }
+
+  revision(): number {
+    return this.inner.revision();
   }
 }
 
