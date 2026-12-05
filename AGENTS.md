@@ -1620,3 +1620,16 @@ npx playwright install --with-deps chromium
 - **السجل**: 33 مدخلاً (11 MEASURED · 7 ESTIMATED · 9 ASSUMED · 6 UNKNOWN).
 - **البوابة**: ما زالت REVIEW بنفس الموانع الأربعة.
 - **اختبارات**: 229/229 (25 للـclosure).
+
+## TN COMMERCIAL PILOT READINESS (2026-11-20)
+
+- **الفرع**: `feature/tn-commercial-pilot-readiness-01` (من `36f2dd7`).
+- **`src/lib/commercial-pilot/`**: `types` (سجل + تصنيف أدلة + تحقق) · `store` (port + memory + JSON ذرّي) · `metrics` · `engine` (HT/TTC/SPLIT) · `gate`.
+- **قاعدة الأدلة**: MEASURED يتطلب source+measuredAt+enteredBy؛ UNKNOWN قيمته `null` حصراً؛ ASSUMED يتطلب note؛ ESTIMATED يتطلب source أو note. `unit: 'text'` مطلوب للقيم النصية (مثل اسم مزود الدفع) وإلا يرفضها المدقق كرقم.
+- **API**: `/api/admin/pilot/{summary,transactions,transactions/:id/evidence,fixed-costs,audit,gate}` — `requireRole('ADMIN','SUPER_ADMIN')`. لا يوجد أي endpoint لتفعيل السوق.
+- **التخزين**: `PILOT_DATA_PATH` → ملف JSON (كتابة ذرّية tmp+rename)؛ بدونه memory. **لا جدول DB ولا migration.**
+- **الثقة**: NONE/LOW(30 خلال 14 يوم)/MEDIUM(100/30)/HIGH(300/60)؛ أي رسم دفع مجهول يسقّفها عند LOW.
+- **البوابة**: `pilotGateSummary` يعيد HYPOTHESIS حتى 30 عملية خلال 14 يوماً بلا رسوم مجهولة ⇒ `ECONOMICS_ILLUSTRATIVE_ONLY` يبقى. وحتى مع EVIDENCE يبقى REVIEW (ضريبة/دفع/امتثال).
+- **الواجهة**: `/admin/pilot` (`AdminPilotPage`) بستة أقسام مفصولة: مقاس / HT-TTC-SPLIT / إسقاط / مجهول / بوابة / تدقيق.
+- **سكربت**: `npx tsx src/scripts/pilot-validate.ts <file.json> 0.02 0.02` يتحقق من تصدير قبل إدخاله.
+- **اختبارات**: `tests/commercial-pilot.test.ts` (38) — الإجمالي مع حزم الضريبة 267/267.

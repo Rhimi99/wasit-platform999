@@ -50,6 +50,7 @@ import { adminAnalyticsRoutes } from './modules/admin/analytics-routes.js';
 import { adminPolicyRoutes } from './modules/admin/policy-routes.js';
 import { adminCountryRoutes } from './modules/admin/country-routes.js';
 import { adminMarketRoutes } from './modules/admin/market-routes.js';
+import { pilotRoutes } from './modules/admin/pilot-routes.js';
 import { marketEntryRoutes } from './modules/market-entry/routes.js';
 import { adsRoutes } from './modules/ads/routes.js';
 import { aiRoutes } from './modules/ai/routes.js';
@@ -265,6 +266,8 @@ export function createApp(): Hono {
   app.route('/api/admin/countries', adminCountryRoutes);
   app.route('/api/admin/markets', adminMarketRoutes);
   app.route('/api/admin/market-entry', marketEntryRoutes);
+  // Commercial pilot desk: measurements only, no trading, no market activation.
+  app.route('/api/admin/pilot', pilotRoutes);
   // Registered before the broad `/api/admin` mounts: Hono dispatches to the
   // first mount that matches, so a later one would answer 404 for these paths.
   app.route('/api/admin/ai/providers', adminAiProviderRoutes);

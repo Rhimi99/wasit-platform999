@@ -426,6 +426,94 @@ export interface MarketEntryDecisionRecord {
   hash: string;
 }
 
+
+// ---- Commercial pilot (measurement only; never activates a market) ----
+export type PilotEvidenceClass = 'MEASURED' | 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
+
+export interface PilotMetrics {
+  currency: string;
+  totalRecords: number;
+  completed: number;
+  gmv: string;
+  averageBasket: string;
+  commission: { seller: string; buyer: string; total: string; integrityOk: boolean };
+  payment: { fees: string; refundFees: string; settlementFees: string; hasUnknownFees: boolean };
+  costs: { acquisition: string; operations: string; support: string; compliance: string; total: string };
+  netContribution: string;
+  contributionPerOrder: string;
+  goodsVatPassThrough: string;
+  statuses: { status: string; count: number; share: string }[];
+  channels: { channel: string; count: number; gmv: string; commission: string; share: string }[];
+  scopes: { scope: string; count: number; gmv: string; share: string }[];
+  missing: { field: string; records: number }[];
+  confidence: 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH';
+  confidenceReasons: string[];
+  firstOccurredAt: string | null;
+  lastOccurredAt: string | null;
+  days: number;
+  fixedCosts: { monthly: string; period: string | null; evidenced: boolean } | null;
+}
+
+export interface PilotConventionRow {
+  convention: 'HT' | 'TTC' | 'SPLIT';
+  label: string;
+  contribution: string;
+  contributionRate: string;
+  vatRemitted: string;
+  note: string;
+}
+
+export interface PilotFeasibility {
+  currency: string;
+  measured: {
+    completed: number;
+    gmv: string;
+    commission: string;
+    paymentFees: string;
+    costs: string;
+    contribution: string;
+    contributionPerOrder: string;
+    goodsVatPassThrough: string;
+  };
+  conventions: PilotConventionRow[];
+  projection: {
+    basis: 'MEASURED_AVERAGE';
+    ordersPerMonth: number;
+    monthly: { revenue: string; paymentFees: string; costs: string; contribution: string };
+    annual: { revenue: string; paymentFees: string; costs: string; contribution: string };
+    fixedMonthly: string | null;
+    monthlyAfterFixed: string | null;
+    breakEvenOrders: number | null;
+    caveat: string;
+  };
+}
+
+export interface PilotSummary {
+  metrics: PilotMetrics;
+  report: PilotFeasibility;
+  sufficiency: { sufficient: boolean; reasons: string[]; completed: number; days: number };
+}
+
+export interface PilotGateResult {
+  decision: 'GO' | 'REVIEW' | 'NO-GO';
+  headline: string;
+  blockers: { code: string; category: string; message: string }[];
+  sufficiency: { sufficient: boolean; reasons: string[]; completed: number; days: number };
+  economics: { basis: string; dataQuality: string; base: { totalRevenue: string; netProfit: string; marginRate: string } | null; caveats: string[] } | null;
+  activation: string;
+}
+
+export interface PilotAuditEntry {
+  at: string;
+  actor: string;
+  action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED';
+  recordId: string;
+  field: string | null;
+  before: unknown;
+  after: unknown;
+  reason: string | null;
+}
+
 export const api = {
   // ---- Auth ----
   /**
@@ -1161,6 +1249,30 @@ export const api = {
     return request<MarketEconomics>(
       `/api/admin/market-entry/economics/${encodeURIComponent(code)}${at ? `?at=${encodeURIComponent(at)}` : ''}`,
     );
+  },
+
+  // ---- Commercial pilot ----
+  async pilotSummary() {
+    return request<PilotSummary>('/api/admin/pilot/summary');
+  },
+
+  async pilotGate() {
+    return request<PilotGateResult>('/api/admin/pilot/gate');
+  },
+
+  async pilotTransactions() {
+    return request<{ transactions: unknown[] }>('/api/admin/pilot/transactions');
+  },
+
+  async pilotAudit() {
+    return request<{ entries: PilotAuditEntry[] }>('/api/admin/pilot/audit');
+  },
+
+  async pilotRecordTransaction(payload: unknown) {
+    return request<{ id: string }>('/api/admin/pilot/transactions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 
   async adminMarketEntryJournal() {
