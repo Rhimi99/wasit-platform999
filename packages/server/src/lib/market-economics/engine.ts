@@ -6,6 +6,7 @@ import { commissionTaxGate } from '../intermediary-tax/index.js';
 import { HYPOTHESIS_PACKS } from './inputs.js';
 import {
   DEFAULT_SCENARIOS,
+  type ScenarioDefinition,
   isUsable,
   weakest,
   type DataQuality,
@@ -90,17 +91,18 @@ export function evaluateMarketEconomics(
   const dataQuality: DataQuality = weakest(driving.map((v) => v.quality));
   const basis: EconomicBasis = missingInputs.length > 0 ? 'INSUFFICIENT' : dataQuality === 'ASSUMED' ? 'HYPOTHESIS' : 'EVIDENCE';
 
-  const fixedMonthlyCost = D(input.complianceCostMonthly.value ?? 0)
-    .plus(input.operatingCostMonthly.value ?? 0)
-    .plus(input.invoicingCostMonthly.value ?? 0);
+  const fixedMonthlyCost = fixedOf(input);
 
   const includesCommissionTax = gate?.settled === true;
   const commissionTaxRate = includesCommissionTax ? D(gate!.rate ?? '0') : D(0);
 
+  const definitions = input.scenarios ?? DEFAULT_SCENARIOS;
   const scenarios: ScenarioEconomics[] = [];
   if (basis !== 'INSUFFICIENT') {
-    const entryInput = toEntryInput(input);
-    for (const def of input.scenarios ?? DEFAULT_SCENARIOS) {
+    for (const def of definitions) {
+      const scaled = scaleInput(input, def);
+      const entryInput = toEntryInput(scaled);
+      const scenarioFixed = fixedOf(scaled);
       const r = computeScenario(def.name as ScenarioName, entryInput, tax, opts.policy, commissionTaxRate);
       const orders = D(r.monthlyOrders);
       const aov = D(r.averageOrderValue);
@@ -111,7 +113,7 @@ export function evaluateMarketEconomics(
       // Break-even and ceiling are derived from the contribution per order, not
       // from the fully-loaded margin: the fixed share shrinks as volume grows,
       // so a fully-loaded figure cannot answer "how many orders cover the rent".
-      const variablePerOrder = variableCostPerOrder(input, aov, commission, commissionTaxRate);
+      const variablePerOrder = variableCostPerOrder(scaled, aov, commission, commissionTaxRate);
       const contribution = commission.minus(variablePerOrder);
       const targetPerOrder = D(TARGET_MARGIN).mul(revenuePerOrder);
       const denominator = contribution.minus(targetPerOrder);
@@ -130,9 +132,9 @@ export function evaluateMarketEconomics(
         goodsTaxPassThrough: D(r.goodsTax).mul(orders).toFixed(2),
         netProfit: netPerOrder.mul(orders).toFixed(2),
         marginRate: r.marginRate,
-        breakEvenOrders: contribution.gt(0) ? Math.ceil(fixedMonthlyCost.div(contribution).toNumber()) : null,
+        breakEvenOrders: contribution.gt(0) ? Math.ceil(scenarioFixed.div(contribution).toNumber()) : null,
         ceilingMarginRate: commission.gt(0) ? contribution.div(commission).toFixed(4) : '0',
-        minViableOrders: denominator.gt(0) ? Math.ceil(fixedMonthlyCost.div(denominator).toNumber()) : null,
+        minViableOrders: denominator.gt(0) ? Math.ceil(scenarioFixed.div(denominator).toNumber()) : null,
       });
     }
   }
@@ -176,7 +178,38 @@ export function evaluateMarketEconomics(
       invoicingCostMonthly: input.invoicingCostMonthly as EconomicValue<unknown>,
     },
     fixedMonthlyCost: fixedMonthlyCost.toFixed(2),
+    scenarioDefinition: definitions,
+    responsible: gate
+      ? { registrant: gate.responsible.registrant, filer: gate.responsible.filer, payer: gate.responsible.payer, invoiceIssuer: gate.responsible.invoiceIssuer }
+      : null,
     sources: [...sources],
+  };
+}
+
+function fixedOf(input: MarketEconomicInput): Decimal {
+  return D(input.complianceCostMonthly.value ?? 0)
+    .plus(input.operatingCostMonthly.value ?? 0)
+    .plus(input.invoicingCostMonthly.value ?? 0);
+}
+
+/** Applies one scenario's deltas to the basket, the volume and the cost base. */
+function scaleInput(input: MarketEconomicInput, def: ScenarioDefinition): MarketEconomicInput {
+  const aov = D(1).plus(def.aovDelta);
+  const vol = D(1).plus(def.volumeDelta);
+  const cost = D(1).plus(def.costDelta);
+  const scale = (v: EconomicValue<string>, factor: Decimal): EconomicValue<string> =>
+    v.value === null ? v : { ...v, value: D(v.value).mul(factor).toFixed(6) };
+  return {
+    ...input,
+    averageOrderValue: scale(input.averageOrderValue, aov),
+    monthlyOrders: scale(input.monthlyOrders, vol),
+    paymentFeeRate: scale(input.paymentFeeRate, cost),
+    paymentFixedFee: scale(input.paymentFixedFee, cost),
+    fxSpreadRate: scale(input.fxSpreadRate, cost),
+    complianceCostPerOrder: scale(input.complianceCostPerOrder, cost),
+    complianceCostMonthly: scale(input.complianceCostMonthly, cost),
+    operatingCostMonthly: scale(input.operatingCostMonthly, cost),
+    invoicingCostMonthly: scale(input.invoicingCostMonthly, cost),
   };
 }
 

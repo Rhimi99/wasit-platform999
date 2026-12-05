@@ -61,6 +61,8 @@ export function AdminMarketEconomicsPage() {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [stress, setStress] = useState({ aov: '15', volume: '30', cost: '10' });
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -81,6 +83,31 @@ export function AdminMarketEconomicsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const recompute = useCallback(async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const neg = (p: string) => `-${(Number(p) / 100).toFixed(4)}`;
+      const pos = (p: string) => `${(Number(p) / 100).toFixed(4)}`;
+      const res = await apiCall(() =>
+        api.adminMarketEconomicsRecompute(selected, {
+          scenarios: [
+            { name: 'conservative', aovDelta: neg(stress.aov), volumeDelta: neg(stress.volume), costDelta: pos(stress.cost) },
+            { name: 'base', aovDelta: '0', volumeDelta: '0', costDelta: '0' },
+            { name: 'optimistic', aovDelta: pos(stress.aov), volumeDelta: pos(stress.volume), costDelta: neg(stress.cost) },
+          ],
+        }),
+      );
+      if (res.error || !res.data) {
+        setError(res.error ?? t('marketEntry.error'));
+        return;
+      }
+      setRows((prev) => prev?.map((r) => (r.market === res.data!.market ? res.data! : r)) ?? prev);
+    } finally {
+      setBusy(false);
+    }
+  }, [selected, stress, t]);
 
   const current = useMemo(() => rows?.find((r) => r.market === selected) ?? null, [rows, selected]);
   const ranked = useMemo(
@@ -150,6 +177,72 @@ export function AdminMarketEconomicsPage() {
               <ScenarioCard key={s.name} s={s} currency={current.currencyCode} />
             ))}
           </div>
+
+          <Card className="mb-4">
+            <p className="text-sm font-semibold text-slate-800">{t('econ.stressTitle')}</p>
+            <p className="mb-2 text-xs text-slate-500">{t('econ.stressHint')}</p>
+            <div className="flex flex-wrap items-end gap-3 text-xs">
+              <label className="flex flex-col gap-1">
+                <span>{t('econ.stressAov')} (%)</span>
+                <input className="w-20 rounded border border-slate-300 px-2 py-1" value={stress.aov} onChange={(e) => setStress({ ...stress, aov: e.target.value })} />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span>{t('econ.stressVolume')} (%)</span>
+                <input className="w-20 rounded border border-slate-300 px-2 py-1" value={stress.volume} onChange={(e) => setStress({ ...stress, volume: e.target.value })} />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span>{t('econ.stressCost')} (%)</span>
+                <input className="w-20 rounded border border-slate-300 px-2 py-1" value={stress.cost} onChange={(e) => setStress({ ...stress, cost: e.target.value })} />
+              </label>
+              <button className="rounded bg-slate-800 px-3 py-1.5 text-white disabled:opacity-50" onClick={recompute} disabled={busy}>
+                {busy ? t('marketEntry.saving') : t('econ.recompute')}
+              </button>
+            </div>
+          </Card>
+
+          {current.responsible && (
+            <Card className="mb-4">
+              <p className="text-sm font-semibold text-slate-800">{t('econ.responsible')}</p>
+              <dl className="mt-2 grid gap-1 text-xs text-slate-600 md:grid-cols-2">
+                <div><dt className="text-slate-500">{t('marketEntry.registrant')}</dt><dd>{current.responsible.registrant}</dd></div>
+                <div><dt className="text-slate-500">{t('marketEntry.filer')}</dt><dd>{current.responsible.filer}</dd></div>
+                <div><dt className="text-slate-500">{t('marketEntry.payer')}</dt><dd>{current.responsible.payer}</dd></div>
+                <div><dt className="text-slate-500">{t('econ.invoiceIssuer')}</dt><dd>{current.responsible.invoiceIssuer}</dd></div>
+              </dl>
+            </Card>
+          )}
+
+          <Card className="mb-4 overflow-x-auto">
+            <p className="text-sm font-semibold text-slate-800">{t('econ.inputs')}</p>
+            <table className="mt-2 w-full text-xs">
+              <thead className="text-slate-500">
+                <tr>
+                  <th className="p-1 text-start">{t('econ.input')}</th>
+                  <th className="p-1 text-start">{t('econ.value')}</th>
+                  <th className="p-1 text-start">{t('econ.quality')}</th>
+                  <th className="p-1 text-start">{t('econ.source')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(current.inputs).map(([field, v]) => (
+                  <tr key={field} className="border-t border-slate-100">
+                    <td className="p-1">{t(`marketEntry.input.${field}`) || field}</td>
+                    <td className="p-1">{v.value === null ? t('econ.unknown') : String(v.value)}</td>
+                    <td className="p-1"><Badge color={v.quality === 'UNKNOWN' ? 'red' : v.quality === 'ASSUMED' ? 'amber' : 'green'}>{v.quality}</Badge></td>
+                    <td className="p-1 text-slate-500">{v.source ?? '—'}{v.asOf ? ` · ${v.asOf}` : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {current.sources.length > 0 && (
+              <p className="mt-2 text-xs text-slate-500">
+                {t('marketEntry.sources')}:{' '}
+                {current.sources.map((u) => (
+                  <a key={u} href={u} target="_blank" rel="noreferrer" className="me-2 underline">{u.replace(/^https?:\/\//, '').slice(0, 40)}</a>
+                ))}
+              </p>
+            )}
+          </Card>
 
           <Card className="mb-4">
             <p className="text-sm font-semibold text-slate-800">{t('econ.recommendation')}</p>

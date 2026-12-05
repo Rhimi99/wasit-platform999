@@ -144,3 +144,42 @@ Pass your own `MarketEconomicInput` with `quality: 'ESTIMATED'` and a source.
 The market moves to `EVIDENCE`, the recommendation becomes eligible for GO, and
 the gate re-evaluates. Nothing else changes — the engine holds no state and
 writes nothing.
+
+## 8. Editable assumptions and the responsible party
+
+The engine is a calculator, not a filing. Two things make it usable in a
+meeting without making it dangerous:
+
+**Every assumption is editable, and the edit is labelled.** `POST
+/api/admin/market-entry/economics/:code` accepts:
+
+```jsonc
+{
+  "overrides": {
+    "averageOrderValue": { "value": "420", "quality": "ESTIMATED", "source": "pilot week 1", "asOf": "2026-11-18" }
+  },
+  "scenarios": [
+    { "name": "conservative", "aovDelta": "-0.20", "volumeDelta": "-0.40", "costDelta": "0.15" },
+    { "name": "base",         "aovDelta": "0",     "volumeDelta": "0",     "costDelta": "0"    },
+    { "name": "optimistic",   "aovDelta": "0.20",  "volumeDelta": "0.40",  "costDelta": "-0.15" }
+  ]
+}
+```
+
+- An override without `quality` and `source` stays `ASSUMED`, so the market stays
+  `HYPOTHESIS` and cannot reach GO.
+- An override with `ESTIMATED` or `VERIFIED` and a source moves the market to
+  `EVIDENCE` — which is the only way a GO becomes possible.
+- Nothing is persisted: the response is a what-if, and `scenarioDefinition`
+  echoes the deltas so the number can be reproduced.
+- The UI exposes the three stress percentages and a recompute button; the result
+  replaces the row in place.
+
+**Responsibility travels with the number.** Each market carries
+`responsible: { registrant, filer, payer, invoiceIssuer }` straight from the
+commission-tax study, so the page answers "who files this?" next to "what does it
+cost?". In a reverse charge those are different parties, and the model says so.
+
+**Every input is inspectable.** `inputs` returns each field with its value,
+quality, source and `asOf`, and the page renders that table beside the totals. A
+number the reader cannot trace is a number the reader should not trust.

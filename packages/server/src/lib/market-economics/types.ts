@@ -165,6 +165,13 @@ export interface MarketEconomics {
   inputs: Record<string, EconomicValue<unknown>>;
   /** Total fixed cost per month (compliance + operating + invoicing). */
   fixedMonthlyCost: string;
+  /** The scenario parameters actually used, so a reader can reproduce them. */
+  scenarioDefinition: ScenarioDefinition[];
+  /**
+   * Who is legally responsible for the commission tax, from the legal study.
+   * "Bears the cost" and "must file" are different people in a reverse charge.
+   */
+  responsible: { registrant: string; filer: string; payer: string; invoiceIssuer: string } | null;
   sources: string[];
 }
 

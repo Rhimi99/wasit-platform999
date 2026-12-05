@@ -4,8 +4,10 @@ import type { DB } from '../../db/client';
 import { commissionPolicies } from '../../db/schema/engine';
 import { writeAudit } from '../../lib/audit';
 import {
+  HYPOTHESIS_PACKS,
   evaluateAllEconomics,
   evaluateMarketEconomics,
+  type MarketEconomicInput,
   recommendFromEconomics,
   type MarketEconomics,
 } from '../../lib/market-economics/index.js';
@@ -95,6 +97,60 @@ export async function getMarketEconomics(db: DB, market: string, at: string) {
   if (!isMarketCode(market)) throw ApiError.notFound(`Unknown market: ${market}`);
   const commissionPolicy = await resolveBaseCommissionPolicy(db);
   const economics = evaluateMarketEconomics(market, { at, policy: commissionPolicy });
+  if (!economics) throw ApiError.notFound(`Unknown market: ${market}`);
+  const gate = commissionTaxGate(market);
+  return { ...economics, recommendation: recommendFromEconomics(economics, gate?.settled ?? false) };
+}
+
+/** Field overrides an analyst may supply. Each carries its own quality and source. */
+export type EconomicOverride = {
+  value: string;
+  quality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED';
+  source: string | null;
+  asOf: string | null;
+};
+
+const OVERRIDABLE = [
+  'averageOrderValue',
+  'monthlyOrders',
+  'paymentFeeRate',
+  'paymentFixedFee',
+  'fxSpreadRate',
+  'customsDutyRate',
+  'complianceCostPerOrder',
+  'complianceCostMonthly',
+  'operatingCostMonthly',
+  'invoicingCostMonthly',
+] as const;
+
+/**
+ * Recomputes one market with analyst-supplied values or scenario deltas.
+ * Nothing is persisted: the result is a what-if, and the caller's quality tag
+ * decides whether it counts as evidence or stays a hypothesis.
+ */
+export async function evaluateMarketEconomicsWithOverrides(
+  db: DB,
+  market: string,
+  at: string,
+  body: { overrides?: Partial<Record<(typeof OVERRIDABLE)[number], EconomicOverride>>; scenarios?: MarketEconomicInput['scenarios'] },
+) {
+  if (!isMarketCode(market)) throw ApiError.notFound(`Unknown market: ${market}`);
+  const commissionPolicy = await resolveBaseCommissionPolicy(db);
+  const baseInput = { ...HYPOTHESIS_PACKS[market] };
+
+  for (const field of OVERRIDABLE) {
+    const override = body.overrides?.[field];
+    if (!override) continue;
+    (baseInput as Record<string, unknown>)[field] = {
+      value: override.value,
+      quality: override.quality,
+      source: override.source,
+      asOf: override.asOf,
+    };
+  }
+  if (body.scenarios) baseInput.scenarios = body.scenarios;
+
+  const economics = evaluateMarketEconomics(market, { at, policy: commissionPolicy, input: baseInput });
   if (!economics) throw ApiError.notFound(`Unknown market: ${market}`);
   const gate = commissionTaxGate(market);
   return { ...economics, recommendation: recommendFromEconomics(economics, gate?.settled ?? false) };

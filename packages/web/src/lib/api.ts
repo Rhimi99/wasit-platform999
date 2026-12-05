@@ -1143,6 +1143,20 @@ export const api = {
     );
   },
 
+  async adminMarketEconomicsRecompute(
+    code: string,
+    body: {
+      at?: string;
+      overrides?: Record<string, { value: string; quality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED'; source: string | null; asOf: string | null }>;
+      scenarios?: { name: 'conservative' | 'base' | 'optimistic'; aovDelta: string; volumeDelta: string; costDelta: string }[];
+    },
+  ) {
+    return request<MarketEconomics>(`/api/admin/market-entry/economics/${encodeURIComponent(code)}`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
   async adminMarketEconomicsOne(code: string, at?: string) {
     return request<MarketEconomics>(
       `/api/admin/market-entry/economics/${encodeURIComponent(code)}${at ? `?at=${encodeURIComponent(at)}` : ''}`,
@@ -2261,6 +2275,9 @@ export type MarketEconomics = {
   commissionTaxStatus: string;
   caveats: string[];
   fixedMonthlyCost: string;
+  scenarioDefinition: { name: 'conservative' | 'base' | 'optimistic'; aovDelta: string; volumeDelta: string; costDelta: string }[];
+  responsible: { registrant: string; filer: string; payer: string; invoiceIssuer: string } | null;
+  inputs: Record<string, { value: unknown; quality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN'; source: string | null; asOf: string | null; note?: string }>;
   sources: string[];
   recommendation: { market: string; recommendation: 'GO' | 'REVIEW' | 'NO-GO'; reasons: string[] };
 };

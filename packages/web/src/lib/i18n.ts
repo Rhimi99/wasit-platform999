@@ -20,6 +20,26 @@ export const LOCALES: { code: Locale; label: string; dir: 'rtl' | 'ltr' }[] = [
 type Dict = Record<string, string>;
 
 const ar: Dict = {
+  // ---- market economics inputs ----
+  'marketEntry.input.paymentFixedFee': 'رسم دفع ثابت',
+  'marketEntry.input.customsDutyRate': 'الرسوم الجمركية',
+  'marketEntry.input.invoicingCostMonthly': 'الفوترة والتقارير',
+  'marketEntry.input.complianceCostPerOrder': 'امتثال لكل طلب',
+  // ---- market economics (editable assumptions) ----
+  'econ.stressTitle': 'تعديل افتراضات الضغط',
+  'econ.stressHint': 'النسب أدناه تُطبَّق على السيناريو المتحفظ، وينعكسها السيناريو المتفائل. إعادة الحساب لا تحفظ شيئاً.',
+  'econ.stressAov': 'تراجع السلة',
+  'econ.stressVolume': 'تراجع الحجم',
+  'econ.stressCost': 'ارتفاع التكاليف',
+  'econ.recompute': 'إعادة الحساب',
+  'econ.responsible': 'المسؤول قانونياً',
+  'econ.invoiceIssuer': 'من يصدر الفاتورة',
+  'econ.inputs': 'المدخلات وجودتها',
+  'econ.input': 'المدخل',
+  'econ.value': 'القيمة',
+  'econ.quality': 'الجودة',
+  'econ.source': 'المصدر',
+  'econ.unknown': 'غير معروف',
   // ---- market economics ----
   'econ.title': 'السيناريوهات الاقتصادية للأسواق',
   'econ.subtitle': 'ما يتبقى فعلياً لـWASIT بعد الضرائب والدفع والصرف والامتثال والتشغيل',
@@ -2708,6 +2728,26 @@ const ar: Dict = {
 };
 
 const en: Dict = {
+  // ---- market economics inputs ----
+  'marketEntry.input.paymentFixedFee': 'Fixed payment fee',
+  'marketEntry.input.customsDutyRate': 'Customs duty',
+  'marketEntry.input.invoicingCostMonthly': 'Invoicing and reporting',
+  'marketEntry.input.complianceCostPerOrder': 'Compliance per order',
+  // ---- market economics (editable assumptions) ----
+  'econ.stressTitle': 'Edit the stress assumptions',
+  'econ.stressHint': 'The percentages below apply to the conservative case; the optimistic case mirrors them. Recomputing saves nothing.',
+  'econ.stressAov': 'Basket drop',
+  'econ.stressVolume': 'Volume drop',
+  'econ.stressCost': 'Cost rise',
+  'econ.recompute': 'Recompute',
+  'econ.responsible': 'Legally responsible',
+  'econ.invoiceIssuer': 'Issues the invoice',
+  'econ.inputs': 'Inputs and their quality',
+  'econ.input': 'Input',
+  'econ.value': 'Value',
+  'econ.quality': 'Quality',
+  'econ.source': 'Source',
+  'econ.unknown': 'Unknown',
   // ---- market economics ----
   'econ.title': 'Market economic scenarios',
   'econ.subtitle': 'What is actually left for WASIT after tax, payment, FX, compliance and operating cost',
@@ -5358,6 +5398,26 @@ const en: Dict = {
 
 // French and Chinese inherit from English where not overridden (fallback).
 const fr: Dict = {
+  // ---- market economics inputs ----
+  'marketEntry.input.paymentFixedFee': 'Frais de paiement fixes',
+  'marketEntry.input.customsDutyRate': 'Droits de douane',
+  'marketEntry.input.invoicingCostMonthly': 'Facturation et déclarations',
+  'marketEntry.input.complianceCostPerOrder': 'Conformité par commande',
+  // ---- market economics (editable assumptions) ----
+  'econ.stressTitle': 'Modifier les hypothèses de stress',
+  'econ.stressHint': 'Les pourcentages ci-dessous s\'appliquent au scénario prudent ; l\'optimiste les inverse. Le recalcul n\'enregistre rien.',
+  'econ.stressAov': 'Baisse du panier',
+  'econ.stressVolume': 'Baisse du volume',
+  'econ.stressCost': 'Hausse des coûts',
+  'econ.recompute': 'Recalculer',
+  'econ.responsible': 'Responsable légal',
+  'econ.invoiceIssuer': 'Émet la facture',
+  'econ.inputs': 'Données et qualité',
+  'econ.input': 'Donnée',
+  'econ.value': 'Valeur',
+  'econ.quality': 'Qualité',
+  'econ.source': 'Source',
+  'econ.unknown': 'Inconnu',
   // ---- market economics ----
   'econ.title': 'Scénarios économiques des marchés',
   'econ.subtitle': 'Ce qui reste réellement à WASIT après impôts, paiement, change, conformité et exploitation',

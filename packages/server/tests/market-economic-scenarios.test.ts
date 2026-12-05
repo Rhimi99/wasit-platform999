@@ -252,6 +252,52 @@ describe('break-even and the margin ceiling', () => {
   });
 });
 
+describe('the assumptions are editable and their effect is visible', () => {
+  it('echoes the scenario deltas it used', () => {
+    const e = evaluateMarketEconomics('TN', {
+      at: AT,
+      policy: POLICY,
+      input: { ...HYPOTHESIS_PACKS.TN, scenarios: [
+        { name: 'conservative', aovDelta: '-0.50', volumeDelta: '-0.50', costDelta: '0.25' },
+        { name: 'base', aovDelta: '0', volumeDelta: '0', costDelta: '0' },
+        { name: 'optimistic', aovDelta: '0.50', volumeDelta: '0.50', costDelta: '-0.25' },
+      ] },
+    })!;
+    expect(e.scenarioDefinition[0].volumeDelta).toBe('-0.50');
+  });
+
+  it('changes the result when a delta changes', () => {
+    const deep = evaluateMarketEconomics('TN', {
+      at: AT,
+      policy: POLICY,
+      input: { ...HYPOTHESIS_PACKS.TN, scenarios: [
+        { name: 'conservative', aovDelta: '-0.50', volumeDelta: '-0.50', costDelta: '0.25' },
+        { name: 'base', aovDelta: '0', volumeDelta: '0', costDelta: '0' },
+        { name: 'optimistic', aovDelta: '0.50', volumeDelta: '0.50', costDelta: '-0.25' },
+      ] },
+    })!;
+    const deepConservative = deep.scenarios.find((s) => s.name === 'conservative')!;
+    const defaultConservative = base('TN');
+    expect(Number(deepConservative.netProfit)).toBeLessThan(Number(defaultConservative.netProfit));
+    expect(Number(deepConservative.gmv)).toBeLessThan(Number(defaultConservative.gmv));
+  });
+
+  it('reaches EVIDENCE when the analyst supplies measured values', () => {
+    const e = evaluateMarketEconomics('TN', { at: AT, policy: POLICY, input: measured('TN') })!;
+    expect(e.basis).toBe('EVIDENCE');
+    expect(e.assumedInputs).toEqual([]);
+    expect(e.dataQuality).toBe('ESTIMATED');
+  });
+
+  it('names who registers, files and pays for the commission tax', () => {
+    const de = evaluateMarketEconomics('DE', { at: AT, policy: POLICY })!;
+    expect(de.responsible).not.toBeNull();
+    expect(de.responsible!.filer).toMatch(/customer/i);
+    expect(de.responsible!.registrant.length).toBeGreaterThan(0);
+    expect(de.responsible!.invoiceIssuer).toMatch(/WASIT/);
+  });
+});
+
 describe('the engine cannot act', () => {
   it('exports nothing that opens, closes or activates a market', async () => {
     const mod = await import('../src/lib/market-economics/index.js');

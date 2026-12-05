@@ -1592,3 +1592,8 @@ npx playwright install --with-deps chromium
 - **حزمة الفرضية**: 300 سلة، 500 طلب، EUR، موحّدة للجميع وموسومة ASSUMED — أي فرق بين سوقين يأتي من الضريبة وحدها.
 - **البوابة**: `ECONOMICS_ILLUSTRATIVE_ONLY` (HYPOTHESIS→REVIEW) · `ECONOMICS_NEGATIVE_PROFIT_EVIDENCED` (EVIDENCE→NO-GO) · `ECONOMICS_STRESS_NEGATIVE` · `ECONOMICS_NOT_COMPUTABLE`.
 - **الاختبارات**: 166/166 (28 اقتصادية + 23 دراسة عمولة + 47 بوابة + 68 محرك ضرائب) — بلا DB.
+
+### إضافة (الدورة الثانية) — افتراضات قابلة للتعديل ومسؤولية ضريبية
+- `POST /api/admin/market-entry/economics/:code` — تعديل أي مدخل بـ`{value, quality, source, asOf}` أو تعديل فروق السيناريو الثلاثة. **لا يحفظ شيئاً**؛ override بلا `source` يبقى `ASSUMED` فلا يُنتج GO.
+- `MarketEconomics` صار يحمل `scenarioDefinition` (الفروق المستخدمة) و`responsible` (من يسجّل/يصرّح/يسدد/يصدر الفاتورة) و`inputs` (كل قيمة بجودتها ومصدرها).
+- الاختبارات: **170/170** (32 اقتصادية).

@@ -5,6 +5,7 @@ import { getContext } from '../../lib/request-context.js';
 import { requireAuth, requirePermission, requireRole } from '../../middleware/auth.js';
 import { validateBody, getValidatedBody } from '../../middleware/validate.js';
 import {
+  evaluateMarketEconomicsWithOverrides,
   getMarketEconomics,
   getMarketEvaluation,
   listDecisionRecords,
@@ -113,6 +114,63 @@ marketEntryRoutes.get('/economics/:code', async (c) => {
   const ctx = getContext(c);
   const at = c.req.query('at') && atSchema.safeParse(c.req.query('at')).success ? c.req.query('at')! : today();
   const economics = await getMarketEconomics(ctx.db, c.req.param('code')!.toUpperCase(), at);
+  return c.json({ success: true, data: economics });
+});
+
+const overrideSchema = z
+  .object({
+    value: z.string().regex(/^-?\d+(\.\d{1,6})?$/),
+    quality: z.enum(['VERIFIED', 'ESTIMATED', 'ASSUMED']),
+    source: z.string().max(1000).nullable(),
+    asOf: z.string().max(40).nullable(),
+  })
+  .strict();
+
+const economicsOverrideSchema = z
+  .object({
+    at: atSchema.optional(),
+    overrides: z
+      .object({
+        averageOrderValue: overrideSchema,
+        monthlyOrders: overrideSchema,
+        paymentFeeRate: overrideSchema,
+        paymentFixedFee: overrideSchema,
+        fxSpreadRate: overrideSchema,
+        customsDutyRate: overrideSchema,
+        complianceCostPerOrder: overrideSchema,
+        complianceCostMonthly: overrideSchema,
+        operatingCostMonthly: overrideSchema,
+        invoicingCostMonthly: overrideSchema,
+      })
+      .partial()
+      .strict()
+      .optional(),
+    scenarios: z
+      .array(
+        z
+          .object({
+            name: z.enum(['conservative', 'base', 'optimistic']),
+            aovDelta: decimal,
+            volumeDelta: decimal,
+            costDelta: decimal,
+          })
+          .strict(),
+      )
+      .length(3)
+      .optional(),
+  })
+  .strict();
+
+/** Recomputes one market with analyst values or custom scenario deltas. Writes nothing. */
+marketEntryRoutes.post('/economics/:code', validateBody(economicsOverrideSchema), async (c) => {
+  const ctx = getContext(c);
+  const body = getValidatedBody<z.infer<typeof economicsOverrideSchema>>(c);
+  const economics = await evaluateMarketEconomicsWithOverrides(
+    ctx.db,
+    c.req.param('code')!.toUpperCase(),
+    body.at ?? today(),
+    { overrides: body.overrides as never, scenarios: body.scenarios as never },
+  );
   return c.json({ success: true, data: economics });
 });
 
