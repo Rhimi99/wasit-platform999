@@ -167,7 +167,7 @@ describe('dashboard', () => {
         sample: { targetOrders: number; targetDays: number; percent: number; complete: boolean };
         conditions: { code: string; status: string }[];
         capabilities: Record<string, boolean>;
-        gate: { decision: string; activation: string };
+        gate: { decision: string; activation: string; reasons: string[]; reasonCodes: string[] };
       };
     };
     expect(body.data.sample.targetOrders).toBe(30);
@@ -178,6 +178,19 @@ describe('dashboard', () => {
     expect(body.data.capabilities.canRecordRealTransaction).toBe(false);
     expect(body.data.gate.decision).toBe('REVIEW');
     expect(body.data.gate.activation).toBe('BLOCKED');
+  });
+
+  it('sends a translatable code beside every gate reason, in the same order', async () => {
+    const body = (await (await get(appFor('ADMIN'), '/operations/dashboard')).json()) as {
+      data: { gate: { reasons: string[]; reasonCodes: string[] }; conditions: { status: string }[] };
+    };
+    const { reasons, reasonCodes } = body.data.gate;
+    expect(reasonCodes).toHaveLength(reasons.length);
+    // Five conditions open, so the first reason is the one that names them.
+    expect(reasonCodes[0]).toBe('CONDITIONS_OPEN');
+    expect(body.data.conditions.filter((c) => c.status === 'OPEN')).toHaveLength(5);
+    // Codes are stable identifiers, never prose: the interface translates them.
+    expect(reasonCodes.every((c) => /^[A-Z_]+$/.test(c))).toBe(true);
   });
 
   it('separates synthetic from real in the counts', async () => {
@@ -582,9 +595,15 @@ describe('event log', () => {
     await post(app, '/operations/SYN-op-log/advance', { step: 'register_seller' });
 
     const body = (await (await get(app, '/events')).json()) as {
-      data: { entries: { action: string }[]; integrity: { ok: boolean; brokenAt: number | null }; gateBlockers: string[] };
+      data: {
+        entries: { action: string }[];
+        integrity: { ok: boolean; brokenAt: number | null };
+        gateBlockers: string[];
+        gateBlockerCodes: string[];
+      };
     };
     expect(body.data.integrity).toEqual({ ok: true, brokenAt: null });
+    expect(body.data.gateBlockerCodes).toHaveLength(body.data.gateBlockers.length);
     const actions = body.data.entries.map((e) => e.action);
     expect(actions).toContain('PARTY_REGISTERED');
     expect(actions).toContain('CASE_UPDATED');

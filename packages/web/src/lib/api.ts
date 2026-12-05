@@ -550,6 +550,8 @@ export interface PilotOperation {
   commission: string;
   evidence: { unknowns: number; measured: number; recorded: boolean };
   blockers: string[];
+  /** Same order as `blockers`; translated by the interface, `blockers` is the fallback. */
+  blockerCodes?: string[];
   history: { stage: string; at: string; actor: string; detail: string }[];
 }
 
@@ -562,6 +564,8 @@ export interface PilotDashboard {
     activation: 'BLOCKED';
     costEvidence: string;
     reasons: string[];
+    /** Same order as `reasons`; translated by the interface, `reasons` is the fallback. */
+    reasonCodes?: string[];
     conditions: { code: string; owner: string; status: string; requirement: string }[];
   };
   counts: {
@@ -624,6 +628,7 @@ export interface PilotEventLog {
   integrity: { ok: boolean; brokenAt: number | null };
   entries: { seq: number; at: string; actor: string; action: string; recordId: string; field: string | null; reason: string | null }[];
   gateBlockers: string[];
+  gateBlockerCodes?: string[];
 }
 
 export interface PilotSummary {

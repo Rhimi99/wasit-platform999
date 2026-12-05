@@ -708,6 +708,14 @@ export function costEvidenceFloor(transactions: PilotTransaction[]): 'MEASURED' 
   return worst;
 }
 
+/** Stable reasons a gate is not GO. The UI translates these; `reasons` keeps the prose. */
+export type GateReasonCode =
+  | 'CONDITIONS_OPEN'
+  | 'SAMPLE_INCOMPLETE'
+  | 'BASIS_NOT_EVIDENCE'
+  | 'SYNTHETIC_EXCLUDED'
+  | 'COSTS_UNMEASURED';
+
 export interface ProtocolGateState {
   decision: 'GO' | 'REVIEW' | 'NO-GO';
   headline: string;
@@ -717,6 +725,8 @@ export interface ProtocolGateState {
   costEvidence: string;
   activation: 'BLOCKED';
   reasons: string[];
+  /** Same order as `reasons`; carries the code the interface translates. */
+  reasonCodes: GateReasonCode[];
 }
 
 /**
@@ -738,15 +748,27 @@ export function protocolGateState(
   }));
 
   const reasons: string[] = [];
+  const reasonCodes: GateReasonCode[] = [];
   const open = conditions.filter((c) => c.status === 'OPEN');
-  if (open.length > 0) reasons.push(`${open.length} transition condition(s) are open.`);
-  if (!sample.complete) reasons.push('The measured sample does not meet the protocol yet.');
-  if (economics.basis !== 'EVIDENCE') reasons.push(`Economics basis is ${economics.basis}, not EVIDENCE.`);
+  if (open.length > 0) {
+    reasons.push(`${open.length} transition condition(s) are open.`);
+    reasonCodes.push('CONDITIONS_OPEN');
+  }
+  if (!sample.complete) {
+    reasons.push('The measured sample does not meet the protocol yet.');
+    reasonCodes.push('SAMPLE_INCOMPLETE');
+  }
+  if (economics.basis !== 'EVIDENCE') {
+    reasons.push(`Economics basis is ${economics.basis}, not EVIDENCE.`);
+    reasonCodes.push('BASIS_NOT_EVIDENCE');
+  }
   if (metrics.synthetic.total > 0) {
     reasons.push(`${metrics.synthetic.total} synthetic record(s) are stored and excluded from the sample.`);
+    reasonCodes.push('SYNTHETIC_EXCLUDED');
   }
   if (costEvidence === 'ASSUMED' || costEvidence === 'UNKNOWN') {
     reasons.push(`Cost inputs are ${costEvidence}: assumptions cannot carry a verdict.`);
+    reasonCodes.push('COSTS_UNMEASURED');
   }
 
   // There is deliberately no path to GO here: activation is BLOCKED until a
@@ -764,6 +786,7 @@ export function protocolGateState(
     costEvidence,
     activation: 'BLOCKED',
     reasons,
+    reasonCodes,
   };
 }
 

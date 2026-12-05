@@ -39,6 +39,22 @@ const EVIDENCE_COLOR: Record<string, 'green' | 'teal' | 'amber' | 'red' | 'slate
   UNKNOWN: 'red',
 };
 
+/**
+ * Translates a stable code from the API, falling back to the server's prose.
+ *
+ * The server sends a code next to every sentence it generates (gate reasons,
+ * sample checks, blockers). When a translation exists the interface shows it;
+ * when it does not, the server text is still shown rather than a raw key — a
+ * missing translation must never blank out a reason the operator needs.
+ */
+function useCodeText() {
+  const { t } = useI18n();
+  return (key: string, fallback: string): string => {
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
+}
+
 const money = (v: string | null, currency = 'TND') =>
   v === null
     ? '—'
@@ -221,21 +237,32 @@ export function AdminPilotCenterPage() {
 
 function StatusTab({ dashboard }: { dashboard: PilotDashboard }) {
   const { t } = useI18n();
+  const tx = useCodeText();
   const c = dashboard.counts;
   const s = dashboard.sample;
   return (
     <div className="space-y-4">
       <Card className="p-4">
-        <p className="text-sm text-slate-700">{dashboard.statusNote}</p>
+        <p className="text-sm text-slate-700">
+          {tx(`admin.pilotCenter.statusNote.${dashboard.status}`, dashboard.statusNote)}
+        </p>
         <p className="mt-2 text-xs text-slate-500">
           {t('admin.pilotCenter.gate')}: <strong>{dashboard.gate.decision}</strong> · {t('admin.pilotCenter.basis')}:{' '}
           <strong>{dashboard.gate.basis}</strong> · {t('admin.pilotCenter.costEvidence')}:{' '}
           <strong>{dashboard.gate.costEvidence}</strong>
         </p>
         <ul className="mt-2 list-inside list-disc text-xs text-slate-600">
-          {dashboard.gate.reasons.map((reason) => (
-            <li key={reason}>{reason}</li>
-          ))}
+          {dashboard.gate.reasons.map((reason, index) => {
+            const name = dashboard.gate.reasonCodes?.[index] ?? '';
+            // Two reasons carry a count the operator needs; the rest are prose.
+            const counts: Record<string, number> = {
+              CONDITIONS_OPEN: dashboard.gate.conditions.filter((c) => c.status === 'OPEN').length,
+              SYNTHETIC_EXCLUDED: c.synthetic,
+            };
+            const text = tx(`admin.pilotCenter.gateReason.${name}`, reason);
+            const n = counts[name];
+            return <li key={reason}>{n === undefined ? text : text.replace('{n}', String(n))}</li>;
+          })}
         </ul>
       </Card>
 
@@ -272,7 +299,7 @@ function StatusTab({ dashboard }: { dashboard: PilotDashboard }) {
         <ul className="mt-3 space-y-1 text-xs text-slate-600">
           {s.checks.map((check) => (
             <li key={check.code}>
-              {check.ok ? '✓' : '✕'} {check.code} — {check.detail}
+              {check.ok ? '✓' : '✕'} {tx(`admin.pilotCenter.check.${check.code}`, check.code)} — {check.detail}
             </li>
           ))}
         </ul>
@@ -309,6 +336,7 @@ function ConditionsTab({
   onReopen: (code: string, reason: string) => void;
 }) {
   const { t } = useI18n();
+  const tx = useCodeText();
   const [draft, setDraft] = useState<Record<string, { reference: string; documentHash: string; issuedAt: string; reason: string }>>({});
 
   const value = (code: string, field: 'reference' | 'documentHash' | 'issuedAt' | 'reason') =>
@@ -332,16 +360,21 @@ function ConditionsTab({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-sm font-semibold text-slate-900">{t(`admin.pilotCenter.condition.${condition.code}`)}</p>
-              <p className="mt-1 text-xs text-slate-600">{condition.requirement}</p>
+              <p className="mt-1 text-xs text-slate-600">
+                {tx(`admin.pilotCenter.cond.${condition.code}.requirement`, condition.requirement)}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <Badge color={condition.status === 'CLOSED' ? 'green' : 'amber'}>{condition.status}</Badge>
-              <Badge color="slate">{condition.owner}</Badge>
+              <Badge color="slate">{tx(`admin.pilotCenter.condOwner.${condition.owner}`, condition.owner)}</Badge>
             </div>
           </div>
 
           <p className="mt-2 text-xs text-slate-500">
-            {t('admin.pilotCenter.condition.reason')}: {condition.reason}
+            {t('admin.pilotCenter.condition.reason')}:{' '}
+            {condition.status === 'OPEN' && condition.reason === condition.requirement
+              ? tx(`admin.pilotCenter.cond.${condition.code}.requirement`, condition.reason)
+              : condition.reason}
           </p>
           <p className="text-xs text-slate-500">
             {t('admin.pilotCenter.condition.evidenceKind')}: {condition.evidenceKind} ·{' '}
@@ -545,6 +578,7 @@ function PartiesTab({
 
 function OperationsTab({ operations }: { operations: PilotOperation[] }) {
   const { t } = useI18n();
+  const tx = useCodeText();
   if (operations.length === 0) return <EmptyState title={t('admin.pilotCenter.operations.empty')} />;
 
   return (
@@ -599,7 +633,11 @@ function OperationsTab({ operations }: { operations: PilotOperation[] }) {
           </ol>
 
           {op.blockers.length > 0 ? (
-            <p className="mt-2 text-[11px] text-amber-700">{op.blockers.join(' · ')}</p>
+            <p className="mt-2 text-[11px] text-amber-700">
+              {op.blockers
+                .map((blocker, index) => tx(`admin.pilotCenter.blocker.${op.blockerCodes?.[index] ?? ''}`, blocker))
+                .join(' · ')}
+            </p>
           ) : null}
         </Card>
       ))}
@@ -745,6 +783,7 @@ function EconomicsTab({ economics }: { economics: PilotEconomicsPanel | null }) 
 
 function EventsTab({ events }: { events: PilotEventLog | null }) {
   const { t } = useI18n();
+  const tx = useCodeText();
   if (!events) return null;
   return (
     <div className="space-y-3">
@@ -753,8 +792,10 @@ function EventsTab({ events }: { events: PilotEventLog | null }) {
           {t('admin.pilotCenter.events.integrity')}: {events.integrity.ok ? t('admin.pilotCenter.events.valid') : `${t('admin.pilotCenter.events.broken')} ${events.integrity.brokenAt}`}
         </p>
         <ul className="mt-2 list-inside list-disc text-xs text-slate-700">
-          {events.gateBlockers.map((blocker) => (
-            <li key={blocker}>{blocker}</li>
+          {events.gateBlockers.map((blocker, index) => (
+            <li key={blocker}>
+              {tx(`admin.pilotCenter.gateReason.${events.gateBlockerCodes?.[index] ?? ''}`, blocker)}
+            </li>
           ))}
         </ul>
       </Card>

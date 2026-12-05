@@ -170,7 +170,7 @@ test.describe('the seven tabs', () => {
     await tab(page, 'العمليات').click();
     await expect(page.getByText('SYN-op-0001')).toBeVisible();
     await expect(page.getByText('SYN-op-0002')).toBeVisible();
-    await expect(page.getByText(/payment not verified yet/)).toBeVisible();
+    await expect(page.getByText(/الدفع لم يُتحقق بعد/)).toBeVisible();
 
     // 5 — evidence
     await tab(page, 'الأدلة والقياسات').click();
@@ -274,7 +274,7 @@ test.describe('audit chain', () => {
     await tab(page, 'سجل الأحداث').click();
 
     await expect(page.getByText(/سلامة سلسلة التدقيق: سليمة/)).toBeVisible();
-    await expect(page.getByText(/transition condition TAX_COMMISSION_TREATMENT_UNRESOLVED is open/)).toBeVisible();
+    await expect(page.getByText(/شرط انتقال ما زال مفتوحاً/)).toBeVisible();
     await expect(page.getByText('PARTY_REGISTERED').first()).toBeVisible();
   });
 });
@@ -363,6 +363,50 @@ test.describe('permissions', () => {
   });
 });
 
+test.describe('server sentences are translated, not echoed (F-01)', () => {
+  test('the Arabic screen shows Arabic reasons, conditions and owners', async ({ page }) => {
+    await mockApi(page, 'SUPER_ADMIN');
+    await open(page, 'SUPER_ADMIN');
+
+    // Status note: the server sends English prose; the screen shows its own text.
+    await expect(page.getByText(/العينة مكتملة، لكن شرط انتقال واحد على الأقل ما زال مفتوحاً/)).toBeVisible();
+    await expect(page.getByText(/The sample is complete, but at least one transition condition/)).toHaveCount(0);
+
+    // Gate reason with the count filled in from the payload.
+    await expect(page.getByText('5 شرط انتقال ما زال مفتوحاً — راجع تبويب الشروط الخمسة.')).toBeVisible();
+    await expect(page.getByText('العينة المقاسة لم تستوفِ البروتوكول بعد.')).toBeVisible();
+    await expect(page.getByText(/transition condition\(s\) are open/)).toHaveCount(0);
+
+    // Sample check labels are translated; the measured detail stays numeric.
+    await expect(page.getByText(/حجم العينة/)).toBeVisible();
+    await expect(page.getByText(/SAMPLE_SIZE/)).toHaveCount(0);
+
+    await tab(page, 'الشروط الخمسة').click();
+    await expect(page.getByText('معالجة ضريبية موثقة لعمولة الوساطة')).toBeVisible();
+    await expect(page.getByText('مستشار جبائي').first()).toBeVisible();
+    await expect(page.getByText(/Documented tax treatment of the intermediary commission/)).toHaveCount(0);
+
+    await tab(page, 'العمليات').click();
+    await expect(page.getByText(/الدفع لم يُتحقق بعد · العمولة لم تُحتسب بعد/)).toBeVisible();
+    await expect(page.getByText(/payment not verified yet/)).toHaveCount(0);
+  });
+
+  test('an unknown code falls back to the server sentence instead of a raw key', async ({ page }) => {
+    // Registered after `mockApi`: Playwright matches the most recent route first,
+    // so the catch-all must be installed before this override.
+    await mockApi(page, 'SUPER_ADMIN');
+    await page.route('**/api/admin/pilot/operations/dashboard', (route) =>
+      json(route, {
+        ...dashboard,
+        gate: { ...dashboard.gate, reasons: ['A reason this build has no translation for.'], reasonCodes: ['FUTURE_CODE'] },
+      }),
+    );
+    await open(page, 'SUPER_ADMIN');
+    await expect(page.getByText('A reason this build has no translation for.')).toBeVisible();
+    await expect(page.getByText(/admin\.pilotCenter\./)).toHaveCount(0);
+  });
+});
+
 test.describe('translation', () => {
   test('the English locale renders the same screen with English labels', async ({ page }) => {
     await mockApi(page, 'SUPER_ADMIN');
@@ -372,7 +416,7 @@ test.describe('translation', () => {
     await expect(page.getByText('Activation blocked', { exact: true })).toBeVisible();
     await expect(page.getByText('Sample progress')).toBeVisible();
     await tab(page, 'Five conditions').click();
-    await expect(page.getByText('Tax treatment of the intermediary commission')).toBeVisible();
+    await expect(page.getByText('Tax treatment of the intermediary commission', { exact: true })).toBeVisible();
     // No key leaked into the DOM.
     await expect(page.getByText(/admin\.pilotCenter\./)).toHaveCount(0);
   });

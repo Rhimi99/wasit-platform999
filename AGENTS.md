@@ -1674,3 +1674,12 @@ npx playwright install --with-deps chromium
 - **مسارات**: `/api/admin/pilot/{operations,operations/:id/advance,conditions,parties,evidence,economics,events}` — كلها `requireRole('ADMIN','SUPER_ADMIN')`؛ لا مسار يفعّل السوق.
 - **الواجهة**: `AdminPilotCenterPage.tsx` على `/admin/pilot/center` بسبعة تبويبات + i18n ar/en/fr.
 - **اختبارات**: `tests/pilot-admin-operations.test.ts` (31) — الإجمالي 392/392.
+
+## Launch Readiness Register (2026-11-20)
+
+- **`docs/LAUNCH-READINESS/REGISTER.md` هو مرجع الحالة الفعلية** لبنود الإطلاق (57 بنداً، كل بند بدليل `ملف:سطر` أو أمر مُشغَّل). `docs/MASTER_GAP_AUDIT.md` أصبح **مرجعاً تاريخياً** (2026-09-24) وفيه تنبيه بذلك — لا تُغلق بنوداً منه دون تحقق جديد.
+- **صفر قاعدة ضريبية `ACTIVE`** في 17 سوقاً ⇒ لا سوق «قابل للحساب» (`docs/TAX-ENGINE/COUNTRY_MATRIX.md`). الترقية إلى `ACTIVE` قرار مالك بعد اعتماد قانوني؛ `lib/tax-engine/versioning.ts` يرفض الترقية الذاتية بالتصميم.
+- **نمط الترجمة (F-01)**: أي جملة يولّدها الخادم للواجهة يجب أن تُرسل مع **كود ثابت** بجانبها (`reasonCodes`, `blockerCodes`, `gateBlockerCodes`)، والواجهة تترجم الكود وتقع على نص الخادم عند غياب الترجمة (`useCodeText()` في `AdminPilotCenterPage.tsx`). لا تُرسل نثراً فقط لواجهة متعددة اللغات.
+- **أكواد فحوص العينة الحقيقية** هي `SAMPLE_SIZE` / `SAMPLE_WINDOW` / `SAMPLE_B2B_B2C` / `SAMPLE_DOMESTIC_CROSS_BORDER` (`evaluateSample` في `protocol.ts`)، و`condition.owner` رمز (`TAX_ADVISER`/`PAYMENT_PROVIDER`/`COMPLIANCE`/`WASIT`/`PLATFORM_OWNER`) لا نص عرض. كان الـfixture القديم يخالف ذلك.
+- **CSP**: `middleware/security-headers.ts` يحمل الآن `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'` — `tests/security-headers.test.ts` يحرسها.
+- **تشغيل الاختبارات بلا قاعدة**: `vitest.config.ts` يرفض الإقلاع بلا `TEST_DATABASE_URL`. لتشغيل ملفات نقية استخدم config مؤقتاً بـ`include` محدود و`DOTENV_CONFIG_PATH=/nonexistent/.env`. الملفات الأمنية التي تحتاج DB: `wcdc-*`, `media-*`, `security-privacy`.

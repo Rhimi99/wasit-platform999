@@ -76,6 +76,7 @@ explanation, and the rule now cannot match a later date.
 | TR | 1%, export | the 1% list predates decision 7346 and its commencement is not in the GİB table |
 | SN | 2 | CGI art. 369 (18%) seen only in private consolidated editions |
 | CI | 4 | Treasury confirms 18% on commissions but publishes no date; the 9% band and exports unconfirmed |
+| TN | export | zero-rated exports are stated in the code de la TVA, but the version in force and its commencement date are not established; only secondary material was read |
 
 ## 5. Sources that could not be reached
 

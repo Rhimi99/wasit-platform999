@@ -16,12 +16,27 @@ import type {
  * such so the page's own separation logic is what gets exercised.
  */
 
+// Owners and requirements mirror `PILOT_PROTOCOL.transitionConditions`
+// (packages/server/src/lib/commercial-pilot/protocol.ts): `owner` is an enum
+// code the interface translates, never a display string.
 const CONDITION_CODES = [
-  ['TAX_COMMISSION_TREATMENT_UNRESOLVED', 'WASIT tax advisor', 'Tax ruling naming the treatment of the intermediary commission'],
-  ['PAYMENT_PROVIDERS_UNKNOWN', 'Payment provider', 'A current commercial offer with fees and settlement terms'],
-  ['COMPLIANCE_PROGRAMS_UNKNOWN', 'Compliance', 'A programme covering KYC, invoicing and disputes'],
-  ['LEGAL_CONTRACT_REVIEW_PENDING', 'WASIT legal', 'A signed legal and contractual review'],
-  ['PLATFORM_OWNER_APPROVAL_MISSING', 'Platform owner', 'A written approval to start the pilot'],
+  [
+    'TAX_COMMISSION_TREATMENT_UNRESOLVED',
+    'TAX_ADVISER',
+    'Documented tax treatment of the intermediary commission (HT/TTC/SPLIT) with its rate.',
+  ],
+  [
+    'PAYMENT_PROVIDERS_UNKNOWN',
+    'PAYMENT_PROVIDER',
+    'A current, accepted commercial payment offer with fees and settlement terms.',
+  ],
+  [
+    'COMPLIANCE_PROGRAMS_UNKNOWN',
+    'COMPLIANCE',
+    'A documented compliance programme covering KYC, invoicing and dispute handling.',
+  ],
+  ['LEGAL_CONTRACT_REVIEW_PENDING', 'WASIT', 'Legal review of the marketplace terms, seller and buyer contracts.'],
+  ['PLATFORM_OWNER_APPROVAL_MISSING', 'PLATFORM_OWNER', 'Explicit written approval from the platform owner to start the real pilot.'],
 ] as const;
 
 export const conditions = CONDITION_CODES.map(([code, owner, requirement]) => ({
@@ -126,7 +141,8 @@ export const operations: PilotOperation[] = [
     lastUpdated: '2026-12-02T11:00:00.000Z',
     commission: '0.00',
     evidence: { unknowns: 2, measured: 4, recorded: false },
-    blockers: ['payment not verified yet'],
+    blockers: ['payment not verified yet', 'commission not computed yet'],
+    blockerCodes: ['PAYMENT_NOT_VERIFIED', 'COMMISSION_NOT_COMPUTED'],
     history: [{ stage: 'NEW', at: '2026-12-02T10:50:00.000Z', actor: 'user-admin-1', detail: 'case opened' }],
   },
 ];
@@ -140,10 +156,10 @@ export const dashboard: PilotDashboard = {
     activation: 'BLOCKED',
     costEvidence: 'ESTIMATED',
     reasons: [
-      'transition condition TAX_COMMISSION_TREATMENT_UNRESOLVED is open',
-      'transition condition PAYMENT_PROVIDERS_UNKNOWN is open',
-      'transition condition PLATFORM_OWNER_APPROVAL_MISSING is open',
+      '5 transition condition(s) are open.',
+      'The measured sample does not meet the protocol yet.',
     ],
+    reasonCodes: ['CONDITIONS_OPEN', 'SAMPLE_INCOMPLETE'],
     conditions: conditions.map((c) => ({
       code: c.code,
       owner: c.owner,
@@ -172,12 +188,12 @@ export const dashboard: PilotDashboard = {
     days: 2,
     percent: 3,
     complete: false,
+    // Codes are the ones `evaluateSample` actually emits (protocol.ts).
     checks: [
-      { code: 'COMPLETED_ORDERS', ok: false, detail: '1 of 30 completed' },
-      { code: 'WINDOW_DAYS', ok: false, detail: '2 of 14 days' },
-      { code: 'CHANNEL_MIX', ok: false, detail: 'B2B 0 / B2C 1' },
-      { code: 'SCOPE_MIX', ok: false, detail: 'DOMESTIC 1 / CROSS_BORDER 0' },
-      { code: 'COST_EVIDENCE', ok: false, detail: 'costs are ESTIMATED' },
+      { code: 'SAMPLE_SIZE', ok: false, detail: '1 completed, 30 required' },
+      { code: 'SAMPLE_WINDOW', ok: false, detail: '2 days covered, 14 required' },
+      { code: 'SAMPLE_B2B_B2C', ok: false, detail: 'B2B=0, B2C=1' },
+      { code: 'SAMPLE_DOMESTIC_CROSS_BORDER', ok: false, detail: 'DOMESTIC=1, CROSS_BORDER=0' },
     ],
     split: { b2b: 0, b2c: 1, domestic: 1, crossBorder: 0 },
   },
@@ -335,11 +351,8 @@ export const events: PilotEventLog = {
     { seq: 4, at: '2026-12-02T10:40:00.000Z', actor: 'user-admin-1', action: 'CASE_UPDATED', recordId: 'SYN-op-0001', field: 'stage', reason: 'CLOSED → RECORDED' },
     { seq: 5, at: '2026-12-02T10:41:00.000Z', actor: 'user-admin-1', action: 'CREATED', recordId: 'SYN-op-0001', field: null, reason: null },
   ],
-  gateBlockers: [
-    'transition condition TAX_COMMISSION_TREATMENT_UNRESOLVED is open',
-    'transition condition PAYMENT_PROVIDERS_UNKNOWN is open',
-    'transition condition PLATFORM_OWNER_APPROVAL_MISSING is open',
-  ],
+  gateBlockers: ['5 transition condition(s) are open.', 'The measured sample does not meet the protocol yet.'],
+  gateBlockerCodes: ['CONDITIONS_OPEN', 'SAMPLE_INCOMPLETE'],
 };
 
 export const users = {

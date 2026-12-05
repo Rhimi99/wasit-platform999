@@ -277,6 +277,8 @@ export interface OperationView {
   commission: string;
   evidence: { unknowns: number; measured: number; recorded: boolean };
   blockers: string[];
+  /** Same order as `blockers`; the interface translates these. */
+  blockerCodes: ('PAYMENT_NOT_VERIFIED' | 'COMMISSION_NOT_COMPUTED')[];
   history: PilotCase['history'];
 }
 
@@ -298,8 +300,15 @@ export function operationView(c: PilotCase, transaction: PilotTransaction | null
     : 0;
 
   const blockers: string[] = [];
-  if (!c.payment && c.closedAs === null) blockers.push('payment not verified yet');
-  if (c.stage === 'TERMS_CONFIRMED') blockers.push('commission not computed yet');
+  const blockerCodes: OperationView['blockerCodes'] = [];
+  if (!c.payment && c.closedAs === null) {
+    blockers.push('payment not verified yet');
+    blockerCodes.push('PAYMENT_NOT_VERIFIED');
+  }
+  if (c.stage === 'TERMS_CONFIRMED') {
+    blockers.push('commission not computed yet');
+    blockerCodes.push('COMMISSION_NOT_COMPUTED');
+  }
 
   return {
     id: c.id,
@@ -322,6 +331,7 @@ export function operationView(c: PilotCase, transaction: PilotTransaction | null
     commission: c.commission?.totalAmount ?? '0.00',
     evidence: { unknowns, measured, recorded: transaction !== null },
     blockers,
+    blockerCodes,
     history: c.history,
   };
 }
@@ -664,6 +674,8 @@ export interface EventLog {
     reason: string | null;
   }[];
   gateBlockers: string[];
+  /** Same order as `gateBlockers`; the interface translates these. */
+  gateBlockerCodes: string[];
 }
 
 export function eventLog(store: PilotStore): EventLog {
@@ -682,5 +694,6 @@ export function eventLog(store: PilotStore): EventLog {
       reason: e.reason,
     })),
     gateBlockers: gate.reasons,
+    gateBlockerCodes: gate.reasonCodes,
   };
 }
