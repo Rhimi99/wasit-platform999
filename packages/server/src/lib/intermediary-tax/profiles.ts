@@ -551,18 +551,37 @@ export const INTERMEDIARY_PROFILES: Record<MarketCode, IntermediaryProfile> = {
   TN: base('TN', {
     classification: {
       label: 'Prestation de service — commission d\'intermédiation commerciale',
-      basis: 'CGI: les prestations de services sont soumises à la TVA; le lieu d\'imposition est fixé par l\'art. 10.',
+      basis:
+        'Code TVA art. 3 (une affaire est faite en Tunisie lorsque le service est utilisé ou exploité en Tunisie) + art. 7 (taux de droit commun pour les services non soumis à un autre taux).',
       status: 'NEEDS_VERIFICATION',
-      citations: [NOT_FETCHED('Ministère des Finances (Tunisie)', 'Code général des impôts, art. 10 — lieu des prestations de services', 'https://www.finances.gov.tn/', 'art. 10')],
+      citations: [
+        citation('Ministère des Finances (Tunisie)', 'Code de la TVA, art. 3 — territorialité', 'https://www.finances.gov.tn/sites/default/files/CODE%20TVA%202017%20FR.pdf', 'art. 3', {
+          lastCheckedAt: CHECKED,
+          notes: 'Read verbatim from the consolidated code PDF (p. 17).',
+        }),
+        citation('Ministère des Finances (Tunisie)', 'Code de la TVA, art. 7 — taux', 'https://www.finances.gov.tn/sites/default/files/CODE%20TVA%202017%20FR.pdf', 'art. 7', {
+          lastCheckedAt: CHECKED,
+          notes: 'Residual clause: services not on another list are taxed at the standard rate (18% in the 2017 consolidation).',
+        }),
+      ],
     },
     treatments: scenarios({
       domestic: {
         rate: '0.19',
         status: 'NEEDS_VERIFICATION',
-        place: 'Tunisia — where the service is provided or used (art. 10 CGI)',
+        place: 'Tunisia — the service is used or exploited in Tunisia (art. 3)',
         registryRuleId: 'TN-VAT-STANDARD',
-        citations: [NOT_FETCHED('Ministère des Finances (Tunisie)', 'CGI art. 10', 'https://www.finances.gov.tn/', 'art. 10')],
-        open: ['Art. 10 wording not retrieved; confirm the commission is taxed at 19% and not at a reduced band.'],
+        citations: [
+          citation('Ministère des Finances (Tunisie)', 'Code de la TVA, art. 3 — territorialité', 'https://www.finances.gov.tn/sites/default/files/CODE%20TVA%202017%20FR.pdf', 'art. 3', {
+            lastCheckedAt: CHECKED,
+            notes: 'Verbatim: «le service rendu … utilisé ou exploité en Tunisie».',
+          }),
+          NOT_FETCHED('Ministère des Finances (Tunisie)', 'Loi n° 2017-66 (LF 2018), art. 44 — passage du taux de 18% à 19%', 'https://www.finances.gov.tn/', 'art. 44'),
+        ],
+        open: [
+          'The amending text (art. 44 LF 2018) is still unread — the Ministry PDF returns 404; 19% rests on an official cross-reference in LF 2020.',
+          'Confirm the commission is not on a reduced-rate list (art. 7 lists 6% and 12% operations).',
+        ],
       },
       crossB2B: {
         rate: '0',

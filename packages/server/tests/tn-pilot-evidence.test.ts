@@ -63,15 +63,22 @@ describe('what is measured, what is estimated, what nobody knows', () => {
   const summary = evidenceSummary(TN_EVIDENCE);
 
   it('counts the register honestly', () => {
-    expect(summary.total).toBe(26);
-    expect(summary.measured).toBe(8);
-    expect(summary.estimated).toBe(6);
+    expect(summary.total).toBe(33);
+    expect(summary.measured).toBe(11);
+    expect(summary.estimated).toBe(7);
     expect(summary.assumed).toBe(9);
-    expect(summary.unknown).toBe(3);
+    expect(summary.unknown).toBe(6);
   });
 
-  it('names the three unknowns', () => {
-    expect(summary.unknownIds.sort()).toEqual(['fx.tndPerUsd', 'tax.commissionPricingConvention', 'tax.registrationThreshold']);
+  it('names every unknown', () => {
+    expect(summary.unknownIds.sort()).toEqual([
+      'cost.commercialQuote',
+      'fx.tndPerUsd',
+      'payment.refundFee',
+      'payment.settlementTerms',
+      'tax.commissionPricingConvention',
+      'tax.registrationThreshold',
+    ]);
   });
 
   it('never turns an unknown into a zero', () => {
@@ -83,7 +90,13 @@ describe('what is measured, what is estimated, what nobody knows', () => {
   it('does not call the Ministry page VERIFIED when it contradicts itself', () => {
     const rate = TN_EVIDENCE.find((r) => r.id === 'vat.standardRate')!;
     expect(rate.type).toBe('ESTIMATED');
-    expect(rate.notes).toMatch(/18%/);
+  });
+
+  it('records the stale ministerial page as a conflict, not as a rate', () => {
+    const stale = TN_EVIDENCE.find((r) => r.id === 'vat.ministerialOverview.stale')!;
+    expect(stale.value).toContain('18%');
+    expect(stale.confidence).toBe('LOW');
+    expect(stale.notes).toMatch(/CONFLICT/);
   });
 
   it('keeps the provider tariff below official status', () => {

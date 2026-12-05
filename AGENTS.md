@@ -1609,3 +1609,14 @@ npx playwright install --with-deps chromium
 - **`tnGateInput()`** يحوّل كل ASSUMED إلى UNKNOWN قبل البوابة — لا تبييض للافتراضات.
 - **إعادة التوليد**: `npx tsx src/scripts/tn-pilot-report.ts` → `evidence-register.md` + `scenarios.md`.
 - **اختبارات**: 203/203 (33 للـpilot).
+
+## TN EVIDENCE CLOSURE (2026-11-20)
+
+- **الفرع**: `feature/tn-economic-evidence-closure-01` (من `2d287a2`).
+- **تصحيح قانوني مهم**: في مجلة الضريبة التونسية **المادة 3** = المكان (الخدمة مستعملة في تونس)، **المادة 7** = المعدل (بند احتياط)، **المادة 10** = الضريبة غير القابلة للخصم. الاقتباس السابق «art. 10 للمكان/المعدل» كان **خطأً** وصُحّح في `intermediary-tax/profiles.ts` + السجل.
+- **19% يبقى ESTIMATED**: نص المادة 44 (LF 2018) غير متاح (404)؛ الإحالة الرسمية في LF 2020 art. 31 كافية للنمذجة لا للتحقق.
+- **`lib/tn-pilot/conventions.ts`**: `conventionComparison()` (HT/TTC/SPLIT مع فاتورة كل طرف ومن يخصم) + `buildMatrix()` (سلة × رسوم × قراءة) عبر `buildTnMatrix()` في `analysis.ts`.
+- **اكتشاف**: رسوم البطاقة الدولية (2.9%) ترفع التعادل 1,356→3,060 — أثرها أكبر من الضريبة. 1,000/2.9%/TTC = +76.72 فقط (هامش 0.5%).
+- **السجل**: 33 مدخلاً (11 MEASURED · 7 ESTIMATED · 9 ASSUMED · 6 UNKNOWN).
+- **البوابة**: ما زالت REVIEW بنفس الموانع الأربعة.
+- **اختبارات**: 229/229 (25 للـclosure).

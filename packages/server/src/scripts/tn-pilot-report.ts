@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import {
   TN_EVIDENCE,
   TTC_VAT_SHARE,
+  buildTnMatrix,
+  conventionComparison,
   evidenceSummary,
   runTnB2bSensitivity,
   runTnPilot,
@@ -31,6 +33,7 @@ const gate = evaluateOne('TN', {
   input: tnGateInput() as never,
 });
 const b2b = runTnB2bSensitivity({ at: AT, policy: POLICY });
+const matrix = buildTnMatrix({ at: AT, policy: POLICY });
 
 const TYPE_ICON: Record<string, string> = {
   MEASURED: 'MEASURED',
@@ -112,6 +115,18 @@ ${lines.join('\n')}
 | ${b2b.base!.gmv} | ${b2b.base!.totalRevenue} | **${b2b.base!.netProfit}** | ${(Number(b2b.base!.marginRate) * 100).toFixed(1)}% | ${b2b.base!.breakEvenOrders} |
 
 ${b2b.note}
+
+## مقارنة HT / TTC / التوزيع
+
+| القراءة | صافي إيراد WASIT | ضريبة مورَّدة | فاتورة البائع | فاتورة المشتري | يخصم المشتري؟ | من يتحملها |
+| --- | --- | --- | --- | --- | --- | --- |
+${conventionComparison('1265.00').map((r) => `| ${r.convention} | ${r.netRevenue} | ${r.vatRemitted} | ${r.sellerInvoice} | ${r.buyerInvoice} | ${r.buyerCanDeduct ? 'نعم' : 'لا'} | ${r.borneBy} |`).join('\n')}
+
+## مصفوفة الحساسية (سلة × رسوم دفع × قراءة)
+
+| السلة | رسوم الدفع | القراءة | صافي الإيراد | الدفع | المساهمة/عملية | التعادل | صافي الربح عند 500 | الهامش |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${matrix.map((r) => `| ${r.basketTnd} | ${(Number(r.paymentRate) * 100).toFixed(1)}% | ${r.convention} | ${r.netRevenue} | ${r.paymentCost} | ${r.contributionPerOrder} | ${r.breakEvenOrders ?? '—'} | **${r.netProfitAt500}** | ${(Number(r.marginAt500) * 100).toFixed(1)}% |`).join('\n')}
 
 ## البوابة
 

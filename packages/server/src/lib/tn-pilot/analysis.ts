@@ -6,6 +6,8 @@ import type { CommissionPolicy } from '../market-entry/index.js';
 import { TN_EVIDENCE, evidenceSummary, type EvidenceRecord } from './evidence.js';
 import { derivedBasketTnd, tnPilotInput } from './inputs.js';
 import { value } from '../market-economics/types.js';
+import { buildMatrix, conventionComparison } from './conventions.js';
+export { conventionComparison } from './conventions.js';
 
 /**
  * The Tunisian pilot: one market, two VAT conventions, three scenarios.
@@ -175,6 +177,62 @@ export function runTnB2bSensitivity(options: { at: string; policy: CommissionPol
     base,
     note: 'Sensitivity, not evidence: the basket is chosen, not measured.',
   };
+}
+
+/**
+ * The sensitivity matrix: four baskets × two payment rates × two conventions.
+ * Every row comes from the engine, so the matrix cannot disagree with the pilot.
+ */
+export function buildTnMatrix(options: {
+  at: string;
+  policy: CommissionPolicy;
+  baskets?: string[];
+  paymentRates?: string[];
+  conventions?: ('HT' | 'TTC' | 'SPLIT')[];
+  records?: EvidenceRecord[];
+}) {
+  const records = options.records ?? TN_EVIDENCE;
+  const base = tnPilotInput(records);
+  const baskets = options.baskets ?? ['63.23', '150', '250', '1000'];
+  const paymentRates = options.paymentRates ?? ['0.019', '0.029'];
+  const conventions = options.conventions ?? ['HT', 'TTC'];
+
+  const byKey: Record<string, { revenue: string; paymentCost: string; complianceCost: string; netProfit: string; ceilingMarginRate: string }> = {};
+  for (const basket of baskets) {
+    for (const rate of paymentRates) {
+      const economics = evaluateMarketEconomics('TN', {
+        at: options.at,
+        policy: options.policy,
+        input: {
+          ...base,
+          averageOrderValue: value(basket, 'ASSUMED', 'Basket sensitivity — chosen, not measured', '2026-11-20'),
+          paymentFeeRate: value(rate, 'ASSUMED', 'Payment-rate sensitivity — published tariff applied as a range', '2026-11-20'),
+        },
+      });
+      const b = economics?.scenarios.find((s) => s.name === 'base');
+      if (!b) continue;
+      byKey[`${basket}|${rate}`] = {
+        revenue: b.totalRevenue,
+        paymentCost: b.paymentCost,
+        complianceCost: b.complianceCost,
+        netProfit: b.netProfit,
+        ceilingMarginRate: b.ceilingMarginRate,
+      };
+    }
+  }
+
+  return buildMatrix({
+    baskets,
+    paymentRates,
+    conventions,
+    engine: {
+      orders: '500',
+      fixedMonthlyCost: '1600',
+      compliancePerOrder: '0.10',
+      operatingMonthly: '1200',
+      byKey,
+    },
+  });
 }
 
 /** The summary the Market Entry Gate consumes, taken from the recommended convention. */

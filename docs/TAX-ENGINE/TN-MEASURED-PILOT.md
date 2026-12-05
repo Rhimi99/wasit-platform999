@@ -12,15 +12,25 @@ decide, but it now knows exactly what it is missing.
 
 | Source | What it says | Status |
 | --- | --- | --- |
-| MoF FAQ `finances.gov.tn/fr/node/886` | «Les services sont imposables à la TVA s'ils sont exploités ou utilisés en Tunisie nonobstant le lieu de leur réalisation» | OFFICIAL, quoted |
+| **Code TVA art. 3** (PDF consolidé, p. 17) | «…lorsque le service rendu, le droit cédé ou l'objet loué sont utilisés ou exploités en Tunisie» — **the real place-of-supply rule** | OFFICIAL, verbatim |
+| **Code TVA art. 7** (p. 22) | «…au taux de 18%, les opérations portant sur les biens et les services non soumis à un autre taux» — residual clause | OFFICIAL, verbatim |
+| MoF FAQ `finances.gov.tn/fr/node/886` | same rule, restated | OFFICIAL, quoted |
 | Loi de finances 2020 (PDF) | refers to «le taux de la TVA de 19%» | OFFICIAL |
 | MoF «Aperçu général» | 18% general / 6% reduced — **pre-2018, stale** | OFFICIAL but outdated |
 | Paymee `paymee.tn/tarifs` | 1.9% national cards, 2.9% international, no subscription fee | PROVIDER, 2022-10-28 |
 | BCT Bulletin N°14 (30/09/2025) | 1,148 active merchant sites | OFFICIAL |
 | US ITA (citing BCT) | 20.2M e-payments, ~$412M, 1,126 sites (2024) | SECONDARY |
 
-The conflict is recorded, not resolved by preference: the legal text wins, but
-CGI art. 10 itself was not read, so 19% stays **ESTIMATED**.
+**Correction.** The earlier note cited «art. 10» for place of supply and rates.
+In the Tunisian code, art. 10 is about **non-deductible VAT**; territoriality is
+**art. 3** and rates are **art. 7**. Both were read verbatim from the official
+consolidated PDF, and the wrong citation was fixed in
+`lib/intermediary-tax/profiles.ts`.
+
+The 19% still stays **ESTIMATED**: art. 7's residual clause is verified, but the
+amending article (art. 44 of loi 2017-66, LF 2018) could not be downloaded — the
+Ministry's PDF returns 404. LF 2020 art. 31 cross-references it, which is enough
+to use 19% in a model and not enough to call it verified.
 
 ## The register
 
@@ -67,6 +77,28 @@ The lever is the basket, not the volume:
 | 1,000 | +8,470 | 80 |
 
 The crossover is around **155 TND**.
+
+## HT / TTC / split
+
+`conventionComparison()` prices the owner's choice without making it:
+
+| Convention | WASIT keeps | VAT remitted | Party invoice | Deductible |
+| --- | --- | --- | --- | --- |
+| HT | 1,265.00 | 240.35 | 752.68 | yes |
+| TTC | 1,063.03 | 201.97 | 632.50 | no |
+| SPLIT | 1,265.00 | 240.35 | 752.68 | B2B yes / B2C no |
+
+## Sensitivity matrix
+
+`buildTnMatrix()` — four baskets × two card rates × two conventions. The payment
+rate turns out to matter more than the tax:
+
+| Basket | Rate | Conv. | Break-even | Net at 500 |
+| --- | --- | --- | --- | --- |
+| 63.23 | 1.9% | HT | 1,356 | −1,010 |
+| 63.23 | 2.9% | HT | 3,060 | −1,340 |
+| 250 | 1.9% | TTC | 476 | +81.68 |
+| 1,000 | 2.9% | TTC | 478 | +76.72 |
 
 ## Gate
 
