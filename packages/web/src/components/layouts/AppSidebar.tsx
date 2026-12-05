@@ -137,6 +137,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: '/admin/disputes', key: 'admin.disputes', icon: '⚖️' },
   { to: '/admin/policies', key: 'admin.policies', icon: '📜' },
   { to: '/admin/markets', key: 'admin.markets', icon: '🌍' },
+  { to: '/admin/market-entry', key: 'marketEntry.title', icon: '🧮' },
   { to: '/admin/ads', key: 'admin.ads', icon: '📣' },
   { to: '/admin/subscriptions', key: 'admin.subscriptions', icon: '🔁' },
   { to: '/admin/gm', key: 'admin.gmCommandCenter', icon: '🎛️' },

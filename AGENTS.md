@@ -1556,3 +1556,15 @@ npx playwright install --with-deps chromium
 - **بقي 34**: US (لا ضريبة فيدرالية) · CA provincial · EG (ETA غير متاح) · DZ · SN · CI · DE 7% · IT reduced · GB 5/0 · ES 4% · TR 1% · AE/SA/MA/FR/CA zero-export.
 - **درس مهم**: صفحة وزارة المالية التونسية تعرض 18/12/6 (قديمة) — المصدر الصحيح هو JORT. لا تثق بصفحات الملخص الرسمية دون تاريخ.
 - **الاختبارات**: 68/68 (`global-tax-engine.test.ts`) — أُضيف فحص EXPIRED (تاريخ انتهاء + سبب + غير قابل للاستخدام).
+
+## TAX & MARKET ENTRY GATE (2026-11-20) — بوابة دخول الأسواق
+
+- الفرع: `feature/tax-market-entry-gate-01` (من `cf20159`). **لا تفعيل لأي سوق.**
+- **المكتبة النقية**: `src/lib/market-entry/` — `types.ts` (SourcedValue/UNKNOWN) · `engine.ts` (السيناريوهات + السياسة) · `catalog.ts` (الأسواق الـ17) · `journal.ts` (سجل قرارات hash-chained) · `governance.ts` (`assertDecisionAllowed`).
+- **المسارات**: `/api/admin/market-entry` (`admin:policies` للقراءة) + `POST /:code/decision` بـ`SUPER_ADMIN` فقط + Audit `MARKET_ENTRY.DECISION_RECORDED`.
+- **الواجهة**: `/admin/market-entry` (`AdminMarketEntryPage`) — ترتيب حسب الجدوى، موانع، دليل ضريبي، سيناريوهات، تسجيل قرار للمالك.
+- **قاعدة ذهبية جديدة**: `NEEDS_VERIFICATION`/`EXPIRED` لا تنتج بنداً ضريبياً أبداً؛ وغياب البيانات = REVIEW لا GO؛ وارتفاع الضريبة وحده لا يعني NO-GO (ضريبة السلعة pass-through).
+- **العمولة**: تُقرأ من `commission_policies` عبر `resolveBaseCommissionPolicy` — لا `0.02`/`0.04` في الكود (مُثبت باختبار بنيوي).
+- **الوضع الحالي**: 17/17 = REVIEW (لا سوق يملك سلة مقاسة/مزود دفع/برنامج امتثال)، 0 GO، 0 NO-GO.
+- **الاختبارات**: 47/47 (`tests/market-entry-gate.test.ts`، بلا DB). التشغيل: `npx vitest run tests/market-entry-gate.test.ts` (يتطلب `TEST_DATABASE_URL` لبقية الملفات فقط).
+- **غير مربوط بالطلبات/المدفوعات**: المحرك لا يحتفظ بأموال ولا يحرّكها، ولا يغيّر وضع أي سوق.

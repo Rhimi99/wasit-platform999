@@ -334,6 +334,85 @@ export interface SecurityAtRiskSession {
   addressesSeen: number;
 }
 
+
+export type MarketEntryDecision = 'GO' | 'REVIEW' | 'NO-GO';
+
+export interface MarketEntrySourcedValue {
+  value: unknown;
+  confidence: 'OFFICIAL' | 'ESTIMATE' | 'UNKNOWN';
+  source: string | null;
+  asOf: string | null;
+  note?: string;
+}
+
+export interface MarketEntryScenario {
+  name: 'conservative' | 'base' | 'optimistic';
+  monthlyOrders: string;
+  averageOrderValue: string;
+  commission: string;
+  goodsTax: string;
+  commissionTax: string;
+  paymentFee: string;
+  fxCost: string;
+  customsDuty: string;
+  complianceCost: string;
+  operatingCost: string;
+  marginPerOrder: string;
+  marginRate: string;
+  monthlyMargin: string;
+  breakEvenOrders: number | null;
+}
+
+export interface MarketEntryEvaluation {
+  market: string;
+  countryName: string;
+  currencyCode: string;
+  evaluatedAt: string;
+  decision: MarketEntryDecision;
+  headline: string;
+  blockers: { code: string; category: 'LEGAL' | 'DATA' | 'TAX' | 'ECONOMIC' | 'COMPLIANCE'; message: string }[];
+  missingInputs: string[];
+  tax: {
+    countryCode: string;
+    standardRate: string | null;
+    standardRuleId: string | null;
+    standardEffectiveFrom: string | null;
+    commissionRuleId: string | null;
+    commissionRate: string | null;
+    verifiedRules: number;
+    needsVerificationRules: number;
+    expiredRules: string[];
+    unusableRules: string[];
+    eInvoicing: string;
+    marketplaceCollectsTax: boolean | null;
+    withholdingApplies: boolean | null;
+    citations: string[];
+    notes: string[];
+  };
+  scenarios: MarketEntryScenario[];
+  assumptions: {
+    commissionPolicy: { sellerRate: string; buyerRate: string; policyRef: string };
+    stress: { aovDown: string; volumeDown: string; costUp: string; source: string };
+    inputs: Record<string, MarketEntrySourcedValue>;
+  };
+  sources: string[];
+  rulesVersion: string;
+}
+
+export interface MarketEntryDecisionRecord {
+  seq: number;
+  actorId: string;
+  market: string;
+  decision: MarketEntryDecision;
+  reason: string;
+  evidenceHash: string;
+  rulesVersion: string;
+  evaluatedAt: string;
+  recordedAt: string;
+  prevHash: string | null;
+  hash: string;
+}
+
 export const api = {
   // ---- Auth ----
   /**
@@ -1027,6 +1106,28 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(data),
     });
+  },
+  // ---- TAX & MARKET ENTRY GATE (admin:policies to read, SUPER_ADMIN to record) ----
+  async adminMarketEntry(at?: string) {
+    return request<{ at: string; evaluations: MarketEntryEvaluation[] }>(
+      `/api/admin/market-entry${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+  async adminMarketEntryOne(code: string, at?: string) {
+    return request<MarketEntryEvaluation>(
+      `/api/admin/market-entry/${encodeURIComponent(code)}${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+  async adminMarketEntryDecide(code: string, data: { decision: MarketEntryDecision; reason: string }) {
+    return request<{ record: MarketEntryDecisionRecord; evaluation: MarketEntryEvaluation }>(
+      `/api/admin/market-entry/${encodeURIComponent(code)}/decision`,
+      { method: 'POST', body: JSON.stringify(data) },
+    );
+  },
+  async adminMarketEntryJournal() {
+    return request<{ entries: MarketEntryDecisionRecord[]; integrity: { ok: boolean; brokenAt: number | null } }>(
+      '/api/admin/market-entry/decisions',
+    );
   },
   // ---- GMI-01: market desk (read for admin:policies, write for SUPER_ADMIN) ----
   async adminMarkets() {

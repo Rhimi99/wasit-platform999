@@ -37,6 +37,7 @@ import { AdminOnly, SuperAdminOnly, StaffOnly, AdminAnalyticsPage, AdminDashboar
 import { AdminVerificationPage, AdminTrustPage, AdminRiskPage, AdminDisputesPage } from './pages/AdminEnginesPages';
 import { AdminPoliciesPage } from './pages/AdminPolicyPages';
 import { AdminMarketsPage } from './pages/AdminMarketsPage';
+import { AdminMarketEntryPage } from './pages/AdminMarketEntryPage';
 import { AdminSubscriptionsPage } from './pages/AdminSubscriptionPages';
 import { AdminAiPage } from './pages/AdminAiPage';
 import { AdminGmPage } from './pages/AdminGmPage';
@@ -161,6 +162,7 @@ export default function App() {
       <Route path="/admin/disputes" element={<RequireAuth><StaffOnly desk="disputes"><AdminDisputesPage /></StaffOnly></RequireAuth>} />
       <Route path="/admin/policies" element={<RequireAuth><AdminOnly><AdminPoliciesPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/markets" element={<RequireAuth><AdminOnly><AdminMarketsPage /></AdminOnly></RequireAuth>} />
+      <Route path="/admin/market-entry" element={<RequireAuth><AdminOnly><AdminMarketEntryPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/subscriptions" element={<RequireAuth><AdminOnly><AdminSubscriptionsPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/ai" element={<RequireAuth><AdminOnly><AdminAiPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/gm" element={<RequireAuth><AdminOnly><AdminGmPage /></AdminOnly></RequireAuth>} />
