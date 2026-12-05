@@ -11,3 +11,5 @@ export * from './store.js';
 export * from './metrics.js';
 export * from './engine.js';
 export * from './gate.js';
+export * from './protocol.js';
+export * from './scenarios.js';

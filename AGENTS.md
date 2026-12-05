@@ -1654,3 +1654,12 @@ npx playwright install --with-deps chromium
 - **R4 fixed costs**: `metrics.fixedCosts` = `{monthly, operations, compliance, other}`؛ `pilotGateInput` يرسل compliance→compliance وoperations+other→operating. كل تكلفة مرة واحدة.
 - **اختبارات**: `tests/pilot-reliability-closure.test.ts` (26) — الإجمالي 327/327.
 - **إثبات تزامن حقيقي**: عمليتان OS × 10 تحديثات ⇒ 20/20 محفوظة، chain ok.
+
+## TN COMMERCIAL PILOT PROTOCOL (2026-11-20)
+
+- **الفرع**: `feature/tn-commercial-pilot-protocol-01` (من `062e82b`).
+- **`lib/commercial-pilot/protocol.ts`**: نطاق (فئات مسموحة/مستبعدة، عابر للحدود `live:false`)، هوية `SYN-` إلزامية، آلة حالات `NEW→…→CLOSED/CANCELLED/REFUNDED→RECORDED` بحراس ترتيب (`OUT_OF_ORDER`)، `assertIntermediaryOnly` (لا WASIT بائعاً/مشترياً/حارساً/ناقلاً/خارج المنصة)، عمولة مشتقة ترفض أي سياسة ≠ 2%+2%، `buildSamplePlan` (30/14، 12 B2B + 18 B2C، 26 محلي + 4 عابر)، `evaluateSample`، `costEvidenceFloor`، `protocolGateState` (REVIEW/BLOCKED دائماً — لا فرع GO).
+- **`scenarios.ts`**: 12 سيناريو (`runScenarioSuite`) + `runArithmeticRehearsal` (30 سجلاً في الذاكرة فقط، ترفض العمل مع `PILOT_DATA_PATH`).
+- **CLI**: `npx tsx src/scripts/pilot-protocol.ts --scenarios`.
+- **قيود الكيان**: `PaymentStatus` أضيف `NOT_ATTEMPTED`؛ الملغاة/المسترجعة تحمل عمولة 0 مع بقاء `goodsValue` (لا يُخفى ما كانت قيمته).
+- **اختبارات**: `tests/pilot-protocol.test.ts` (34) — الإجمالي 361/361.

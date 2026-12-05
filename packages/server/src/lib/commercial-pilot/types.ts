@@ -16,7 +16,7 @@ export type EvidenceClass = 'MEASURED' | 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 
 export type Channel = 'B2B' | 'B2C';
 export type Scope = 'DOMESTIC' | 'CROSS_BORDER';
 export type TransactionStatus = 'COMPLETED' | 'CANCELLED' | 'REFUNDED' | 'PENDING';
-export type PaymentStatus = 'PAID' | 'FAILED' | 'PENDING' | 'REFUNDED';
+export type PaymentStatus = 'PAID' | 'FAILED' | 'PENDING' | 'REFUNDED' | 'NOT_ATTEMPTED';
 export type CommissionTreatment = 'UNKNOWN' | 'HT' | 'TTC' | 'SPLIT';
 
 export interface EvidencedValue<T> {
@@ -231,7 +231,17 @@ export function validateTransaction(tx: PilotTransaction, options: { sellerRate:
   }
 
   const goods = tx.goodsValue.value;
-  if (goods !== null) {
+  // The total must always add up, whatever the status.
+  const total = Number(tx.commission.sellerAmount) + Number(tx.commission.buyerAmount);
+  if (Math.abs(Number(tx.commission.totalAmount) - total) > 0.01) {
+    problems.push(`commission.totalAmount: ${tx.commission.totalAmount} != ${total.toFixed(2)}`);
+  }
+  // The 2% + 2% derivation only applies to a transaction that still stands.
+  // A cancelled or refunded order keeps its goods value for the record but has
+  // had its commission reversed, so demanding the derived amounts would force
+  // the recorder to hide what the order was worth.
+  const commissionStands = tx.status === 'COMPLETED' || tx.status === 'PENDING';
+  if (goods !== null && commissionStands) {
     const expectedSeller = Number(goods) * Number(options.sellerRate);
     const expectedBuyer = Number(goods) * Number(options.buyerRate);
     if (Math.abs(Number(tx.commission.sellerAmount) - expectedSeller) > 0.01) {
@@ -239,10 +249,6 @@ export function validateTransaction(tx: PilotTransaction, options: { sellerRate:
     }
     if (Math.abs(Number(tx.commission.buyerAmount) - expectedBuyer) > 0.01) {
       problems.push(`commission.buyerAmount: ${tx.commission.buyerAmount} != ${expectedBuyer.toFixed(2)}`);
-    }
-    const total = Number(tx.commission.sellerAmount) + Number(tx.commission.buyerAmount);
-    if (Math.abs(Number(tx.commission.totalAmount) - total) > 0.01) {
-      problems.push(`commission.totalAmount: ${tx.commission.totalAmount} != ${total.toFixed(2)}`);
     }
   }
 
