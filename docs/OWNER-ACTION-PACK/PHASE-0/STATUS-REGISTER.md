@@ -14,7 +14,7 @@
 | # | الإجراء (كما في الخطة) | الحالة | المُخرَج الداخلي | الدليل | ما ينتظره | معيار الإغلاق |
 | --- | --- | --- | --- | --- | --- | --- |
 | A-01 | تعبئة بيانات الكيان القانوني | `OWNER_INPUT_REQUIRED` | `A-01-ENTITY-DATA-FORM.md` | نموذج بـ18 حقلاً، كلها `—`، مع مصدر إثبات لكل حقل | بيانات المالك (RNE، بطاقة جبائية) | الحقول 1–6 معبّأة بمصدر |
-| A-03 | قرار نطاق الإطلاق (B2C/B2B/تصدير) | `OWNER_INPUT_REQUIRED` | `A-03-LAUNCH-SCOPE-OPTIONS.md` | مقارنة 4 خيارات × 4 أبعاد (ضريبي/قانوني/تشغيلي/دفع) + سجل قرار فارغ | قرار المالك المكتوب | جدول القرار معبّأ + تاريخ |
+| A-03 | قرار نطاق الإطلاق (B2C/B2B/تصدير) | `OWNER_INPUT_REQUIRED` | `A-03-LAUNCH-SCOPE-OPTIONS.md` + `A03-LAUNCH-SCOPE-DECISION-BRIEF.md` | مقارنة 4 خيارات، ثم دراسة قرار على 10 أبعاد بتصنيفات (VERIFIED/ESTIMATED/UNKNOWN) + توصية مشروطة + سجل قرار فارغ | قرار المالك المكتوب | جدول القرار معبّأ + تاريخ |
 | B-01 | إرسال مذكرة الأسئلة (15) | `EXTERNAL_ACTION_REQUIRED` | `B-01-TAX-MEMO-FINAL.md` | نصّ إرسال + 15 سؤالاً + 8 وثائق مرجعية مطلوبة من المستشار | إرسال المالك + ردّ المستشار | إيصال استلام + رأي موقّع |
 | C-01 | إرسال المسودّات التسع + مذكرة الإحاطة | `EXTERNAL_ACTION_REQUIRED` | `C-01-LEGAL-HANDOVER.md` | جرد 9 وثائق + بؤرة مراجعة + Checklist + غلاف | إرسال المالك + محامٍ | إيصال + عرض أتعاب |
 | C-02 | جواب المسائل الثماني (تنظيم خدمات الدفع) | `EXTERNAL_ACTION_REQUIRED` | `C-02-PAYMENT-REGULATORY-QUESTIONS.md` | 8 مسائل + 7 وقائع + 8 أسئلة فرعية لتنظيم الدفع | محامٍ | مذكرة موقّعة تحدد «ترخيص نعم/لا» |
@@ -61,6 +61,7 @@ docs/OWNER-ACTION-PACK/PHASE-0/
 ├── CONFLICT-REPORT.md                     ← تاريخ تعارض «7 مقابل 10» (محسوم)
 ├── A-01-ENTITY-DATA-FORM.md
 ├── A-03-LAUNCH-SCOPE-OPTIONS.md
+├── A03-LAUNCH-SCOPE-DECISION-BRIEF.md   ← دراسة القرار (10 أبعاد)
 ├── B-01-TAX-MEMO-FINAL.md
 ├── C-01-LEGAL-HANDOVER.md
 ├── C-02-PAYMENT-REGULATORY-QUESTIONS.md
