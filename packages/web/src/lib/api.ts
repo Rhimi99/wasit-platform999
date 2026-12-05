@@ -1137,6 +1137,18 @@ export const api = {
       { method: 'POST', body: JSON.stringify(data) },
     );
   },
+  async adminMarketEconomics(at?: string) {
+    return request<{ at: string; economics: MarketEconomics[] }>(
+      `/api/admin/market-entry/economics${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+
+  async adminMarketEconomicsOne(code: string, at?: string) {
+    return request<MarketEconomics>(
+      `/api/admin/market-entry/economics/${encodeURIComponent(code)}${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+
   async adminMarketEntryJournal() {
     return request<{ entries: MarketEntryDecisionRecord[]; integrity: { ok: boolean; brokenAt: number | null } }>(
       '/api/admin/market-entry/decisions',
@@ -2216,3 +2228,39 @@ export async function apiCall<T>(
     return { data: null, error: apiErrorMessage(e), errorObject: e instanceof ApiClientError ? e : undefined };
   }
 }
+export type EconomicScenario = {
+  name: 'conservative' | 'base' | 'optimistic';
+  gmv: string;
+  sellerCommission: string;
+  buyerCommission: string;
+  totalRevenue: string;
+  paymentCost: string;
+  fxCost: string;
+  customsCost: string;
+  complianceCost: string;
+  operatingCost: string;
+  commissionTax: string;
+  goodsTaxPassThrough: string;
+  netProfit: string;
+  marginRate: string;
+  breakEvenOrders: number | null;
+  ceilingMarginRate: string;
+  minViableOrders: number | null;
+};
+
+export type MarketEconomics = {
+  market: string;
+  currencyCode: string;
+  evaluatedAt: string;
+  basis: 'EVIDENCE' | 'HYPOTHESIS' | 'INSUFFICIENT';
+  dataQuality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
+  scenarios: EconomicScenario[];
+  missingInputs: string[];
+  assumedInputs: { field: string; note: string }[];
+  includesCommissionTax: boolean;
+  commissionTaxStatus: string;
+  caveats: string[];
+  fixedMonthlyCost: string;
+  sources: string[];
+  recommendation: { market: string; recommendation: 'GO' | 'REVIEW' | 'NO-GO'; reasons: string[] };
+};

@@ -1,6 +1,6 @@
 import { getCountryProfile, listCountryProfiles } from '../tax-engine/registry/index.js';
 import type { CountryTaxProfile } from '../tax-engine/types.js';
-import { evaluateMarket, rankEvaluations } from './engine.js';
+import { evaluateMarket, rankEvaluations, type EconomicSummary } from './engine.js';
 import {
   MARKET_CODES,
   unknownValue,
@@ -63,12 +63,16 @@ function profileOrThrow(code: MarketCode): CountryTaxProfile {
 }
 
 /** Evaluates one market with the baseline plus any analyst overrides. */
-export function evaluateOne(code: MarketCode, options: Omit<EvaluateAllOptions, 'inputs'> & { input?: Partial<MarketEntryInput> }): MarketEvaluation {
+export function evaluateOne(
+  code: MarketCode,
+  options: Omit<EvaluateAllOptions, 'inputs'> & { input?: Partial<MarketEntryInput>; economics?: EconomicSummary | null },
+): MarketEvaluation {
   return evaluateMarket(
     profileOrThrow(code),
     inputFor(code, options.input),
     options.at,
     options.commissionPolicy,
+    options.economics ?? null,
   );
 }
 

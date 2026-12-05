@@ -5,8 +5,10 @@ import { getContext } from '../../lib/request-context.js';
 import { requireAuth, requirePermission, requireRole } from '../../middleware/auth.js';
 import { validateBody, getValidatedBody } from '../../middleware/validate.js';
 import {
+  getMarketEconomics,
   getMarketEvaluation,
   listDecisionRecords,
+  listMarketEconomics,
   listMarketEvaluations,
   recordMarketDecision,
 } from './service.js';
@@ -96,6 +98,22 @@ marketEntryRoutes.get('/', async (c) => {
   const at = c.req.query('at') && atSchema.safeParse(c.req.query('at')).success ? c.req.query('at')! : today();
   const evaluations = await listMarketEvaluations(ctx.db, at);
   return c.json({ success: true, data: { at, evaluations } });
+});
+
+/** Economic scenarios for all 17 markets, with the recommendation. Read-only. */
+marketEntryRoutes.get('/economics', async (c) => {
+  const ctx = getContext(c);
+  const at = c.req.query('at') && atSchema.safeParse(c.req.query('at')).success ? c.req.query('at')! : today();
+  const economics = await listMarketEconomics(ctx.db, at);
+  return c.json({ success: true, data: { at, economics } });
+});
+
+/** Economic scenarios for one market. Read-only. */
+marketEntryRoutes.get('/economics/:code', async (c) => {
+  const ctx = getContext(c);
+  const at = c.req.query('at') && atSchema.safeParse(c.req.query('at')).success ? c.req.query('at')! : today();
+  const economics = await getMarketEconomics(ctx.db, c.req.param('code')!.toUpperCase(), at);
+  return c.json({ success: true, data: economics });
 });
 
 /** The decision journal and its chain check. Read-only. */

@@ -249,6 +249,15 @@ export interface MarketEvaluation {
     stress: ScenarioStress;
     inputs: Record<string, SourcedValue<unknown>>;
   };
+  /** The economic scenarios, when the caller supplied them. */
+  economics: {
+    basis: 'EVIDENCE' | 'HYPOTHESIS' | 'INSUFFICIENT';
+    dataQuality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
+    currencyCode: string;
+    base: { totalRevenue: string; netProfit: string; marginRate: string; breakEvenOrders: number | null; ceilingMarginRate: string } | null;
+    conservativeNetProfit: string | null;
+    caveats: string[];
+  } | null;
   /** The commission-tax position, as studied, with who is responsible. */
   commissionTax: {
     status: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';

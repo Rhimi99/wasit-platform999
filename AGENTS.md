@@ -1579,3 +1579,16 @@ npx playwright install --with-deps chromium
 - **التكامل**: بوابة دخول السوق تعرض `commissionTax.status/rate/responsible/openQuestions`، وتُصدر `TAX_COMMISSION_TREATMENT_UNRESOLVED` الذي يمنع GO.
 - **الاختبارات**: 138/138 (23 دراسة + 47 بوابة + 68 محرك ضرائب) — بلا DB.
 - **درس**: لا تفترض أن تقسيم 2%+2% يعني خدمتين ضريبيتين؛ ولا أن غياب النص = لا ضريبة.
+
+## MARKET ECONOMIC SCENARIOS (2026-11-20) — محرك السيناريوهات الاقتصادية
+
+- الفرع: `feature/market-economic-scenarios-01` (من `1c663ee`).
+- **الوحدة**: `src/lib/market-economics/` — `types.ts` (جودة البيانات + العقود) · `inputs.ts` (حزمة الفرضية الواحدة) · `engine.ts` (`evaluateMarketEconomics` / `recommendFromEconomics`).
+- **المسارات**: `GET /api/admin/market-entry/economics` و`/economics/:code` (قراءة فقط، `admin:policies`).
+- **الواجهة**: `/admin/market-economics` — جدول الـ17 + ثلاث بطاقات سيناريو + التوصية + القيود.
+- **الحساب**: يعيد استخدام `computeScenario` من البوابة (لا نسخة ثانية من معادلة المال)، ويضيف GMV وتقسيم العمولة ونقطة التعادل وسقف الهامش وأدنى حجم.
+- **نقطة التعادل** تُحسب من هامش المساهمة (بدون حصة التكاليف الثابتة) — لا من الهامش المحمّل، وإلا دارت حول نفسها.
+- **سقف الهامش** = مساهمة/إيراد؛ إذا كان < 15% فـ`minViableOrders = null` (الهدف غير قابل للتحقيق، ليس «رقم كبير»).
+- **حزمة الفرضية**: 300 سلة، 500 طلب، EUR، موحّدة للجميع وموسومة ASSUMED — أي فرق بين سوقين يأتي من الضريبة وحدها.
+- **البوابة**: `ECONOMICS_ILLUSTRATIVE_ONLY` (HYPOTHESIS→REVIEW) · `ECONOMICS_NEGATIVE_PROFIT_EVIDENCED` (EVIDENCE→NO-GO) · `ECONOMICS_STRESS_NEGATIVE` · `ECONOMICS_NOT_COMPUTABLE`.
+- **الاختبارات**: 166/166 (28 اقتصادية + 23 دراسة عمولة + 47 بوابة + 68 محرك ضرائب) — بلا DB.

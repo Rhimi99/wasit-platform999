@@ -4,6 +4,13 @@ import type { DB } from '../../db/client';
 import { commissionPolicies } from '../../db/schema/engine';
 import { writeAudit } from '../../lib/audit';
 import {
+  evaluateAllEconomics,
+  evaluateMarketEconomics,
+  recommendFromEconomics,
+  type MarketEconomics,
+} from '../../lib/market-economics/index.js';
+import { commissionTaxGate } from '../../lib/intermediary-tax/index.js';
+import {
   assertDecisionAllowed,
   decisionJournal,
   evaluateAll,
@@ -47,15 +54,72 @@ export async function resolveBaseCommissionPolicy(db: DB): Promise<CommissionPol
   };
 }
 
+function economicSummary(economics: MarketEconomics) {
+  const base = economics.scenarios.find((s) => s.name === 'base') ?? null;
+  const conservative = economics.scenarios.find((s) => s.name === 'conservative') ?? null;
+  return {
+    basis: economics.basis,
+    dataQuality: economics.dataQuality,
+    currencyCode: economics.currencyCode,
+    base: base
+      ? {
+          totalRevenue: base.totalRevenue,
+          netProfit: base.netProfit,
+          marginRate: base.marginRate,
+          breakEvenOrders: base.breakEvenOrders,
+          ceilingMarginRate: base.ceilingMarginRate,
+        }
+      : null,
+    conservativeNetProfit: conservative?.netProfit ?? null,
+    caveats: economics.caveats,
+  };
+}
+
+/**
+ * The economic scenarios for every market, plus what they suggest. The
+ * recommendation is advice: it cannot open a market, and the gate re-checks
+ * every rule before anything is recorded.
+ */
+export async function listMarketEconomics(db: DB, at: string) {
+  const commissionPolicy = await resolveBaseCommissionPolicy(db);
+  return evaluateAllEconomics({ at, policy: commissionPolicy }).map((economics) => {
+    const gate = commissionTaxGate(economics.market);
+    return {
+      ...economics,
+      recommendation: recommendFromEconomics(economics, gate?.settled ?? false),
+    };
+  });
+}
+
+export async function getMarketEconomics(db: DB, market: string, at: string) {
+  if (!isMarketCode(market)) throw ApiError.notFound(`Unknown market: ${market}`);
+  const commissionPolicy = await resolveBaseCommissionPolicy(db);
+  const economics = evaluateMarketEconomics(market, { at, policy: commissionPolicy });
+  if (!economics) throw ApiError.notFound(`Unknown market: ${market}`);
+  const gate = commissionTaxGate(market);
+  return { ...economics, recommendation: recommendFromEconomics(economics, gate?.settled ?? false) };
+}
+
 export async function listMarketEvaluations(db: DB, at: string) {
   const commissionPolicy = await resolveBaseCommissionPolicy(db);
-  return evaluateAll({ at, commissionPolicy });
+  const economics = evaluateAllEconomics({ at, policy: commissionPolicy });
+  const byMarket = new Map(economics.map((e) => [e.market, economicSummary(e)]));
+  return evaluateAll({ at, commissionPolicy }).map((evaluation) => ({
+    ...evaluation,
+    economics: byMarket.get(evaluation.market) ?? null,
+  }));
 }
 
 export async function getMarketEvaluation(db: DB, market: string, at: string, input?: Partial<MarketEntryInput>) {
   if (!isMarketCode(market)) throw ApiError.notFound(`Unknown market: ${market}`);
   const commissionPolicy = await resolveBaseCommissionPolicy(db);
-  return evaluateOne(market, { at, commissionPolicy, input });
+  const economics = evaluateMarketEconomics(market, { at, policy: commissionPolicy });
+  return evaluateOne(market, {
+    at,
+    commissionPolicy,
+    input,
+    economics: economics ? economicSummary(economics) : null,
+  });
 }
 
 export interface RecordDecisionInput {

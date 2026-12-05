@@ -313,6 +313,7 @@ export function decide(input: MarketEntryInput, tax: TaxEvidence, scenarios: Sce
 export function verdict(blockers: DecisionBlocker[]): Decision {
   if (blockers.some((b) => b.category === 'LEGAL')) return 'NO-GO';
   if (blockers.some((b) => b.code === 'ECONOMIC_NEGATIVE_MARGIN_CONSERVATIVE')) return 'NO-GO';
+  if (blockers.some((b) => b.code === 'ECONOMICS_NEGATIVE_PROFIT_EVIDENCED')) return 'NO-GO';
   if (blockers.some((b) => b.code === 'ECONOMIC_NEGATIVE_MARGIN')) return 'NO-GO';
   if (blockers.length > 0) return 'REVIEW';
   return 'GO';
@@ -329,11 +330,21 @@ function headlineFor(decision: Decision, blockers: DecisionBlocker[]): string {
 }
 
 /** The single entry point: one market, one date, one verdict. */
+export interface EconomicSummary {
+  basis: 'EVIDENCE' | 'HYPOTHESIS' | 'INSUFFICIENT';
+  dataQuality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
+  currencyCode: string;
+  base: { totalRevenue: string; netProfit: string; marginRate: string; breakEvenOrders: number | null; ceilingMarginRate: string } | null;
+  conservativeNetProfit: string | null;
+  caveats: string[];
+}
+
 export function evaluateMarket(
   profile: CountryTaxProfile,
   input: MarketEntryInput,
   at: string,
   commissionPolicy: CommissionPolicy,
+  economics?: EconomicSummary | null,
 ): MarketEvaluation {
   const tax = buildTaxEvidence(profile, at);
   const commissionTax = resolveCommissionTax(tax, input);
@@ -368,6 +379,34 @@ export function evaluateMarket(
     );
   }
 
+  if (economics) {
+    if (economics.basis === 'INSUFFICIENT' || !economics.base) {
+      blockers.push({
+        code: 'ECONOMICS_NOT_COMPUTABLE',
+        category: 'ECONOMIC',
+        message: 'The economics cannot be computed: mandatory inputs are missing.',
+      });
+    } else if (economics.basis === 'HYPOTHESIS') {
+      blockers.push({
+        code: 'ECONOMICS_ILLUSTRATIVE_ONLY',
+        category: 'ECONOMIC',
+        message: 'The economics rest on the WASIT hypothesis pack, not on measured market data.',
+      });
+    } else if (D(economics.base.netProfit).lte(0)) {
+      blockers.push({
+        code: 'ECONOMICS_NEGATIVE_PROFIT_EVIDENCED',
+        category: 'ECONOMIC',
+        message: `The base scenario loses ${economics.base.netProfit} ${economics.currencyCode} per month on evidenced inputs.`,
+      });
+    } else if (economics.conservativeNetProfit !== null && D(economics.conservativeNetProfit).lte(0)) {
+      blockers.push({
+        code: 'ECONOMICS_STRESS_NEGATIVE',
+        category: 'ECONOMIC',
+        message: `Profitable at base but the conservative scenario loses ${economics.conservativeNetProfit} ${economics.currencyCode}.`,
+      });
+    }
+  }
+
   const decision = verdict(blockers);
   const missingInputs = MANDATORY_INPUTS.filter((k) => {
     const field = input[k as keyof MarketEntryInput] as { value: unknown } | undefined;
@@ -394,6 +433,7 @@ export function evaluateMarket(
     blockers,
     missingInputs: [...missingInputs],
     tax,
+    economics: economics ?? null,
     commissionTax: gate
       ? {
           status: gate.status,
