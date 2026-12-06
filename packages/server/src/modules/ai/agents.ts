@@ -246,6 +246,48 @@ function failureCodeOf(err: unknown): string | null {
   return null;
 }
 
+/**
+ * HTTP mapping for a task whose execution ended in `failed`.
+ *
+ * A failed run must never be returned as a successful API response: the caller
+ * gets the failure's own status (403 revoked permission, 429 budget, 503 kill
+ * switch / audit store, 504 timeout, 404 missing entity, 422 bad input) and the
+ * precise gateway code in `details.failureCode`. The task row is already
+ * persisted as `failed`, so the client can still read it.
+ */
+export function agentFailureHttpStatus(error: unknown): number {
+  const failure =
+    error && typeof error === 'object' && 'code' in error && typeof (error as { code?: unknown }).code === 'string'
+      ? (error as { code: string }).code
+      : null;
+  switch (failure) {
+    case 'PERMISSION_DENIED':
+    case 'PERMISSION_REVOKED':
+    case 'ACTION_NOT_AUTHORIZED':
+    case 'PLATFORM_SCOPE_DENIED':
+    case 'REQUESTER_INACTIVE':
+    case 'AGENT_CAPABILITY_DENIED':
+    case 'FORBIDDEN':
+      return 403;
+    case 'RUN_BUDGET_EXCEEDED':
+    case 'RATE_LIMITED':
+      return 429;
+    case 'AI_EXECUTION_DISABLED':
+    case 'AUDIT_UNAVAILABLE':
+    case 'SERVICE_UNAVAILABLE':
+      return 503;
+    case 'TOOL_TIMEOUT':
+      return 504;
+    case 'NOT_FOUND':
+      return 404;
+    case 'INVALID_INPUT':
+    case 'VALIDATION_ERROR':
+      return 422;
+    default:
+      return 502;
+  }
+}
+
 /** Records a terminal task outcome as memory; never fails the task it describes. */
 async function recordOutcomeSafely(
   db: DB,
@@ -602,7 +644,7 @@ export async function createAgentTask(
       );
       const advice = await withAgentRunContext(context, () =>
         withAgentRunBudget(budget, () =>
-          executeAgentTask(db, agent, { ...input.input, __userId: requestedBy }),
+          executeAgentTask(db, agent, { ...input.input }),
         ),
       );
       tokensInput = advice.tokensInput;
@@ -653,7 +695,10 @@ export async function createAgentTask(
       });
     } catch (err) {
       status = 'failed';
-      error = { message: err instanceof Error ? err.message : 'Unknown error' };
+      error = {
+        code: failureCodeOf(err),
+        message: err instanceof Error ? err.message : 'Unknown error',
+      };
       // A cost-recording or over-budget failure happens AFTER the provider call,
       // so money was spent even though the run is recorded as failed: persist the
       // measured CALL cost so the retry ceiling carries it (F1/G3) instead of
@@ -936,7 +981,7 @@ export async function decideAgentTask(
     );
     const advice = await withAgentRunContext(context, () =>
       withAgentRunBudget(budget, () =>
-        executeAgentTask(db, agent, { ...task.input, __userId: approverId }),
+        executeAgentTask(db, agent, { ...task.input }),
       ),
     );
     const result = { agentKey: agent.key, advice: advice.content, readOnly: true };
@@ -996,7 +1041,10 @@ export async function decideAgentTask(
     });
     return getTask(db, taskId);
   } catch (err) {
-    const error = { message: err instanceof Error ? err.message : 'Unknown error' };
+    const error = {
+      code: failureCodeOf(err),
+      message: err instanceof Error ? err.message : 'Unknown error',
+    };
     // A cost-recording or over-budget failure is post-provider: the spend is
     // real. Accumulate the measured CALL cost onto the stored value (read under
     // lock) so it is not lost — and never double-count a prior cost, because the

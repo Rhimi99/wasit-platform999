@@ -195,7 +195,7 @@ const FAMILY_SPECS: FamilySpec[] = [
     ],
     patch: {
       area: 'agent data scope',
-      likelyFiles: ['src/modules/ai/agent-scope.ts', 'src/modules/ai/executors.ts'],
+      likelyFiles: ['src/modules/ai/agent-scope.ts', 'src/modules/ai/agent-implementations.ts'],
       changeType: 'behaviour',
       riskClass: 'high',
       testsToAdd: ['The executor succeeds with only its contract tables and fails closed on any other table.'],
@@ -290,7 +290,7 @@ const FAMILY_SPECS: FamilySpec[] = [
     ],
     patch: {
       area: 'entity lookup',
-      likelyFiles: ['src/modules/ai/executors.ts'],
+      likelyFiles: ['src/modules/ai/agent-implementations.ts'],
       changeType: 'behaviour',
       riskClass: 'low',
       testsToAdd: ['A stale identifier returns a 404-shaped error instead of an unhandled exception.'],

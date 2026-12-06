@@ -3,6 +3,7 @@ import type { UserRole } from '@wasit/shared';
 import type { AgentDefinition } from './types';
 import { resolvePlatformScope } from '../../modules/ai/scope';
 import { AGENT_SCOPE_CONTRACTS, HARD_DENY_TABLES, PLATFORM_INFRA_TABLES } from '../../modules/ai/agent-scope';
+import { AGENT_CATALOGUE } from '../../modules/ai/catalogue';
 import { AGENT_TOOL_PREFIX, AGENT_TOOL_SUFFIX, agentToolId } from './agent-tool-ids';
 
 /**
@@ -46,6 +47,18 @@ export interface ToolDefinition {
   readonly tables: readonly string[];
   /** Platform permission the requester must hold (admins bypass). */
   readonly permission: string;
+  /**
+   * Additional permissions the requester must hold AT EXECUTION TIME (admins
+   * bypass). Agent tools declare the agent's own `permissionsRequired`, so a
+   * role removed after the task was created cannot keep the run alive.
+   */
+  readonly requiredPermissions?: readonly string[];
+  /**
+   * True when the tool runs on behalf of a human account, so the gateway must
+   * confirm that account is still active at execution time. The system
+   * principal is exempt (it has no user row).
+   */
+  readonly requiresActiveRequester?: boolean;
   /** True when the tool returns platform-wide data → admin roles only. */
   readonly platformScoped: boolean;
   /**
@@ -325,20 +338,33 @@ const TOOL_LIST: readonly ToolDefinition[] = [
  *
  * They are deliberately NOT idempotent: a run may spend provider budget and its
  * result is time-dependent, so a replay must never be served from a cache.
+ *
+ * `requiredPermissions` is the agent's own catalogue contract, re-checked by the
+ * gateway on every execution (not only when the task row was created).
  */
-const AGENT_TOOL_LIST: readonly ToolDefinition[] = Object.values(AGENT_SCOPE_CONTRACTS).map((contract) => ({
-  id: agentToolId(contract.agentKey),
-  description: `Run the ${contract.agentKey} for the trusted requester (read-only, A2-scoped).`,
-  effect: 'read' as const,
-  inputSchema: z.object({ input: z.record(z.string(), z.unknown()).optional() }).strict(),
-  tables: contract.allowedTables,
-  permission: 'ai:use',
-  platformScoped: false,
-  idempotent: false,
-  // A run may call a provider and render media; the read-tool default (15s)
-  // would abort a legitimate execution.
-  timeoutMs: 180_000,
-}));
+const AGENT_TOOL_LIST: readonly ToolDefinition[] = Object.values(AGENT_SCOPE_CONTRACTS).map((contract) => {
+  const definition = AGENT_CATALOGUE.find((a) => a.key === contract.agentKey);
+  if (!definition) {
+    // Fail closed at load: an agent tool with no catalogue entry would have no
+    // permission contract, so it must never be registered.
+    throw new Error(`Tool Gateway: no catalogue definition for agent "${contract.agentKey}"`);
+  }
+  return {
+    id: agentToolId(contract.agentKey),
+    description: `Run the ${contract.agentKey} for the trusted requester (read-only, A2-scoped).`,
+    effect: 'read' as const,
+    inputSchema: z.object({ input: z.record(z.string(), z.unknown()).optional() }).strict(),
+    tables: contract.allowedTables,
+    permission: 'ai:use',
+    requiredPermissions: definition.permissionsRequired,
+    requiresActiveRequester: true,
+    platformScoped: false,
+    idempotent: false,
+    // A run may call a provider and render media; the read-tool default (15s)
+    // would abort a legitimate execution.
+    timeoutMs: 180_000,
+  };
+});
 
 /** True when `id` names an agent execution tool. */
 export function isAgentToolId(id: string): boolean {

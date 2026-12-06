@@ -8,7 +8,7 @@ import { executeAgentTask } from '../../src/modules/ai/executors.js';
 import { withAgentRunContext, type AgentRunContext } from '../../src/lib/ai/agent-run-context.js';
 import { createAgentTask, AGENT_CATALOGUE } from '../../src/modules/ai/agents.js';
 import { agentRegistry, agentTasks } from '../../src/db/schema/agents.js';
-import { roles, userRoles } from '../../src/db/schema/auth.js';
+import { roles, userRoles, users } from '../../src/db/schema/auth.js';
 import { auditLogs } from '../../src/db/schema/audit.js';
 import { notifications } from '../../src/db/schema/messaging.js';
 import { aiBudgets, aiModels, aiRequests, aiUsage } from '../../src/db/schema/ai.js';
@@ -34,6 +34,7 @@ function fakeDb() {
     agentTasks: getTableName(agentTasks),
     roles: getTableName(roles),
     userRoles: getTableName(userRoles),
+    users: getTableName(users),
     auditLogs: getTableName(auditLogs),
     notifications: getTableName(notifications),
     aiRequests: getTableName(aiRequests),
@@ -49,6 +50,8 @@ function fakeDb() {
     [TN.agentTasks]: [],
     [TN.roles]: [{ id: 'r-merchant', name: 'MERCHANT' }],
     [TN.userRoles]: [{ userId: 'owner-1', roleId: 'r-merchant' }],
+    // P3-8: the run also re-reads whether the account is still active.
+    [TN.users]: [{ id: 'owner-1', isActive: true }],
     [TN.auditLogs]: [],
     [TN.notifications]: [],
     [TN.aiRequests]: [],

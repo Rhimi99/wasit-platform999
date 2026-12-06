@@ -30,6 +30,10 @@ export type ErrorCode =
   | 'INTERNAL_ERROR'
   | 'SERVICE_UNAVAILABLE'
   | 'UNPROCESSABLE_ENTITY'
+  // AI Tool Gateway — the approval was recorded but the downstream agent run
+  // failed. Distinct from INTERNAL_ERROR so a client can retry the run (502)
+  // without assuming the platform itself is broken.
+  | 'AGENT_EXECUTION_FAILED'
   | 'COMMISSION_POLICY_MISSING'
   | 'PROHIBITED_GOODS'
   | 'RESTRICTED_GOODS_REVIEW_REQUIRED'
@@ -175,7 +179,14 @@ export class ApiError extends Error {
     // code on purpose, so no other error can start leaking `details` as a side
     // effect. The payload is built by `enforcement.ts` from the catalogue
     // (code/version/title only) — never a stack, secret or internal record.
-    if (this.code === 'LEGAL_ACCEPTANCE_REQUIRED' && this.details !== undefined) {
+    // AGENT_EXECUTION_FAILED carries the failed task's own identifiers and the
+    // precise gateway failure code (e.g. REQUESTER_INACTIVE) so the client can
+    // act without reading the task or parsing the message. Nothing else can set
+    // `details` on it: only the AI agent routes construct this code.
+    if (
+      (this.code === 'LEGAL_ACCEPTANCE_REQUIRED' || this.code === 'AGENT_EXECUTION_FAILED') &&
+      this.details !== undefined
+    ) {
       body.error.details = this.details;
     }
     if (this.traceId) body.error.traceId = this.traceId;

@@ -12,6 +12,7 @@ import {
 import {
   agentLayerSummary,
   copilotAgent,
+  agentFailureHttpStatus,
   createAgentTask,
   decideAgentTask,
   getTask,
@@ -123,6 +124,27 @@ const recallQuerySchema = z
 const memoryScopeSchema = z.object({ agentKey: z.string().min(1).max(64) }).strict();
 
 export const aiRoutes = new Hono();
+
+/**
+ * A task persisted as `failed` is never returned as a success. The HTTP status
+ * follows the cause (403 revoked permission, 429 budget, 503 kill switch or
+ * audit store, 504 timeout, 404 missing entity, 422 bad input, 502 otherwise)
+ * and `details.failureCode` carries the exact gateway code so a client can
+ * react without parsing the message. The task row stays readable via
+ * `GET /api/ai/tasks/:taskId`.
+ */
+function agentTaskFailure(task: { id: string; agentKey: string; status: string; error: unknown }): ApiError {
+  const status = agentFailureHttpStatus(task.error);
+  const failure = task.error as { code?: string | null; message?: string } | null;
+  return new ApiError(status, 'AGENT_EXECUTION_FAILED', failure?.message ?? 'Agent execution failed', {
+    details: {
+      taskId: task.id,
+      agentKey: task.agentKey,
+      status: task.status,
+      failureCode: failure?.code ?? null,
+    },
+  });
+}
 
 // Every AI endpoint requires an authenticated user.
 aiRoutes.use('*', requireAuth);
@@ -314,6 +336,9 @@ aiRoutes.post('/agents/:agentKey/tasks', requirePermission(PERMISSIONS.AI_USE), 
     { agentKey, requestedBy: ctx.user!.id, input: body.input, requestedModel: body.requestedModel },
     { actorId: ctx.user!.id, ipAddress: ctx.ipAddress, userAgent: ctx.userAgent },
   );
+  // A run that failed synchronously is a failure, not a created resource: the
+  // task row is persisted as `failed` and the caller gets the failure's status.
+  if (result.status === 'failed') throw agentTaskFailure(result);
   return c.json({ success: true, data: result }, 201);
 });
 
@@ -385,6 +410,9 @@ aiRoutes.post('/tasks/:taskId/approve', requirePermission(PERMISSIONS.AI_MANAGE)
     body.reason ?? null,
     { actorId: ctx.user!.id, ipAddress: ctx.ipAddress, userAgent: ctx.userAgent },
   );
+  // The approval was recorded, but the run it triggered failed. Never report
+  // that as success: the task is `failed` and the response carries its status.
+  if (result.status === 'failed') throw agentTaskFailure(result);
   return c.json({ success: true, data: result });
 });
 

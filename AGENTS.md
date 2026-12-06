@@ -1536,3 +1536,20 @@ npx playwright install --with-deps chromium
 - **الاختبارات**: `tests/ai-gateway-enforcement-01.test.ts` (21) يثبت المرور عبر البوابة، رفض الاستدعاء المباشر، RBAC/العزل بين الوكلاء، النطاق، kill-switch، سقف التكلفة، والتدقيق. اختبارات R2 تستخدم `readTools()`/`readToolIds()` للعقد الدقيق لأن أدوات الوكلاء ليست idempotent.
 - **تشغيل الاختبارات محلياً**: `TEST_DATABASE_URL=postgresql://<user>@127.0.0.1:5434/wasit_test` (الحارس يرفض أي منفذ آخر). إن غاب العنقود: `initdb -D /tmp/pgtest5434 -A trust` ثم `pg_ctl -D /tmp/pgtest5434 -o "-p 5434 -k /tmp -c listen_addresses=127.0.0.1" start`.
 - **اختبارات الفيديو** (`ai-video-agent`, `agent-video-download`) تعتمد على `packages/server/vendor/` (git-ignored، ~306MB: piper + أصوات)؛ بغيابه تُتخطّى (skip). عند وجوده تفشل 4 حالات على `master` أيضاً — عطل بيئي سابق وليس انحداراً من هذه المرحلة.
+
+## AI Tool Gateway — Pre-merge hardening (2026-11-20، على `feat/ai-tool-gateway-enforcement-01` فوق `d62fe9a`)
+
+- **صلاحيات الوكيل تُفحص عند التنفيذ لا عند الإنشاء فقط**: `ToolDefinition.requiredPermissions` يُملأ من `AGENT_CATALOGUE[].permissionsRequired` في `tool-registry.ts` ويُفحص في `tool-gateway.ts` خطوة (5b) — بعد RBAC العام وقبل `platformScoped`. الرفض `PERMISSION_REVOKED` مُدقَّق. ADMIN/SUPER_ADMIN يمرّون بحكم `rolesHoldPermission`.
+- **سحب الدور بعد إنشاء المهمة يوقف التنفيذ**: `buildRunContext` يقرأ `rolesOfUser` من DB وقت التنفيذ (إنشاءً واعتماداً)، فصف مهمة قديم لا يحمل صلاحية مسحوبة. اختبار تكاملي عبر `createAgentTask` → حذف الدور → `decideAgentTask` ⇒ المهمة `failed` + تدقيق `PERMISSION_DENIED`.
+- **`redact()` صار تنقيحاً عميقاً**: مفاتيح حساسة (password/secret/token/apiKey/email/phone/iban/…) ⇒ `[REDACTED]`؛ عمق ≤ 4، مفاتيح ≤ 20، عناصر ≤ 8، سلسلة ≤ 128، إجمالي ≤ 1500 حرف، والدورات ⇒ `[circular]`. `AI.TOOL_FAILED.message` مقصوص 300 حرف و`idempotencyKey` 128.
+- **فخ اختبار**: `tests/unit/executor-action-gate.test.ts::fakeDb()` كان يخزّن دور MERCHANT بينما الاختبار ينشئ المهمة بدور ADMIN؛ بعد فحص التنفيذ صار التعارض يُفشل الاختبار. أُصلح بـ `fakeDb('ADMIN')` — الدور المخزَّن يجب أن يطابق دور الإنشاء.
+- **تشغيل الاختبارات بلا migrations/seeds**: `SKIP_DB_SETUP=1 TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/wasit_test npx vitest run <files>`. الفشل الوحيد بهذه الطريقة `ai-core.test.ts` (عدّاد `MARKET_ANALYSIS` عالمي) سببه بقايا صفوف في قاعدة غير مُعاد بناؤها، لا انحدار.
+
+## AI Gateway Release Gate (2026-11-20) — P3-6 / P3-8 / P3-9 مغلقة
+
+- **P3-8 (الحساب المعطَّل)**: `ToolDefinition.requiresActiveRequester` (أدوات الوكلاء فقط) ⇒ خطوة (4b) في البوابة تقرأ `users.isActive` **وقت التنفيذ**؛ `SYSTEM_PRINCIPAL` مستثنى (لا صف مستخدم له). الرفض `REQUESTER_INACTIVE` مُدقَّق.
+- **P3-9 (المهمة الفاشلة)**: لا تُعاد أبداً كنجاح. `agentFailureHttpStatus()` يختار 403/429/503/504/404/422/502، والرد `code='AGENT_EXECUTION_FAILED'` + `details:{taskId,agentKey,status,failureCode}` (أُضيف هذا الرمز وحده إلى قائمة `toBody` المسموح لها بإظهار `details`). المهمة تبقى مقروءة عبر `GET /api/ai/tasks/:id`.
+- **P3-6 (التدقيق)**: **fail-closed على النجاح** في البوابة — إن فشل إدراج سجل التدقيق يُرمى `AUDIT_UNAVAILABLE` (503) بدل إرجاع البيانات بلا سجل. الرفض/الفشل/الإعادة best-effort + عدّاد `wasit_audit_write_failures_total`. مسارات الأعمال (orders…) تكتب التدقيق داخل نفس الـtransaction ⇒ fail-closed أصلاً.
+- 🛠 **فخ حقيقي كشفه fail-closed**: `audit_logs.entity_id` = `varchar(36)` و`agent.customer-intelligence-agent.run` = **37 حرفاً** ⇒ الإدراج كان يُرفض (SQLSTATE 22001) ويُبتلع صامتاً، فكل تشغيل لهذا الوكيل كان **بلا سجل تدقيق**. الحل: `auditEntityId = toolId.length <= 36 ? toolId : null` مع `metadata.toolId` دائماً. قرار مؤجّل للمالك: توسيع العمود إلى `varchar(120)`.
+- **fixtures تأثرت بالفحص التنفيذي**: الـfake DB في `tests/unit/*` تحتاج صف `users` نشط + `requestedBy` في السياق؛ و`ai-met01` كان ينشئ مهمة `ads-agent` بدور ADMIN لمستخدم CUSTOMER (تعارض كشفه إعادة قراءة الدور).
+- **تشغيل كامل معزول**: `TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/wasit_test npx vitest run` (data_directory=`/tmp/pgtest5434`، والقاعدة الوحيدة هناك `wasit_test`). النتيجة 2998/3003؛ الفشل الأربعة = فيديو بلا ffmpeg.

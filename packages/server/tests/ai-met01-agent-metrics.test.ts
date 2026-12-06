@@ -162,7 +162,10 @@ describe('AI-MET-01 — recording is tied to the real task lifecycle', () => {
   });
 
   it('records a human rejection as `rejected`, and an approval as `succeeded`', async () => {
-    const requester = await customer();
+    // `ads-agent` is gated on a staff permission, and the execution boundary
+    // re-reads the requester's real roles, so the requester must actually hold
+    // the role the task is created with — a customer cannot request it.
+    const requester = await staff();
     const admin = await staff();
 
     const rejectedTask = await createAgentTask(

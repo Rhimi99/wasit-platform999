@@ -9,7 +9,7 @@ import {
 } from '../../src/lib/ai/agent-run-context.js';
 import { createAgentTask, decideAgentTask, AGENT_CATALOGUE } from '../../src/modules/ai/agents.js';
 import { agentRegistry, agentTasks } from '../../src/db/schema/agents.js';
-import { roles, userRoles } from '../../src/db/schema/auth.js';
+import { roles, userRoles, users } from '../../src/db/schema/auth.js';
 import { auditLogs } from '../../src/db/schema/audit.js';
 import { notifications } from '../../src/db/schema/messaging.js';
 import { aiBudgets, aiModels, aiRequests, aiUsage } from '../../src/db/schema/ai.js';
@@ -81,12 +81,13 @@ function matches(cond: unknown, row: Row): boolean {
  * and the executors. Store keys are the REAL Drizzle table names, so a table the
  * test does not seed simply resolves to an empty array.
  */
-function fakeDb() {
+function fakeDb(roleName: 'MERCHANT' | 'ADMIN' = 'MERCHANT') {
   const TN = {
     agentRegistry: getTableName(agentRegistry),
     agentTasks: getTableName(agentTasks),
     roles: getTableName(roles),
     userRoles: getTableName(userRoles),
+    users: getTableName(users),
     auditLogs: getTableName(auditLogs),
     notifications: getTableName(notifications),
     aiRequests: getTableName(aiRequests),
@@ -98,8 +99,14 @@ function fakeDb() {
   const store: Record<string, Row[]> = {
     [TN.agentRegistry]: [],
     [TN.agentTasks]: [],
-    [TN.roles]: [{ id: 'r-merchant', name: 'MERCHANT' }],
-    [TN.userRoles]: [{ userId: 'owner-1', roleId: 'r-merchant' }],
+    // The stored role must match the role the task was created with: the
+    // execution boundary re-reads it (Phase 2) instead of trusting the
+    // caller-supplied list.
+    [TN.roles]: [{ id: 'r-role', name: roleName }],
+    [TN.userRoles]: [{ userId: 'owner-1', roleId: 'r-role' }],
+    // The execution boundary re-reads the account's activity (P3-8) as well as
+    // its roles, so the fixture must describe an active account.
+    [TN.users]: [{ id: 'owner-1', isActive: true }],
     [TN.auditLogs]: [],
     [TN.notifications]: [],
     [TN.aiRequests]: [],
@@ -194,6 +201,9 @@ const def = (key: string) => AGENT_CATALOGUE.find((a) => a.key === key)!;
 const ctx = (agentKey: string, actions: readonly string[]): AgentRunContext => ({
   taskId: `t-${agentKey}`,
   agentKey,
+  // A real run always carries the account it runs for; the gateway re-checks
+  // that account's activity at execution time (P3-8).
+  requestedBy: 'owner-1',
   requesterRoles: ['SUPER_ADMIN'],
   authorizedActions: actions,
   // Phase 1: the run must also hold its own execution tool for the gateway.
@@ -298,7 +308,7 @@ describe('T2 — end-to-end: grant comes from the trusted context, never the cal
   });
 
   it('the post-approval path (decideAgentTask) is gated too', async () => {
-    const db = fakeDb();
+    const db = fakeDb('ADMIN');
     const created = await createAgentTask(
       db,
       ['ADMIN'],

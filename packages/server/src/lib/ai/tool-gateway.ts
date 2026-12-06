@@ -1,6 +1,12 @@
+import { eq } from 'drizzle-orm';
 import { ROLE_PERMISSIONS, type UserRole } from '@wasit/shared';
 import type { DB } from '../../db/client';
-import { writeAudit } from '../audit';
+import { users } from '../../db/schema/auth';
+import { SYSTEM_PRINCIPAL } from '../../modules/ai/scope';
+import { writeAudit, type AuditContext } from '../audit';
+import { logger } from '../observability/logger';
+import { postgresError } from '../postgres-error';
+import { metrics } from '../observability/metrics';
 import { getAgentRunContext, getAgentRunBudget, requireAction, ActionNotAuthorizedError } from './agent-run-context';
 import { isAiExecutionEnabled } from './kill-switch';
 import { runInsideToolGateway } from './gateway-scope';
@@ -140,17 +146,101 @@ function withTimeout<T>(p: Promise<T>, ms: number, onTimeout: () => Error): Prom
 }
 
 /**
- * Best-effort redaction of argument values for the audit trail. Read-tool args
- * are bounded scalars (no secrets), but the value is length-capped so a hostile
- * payload cannot bloat the log.
+ * Audit writes on the gateway's non-success paths are best-effort: the call is
+ * already refused or failed, so a second failure must not change the answer.
+ * They are counted and logged so a degraded audit store is still visible.
  */
-function redact(args: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(args)) {
-    if (typeof v === 'string') out[k] = v.length > 64 ? `${v.slice(0, 64)}…` : v;
-    else out[k] = v;
+async function auditBestEffort(
+  db: DB,
+  ctx: AuditContext,
+  entry: Parameters<typeof writeAudit>[2],
+): Promise<boolean> {
+  try {
+    await writeAudit(db, ctx, entry);
+    return true;
+  } catch (err) {
+    metrics.incCounter('wasit_audit_write_failures_total', { action: entry.action });
+    // The ORM's wrapper only says "Failed query"; the driver's SQLSTATE and
+    // constraint are what make the line actionable. Query text is not logged.
+    const pg = postgresError(err);
+    logger.warn('tool gateway audit write failed', {
+      action: entry.action,
+      entityId: entry.entityId ?? null,
+      error: pg?.message ?? (err instanceof Error ? err.message : 'unknown'),
+      pgCode: pg?.code,
+      pgConstraint: pg?.constraint,
+    });
+    return false;
   }
+}
+
+/**
+ * Best-effort redaction of argument values for the audit trail.
+ *
+ * Audit metadata must never become a second copy of the caller's payload, and
+ * must never hold a credential. Values are therefore bounded at every level
+ * (depth, keys, array length, string length, total size), keys that name a
+ * secret or a personal identifier are replaced wholesale, and cycles are cut.
+ * The result is always JSON-serialisable.
+ */
+const REDACTED = '[REDACTED]';
+const TRUNCATED = '[truncated]';
+const SENSITIVE_KEY =
+  /(password|passphrase|secret|token|api[-_]?key|authorization|cookie|session|credential|private[-_]?key|iban|card[-_]?number|cvv|cvc|ssn|tax[-_]?id|e[-_]?mail|email|phone)/i;
+const MAX_STRING = 128;
+const MAX_ARRAY = 8;
+const MAX_KEYS = 20;
+const MAX_DEPTH = 4;
+const MAX_TOTAL_CHARS = 1_500;
+
+interface RedactState {
+  chars: number;
+  seen: WeakSet<object>;
+}
+
+function redactValue(value: unknown, depth: number, state: RedactState): unknown {
+  if (state.chars >= MAX_TOTAL_CHARS) return TRUNCATED;
+  if (value === null) return null;
+  switch (typeof value) {
+    case 'number':
+    case 'boolean':
+      return value;
+    case 'bigint':
+      return value.toString();
+    case 'string': {
+      const capped = value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…` : value;
+      state.chars += capped.length;
+      return capped;
+    }
+    case 'undefined':
+    case 'function':
+    case 'symbol':
+      return undefined;
+    default:
+      break;
+  }
+  if (depth >= MAX_DEPTH) return TRUNCATED;
+  if (value instanceof Date) return value.toISOString();
+  const object = value as object;
+  if (state.seen.has(object)) return '[circular]';
+  state.seen.add(object);
+  if (Array.isArray(value)) {
+    const kept = value.slice(0, MAX_ARRAY).map((item) => redactValue(item, depth + 1, state));
+    if (value.length > MAX_ARRAY) kept.push(`…${value.length - MAX_ARRAY} more`);
+    return kept;
+  }
+  const entries = Object.entries(value as Record<string, unknown>);
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of entries.slice(0, MAX_KEYS)) {
+    state.chars += key.length;
+    out[key] = SENSITIVE_KEY.test(key) ? REDACTED : redactValue(item, depth + 1, state);
+  }
+  if (entries.length > MAX_KEYS) out['…'] = `${entries.length - MAX_KEYS} more keys`;
   return out;
+}
+
+function redact(args: Record<string, unknown>): Record<string, unknown> {
+  return redactValue(args, 0, { chars: 0, seen: new WeakSet() }) as Record<string, unknown>;
 }
 
 /**
@@ -163,6 +253,8 @@ function redact(args: Record<string, unknown>): Record<string, unknown> {
  *  4. the run's server-derived grant list must include the tool id
  *     (`requireAction` — reuses A1, no parallel system);
  *  5. the requester's roles must satisfy the tool's permission;
+ *  5b. the requester's roles must still satisfy the tool's own extra
+ *      permissions (re-checked at execution, not only at task creation);
  *  6. a platform-scoped tool requires an admin requester;
  *  7. the args must satisfy the tool's Zod schema;
  *  8. every table the tool declares must be inside the run's A2 data scope;
@@ -185,14 +277,21 @@ export async function invokeTool(
   };
   const auditTaskId = ctx?.taskId ?? opts.taskId ?? null;
   const auditBase = { toolId, taskId: auditTaskId, agentKey: ctx?.agentKey ?? null };
+  // `audit_logs.entity_id` is varchar(36) and tool ids are longer than that for
+  // the longest agent keys (`agent.customer-intelligence-agent.run` is 37), so
+  // the id would be rejected and the row silently lost. Keep the column for
+  // real entity ids and rely on `metadata.toolId`, which every tool row carries.
+  const auditEntityId = toolId.length <= 36 ? toolId : null;
 
   const refuse = async (code: string, message: string): Promise<never> => {
-    await writeAudit(db, auditCtx, {
+    // The refusal stands even if the audit store is down; the failure is
+    // counted and logged instead of masking the security decision.
+    await auditBestEffort(db, auditCtx, {
       action: 'AI.TOOL_REFUSED',
       entityType: 'TOOL',
-      entityId: toolId,
+      entityId: auditEntityId,
       metadata: { ...auditBase, code, message, args: redact(args) },
-    }).catch(() => undefined);
+    });
     throw new ToolGatewayError(code, message, toolId);
   };
 
@@ -232,6 +331,26 @@ export async function invokeTool(
     throw err;
   }
 
+  // (4b) A deactivated account must not keep running work it queued earlier.
+  // Checked HERE, at execution time, for the tools that carry a human
+  // requester — deactivation after the task row was created is observed.
+  if (tool.requiresActiveRequester) {
+    const requesterId = ctx.requestedBy;
+    if (!requesterId) {
+      return refuse('NO_RUN_CONTEXT', `Tool "${toolId}" requires a requester identity`);
+    }
+    if (requesterId !== SYSTEM_PRINCIPAL) {
+      const requester = await db
+        .select({ isActive: users.isActive })
+        .from(users)
+        .where(eq(users.id, requesterId))
+        .limit(1);
+      if (requester[0]?.isActive !== true) {
+        return refuse('REQUESTER_INACTIVE', `Requester "${requesterId}" is not active for tool "${toolId}"`);
+      }
+    }
+  }
+
   const roles = (ctx.requesterRoles ?? []) as UserRole[];
 
   // (5) RBAC: the requester must hold the tool's permission.
@@ -243,6 +362,28 @@ export async function invokeTool(
     )
   ) {
     return refuse('PERMISSION_DENIED', `Requester lacks permission "${tool.permission}" for tool "${toolId}"`);
+  }
+
+  // (5b) The tool's own extra permissions are re-checked HERE, at execution
+  // time, from the roles read for this run — not only when the task row was
+  // created. A role removed in between therefore stops the run instead of
+  // letting a stale grant finish. Admins bypass, exactly as at creation.
+  const requiredPermissions = tool.requiredPermissions ?? [];
+  if (requiredPermissions.length > 0) {
+    const missing = requiredPermissions.filter(
+      (permission) =>
+        !rolesHoldPermission(
+          roles,
+          permission,
+          ROLE_PERMISSIONS as unknown as Record<string, ReadonlySet<string>>,
+        ),
+    );
+    if (missing.length > 0) {
+      return refuse(
+        'PERMISSION_REVOKED',
+        `Requester no longer holds ${missing.join(', ')} for tool "${toolId}"`,
+      );
+    }
   }
 
   // (6) Platform-scoped tools are admin-only. The scheduler principal is not an
@@ -307,12 +448,12 @@ export async function invokeTool(
   if (cacheKey) {
     const cached = cache.get(cacheKey);
     if (cached) {
-      await writeAudit(db, auditCtx, {
+      await auditBestEffort(db, auditCtx, {
         action: 'AI.TOOL_REPLAYED',
         entityType: 'TOOL',
-        entityId: toolId,
-        metadata: { ...auditBase, effect: tool.effect, idempotencyKey: opts.idempotencyKey },
-      }).catch(() => undefined);
+        entityId: auditEntityId,
+        metadata: { ...auditBase, effect: tool.effect, idempotencyKey: opts.idempotencyKey?.slice(0, 128) },
+      });
       return { toolId, effect: tool.effect, data: cached, latencyMs: 0, replayed: true };
     }
   }
@@ -328,23 +469,26 @@ export async function invokeTool(
     );
   } catch (err) {
     const code = err instanceof ToolGatewayError ? err.code : 'TOOL_EXECUTION_FAILED';
-    const message = err instanceof Error ? err.message : 'Tool execution failed';
-    await writeAudit(db, auditCtx, {
+    const message = (err instanceof Error ? err.message : 'Tool execution failed').slice(0, 300);
+    await auditBestEffort(db, auditCtx, {
       action: 'AI.TOOL_FAILED',
       entityType: 'TOOL',
-      entityId: toolId,
+      entityId: auditEntityId,
       metadata: { ...auditBase, code, message, latencyMs: Date.now() - started },
-    }).catch(() => undefined);
+    });
     throw err instanceof ToolGatewayError ? err : new ToolGatewayError(code, message, toolId);
   }
   const latencyMs = Date.now() - started;
 
   if (cacheKey) cache.set(cacheKey, data);
 
-  await writeAudit(db, auditCtx, {
+  // Fail closed: a successful, security-relevant execution must never be
+  // returned to the caller without a durable audit record. The data was read,
+  // so the result is withheld rather than silently unlogged.
+  const audited = await auditBestEffort(db, auditCtx, {
     action: 'AI.TOOL_EXECUTED',
     entityType: 'TOOL',
-    entityId: toolId,
+    entityId: auditEntityId,
     metadata: {
       ...auditBase,
       effect: tool.effect,
@@ -353,7 +497,14 @@ export async function invokeTool(
       tables: tool.tables,
       latencyMs,
     },
-  }).catch(() => undefined);
+  });
+  if (!audited) {
+    throw new ToolGatewayError(
+      'AUDIT_UNAVAILABLE',
+      `Tool "${toolId}" executed but its audit record could not be written`,
+      toolId,
+    );
+  }
 
   return { toolId, effect: tool.effect, data, latencyMs, replayed: false };
 }

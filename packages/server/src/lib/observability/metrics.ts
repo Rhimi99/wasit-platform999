@@ -314,6 +314,10 @@ function init(): void {
   metrics.counter('wasit_cache_invalidations_total', 'Read-cache entries invalidated by a write');
   metrics.gauge('wasit_cache_entries', 'Live read-cache entries');
   metrics.counter('wasit_audit_writes_total', 'Audit log rows written');
+  metrics.counter(
+    'wasit_audit_write_failures_total',
+    'Audit writes that failed (best-effort paths) or aborted a gateway execution (fail-closed)',
+  );
   metrics.counter('wasit_alerts_fired_total', 'Alert transitions to firing', ['rule']);
   metrics.counter('wasit_alert_notifications_total', 'Alert notifications delivered', ['channel', 'result']);
   metrics.counter('wasit_ai_spend_limit_hits_total', 'AI calls refused by a spend limit', ['scope', 'result']);
