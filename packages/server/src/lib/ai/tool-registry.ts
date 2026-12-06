@@ -2,7 +2,8 @@ import { z } from 'zod';
 import type { UserRole } from '@wasit/shared';
 import type { AgentDefinition } from './types';
 import { resolvePlatformScope } from '../../modules/ai/scope';
-import { HARD_DENY_TABLES, PLATFORM_INFRA_TABLES } from '../../modules/ai/agent-scope';
+import { AGENT_SCOPE_CONTRACTS, HARD_DENY_TABLES, PLATFORM_INFRA_TABLES } from '../../modules/ai/agent-scope';
+import { AGENT_TOOL_PREFIX, AGENT_TOOL_SUFFIX, agentToolId } from './agent-tool-ids';
 
 /**
  * Central Tool Gateway registry.
@@ -53,6 +54,12 @@ export interface ToolDefinition {
    * idempotency cache instead of re-running the handler.
    */
   readonly idempotent: boolean;
+  /**
+   * Per-tool execution deadline. Omitted means the gateway default (15s).
+   * Agent execution tools declare a longer one: a run may include provider
+   * calls and media rendering, which are legitimately slower than a read.
+   */
+  readonly timeoutMs?: number;
 }
 
 // ---------------------------------------------------------------- tool ids
@@ -308,6 +315,37 @@ const TOOL_LIST: readonly ToolDefinition[] = [
 ];
 
 /**
+ * Per-agent execution tools — one per executable agent (`agent.<key>.run`).
+ *
+ * An agent run is a tool invocation: the gateway validates the trusted context,
+ * the run's grant list, RBAC, the kill switch, the A2 table scope, the cost
+ * ceiling and the audit trail before the implementation is reached. The declared
+ * `tables` are the agent's own scope contract, so the gateway cannot be used to
+ * widen what the implementation could already read.
+ *
+ * They are deliberately NOT idempotent: a run may spend provider budget and its
+ * result is time-dependent, so a replay must never be served from a cache.
+ */
+const AGENT_TOOL_LIST: readonly ToolDefinition[] = Object.values(AGENT_SCOPE_CONTRACTS).map((contract) => ({
+  id: agentToolId(contract.agentKey),
+  description: `Run the ${contract.agentKey} for the trusted requester (read-only, A2-scoped).`,
+  effect: 'read' as const,
+  inputSchema: z.object({ input: z.record(z.string(), z.unknown()).optional() }).strict(),
+  tables: contract.allowedTables,
+  permission: 'ai:use',
+  platformScoped: false,
+  idempotent: false,
+  // A run may call a provider and render media; the read-tool default (15s)
+  // would abort a legitimate execution.
+  timeoutMs: 180_000,
+}));
+
+/** True when `id` names an agent execution tool. */
+export function isAgentToolId(id: string): boolean {
+  return id.startsWith(AGENT_TOOL_PREFIX) && id.endsWith(AGENT_TOOL_SUFFIX);
+}
+
+/**
  * Tools declared in an agent's catalogue `allowedTools` with no bound
  * implementation. An id here is inert: it is not registered, has no handler, and
  * the gateway refuses it with `TOOL_NOT_REGISTERED`. Listing it keeps the
@@ -416,12 +454,18 @@ export const FUTURE_TOOL_CONTRACTS: readonly FutureToolContract[] = [
   },
 ];
 
-const REGISTRY: ReadonlyMap<string, ToolDefinition> = new Map(TOOL_LIST.map((t) => [t.id, t]));
+/** The fine-grained read tools (the original catalogue). */
+const READ_TOOL_LIST = TOOL_LIST;
+
+/** Every registered tool: the read catalogue plus one execution tool per agent. */
+const ALL_TOOLS: readonly ToolDefinition[] = [...TOOL_LIST, ...AGENT_TOOL_LIST];
+
+const REGISTRY: ReadonlyMap<string, ToolDefinition> = new Map(ALL_TOOLS.map((t) => [t.id, t]));
 
 // ------------------------------------------------------------------ invariants
 // Structural errors surface at load time rather than at call time.
 const UNBOUND = new Set(UNBOUND_DECLARED_TOOLS);
-for (const tool of TOOL_LIST) {
+for (const tool of ALL_TOOLS) {
   if (UNBOUND.has(tool.id)) {
     throw new Error(`Tool Gateway: "${tool.id}" is both registered and unbound`);
   }
@@ -443,14 +487,24 @@ for (const contract of FUTURE_TOOL_CONTRACTS) {
   }
 }
 
-/** The registered tool ids, in declaration order (for tests and docs). */
+/** The registered tool ids, in declaration order (read tools first, then agent tools). */
 export function registeredToolIds(): string[] {
-  return TOOL_LIST.map((t) => t.id);
+  return ALL_TOOLS.map((t) => t.id);
 }
 
-/** All registered tool definitions. */
+/** The fine-grained read tools only (excludes the per-agent execution tools). */
+export function readTools(): readonly ToolDefinition[] {
+  return READ_TOOL_LIST;
+}
+
+/** The fine-grained read tool ids only. */
+export function readToolIds(): string[] {
+  return READ_TOOL_LIST.map((t) => t.id);
+}
+
+/** All registered tool definitions, including the per-agent execution tools. */
 export function allTools(): readonly ToolDefinition[] {
-  return TOOL_LIST;
+  return ALL_TOOLS;
 }
 
 /** Looks up a registered tool, or `undefined` when the id is unknown. */
@@ -468,9 +522,9 @@ export function isUnboundTool(id: string): boolean {
   return UNBOUND.has(id);
 }
 
-/** Every tool id the catalogue declares: registered + unbound. */
+/** Every tool id the gateway knows: registered (read + agent) + unbound. */
 export function declaredToolIds(): string[] {
-  return [...TOOL_LIST.map((t) => t.id), ...UNBOUND_DECLARED_TOOLS];
+  return [...ALL_TOOLS.map((t) => t.id), ...UNBOUND_DECLARED_TOOLS];
 }
 
 /**

@@ -12,6 +12,10 @@ import { campaigns, adEvents } from '../../db/schema/ads';
 import { trustScores } from '../../db/schema/trust';
 import { getAgentRunContext } from './agent-run-context';
 import { SYSTEM_PRINCIPAL } from '../../modules/ai/scope';
+import { AGENT_CATALOGUE } from '../../modules/ai/catalogue';
+import { withAgentDataScope } from '../../modules/ai/agent-scope';
+import { runAgentImplementation } from '../../modules/ai/agent-implementations';
+import { agentToolId } from './agent-tool-ids';
 
 import { listRecentMarketingVideos } from '../../modules/media/service';
 import {
@@ -786,6 +790,29 @@ const marketingReadVideosOwned: ToolHandler = async (db, args) => {
   return { scope: 'own', noScope: false, videos };
 };
 
+/**
+ * A handler for one agent execution tool.
+ *
+ * The agent is resolved from the TRUSTED run context (never from args), and the
+ * implementation receives the A2-scoped handle. `runAgentImplementation` refuses
+ * outside a gateway execution, so this closure is the only path to an agent's
+ * data access.
+ */
+function agentHandler(agentKey: string): ToolHandler {
+  return async (db, args) => {
+    const ctx = getAgentRunContext();
+    if (!ctx || ctx.agentKey !== agentKey) {
+      throw new Error(`Agent tool ${agentToolId(agentKey)} requires a run context for ${agentKey}`);
+    }
+    const agent = AGENT_CATALOGUE.find((a) => a.key === agentKey);
+    if (!agent) throw new Error(`Unknown agent key: ${agentKey}`);
+    const input = (args.input ?? {}) as Record<string, unknown>;
+    const scoped = withAgentDataScope(db);
+    const result = await runAgentImplementation(scoped, agent, input);
+    return { ...result };
+  };
+}
+
 const HANDLERS: ReadonlyMap<string, ToolHandler> = new Map<string, ToolHandler>([
   [PLATFORM_METRICS, platformMetrics],
   [PLATFORM_READ_ORDERS, platformReadOrders],
@@ -807,6 +834,9 @@ const HANDLERS: ReadonlyMap<string, ToolHandler> = new Map<string, ToolHandler>(
   [MARKETING_READ_CATALOGUE_OWNED, marketingReadCatalogueOwned],
   [MARKETING_READ_CATALOGUE_PLATFORM, marketingReadCataloguePlatform],
   [MARKETING_READ_VIDEOS_OWNED, marketingReadVideosOwned],
+  ...AGENT_CATALOGUE.filter((a) => a.executable === true).map(
+    (a) => [agentToolId(a.key), agentHandler(a.key)] as const,
+  ),
 ]);
 
 /** Looks up the handler bound to a registered tool. */

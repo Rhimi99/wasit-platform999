@@ -1525,3 +1525,14 @@ npx playwright install --with-deps chromium
 - **المختبر** `scripts/edge/lab/run-lab.sh`: nginx حقيقي + API + PostgreSQL على loopback + محاكٍ لسلوك Cloudflare الموثّق. 13 فحصاً، منها L5 (دلوان منفصلان) وL13 (قائمة فارغة ⇒ لا ثقة). **لا يُثبت شيئاً عن خدمة Cloudflare نفسها** — يحتاج نطاقاً حقيقياً.
 - 🛠 **فخ في المختبر**: `npx tsx` يشتق عملية فرعية؛ قتل الغلاف يُبقي الخادم يعمل فتُختبر إعدادات المرحلة السابقة بصمت. الحل المطبّق: `setsid` + `kill -- -PGID` + رفض البدء إن كان المنفذ يخدم API (exit 6).
 - 🛠 **فخ ثانٍ**: المحاكي يجب أن يتصل بـnginx من العنوان المعلن (`localAddress`) وإلا فلا يطابق `set_real_ip_from` فتبدو السلسلة غير موثوقة.
+
+## Phase 1 — AI Tool Gateway Enforcement (2026-11-20)
+
+- **كل تشغيل وكيل هو استدعاء أداة عبر البوابة**: `agent.<key>.run` مسجَّلة في `lib/ai/tool-registry.ts` (20 أداة قراءة + 20 أداة وكيل = 40). لا مسار ثانٍ: `modules/ai/executors.ts` صار موزّعاً رفيعاً (`requireAction` → حارس تطابق السياق → `invokeTool`)، والتنفيذات في `modules/ai/agent-implementations.ts`.
+- **حارس التجاوز**: `lib/ai/gateway-scope.ts` (`AsyncLocalStorage`) — `runAgentImplementation` يرفض (`ToolGatewayBypassError`) خارج تنفيذ البوابة، فلا يمكن استيراد التنفيذ واستدعاؤه مباشرة.
+- **الهوية من السياق الموثوق**: أُزيل أي اعتماد على `input.__userId`؛ الطالب يأتي من `ctx.requestedBy` فقط.
+- **الصلاحيات**: `buildRunContext` يمنح الوكيل أداته الخاصة فقط (`agent.<key>.run`)؛ أدوات الوكلاء الآخرين لا تُمنح أبداً. أداة الوكيل تحمل `ai:use` (الصلاحيات الخاصة بكل وكيل تُفرض عند إنشاء المهمة عبر `permissionsRequired`)، `effect: read`، `idempotent: false`، و`timeoutMs: 180_000` (تشغيل الوكيل يشمل مزوّد LLM ورندر فيديو، وليس قراءة سريعة).
+- **الحدود**: جداول كل أداة وكيل = عقد A2 نفسه (`AGENT_SCOPE_CONTRACTS`)، فلا توسيع للقراءة. `platformScoped: false` عمداً — `withAgentDataScope` يفرض أدوار المنصة.
+- **الاختبارات**: `tests/ai-gateway-enforcement-01.test.ts` (21) يثبت المرور عبر البوابة، رفض الاستدعاء المباشر، RBAC/العزل بين الوكلاء، النطاق، kill-switch، سقف التكلفة، والتدقيق. اختبارات R2 تستخدم `readTools()`/`readToolIds()` للعقد الدقيق لأن أدوات الوكلاء ليست idempotent.
+- **تشغيل الاختبارات محلياً**: `TEST_DATABASE_URL=postgresql://<user>@127.0.0.1:5434/wasit_test` (الحارس يرفض أي منفذ آخر). إن غاب العنقود: `initdb -D /tmp/pgtest5434 -A trust` ثم `pg_ctl -D /tmp/pgtest5434 -o "-p 5434 -k /tmp -c listen_addresses=127.0.0.1" start`.
+- **اختبارات الفيديو** (`ai-video-agent`, `agent-video-download`) تعتمد على `packages/server/vendor/` (git-ignored، ~306MB: piper + أصوات)؛ بغيابه تُتخطّى (skip). عند وجوده تفشل 4 حالات على `master` أيضاً — عطل بيئي سابق وليس انحداراً من هذه المرحلة.

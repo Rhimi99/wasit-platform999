@@ -24,6 +24,7 @@ import {
   type AgentRunContext,
 } from '../../lib/ai/agent-run-context.js';
 import { executeAgentTask } from './executors.js';
+import { agentToolId } from '../../lib/ai/agent-tool-ids';
 import {
   AGENT_CATALOGUE as AGENT_LAYER,
   COPILOT_CATALOGUE,
@@ -294,7 +295,13 @@ async function buildRunContext(
 
   const agentDef = AGENT_CATALOGUE.find((a) => a.key === task.agentKey);
   const authorizedActions = (agentDef?.capabilities ?? []).map((c) => c.action);
-  const allowedTools = (registry?.allowedTools ?? []) as string[];
+  // The agent's OWN execution tool is always granted. It is derived from the
+  // trusted task row (`agentKey`) and carries exactly this agent's A2 scope, so
+  // it cannot widen authority across agents; a tool belonging to another agent
+  // is never added here.
+  const allowedTools = Array.from(
+    new Set([...(registry?.allowedTools ?? []) as string[], agentToolId(task.agentKey)]),
+  );
   // A2: the data-scope grant is server-derived from the agent's scope contract
   // (fail-closed — an agent without a contract has no data authority). It is
   // never taken from task `input`, so a caller cannot widen the tables it reads.

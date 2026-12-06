@@ -9,6 +9,7 @@ import {
   isRegisteredTool,
   isUnboundTool,
   registeredToolIds,
+  readTools,
   toolGrantForAgent,
   unboundToolsForAgent,
   UNBOUND_DECLARED_TOOLS,
@@ -207,8 +208,13 @@ describe('R2 — registry: schema validation and structure', () => {
     for (const tool of allTools()) expect(tool.effect).toBe('read');
   });
 
-  it('marks every tool idempotent (all reads are repeatable)', () => {
-    for (const tool of allTools()) expect(tool.idempotent, tool.id).toBe(true);
+  it('marks every fine-grained read tool idempotent (all reads are repeatable)', () => {
+    // Agent execution tools are excluded on purpose: a run may spend provider
+    // budget and its result is time-dependent, so it must never be replayed.
+    for (const tool of readTools()) expect(tool.idempotent, tool.id).toBe(true);
+    for (const tool of allTools()) {
+      if (tool.id.startsWith('agent.')) expect(tool.idempotent, tool.id).toBe(false);
+    }
   });
 
   it('names at least one table per tool, all lower_snake_case', () => {
@@ -656,7 +662,7 @@ describe('R2 — HARD_DENY and raw SQL', () => {
         allowedTools: registeredToolIds(),
       }),
       async () => {
-        for (const tool of allTools()) {
+        for (const tool of readTools()) {
           try {
             await invokeTool(db, tool.id, {});
           } catch (err) {

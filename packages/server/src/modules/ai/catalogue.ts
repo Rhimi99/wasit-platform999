@@ -17,8 +17,10 @@ import type { AgentDefinition } from '../../lib/ai/types.js';
  * R1 boundary — this file is DATA, not behaviour:
  *  - It declares nothing executable. An entry with `executable: false` has no
  *    executor on this branch and cannot run; asking for it fails closed.
- *  - `allowedTools` is DECLARATIVE. No Tool Gateway is bound here, so listing a
- *    tool grants no access and invokes nothing.
+ *  - `allowedTools` is DECLARATIVE here. The Tool Gateway is bound at runtime:
+ *    an agent's own execution tool (`agent.<key>.run`) is granted by the runner,
+ *    and every listed tool is still subject to registration, RBAC, scope and the
+ *    run's grant list. Listing a tool here grants no access by itself.
  *  - Approval actions and limits are recorded for the future gate; the live
  *    gate remains the existing `requiresHumanApproval` + A2 scope + A1 context.
  *

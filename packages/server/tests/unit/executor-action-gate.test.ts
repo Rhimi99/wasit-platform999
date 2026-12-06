@@ -194,7 +194,10 @@ const def = (key: string) => AGENT_CATALOGUE.find((a) => a.key === key)!;
 const ctx = (agentKey: string, actions: readonly string[]): AgentRunContext => ({
   taskId: `t-${agentKey}`,
   agentKey,
+  requesterRoles: ['SUPER_ADMIN'],
   authorizedActions: actions,
+  // Phase 1: the run must also hold its own execution tool for the gateway.
+  allowedTools: [`agent.${agentKey}.run`],
 });
 const AUDIT = { actorId: 'actor', ipAddress: null, userAgent: null };
 

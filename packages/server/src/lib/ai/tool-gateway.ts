@@ -1,8 +1,9 @@
 import { ROLE_PERMISSIONS, type UserRole } from '@wasit/shared';
 import type { DB } from '../../db/client';
 import { writeAudit } from '../audit';
-import { getAgentRunContext, requireAction, ActionNotAuthorizedError } from './agent-run-context';
+import { getAgentRunContext, getAgentRunBudget, requireAction, ActionNotAuthorizedError } from './agent-run-context';
 import { isAiExecutionEnabled } from './kill-switch';
+import { runInsideToolGateway } from './gateway-scope';
 import { assertTableAccess } from '../../modules/ai/agent-scope';
 import {
   findTool,
@@ -165,7 +166,10 @@ function redact(args: Record<string, unknown>): Record<string, unknown> {
  *  6. a platform-scoped tool requires an admin requester;
  *  7. the args must satisfy the tool's Zod schema;
  *  8. every table the tool declares must be inside the run's A2 data scope;
- *  9. the handler runs under a deadline; success is audited with timing.
+ *  9. the per-run cost ceiling must not be exhausted;
+ * 10. the handler runs under a deadline inside a marked gateway execution
+ *     (the guarded data-access entry points refuse anything else), and success
+ *     is audited with timing.
  */
 export async function invokeTool(
   db: DB,
@@ -275,8 +279,21 @@ export async function invokeTool(
     }
   }
 
-  // (9) Execute under a deadline. A handler failure or timeout is audited as a
-  // failure (never a silent success) and re-thrown.
+  // (9) The per-run cost ceiling is checked BEFORE the handler runs. The budget
+  // is the same reservation accumulator `runAIFeature` settles against, so an
+  // exhausted run cannot spend a single further call — and a tool that never
+  // reaches a provider is still refused once the ceiling is reached.
+  const budget = getAgentRunBudget();
+  if (budget && budget.maxCostUsd !== null && budget.spentUsd.gte(budget.maxCostUsd)) {
+    return refuse(
+      'RUN_BUDGET_EXCEEDED',
+      `Run cost ceiling reached (${budget.spentUsd.toFixed(6)} / ${budget.maxCostUsd.toFixed(6)} USD)`,
+    );
+  }
+
+  // (10) Execute under a deadline, marked as a gateway execution so the guarded
+  // data-access entry points accept it. A handler failure or timeout is audited
+  // as a failure (never a silent success) and re-thrown.
   const handler = getToolHandler(toolId);
   if (!handler) {
     return refuse('TOOL_NOT_IMPLEMENTED', `Tool "${toolId}" has no bound implementation`);
@@ -300,12 +317,12 @@ export async function invokeTool(
     }
   }
 
-  const timeoutMs = opts.timeoutMs ?? 15_000;
+  const timeoutMs = opts.timeoutMs ?? tool.timeoutMs ?? 15_000;
   const started = Date.now();
   let data: Record<string, unknown>;
   try {
     data = await withTimeout(
-      handler(db, parsed.data),
+      runInsideToolGateway(() => handler(db, parsed.data)),
       timeoutMs,
       () => new ToolGatewayError('TOOL_TIMEOUT', `Tool "${toolId}" exceeded ${timeoutMs}ms`, toolId),
     );

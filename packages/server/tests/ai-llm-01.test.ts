@@ -230,9 +230,10 @@ async function runExecutor(agentKey: string, requestedBy: string, requesterRoles
       requestedBy,
       requesterRoles,
       authorizedActions: [EXECUTOR_ACTION[agentKey]],
+      allowedTools: [`agent.${agentKey}.run`],
       allowedTables: contract?.allowedTables ?? [],
     },
-    () => executeAgentTask(db, agent, { ...input, __userId: requestedBy }),
+    () => executeAgentTask(db, agent, input),
   );
   return JSON.parse(result.content) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 }

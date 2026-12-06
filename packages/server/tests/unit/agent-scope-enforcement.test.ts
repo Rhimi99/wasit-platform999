@@ -138,7 +138,11 @@ const runCtx = (agentKey: string, over: Partial<AgentRunContext> = {}): AgentRun
   taskId: `t-${agentKey}`,
   agentKey,
   requestedBy: 'owner-1',
+  requesterRoles: ['SUPER_ADMIN'],
   authorizedActions: (def(agentKey).capabilities ?? []).map((c) => c.action),
+  // Phase 1: an agent run is a gateway tool invocation, so the run must also be
+  // granted its own execution tool (never another agent's).
+  allowedTools: [`agent.${agentKey}.run`],
   ...over,
 });
 

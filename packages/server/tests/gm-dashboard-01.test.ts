@@ -166,7 +166,7 @@ describe('WASIT-GM-DASHBOARD-01 — overview contract', () => {
 
     // The map the dashboard uses must equal the generation call sites in the
     // executor source, so the "generative" label cannot outlive the code.
-    const executors = readFileSync(join(HERE, '../src/modules/ai/executors.ts'), 'utf8');
+    const executors = readFileSync(join(HERE, '../src/modules/ai/agent-implementations.ts'), 'utf8');
     const callSites = [...executors.matchAll(/draftFor\(\s*db,\s*[^,]+,\s*'([A-Z_]+)'/g)].map((match) => match[1]);
     expect(callSites.length).toBe(Object.keys(AGENT_GENERATIVE_CAPABILITY).length);
     expect(new Set(callSites)).toEqual(new Set(Object.values(AGENT_GENERATIVE_CAPABILITY)));
