@@ -12,6 +12,7 @@ import { runRfqExpirySweep } from '../modules/rfq/expiry';
 import { resolveRateLimitStore } from './rate-limit/resolve';
 import { RATE_LIMIT_PURGE_BATCH } from './rate-limit/port';
 import { evaluateAlerts } from './observability/alerts';
+import { ALERT_LOOP_HEARTBEAT, recordHeartbeat } from './observability/heartbeat';
 import { logger } from './observability/logger';
 import { newId } from './ids';
 
@@ -172,6 +173,10 @@ export function startScheduler(options: {
   const runAlerts = async (): Promise<void> => {
     try {
       await evaluateAlerts(db);
+      // Only a pass that completed counts as a beat. A loop that keeps firing
+      // but keeps failing is silent in exactly the way `alert_scheduler_stale`
+      // exists to catch, so a failed pass must leave the heartbeat old.
+      recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now(), 'scheduler');
     } catch (err) {
       logger.error('alert evaluation failed', { error: (err as Error).message });
     }
@@ -333,7 +338,8 @@ export function startScheduler(options: {
   timer.unref();
 
   // Alert evaluation runs on its own cadence: faster than the hourly rollover so
-  // a database outage is noticed while it is still happening.
+  // a database outage is noticed while it is still happening. Each successful
+  // pass writes the heartbeat that `alert_scheduler_stale` watches.
   const alertTimer = options.alertsEnabled ? setInterval(runAlerts, alertIntervalMs) : null;
   alertTimer?.unref();
 

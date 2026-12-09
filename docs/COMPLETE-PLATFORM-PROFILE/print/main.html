@@ -1,0 +1,1365 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>WASIT — الملف التعريفي الشامل للمنصة</title><style>
+@font-face{font-family:Amiri;src:url('/tmp/fonts/amiri-arabic-400-normal.woff2') format('woff2');font-weight:400;font-display:block}
+@font-face{font-family:Amiri;src:url('/tmp/fonts/amiri-arabic-700-normal.woff2') format('woff2');font-weight:700;font-display:block}
+@page{size:A4;margin:20mm 17mm 22mm 17mm}
+html{direction:rtl}
+body{font-family:Amiri,serif;font-size:11.5pt;line-height:1.85;color:#101418;margin:0}
+a{color:#123f7c;text-decoration:none}
+h1{font-size:20pt;color:#0b1f3f;border-bottom:2.4pt solid #0b1f3f;padding-bottom:5pt;margin:0 0 13pt}
+h2{font-size:15pt;color:#12305c;margin:17pt 0 7pt;page-break-after:avoid}
+h3{font-size:12.8pt;color:#1b3f74;margin:12pt 0 5pt;page-break-after:avoid}
+h4{font-size:11.4pt;color:#333;margin:9pt 0 4pt}
+p{margin:0 0 7pt;text-align:justify}
+table{width:100%;border-collapse:collapse;margin:7pt 0 11pt;font-size:9.6pt}
+th,td{border:0.6pt solid #9aa7b8;padding:3.4pt 4.5pt;vertical-align:top;text-align:right}
+th{background:#e8eef7;font-weight:700}
+thead{display:table-header-group}
+tr{page-break-inside:avoid}
+table.cols-7{font-size:8.4pt;line-height:1.55}
+table.cols-8{font-size:7.8pt;line-height:1.5}
+table.cols-9,table.cols-10,table.cols-11,table.cols-12{font-size:7.2pt;line-height:1.45}
+table.cols-7 th,table.cols-7 td,table.cols-8 th,table.cols-8 td,
+table.cols-9 th,table.cols-9 td,table.cols-10 th,table.cols-10 td,
+table.cols-11 th,table.cols-11 td,table.cols-12 th,table.cols-12 td{padding:2.2pt 2.6pt}
+code{font-family:"DejaVu Sans Mono",monospace;font-size:8.7pt;background:#f2f4f7;padding:0 2pt;direction:ltr;unicode-bidi:isolate}
+pre{background:#f5f7fa;border:0.6pt solid #cfd8e3;padding:7pt;page-break-inside:avoid;margin:7pt 0 11pt}
+pre code{background:none;font-size:8.3pt;line-height:1.45;white-space:pre-wrap;direction:ltr;display:block;text-align:left}
+blockquote{margin:7pt 0;padding:6pt 9pt;border-right:3pt solid #c9a227;background:#fbf7ea;font-size:10.6pt;page-break-inside:avoid}
+blockquote p{margin:0}
+ul.bullets{margin:0 0 8pt;padding-right:16pt}
+ul.bullets li{margin:0 0 3pt}
+.numlist{margin:0 0 9pt}
+p.numitem{margin:0 0 4pt;text-align:justify;page-break-inside:avoid}
+p.numitem .num{display:inline-block;min-width:13pt;color:#12305c;font-weight:700;direction:ltr;margin-left:5pt}
+hr{border:none;border-top:0.6pt solid #c3ccd8;margin:10pt 0}
+section.chapter{page-break-before:always}
+.marker{font-size:0.1pt;color:#ffffff;letter-spacing:0;direction:ltr;unicode-bidi:isolate}
+.cover{page-break-after:always;text-align:center;padding-top:38mm}
+.cover .brand{font-size:31pt;font-weight:700;color:#0b1f3f;letter-spacing:1pt}
+.cover .sub{font-size:15pt;color:#12305c;margin-top:6pt}
+.cover .line{width:58mm;height:2pt;background:#c9a227;margin:16pt auto}
+.cover .title{font-size:17pt;color:#101418;margin-top:14mm;font-weight:700}
+.cover .meta{margin-top:16mm;font-size:10.5pt;color:#333;line-height:2.2}
+.cover .warn{margin-top:20mm;font-size:9.5pt;color:#7a2020;border:0.7pt solid #c9a227;padding:8pt;background:#fdf8ec}
+.toc{page-break-after:always}
+.toc h1{text-align:center;border-bottom:2.4pt solid #0b1f3f}
+.toc ol{list-style:none;padding:0;margin:8pt 0 0;font-size:10.4pt;line-height:1.5}
+.toc li{display:flex;align-items:baseline;gap:5pt;margin:0 0 4.6pt}
+.toc .t{flex:0 0 auto;max-width:88%}
+.toc .dots{flex:1 1 auto;border-bottom:0.6pt dotted #8b98a8;transform:translateY(-3pt)}
+.toc .pg{flex:0 0 auto;color:#12305c;font-weight:700;min-width:14pt;text-align:left}
+.docmeta{page-break-after:always;font-size:10.5pt}
+.docmeta h1{font-size:18pt}
+</style></head><body><div class="cover"><div class="brand">WASIT BUSINESS GLOBAL</div><div class="sub">LE WASSIT — الوسيط التجاري العالمي</div><div class="line"></div><div class="title">الملف التعريفي الشامل للمنصة</div><div class="meta">إصدار 1.0<br/>تاريخ الإعداد: <bdi dir="ltr">2026-11-20</bdi><br/>نطاق السوق: B2B + B2C داخل تونس<br/>قرار المالك OD-01<br/>25 فصلاً + ملحقان</div><div class="warn">هذه الوثيقة مرجع تعريفي: ليست شهادة امتثال، ولا ترخيصاً، ولا رأياً قانونياً، ولا تعهّداً تعاقدياً. كل ما لم يُتحقَّق منه مذكور صراحةً.</div></div><div class="toc"><h1>المحتويات</h1><ol><li><span class="t"><a href="#ch1">الفصل <bdi dir="ltr">1:</bdi> الملخص التنفيذي والتعريف الرسمي</a></span><span class="dots"></span><span class="pg">5</span></li><li><span class="t"><a href="#ch2">الفصل <bdi dir="ltr">2:</bdi> الرؤية والأهداف ونموذج الوساطة</a></span><span class="dots"></span><span class="pg">7</span></li><li><span class="t"><a href="#ch3">الفصل <bdi dir="ltr">3:</bdi> نطاق النشاط ‏(قرار <bdi dir="ltr">OD-01</bdi>)</a></span><span class="dots"></span><span class="pg">9</span></li><li><span class="t"><a href="#ch4">الفصل <bdi dir="ltr">4:</bdi> الوظائف والوحدات والخدمات</a></span><span class="dots"></span><span class="pg">11</span></li><li><span class="t"><a href="#ch5">الفصل <bdi dir="ltr">5:</bdi> الأطراف وكيفية تعاملهم</a></span><span class="dots"></span><span class="pg">14</span></li><li><span class="t"><a href="#ch6">الفصل <bdi dir="ltr">6:</bdi> دورة المعاملة من التسجيل إلى الإتمام</a></span><span class="dots"></span><span class="pg">16</span></li><li><span class="t"><a href="#ch7">الفصل <bdi dir="ltr">7:</bdi> المنتجات والكتالوج والمخزون والطلبات والعروض</a></span><span class="dots"></span><span class="pg">19</span></li><li><span class="t"><a href="#ch8">الفصل <bdi dir="ltr">8:</bdi> النزاعات والشكاوى والاسترجاعات والتقييمات والثقة</a></span><span class="dots"></span><span class="pg">21</span></li><li><span class="t"><a href="#ch9">الفصل <bdi dir="ltr">9:</bdi> الاشتراكات والإعلانات والتسويق والخدمات التجارية</a></span><span class="dots"></span><span class="pg">23</span></li><li><span class="t"><a href="#ch10">الفصل <bdi dir="ltr">10:</bdi> الذكاء الاصطناعي والوكلاء و<bdi dir="ltr">Copilot</bdi></a></span><span class="dots"></span><span class="pg">25</span></li><li><span class="t"><a href="#ch11">الفصل <bdi dir="ltr">11:</bdi> الأدوار والصلاحيات والحوكمة</a></span><span class="dots"></span><span class="pg">29</span></li><li><span class="t"><a href="#ch12">الفصل <bdi dir="ltr">12:</bdi> العمولة والمالية والمدفوعات والتسوية</a></span><span class="dots"></span><span class="pg">31</span></li><li><span class="t"><a href="#ch13">الفصل <bdi dir="ltr">13:</bdi> الضرائب والفوترة الإلكترونية</a></span><span class="dots"></span><span class="pg">34</span></li><li><span class="t"><a href="#ch14">الفصل <bdi dir="ltr">14:</bdi> حماية المعطيات الشخصية</a></span><span class="dots"></span><span class="pg">36</span></li><li><span class="t"><a href="#ch15">الفصل <bdi dir="ltr">15:</bdi> الأمن السيبراني و<bdi dir="ltr">WCDC</bdi></a></span><span class="dots"></span><span class="pg">39</span></li><li><span class="t"><a href="#ch16">الفصل <bdi dir="ltr">16:</bdi> التشفير والمصادقة و<bdi dir="ltr">MFA</bdi> والجلسات والتدقيق</a></span><span class="dots"></span><span class="pg">42</span></li><li><span class="t"><a href="#ch17">الفصل <bdi dir="ltr">17:</bdi> البنية التحتية وواجهات <bdi dir="ltr">API</bdi> والحافة والنسخ والتعافي</a></span><span class="dots"></span><span class="pg">44</span></li><li><span class="t"><a href="#ch18">الفصل <bdi dir="ltr">18:</bdi> مسؤوليات الأطراف</a></span><span class="dots"></span><span class="pg">47</span></li><li><span class="t"><a href="#ch19">الفصل <bdi dir="ltr">19:</bdi> الجهات الرسمية والرقابية</a></span><span class="dots"></span><span class="pg">48</span></li><li><span class="t"><a href="#ch20">الفصل <bdi dir="ltr">20:</bdi> المتطلبات القانونية والتعاقدية والجبائية</a></span><span class="dots"></span><span class="pg">50</span></li><li><span class="t"><a href="#ch21">الفصل <bdi dir="ltr">21:</bdi> الوضع التقني الحقيقي</a></span><span class="dots"></span><span class="pg">52</span></li><li><span class="t"><a href="#ch22">الفصل <bdi dir="ltr">22:</bdi> عوائق الإطلاق والبوابات</a></span><span class="dots"></span><span class="pg">55</span></li><li><span class="t"><a href="#ch23">الفصل <bdi dir="ltr">23:</bdi> خطة الإطلاق والتشغيل والتوسع</a></span><span class="dots"></span><span class="pg">56</span></li><li><span class="t"><a href="#ch24">الفصل <bdi dir="ltr">24:</bdi> قاموس المصطلحات</a></span><span class="dots"></span><span class="pg">58</span></li><li><span class="t"><a href="#ch25">الفصل <bdi dir="ltr">25:</bdi> سجل المصادر</a></span><span class="dots"></span><span class="pg">60</span></li><li><span class="t"><a href="#ch26">الملحق أ: قائمة المسائل المفتوحة ‏(موحّدة)</a></span><span class="dots"></span><span class="pg">62</span></li><li><span class="t"><a href="#ch27">الملحق ب: إقرار</a></span><span class="dots"></span><span class="pg">63</span></li></ol></div></section><section class="frontmatter">
+<h1>الملف التعريفي الشامل للمنصة</h1>
+<p><strong><span dir="ltr"><bdi dir="ltr">LE WASSIT</bdi> — الوسيط التجاري العالمي</strong> · وثيقة مؤسسية مرجعية · إصدار <strong><bdi dir="ltr">1.0</bdi></strong> · تاريخ الإعداد: <strong><bdi dir="ltr">2026-11-20</bdi></strong></p>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>اسم الوثيقة</td><td><bdi dir="ltr">WASIT-COMPLETE-PLATFORM-PROFILE-AR</bdi></td></tr>
+<tr><td>الإصدار</td><td><bdi dir="ltr">1.0</bdi></td></tr>
+<tr><td>تاريخ الإعداد</td><td><bdi dir="ltr">2026-11-20</bdi></td></tr>
+<tr><td>الفرع</td><td><code><bdi dir="ltr">feature/wasit-complete-platform-profile-01</bdi></code></td></tr>
+<tr><td>نطاق السوق</td><td><bdi dir="ltr">B2B</bdi> + <bdi dir="ltr">B2C</bdi></span> داخل تونس ‏(قرار المالك <span dir="ltr"><code><bdi dir="ltr">OD-01</bdi></code>)</td></tr>
+<tr><td>الجمهور</td><td>مسؤولون حكوميون · محامون · مستشارون جبائيون · بنوك ومؤسسات دفع · جهات رقابية · مستثمرون · فريق تقني</td></tr>
+<tr><td>التصنيف</td><td>مرجعي — <strong>ليس رأياً قانونياً ولا شهادة امتثال ولا ترخيصاً</strong></td></tr>
+</tbody></table>
+<blockquote><strong>إقرار الحدود</strong>: هذه الوثيقة تصف <strong>ما هو منفَّذ فعلاً</strong> في المنصة، وما هو <strong>مخطَّط</strong>، وما هو <strong>معتمد على جهة خارجية</strong>، وما <strong>يحتاج رأياً مكتوباً</strong>. لا تُقرأ كإقرار امتثال، ولا كتعهّد تعاقدي، ولا كبديل عن استشارة قانونية أو جبائية.</blockquote>
+<h2>مفتاح الحالات المستخدم في الوثيقة</h2>
+<table class="cols-2"><thead><tr><th>الحالة</th><th>المعنى الدقيق</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">VERIFIED</bdi></code></td><td>متحقَّق من الكود/الوثائق الرسمية داخل المستودع</td></tr>
+<tr><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td><td>منفَّذ في الكود + له ملف اختبار يغطّيه</td></tr>
+<tr><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td><td>منفَّذ في الكود بلا اختبار مباشر</td></tr>
+<tr><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td><td>منفَّذ لكن لم يُتحقَّق من كل مساراته</td></tr>
+<tr><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td><td>معدّ في الكود، غير مفعّل إنتاجياً ‏(لا مفاتيح/عقد)</td></tr>
+<tr><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>مخطَّط، غير منفَّذ</td></tr>
+<tr><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td><td>يحتاج جهة/خدمة/عقداً خارجياً</td></tr>
+<tr><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td><td>ينتظر قرار/بيانات المالك</td></tr>
+<tr><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td><td>ينتظر رأياً قانونياً مكتوباً</td></tr>
+<tr><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td><td>ينتظر رأياً جبائياً مكتوباً</td></tr>
+<tr><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td><td>ينتظر تأكيداً رسمياً من جهة (<bdi dir="ltr">BCT/INPDP/ANCS</bdi>…)</td></tr>
+<tr><td><code><bdi dir="ltr">SOURCE_NOT_VERIFIED</bdi></code></td><td>مرجع لم يُتحقَّق من نصّه الرسمي بعد</td></tr>
+<tr><td><code><bdi dir="ltr">NOT_APPLICABLE</bdi></code></td><td>لا ينطبق على نموذج <bdi dir="ltr">WASIT</bdi></td></tr>
+</tbody></table>
+<blockquote><strong>قاعدة صارمة</strong>: وجود وظيفة في الكود لا يعني اعتمادها القانوني ولا تفعيلها في الإنتاج. كل صفّ في هذه الوثيقة يحمل حالته الخاصة.</blockquote>
+</section><section class="chapter" id="ch1">
+<h1>الفصل <bdi dir="ltr">1:</bdi> الملخص التنفيذي والتعريف الرسمي</h1>
+<h2><bdi dir="ltr">1.1</bdi> التعريف الرسمي</h2>
+<p><strong><bdi dir="ltr">WASIT BUSINESS GLOBAL</bdi></strong> ‏(ويُشار إليها: «<bdi dir="ltr">WASIT</bdi>» أو «الوسيط») منصة رقمية تونسية تعمل <strong>وسيطاً تجارياً</strong></p>
+<p>بين أطراف السوق: تجّار ومورّدون وشركات من جهة، ومشترون أفراد وشركات من جهة أخرى. تقدّم المنصة بنية</p>
+<p>للنشر والبحث والعرض والتفاوض والطلب والتوثيق والنزاع، وتحصّل مقابل ذلك <strong>عمولة وساطة</strong> وفق سياسة معرَّفة</p>
+<p>في قاعدة البيانات.</p>
+<p><strong><bdi dir="ltr">WASIT</bdi> ليست</strong>: البائع الأصلي · المشتري الأصلي · بنكاً · مؤسسة دفع · محفظة إلكترونية · شركة توصيل ·</p>
+<p>وكيلاً مالياً · طرفاً ضامناً للسلعة.</p>
+<h2><bdi dir="ltr">1.2</bdi> الخلاصة في عشر نقاط</h2>
+<div class="numlist">
+<p class="numitem"><span class="num">1.</span>نموذج العمل: وساطة رقمية بعمولة <strong><bdi dir="ltr">4%</bdi></strong> ‏(<bdi dir="ltr">2%</bdi> بائع + <bdi dir="ltr">2%</bdi> مشتري) من سياسة <code><bdi dir="ltr">commission_policies</bdi></code>.</p>
+<p class="numitem"><span class="num">2.</span>النطاق: <strong><bdi dir="ltr">B2B</bdi> + <bdi dir="ltr">B2C</bdi> داخل تونس</strong>؛ التصدير والعابر للحدود <strong>مؤجَّلان</strong> بقرار <code><bdi dir="ltr">OD-01</bdi></code>.</p>
+<p class="numitem"><span class="num">3.</span>لا حيازة أموال: <strong>لا محفظة، لا رصيد، لا <bdi dir="ltr">Escrow</bdi>، لا تحويل نيابةً عن العميل</strong> — مفروض برمجياً.</p>
+<p class="numitem"><span class="num">4.</span>الدفع ينفّذه <strong>مزوّد مرخّص</strong>؛ <bdi dir="ltr">WASIT</bdi> تحسب وتوثّق وتتابع الحالة.</p>
+<p class="numitem"><span class="num">5.</span>البنية التقنية ناضجة: <strong><bdi dir="ltr">42</bdi> وحدة</strong> · <strong><bdi dir="ltr">125</bdi> جدولاً</strong> · <strong><bdi dir="ltr">600</bdi> تعريف مسار</strong> · <strong><bdi dir="ltr">53</bdi> ترحيلاً</strong> · <strong><bdi dir="ltr">189</bdi> ملف اختبار</strong>.</p>
+<p class="numitem"><span class="num">6.</span>الوظائف التجارية ‏(كتالوج، طلبات، <bdi dir="ltr">RFQ</bdi>، نزاعات، ثقة، تحقّق، مخزون) منفَّذة ولها اختبارات.</p>
+<p class="numitem"><span class="num">7.</span>الذكاء الاصطناعي: <strong><bdi dir="ltr">21</bdi> وكيلاً</strong> ‏(<bdi dir="ltr">12</bdi> متخصصاً + <bdi dir="ltr">8</bdi> مساندين + مشرف) + <bdi dir="ltr">Copilot</bdi> منفصل، تحت حوكمة ‏(نطاق، سقف إنفاق، مفتاح إيقاف، تدقيق).</p>
+<p class="numitem"><span class="num">8.</span>حماية المعطيات: ضوابط تقنية موجودة ‏(موافقات/تصدير/حذف بسياسة/تقليل) — <strong>الامتثال القانوني غير مُثبت</strong>.</p>
+<p class="numitem"><span class="num">9.</span>الدفع: <strong><bdi dir="ltr">6</bdi> محوّلات في الكود، <bdi dir="ltr">0</bdi> عقد</strong>؛ المزوّد الافتراضي <code><bdi dir="ltr">noop</bdi></code> لا ينفّذ شيئاً.</p>
+<p class="numitem"><span class="num">10.</span><strong>الحكم: المنصة جاهزة تقنياً، وغير جاهزة قانونياً ومصرفياً — الإطلاق التجاري ممنوع اليوم.</strong></p>
+</ol>
+<h2><bdi dir="ltr">1.3</bdi> لوحة الجاهزية</h2>
+<table class="cols-3"><thead><tr><th>البُعد</th><th>الحالة</th><th>الأساس</th></tr></thead><tbody>
+<tr><td>الوظيفية</td><td>جاهز</td><td><bdi dir="ltr">42</bdi> وحدة، مسارات مقفلة بـ<bdi dir="ltr">RBAC</bdi></td></tr>
+<tr><td>التقنية</td><td>جاهز</td><td>بناء وترحيلات واختبارات قائمة</td></tr>
+<tr><td>الأمن التطبيقي</td><td>جزئي</td><td>ضوابط قوية، لا تدقيق خارجي، لا <bdi dir="ltr">CDN</bdi> إنتاجي</td></tr>
+<tr><td>القانونية</td><td>مانع</td><td><bdi dir="ltr">9</bdi> وثائق مسوّدة، <strong><bdi dir="ltr">0</bdi> معتمدة</strong></td></tr>
+<tr><td>الجبائية</td><td>مانع</td><td>معاملة العمولة غير محسومة، <bdi dir="ltr">0</bdi> قاعدة مفعّلة</td></tr>
+<tr><td>المصرفية/الدفع</td><td>مانع</td><td>لا مزوّد متعاقد</td></tr>
+<tr><td><bdi dir="ltr">KYC/AML</bdi></td><td>مانع</td><td>لا مزوّد، لا سياسة معتمدة</td></tr>
+<tr><td>النطاق/الاستضافة</td><td>مانع</td><td>نطاق و<bdi dir="ltr">DNS</bdi> غير محسومين</td></tr>
+<tr><td>الدعم/التشغيل</td><td>جزئي</td><td>أدوات موجودة، لا فريق مُشغّل معتمد</td></tr>
+</tbody></table>
+<p><strong>قاعدة القرار</strong>: لا إطلاق تجاري ما دام أي بُعد أحمر.</p>
+<h2><bdi dir="ltr">1.4</bdi> ما يعمل اليوم / ما لا يعمل</h2>
+<table class="cols-2"><thead><tr><th>يعمل فعلاً</th><th>لا يعمل ‏(ولن يُدّعى)</th></tr></thead><tbody>
+<tr><td>تسجيل/دخول/جلسات/<bdi dir="ltr">MFA/</bdi>استعادة كلمة مرور</td><td>استلام أموال حقيقية أو تسوية مع مزوّد</td></tr>
+<tr><td>كتالوج/تصنيفات/بحث/مقارنة أسعار</td><td>تحقّق هوية آلي عبر مزوّد <bdi dir="ltr">KYC</bdi></td></tr>
+<tr><td>طلبات مع عمولة ورسوم وحالات</td><td>فحص <bdi dir="ltr">AML</bdi> آلي</td></tr>
+<tr><td><bdi dir="ltr">RFQ</bdi> وعروض وتفاوض</td><td>تصدير/استيراد عابر للحدود</td></tr>
+<tr><td>مخزون بحركات ذرّية</td><td>فوترة إلكترونية <bdi dir="ltr">TEIF</bdi></td></tr>
+<tr><td>ثقة/تحقّق/مخاطر/نزاعات/تدقيق</td><td>سوق مفتوح للجمهور ‏(الوضع <code><bdi dir="ltr">browse</bdi></code>)</td></tr>
+<tr><td>إشعارات/رسائل/وسائط/تقارير</td><td>تعهّد استمرارية (<bdi dir="ltr">RTO/RPO</bdi>)</td></tr>
+<tr><td><bdi dir="ltr">21</bdi> وكيل <bdi dir="ltr">AI</bdi> محكوم + <bdi dir="ltr">WCDC</bdi></td><td>شهادة أمنية أو تدقيق اختراق</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch2">
+<h1>الفصل <bdi dir="ltr">2:</bdi> الرؤية والأهداف ونموذج الوساطة</h1>
+<h2><bdi dir="ltr">2.1</bdi> الرؤية</h2>
+<p>بناء <strong>سوق تجاري رقمي موثوق</strong> في تونس: يجمع العرض والطلب، يخفض كلفة البحث والتفاوض، ويجعل كل معاملة</p>
+<p><strong>موثّقة وقابلة للتدقيق</strong>، دون أن تتحول المنصة إلى طرف مالي أو لوجستي.</p>
+<h2><bdi dir="ltr">2.2</bdi> الأهداف العملية</h2>
+<table class="cols-3"><thead><tr><th>#</th><th>الهدف</th><th>كيف يُقاس</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>ربط البائع بالمشتري بكلفة أقل</td><td>عدد الطلبات/المزوّدين النشطين</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>شفافية السعر والعمولة</td><td>ظهور التفصيل قبل التأكيد</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>تقليل مخاطر الغش</td><td>درجة ثقة + تحقّق + نزاعات</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>توثيق كامل</td><td><code><bdi dir="ltr">audit_logs</bdi></code> + <code><bdi dir="ltr">order_events</bdi></code></span></td></tr>
+<tr><td><span dir="ltr"><bdi dir="ltr">5</bdi></td><td>كفاءة تشغيلية</td><td>وكلاء <bdi dir="ltr">AI</bdi> + أتمتة</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>قابلية التوسّع جغرافياً</td><td>بنية <bdi dir="ltr">Global-first</bdi> لا تونسية صلبة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">2.3</bdi> نموذج الوساطة في رسم واحد</h2>
+<table class="cols-5"><thead><tr><th>#</th><th>الخطوة</th><th>من</th><th>إلى</th><th>ما يحدث</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>نشر منتج/خدمة</td><td>البائع/المورّد</td><td><bdi dir="ltr">WASIT</bdi></td><td>إدراج موثّق في الكتالوج</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>بحث/عرض/مقارنة</td><td>المشتري</td><td><bdi dir="ltr">WASIT</bdi></td><td>تصفّح ومقارنة</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>عرض سعر/تأكيد</td><td><bdi dir="ltr">WASIT</bdi></td><td>الطرفان</td><td>تثبيت السعر والكمية</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>طلب + عمولة <bdi dir="ltr">2%+2%</bdi></td><td><bdi dir="ltr">WASIT</bdi></td><td>المشتري</td><td>إصدار الطلب بالإجماليات</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>أمر دفع (<bdi dir="ltr">API</bdi>)</td><td><bdi dir="ltr">WASIT</bdi></td><td>مزوّد دفع خارجي</td><td>المزوّد يحوز ويسوّي</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>تجهيز + ناقل خارجي</td><td>البائع</td><td>المشتري</td><td>تسليم مادي</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td>إتمام/نزاع</td><td>المشتري ↔ <bdi dir="ltr">WASIT</bdi></td><td>—</td><td>إغلاق أو فتح نزاع</td></tr>
+</tbody></table>
+<p><strong>حدود الوسيط</strong> ‏(مفروضة في الكود، لا في النص فقط):</p>
+<table class="cols-2"><thead><tr><th>الحدّ</th><th>كيف يُفرض</th></tr></thead><tbody>
+<tr><td>لا حيازة أموال</td><td><code><bdi dir="ltr">assertIntermediaryOnly</bdi></code> يرفض <code><bdi dir="ltr">holdsFunds</bdi></code></td></tr>
+<tr><td>لا محافظ/أرصدة</td><td>لا جدول رصيد مستخدم؛ <code><bdi dir="ltr">wallets</bdi></code> مرفوض</td></tr>
+<tr><td>لا تحويل نيابةً عن العميل</td><td>مسار الدفع يوجّه لأمر دفع لدى المزوّد</td></tr>
+<tr><td>لا توصيل</td><td>لا كيان شحنة مملوك للمنصة</td></tr>
+<tr><td>لا بيع أصلي</td><td>البائع هو من يملك السلعة ويعرضها</td></tr>
+<tr><td>لا صفقات خارج المنصة</td><td>كشف التهرّب من العمولة في الرسائل (<code><bdi dir="ltr">lib/fee-evasion.ts</bdi></code>)</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">2.4</bdi> لماذا وسيط لا تاجر؟</h2>
+<table class="cols-3"><thead><tr><th>البُعد</th><th>وسيط ‏(نموذج <bdi dir="ltr">WASIT</bdi>)</th><th>تاجر أصلي</th></tr></thead><tbody>
+<tr><td>المخزون</td><td>ملك البائع</td><td>ملك المنصة</td></tr>
+<tr><td>المسؤولية عن العيب</td><td>البائع</td><td>المنصة</td></tr>
+<tr><td>حيازة الأموال</td><td>لا</td><td>نعم</td></tr>
+<tr><td>التعقيد التنظيمي</td><td>أقل ‏(رهناً بالرأي)</td><td>أعلى</td></tr>
+<tr><td>هامش الربح</td><td>عمولة</td><td>هامش سلعة</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch3">
+<h1>الفصل <bdi dir="ltr">3:</bdi> نطاق النشاط ‏(قرار <bdi dir="ltr">OD-01</bdi>)</h1>
+<h2><bdi dir="ltr">3.1</bdi> القرار</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>القرار</td><td><code><bdi dir="ltr">OD-01</bdi></code> = <strong>الخيار <bdi dir="ltr">S3</bdi></strong></td></tr>
+<tr><td>القنوات</td><td><bdi dir="ltr">B2B</bdi> + <bdi dir="ltr">B2C</bdi></span></td></tr>
+<tr><td>النطاق الجغرافي</td><td>تونس فقط</td></tr>
+<tr><td>التصدير/العابر للحدود</td><td><strong>مؤجَّل</strong> — يحتاج قرار مالك جديد</td></tr>
+<tr><td>طبيعة المنصة</td><td>وسيط، بلا حيازة ولا توصيل</td></tr>
+<tr><td>العمولة</td><td><span dir="ltr"><bdi dir="ltr">4%</bdi> (<bdi dir="ltr">2%</bdi> + <bdi dir="ltr">2%</bdi></span>) بلا تغيير</td></tr>
+<tr><td>المرجع</td><td><span dir="ltr"><code><bdi dir="ltr">docs/OWNER-ACTION-PACK/PHASE-0/OWNER-DECISIONS.md</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">3.2</bdi> ما يعنيه التأجيل عملياً</h2>
+<table class="cols-2"><thead><tr><th>المجال</th><th>الأثر</th></tr></thead><tbody>
+<tr><td>العملات</td><td>التداول بالدينار التونسي أساساً؛ محرّك العملات موجود لكن غير مفعّل تجارياً</td></tr>
+<tr><td>الضرائب</td><td>قاعدة التصدير <code><bdi dir="ltr">TN-VAT-EXPORT-ZERO</bdi></code> موجودة لكن حالتها <code><bdi dir="ltr">NEEDS_VERIFICATION</bdi></code></td></tr>
+<tr><td>الشحن الدولي</td><td>خارج النطاق</td></tr>
+<tr><td>الامتثال عبر الحدود</td><td>لا يُدّعى</td></tr>
+<tr><td>البنية</td><td><code><bdi dir="ltr">geo</bdi></code> تدعم دولاً/عملات متعددة ‏(بنية <bdi dir="ltr">Global-first</bdi>) — <strong>القدرة ليست تفعيلاً</strong></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">3.3</bdi> حالة بوابات السوق</h2>
+<table class="cols-3"><thead><tr><th>البوابة</th><th>القيمة</th><th>المعنى</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">mode</bdi></code></td><td><code><bdi dir="ltr">browse</bdi></code></td><td>تصفّح بلا تجارة مفتوحة</td></tr>
+<tr><td><code><bdi dir="ltr">tradeEnabled</bdi></code></td><td><code><bdi dir="ltr">false</bdi></code></td><td>الطلبات التجارية مقفلة</td></tr>
+<tr><td>سلوك الغياب</td><td><code><bdi dir="ltr">browse</bdi></code></td><td>إعداد غير مقروء = الوضع الآمن</td></tr>
+</tbody></table>
+<p>المرجع: <code><bdi dir="ltr">packages/server/src/lib/market-policy.ts</bdi>:<bdi dir="ltr">33-34</bdi></code>.</p>
+<blockquote><strong>ملاحظة</strong>: فتح التجارة قرار مالك/إدارة، لا مجرد تعديل إعداد. الوضع الحالي <code><bdi dir="ltr">browse</bdi></code> مقصود.</blockquote>
+</section><section class="chapter" id="ch4">
+<h1>الفصل <bdi dir="ltr">4:</bdi> الوظائف والوحدات والخدمات</h1>
+<h2><bdi dir="ltr">4.1</bdi> الخريطة الوظيفية</h2>
+<table class="cols-2"><thead><tr><th>المجموعة</th><th>الوظائف</th></tr></thead><tbody>
+<tr><td>الهوية والوصول</td><td>تسجيل · دخول · جلسات · <bdi dir="ltr">MFA</bdi> · استعادة كلمة مرور · أدوار</td></tr>
+<tr><td>الكتالوج</td><td>تصنيفات · منتجات · متغيّرات · وسائط · بحث · مقارنة</td></tr>
+<tr><td>التجارة</td><td>طلبات · عمولة · رسوم · حالات · إلغاء · استرجاع</td></tr>
+<tr><td><bdi dir="ltr">B2B</bdi></td><td><bdi dir="ltr">RFQ</bdi> · عروض · إصدارات · مقارنة · دليل · شراكات</td></tr>
+<tr><td>التشغيل</td><td>مخزون · إشعارات · رسائل · تقارير · <bdi dir="ltr">SEO</bdi></td></tr>
+<tr><td>الثقة</td><td>تحقّق · درجة ثقة · مخاطر · نزاعات · تقييمات</td></tr>
+<tr><td>المال</td><td>دفع · تسوية · صرف · مطابقة · فاتورة · ضرائب</td></tr>
+<tr><td>الذكاء</td><td><bdi dir="ltr">Copilot</bdi> · <bdi dir="ltr">21</bdi> وكيلاً · تكاليف · حوكمة</td></tr>
+<tr><td>الحماية</td><td><bdi dir="ltr">WCDC</bdi> · تفويض أمني · خصوصية · تدقيق</td></tr>
+<tr><td>الإدارة</td><td>مستخدمون · كيانات · سياسات · اشتراكات · إعلانات</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">4.2</bdi> جرد الوحدات ‏(<bdi dir="ltr">42</bdi> وحدة)</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>الوحدة</th><th>الوظيفة</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td><code><bdi dir="ltr">admin</bdi></code></td><td>إحصاءات/مستخدمون/طلبات/سجل تدقيق</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td><code><bdi dir="ltr">ads</bdi></code></td><td>حملات + أحداث ‏(ظهور/نقر/تحويل) + إحصاءات</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><code><bdi dir="ltr">ai</bdi></code></td><td><bdi dir="ltr">21</bdi> وكيلاً + <bdi dir="ltr">Copilot</bdi> + توجيه + سقوف</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><code><bdi dir="ltr">analytics</bdi></code></td><td>أحداث + نظرة عامة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td><code><bdi dir="ltr">auth</bdi></code></td><td>تسجيل/دخول/جلسات/استعادة/<bdi dir="ltr">MFA</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><code><bdi dir="ltr">categories</bdi></code></td><td>شجرة التصنيفات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><code><bdi dir="ltr">companies</bdi></code></td><td>كيانات الشركات وممثلوها</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><code><bdi dir="ltr">comparison</bdi></code></td><td>مقارنة أسعار</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td><code><bdi dir="ltr">customer-library</bdi></code></td><td>مكتبة المشتري</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td><code><bdi dir="ltr">directory</bdi></code></td><td>دليل مشترين/مورّدين/تجّار</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td><code><bdi dir="ltr">disputes</bdi></code></td><td>نزاعات + رسائل + أدلّة + قرار</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td><code><bdi dir="ltr">entities</bdi></code></td><td>كيان المستخدم الحالي</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">13</bdi></td><td><code><bdi dir="ltr">finance</bdi></code></td><td>لوحة مالية إدارية</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">14</bdi></td><td><code><bdi dir="ltr">geo</bdi></code></td><td>دول/مدن/عملات/لغات/صرف</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">15</bdi></td><td><code><bdi dir="ltr">health</bdi></code></td><td>صحة + قنوات التكامل</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">16</bdi></td><td><code><bdi dir="ltr">inventory</bdi></code></td><td>مخزون وحركات ذرّية</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">17</bdi></td><td><code><bdi dir="ltr">legal</bdi></code></td><td><bdi dir="ltr">9</bdi> وثائق + قبول</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code> ‏(المحتوى مسوّد)</td></tr>
+<tr><td><bdi dir="ltr">18</bdi></td><td><code><bdi dir="ltr">market-entry</bdi></code></td><td>تقييم دخول سوق + قرارات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">19</bdi></td><td><code><bdi dir="ltr">media</bdi></code></td><td>وسائط مع تحقّق نوع/حجم</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">20</bdi></td><td><code><bdi dir="ltr">merchants</bdi></code></td><td>كيانات التجّار</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">21</bdi></td><td><code><bdi dir="ltr">messaging</bdi></code></td><td>رسائل + كشف التهرّب من العمولة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">22</bdi></td><td><code><bdi dir="ltr">notifications</bdi></code></td><td>إشعارات داخلية</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">23</bdi></td><td><code><bdi dir="ltr">observability</bdi></code></td><td>تتبّع/مقاييس/سجلات/تنبيهات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">24</bdi></td><td><code><bdi dir="ltr">orders</bdi></code></td><td>طلبات + عمولة + حالات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">25</bdi></td><td><code><bdi dir="ltr">payments</bdi></code></td><td>مزوّدون + <bdi dir="ltr">webhooks</bdi></td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">26</bdi></td><td><code><bdi dir="ltr">payouts</bdi></code></td><td>أوامر صرف</td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">27</bdi></td><td><code><bdi dir="ltr">privacy</bdi></code></td><td>موافقات/تصدير/حذف</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">28</bdi></td><td><code><bdi dir="ltr">products</bdi></code></td><td>منتجات/متغيّرات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">29</bdi></td><td><code><bdi dir="ltr">reconciliation</bdi></code></td><td>مطابقة مالية</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">30</bdi></td><td><code><bdi dir="ltr">revenue</bdi></code></td><td><bdi dir="ltr">P</bdi>&amp;<bdi dir="ltr">L</bdi> + سيناريوهات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">31</bdi></td><td><code><bdi dir="ltr">rfq</bdi></code></td><td>طلبات عروض + مقارنة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">32</bdi></td><td><code><bdi dir="ltr">risk</bdi></code></td><td>ملفات مخاطر + أحداث</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">33</bdi></td><td><code><bdi dir="ltr">search</bdi></code></td><td>بحث موحّد</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">34</bdi></td><td><code><bdi dir="ltr">security</bdi></code></td><td><bdi dir="ltr">WCDC</bdi>: كشف/استجابة/تفويض</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">35</bdi></td><td><code><bdi dir="ltr">seo</bdi></code></td><td><bdi dir="ltr">sitemap/robots/structured data</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">36</bdi></td><td><code><bdi dir="ltr">settlements</bdi></code></td><td>تأكيد تسوية بدليل مزوّد</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">37</bdi></td><td><code><bdi dir="ltr">staff</bdi></code></td><td>موظفون وأدوار</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">38</bdi></td><td><code><bdi dir="ltr">subscriptions</bdi></code></td><td>خطط/اشتراك/ترقية/إلغاء</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">39</bdi></td><td><code><bdi dir="ltr">suppliers</bdi></code></td><td>كيانات المورّدين</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">40</bdi></td><td><code><bdi dir="ltr">tax</bdi></code></td><td>محرّك ضرائب + قواعد</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">41</bdi></td><td><code><bdi dir="ltr">trust</bdi></code></td><td>درجة ثقة تفسيرية</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">42</bdi></td><td><code><bdi dir="ltr">verification</bdi></code></td><td>مستويات تحقّق + مراجعة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">4.3</bdi> الواجهة والـ<bdi dir="ltr">API</bdi></h2>
+<table class="cols-3"><thead><tr><th>العنصر</th><th>العدد</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td>صفحات الويب</td><td><bdi dir="ltr">55</bdi></td><td><bdi dir="ltr">React/Vite</bdi>، دعم <bdi dir="ltr">RTL/LTR</bdi></td></tr>
+<tr><td>تعريفات المسارات</td><td><bdi dir="ltr">600</bdi></td><td>داخل <code><bdi dir="ltr">modules/</bdi>**/*.<bdi dir="ltr">ts</bdi></code></td></tr>
+<tr><td>بادئات مسجّلة</td><td>~<bdi dir="ltr">60</bdi></td><td><code><bdi dir="ltr">app.ts</bdi></code></td></tr>
+<tr><td>نقاط صحة</td><td><code>/<bdi dir="ltr">api/health</bdi></code> · <code>/<bdi dir="ltr">api/health/channels</bdi></code> · <code>/<bdi dir="ltr">api/health/ai</bdi></code></td><td>عامة</td></tr>
+<tr><td>مقاييس</td><td><code>/<bdi dir="ltr">metrics</bdi></code></td><td><bdi dir="ltr">Prometheus</bdi>، محمي بتوكن اختياري</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">4.4</bdi> الامتيازات المتاحة للمستخدم</h2>
+<table class="cols-3"><thead><tr><th>الامتياز</th><th>لمن</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>نشر منتجات</td><td><bdi dir="ltr">MERCHANT/SUPPLIER/COMPANY</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>استقبال عروض <bdi dir="ltr">RFQ</bdi></td><td><bdi dir="ltr">SUPPLIER</bdi> ‏(بموافقة <code><bdi dir="ltr">RFQ_PARTICIPATION</bdi></code>)</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>إدارة مخزون</td><td><bdi dir="ltr">MERCHANT/SUPPLIER</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>فتح نزاع</td><td>الأطراف</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>تشغيل وكيل <bdi dir="ltr">AI</bdi></td><td>حسب الصلاحية</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>تصدير/حذف بياناتي</td><td>أي مستخدم</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>اشتراك مدفوع</td><td><bdi dir="ltr">CUSTOMER/MERCHANT/COMPANY</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code> ‏(بلا دفع فعلي)</td></tr>
+<tr><td>حملات إعلانية</td><td><bdi dir="ltr">MERCHANT/COMPANY</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch5">
+<h1>الفصل <bdi dir="ltr">5:</bdi> الأطراف وكيفية تعاملهم</h1>
+<h2><bdi dir="ltr">5.1</bdi> المشتري الفرد (<bdi dir="ltr">CUSTOMER</bdi>)</h2>
+<table class="cols-3"><thead><tr><th>المرحلة</th><th>ما يفعله</th><th>ما تحصل عليه المنصة</th></tr></thead><tbody>
+<tr><td>التسجيل</td><td>بريد/هاتف/كلمة مرور</td><td>حساب <code><bdi dir="ltr">CUSTOMER</bdi></code></td></tr>
+<tr><td>التصفّح</td><td>بحث/تصنيف/مقارنة</td><td>أحداث تحليلية</td></tr>
+<tr><td>الطلب</td><td>تأكيد السعر + العمولة + الرسوم</td><td>طلب + حجز مخزون</td></tr>
+<tr><td>الدفع</td><td>عبر مزوّد ‏(عند التفعيل)</td><td>تأكيد <code><bdi dir="ltr">PAID</bdi></code></td></tr>
+<tr><td>الاستلام</td><td>تأكيد أو نزاع</td><td>إغلاق/نزاع موثّق</td></tr>
+<tr><td>التقييم</td><td>تقييم البائع</td><td>جدول <code><bdi dir="ltr">reviews</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">5.2</bdi> البائع/التاجر (<bdi dir="ltr">MERCHANT</bdi>)</h2>
+<table class="cols-2"><thead><tr><th>المرحلة</th><th>ما يفعله</th></tr></thead><tbody>
+<tr><td>التسجيل</td><td>حساب تجاري + كيان (<code><bdi dir="ltr">merchants</bdi></code>)</td></tr>
+<tr><td>التحقّق</td><td>رفع مستندات → مراجعة</td></tr>
+<tr><td>النشر</td><td>منتجات + متغيّرات + وسائط</td></tr>
+<tr><td>المخزون</td><td>ضبط كميات + حركات</td></tr>
+<tr><td>الطلبات</td><td>قبول/رفض/تجهيز</td></tr>
+<tr><td>النزاعات</td><td>رد + أدلّة</td></tr>
+<tr><td>الثقة</td><td>درجة تُحسب من عوامل معلنة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">5.3</bdi> المورّد (<bdi dir="ltr">SUPPLIER</bdi>)</h2>
+<p>نفس دورة التاجر، مع تميّز في <strong>البيع بالجملة</strong> واستقبال <strong><bdi dir="ltr">RFQ</bdi></strong>. موافقة <code><bdi dir="ltr">RFQ_PARTICIPATION</bdi></code> مستقلة عن</p>
+<p><code><bdi dir="ltr">B2B_PARTNER_DISCOVERY</bdi></code> — لا تُستخدم موافقة لغرض آخر (<code><bdi dir="ltr">lib/consent-types.ts</bdi></code>).</p>
+<h2><bdi dir="ltr">5.4</bdi> الشركة (<bdi dir="ltr">COMPANY</bdi>)</h2>
+<table class="cols-2"><thead><tr><th>القدرة</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>شراء مؤسسي</td><td><bdi dir="ltr">RFQ</bdi> متعدد العناصر + مقارنة عروض</td></tr>
+<tr><td>ممثلون</td><td>ممثلون بصفات محددة</td></tr>
+<tr><td>اتفاقية معالجة</td><td><code><bdi dir="ltr">DATA_PROCESSING_AGREEMENT</bdi></code> ‏(مسوّدة)</td></tr>
+<tr><td>تقارير</td><td>لوحة إدارية للطلبات</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">5.5</bdi> الأدوار الداخلية</h2>
+<table class="cols-2"><thead><tr><th>الدور</th><th>الوظيفة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">SUPPORT</bdi></code></td><td>دعم بقراءة محدودة</td></tr>
+<tr><td><code><bdi dir="ltr">RISK</bdi></code></td><td>ملفات مخاطر</td></tr>
+<tr><td><code><bdi dir="ltr">DISPUTE</bdi></code></td><td>نظر النزاعات</td></tr>
+<tr><td><code><bdi dir="ltr">ADMIN</bdi></code></td><td>إدارة تشغيلية</td></tr>
+<tr><td><code><bdi dir="ltr">SUPER_ADMIN</bdi></code></td><td>أعلى سلطة تقنية</td></tr>
+<tr><td><code><bdi dir="ltr">MARKETER</bdi></code></td><td>حملات ومحتوى</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">5.6</bdi> العلاقات بين الأطراف</h2>
+<table class="cols-2"><thead><tr><th>الطرف</th><th>الدور في الشبكة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">SUPPLIER</bdi></code></td><td>جملة وطلبات عروض (<bdi dir="ltr">RFQ</bdi>)</td></tr>
+<tr><td><code><bdi dir="ltr">MERCHANT</bdi></code></td><td>يشتري ويبيع داخل المنصة</td></tr>
+<tr><td><code><bdi dir="ltr">CUSTOMER</bdi></code></td><td>شراء فردي</td></tr>
+<tr><td><code><bdi dir="ltr">COMPANY</bdi></code></td><td>شراء مؤسسي</td></tr>
+<tr><td><strong><bdi dir="ltr">WASIT</bdi></strong></td><td>وسيط + توثيق + عمولة</td></tr>
+<tr><td>مزوّد الدفع</td><td>تنفيذ مالي ‏(حيازة وتسوية)</td></tr>
+<tr><td>الناقل</td><td>توصيل مادي</td></tr>
+</tbody></table>
+<p><strong>قاعدة</strong>: كل علاقة تجارية تمرّ عبر المنصة وتُوثَّق؛ التواصل الخارجي للتهرّب من العمولة يُكتشف</p>
+<p>(<code><bdi dir="ltr">scanMessageForFeeEvasion</bdi></code>) ويُسجَّل.</p>
+</section><section class="chapter" id="ch6">
+<h1>الفصل <bdi dir="ltr">6:</bdi> دورة المعاملة من التسجيل إلى الإتمام</h1>
+<h2><bdi dir="ltr">6.1</bdi> المسار الكامل (<bdi dir="ltr">B2C</bdi>)</h2>
+<table class="cols-6"><thead><tr><th>#</th><th>الخطوة</th><th>من</th><th>النظام</th><th>المخرَج</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>التسجيل</td><td>المشتري</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/auth/register</bdi></code></td><td>حساب <code><bdi dir="ltr">CUSTOMER</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>التحقّق من البريد</td><td>المستخدم</td><td>رمز تحقّق</td><td>حساب نشط</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>الدخول</td><td>المستخدم</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/auth/login</bdi></code></td><td>جلسة موقّعة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><bdi dir="ltr">MFA</bdi> ‏(إن فُعّل)</td><td>المستخدم</td><td>تحدي <bdi dir="ltr">TOTP</bdi></td><td>جلسة كاملة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>البحث</td><td>المشتري</td><td><code>/<bdi dir="ltr">api/search</bdi></code></td><td>نتائج</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>صفحة المنتج</td><td>المشتري</td><td><code>/<bdi dir="ltr">api/products/</bdi>:<bdi dir="ltr">id</bdi></code></td><td>سعر/مخزون/بائع</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td>إنشاء الطلب</td><td>المشتري</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/orders</bdi></code></td><td>رقم طلب + إجماليات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td>حجز المخزون</td><td>النظام</td><td><code><bdi dir="ltr">applyStockMovement</bdi>(<bdi dir="ltr">RESERVATION</bdi>)</code></td><td>كمية محجوزة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td>الدفع</td><td>المشتري/المزوّد</td><td><bdi dir="ltr">webhook</bdi></td><td><code><bdi dir="ltr">PAID</bdi></code></td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td>قبول البائع</td><td>البائع</td><td><code><bdi dir="ltr">PATCH</bdi> /<bdi dir="ltr">api/orders/</bdi>:<bdi dir="ltr">id</bdi></code></td><td><code><bdi dir="ltr">CONFIRMED</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td>تحويل الحجز لبيع</td><td>النظام</td><td><code><bdi dir="ltr">commitReservationToSale</bdi></code></td><td>خصم نهائي</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td>الشحن</td><td>البائع</td><td>تحديث حالة</td><td><code><bdi dir="ltr">SHIPPED</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">13</bdi></td><td>الاستلام</td><td>المشتري</td><td>تأكيد</td><td><code><bdi dir="ltr">DELIVERED</bdi></code>/<code><bdi dir="ltr">COMPLETED</bdi></code></span></td><td><span dir="ltr"><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">14</bdi></td><td>التقييم</td><td>المشتري</td><td>جدول <code><bdi dir="ltr">reviews</bdi></code></td><td>تقييم موثّق</td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">15</bdi></td><td>التسوية</td><td>المزوّد</td><td><code><bdi dir="ltr">settlement.confirmed</bdi></code></td><td><code><bdi dir="ltr">SETTLED</bdi></code></td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">6.2</bdi> المسار الكامل ‏(<bdi dir="ltr">B2B</bdi> عبر <bdi dir="ltr">RFQ</bdi>)</h2>
+<table class="cols-3"><thead><tr><th>#</th><th>المرحلة</th><th>المخرَج</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>تسجيل شركة</td><td>حساب <code><bdi dir="ltr">COMPANY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>نشر <bdi dir="ltr">RFQ</bdi></td><td>طلب عروض موثّق</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>استقبال عروض</td><td>عروض + إصدارات + رسائل</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>مقارنة</td><td>جدول موحّد</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>اختيار</td><td>عرض فائز</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>طلب</td><td>دورة الطلب العادية</td></tr>
+</tbody></table>
+<p>كل ذلك مع خط زمني (<code><bdi dir="ltr">timeline</bdi></code>) وإشعارات لكل حدث.</p>
+<table class="cols-3"><thead><tr><th>الخطوة</th><th>المسار</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>إنشاء <bdi dir="ltr">RFQ</bdi></td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/rfq</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>صندوق العروض</td><td><code><bdi dir="ltr">GET</bdi> /<bdi dir="ltr">api/rfq/inbox</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>تقديم عرض</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/rfq/</bdi>:<bdi dir="ltr">id/quotes</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>مراجعة عرض</td><td><code>.../:<bdi dir="ltr">quoteId/revisions</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>مقارنة</td><td><code><bdi dir="ltr">GET</bdi> /<bdi dir="ltr">api/rfq/</bdi>:<bdi dir="ltr">id/comparison</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>خط زمني</td><td><code><bdi dir="ltr">GET</bdi> /<bdi dir="ltr">api/rfq/</bdi>:<bdi dir="ltr">id/timeline</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">6.3</bdi> حالات الطلب</h2>
+<p>المسار السعيد: يُنشأ الطلب (<code><bdi dir="ltr">PENDING</bdi></code>)، فيقبله البائع (<code><bdi dir="ltr">CONFIRMED</bdi></code>)، ثم يُدفع (<code><bdi dir="ltr">PAID</bdi></code>)، ثم يُشحن (<code><bdi dir="ltr">SHIPPED</bdi></code>)، ثم يُسلَّم (<code><bdi dir="ltr">DELIVERED</bdi></code>)، ثم يُكتمل (<code><bdi dir="ltr">COMPLETED</bdi></code>).</p>
+<p>ويخرج الطلب من هذا المسار إلى <code><bdi dir="ltr">CANCELLED</bdi></code> من الحالات الأولى، أو إلى <code><bdi dir="ltr">DISPUTED</bdi></code> ثم <code><bdi dir="ltr">RESOLVED</bdi></code> بعد الدفع.</p>
+<table class="cols-3"><thead><tr><th>الحالة</th><th>المعنى</th><th>من يحرّكها</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">PENDING</bdi></code></td><td>أُنشئ، لم يُدفع</td><td>المشتري/النظام</td></tr>
+<tr><td><code><bdi dir="ltr">CONFIRMED</bdi></code></td><td>قبول البائع</td><td>البائع</td></tr>
+<tr><td><code><bdi dir="ltr">PAID</bdi></code></td><td>تأكيد دفع — <strong>لا تسوية</strong></td><td><bdi dir="ltr">webhook</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">SHIPPED</bdi></code> / <code><bdi dir="ltr">DELIVERED</bdi></code></span></td><td>ناقل خارجي</td><td>البائع</td></tr>
+<tr><td><span dir="ltr"><code><bdi dir="ltr">COMPLETED</bdi></code></td><td>إتمام</td><td>النظام/المشتري</td></tr>
+<tr><td><code><bdi dir="ltr">CANCELLED</bdi></code></td><td>إلغاء + تحرير حجز</td><td>الطرفان</td></tr>
+<tr><td><code><bdi dir="ltr">DISPUTED</bdi></code> → <code><bdi dir="ltr">RESOLVED</bdi></code></td><td>نزاع وقرار</td><td>مركز النزاعات</td></tr>
+</tbody></table>
+<blockquote><strong>قاعدة صلبة</strong>: <code><bdi dir="ltr">PAID</bdi></code> ≠ <code><bdi dir="ltr">SETTLED</bdi></code>. الكاتب الوحيد لـ<code><bdi dir="ltr">SETTLED</bdi></code> هو <code><bdi dir="ltr">applySettlementConfirmed</bdi></code> من حدث <code><bdi dir="ltr">settlement.confirmed</bdi></code> لمزوّد يعلن قدرة <code><bdi dir="ltr">settlementEvidence</bdi></code>.</blockquote>
+<h2><bdi dir="ltr">6.4</bdi> ما يحدث عند الإلغاء</h2>
+<table class="cols-3"><thead><tr><th>الحالة قبل الإلغاء</th><th>الأثر على المخزون</th><th>الأثر المالي</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">PENDING</bdi></code></td><td>تحرير الحجز (<code><bdi dir="ltr">releaseReservation</bdi></code>)</td><td>لا شيء</td></tr>
+<tr><td><code><bdi dir="ltr">CONFIRMED</bdi></code></td><td>تحرير الحجز</td><td>لا شيء</td></tr>
+<tr><td><code><bdi dir="ltr">PAID</bdi></code></td><td>استرجاع مخزون (<code><bdi dir="ltr">restoreStockForCancelledOrder</bdi></code>)</td><td>استرجاع عبر المزوّد</td></tr>
+<tr><td><code><bdi dir="ltr">SHIPPED</bdi></code></td><td>لا ‏(خارج المخزون)</td><td>نزاع/استرجاع جزئي</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch7">
+<h1>الفصل <bdi dir="ltr">7:</bdi> المنتجات والكتالوج والمخزون والطلبات والعروض</h1>
+<h2><bdi dir="ltr">7.1</bdi> المنتج والكتالوج</h2>
+<table class="cols-3"><thead><tr><th>العنصر</th><th>التفصيل</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>المنتج</td><td>عنوان، وصف، سعر، عملة، تصنيف، علامة، بائع</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>المتغيّرات</td><td>مقاس/لون بأسعار ومخزون مستقل</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>الوسائط</td><td>صور/فيديو بتحقّق نوع وحجم</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>التصنيفات</td><td>شجرة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>البحث</td><td>نصّي + فلاتر</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>المقارنة</td><td>مقارنة بفئات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>المنتجات المحظورة</td><td>قائمة ممنوعات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code> — <code><bdi dir="ltr">lib/prohibited-goods.ts</bdi></code></span></td></tr>
+<tr><td><span dir="ltr"><bdi dir="ltr">SEO</bdi></td><td><bdi dir="ltr">sitemap/robots/structured-data</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">7.2</bdi> المخزون</h2>
+<table class="cols-2"><thead><tr><th>القاعدة</th><th>التطبيق</th></tr></thead><tbody>
+<tr><td>لا تعديل مباشر للكمية</td><td>كل تغيير عبر <code><bdi dir="ltr">applyStockMovement</bdi></code></td></tr>
+<tr><td>ذرّية</td><td><bdi dir="ltr">SQL</bdi> محروس + <code><bdi dir="ltr">RETURNING</bdi></code></td></tr>
+<tr><td>منع السالب</td><td><bdi dir="ltr">409</bdi> <code><bdi dir="ltr">INSUFFICIENT_STOCK</bdi></code></td></tr>
+<tr><td>أنواع الحركة</td><td>حجز · تحرير · بيع · شراء · تعديل · إرجاع</td></tr>
+<tr><td>الإشعارات</td><td>انتقالات فقط ‏(<code><bdi dir="ltr">IN_STOCK</bdi>→<bdi dir="ltr">LOW_STOCK</bdi></code> إلخ)</td></tr>
+<tr><td>التفرّد</td><td>فهرس جزئي على ‏(منتج، متغيّر، بائع)</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">7.3</bdi> الطلب</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>عقد الاستجابة</td><td><code>{ <bdi dir="ltr">orderId, orderNumber, itemsTotal, commission, paymentFee, grandTotal, currencyCode, transactionId</bdi> }</code></td></tr>
+<tr><td>العمولة</td><td>من <code><bdi dir="ltr">commission_policies</bdi></code> (<bdi dir="ltr">4%</bdi> = <bdi dir="ltr">2%+2%</bdi>)</td></tr>
+<tr><td>الرسوم</td><td>من <code><bdi dir="ltr">payment_fee_policies</bdi></code></td></tr>
+<tr><td>الأحداث</td><td><code><bdi dir="ltr">order_events</bdi></code> + <code><bdi dir="ltr">audit_logs</bdi></code></td></tr>
+<tr><td>الإشعارات</td><td><code><bdi dir="ltr">modules/notifications</bdi></code></td></tr>
+<tr><td>الاسترجاع</td><td><code><bdi dir="ltr">refunds</bdi></code> موزّعة على العناصر</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">7.4</bdi> <bdi dir="ltr">RFQ</bdi> والعروض</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">RFQ</bdi></td><td>عناصر + مواصفات + كميات + مهلة</td></tr>
+<tr><td>العروض</td><td>سعر + مهلة + شروط</td></tr>
+<tr><td>الإصدارات</td><td>تتبّع تغييرات العرض</td></tr>
+<tr><td>المقارنة</td><td>جدول موحّد</td></tr>
+<tr><td>الموافقة</td><td><code><bdi dir="ltr">RFQ_PARTICIPATION</bdi></code> لاستقبال الطلبات</td></tr>
+<tr><td>الخط الزمني</td><td>كل حدث موثّق</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch8">
+<h1>الفصل <bdi dir="ltr">8:</bdi> النزاعات والشكاوى والاسترجاعات والتقييمات والثقة</h1>
+<h2><bdi dir="ltr">8.1</bdi> النزاع</h2>
+<table class="cols-3"><thead><tr><th>المرحلة</th><th>الآلية</th><th>المخرج</th></tr></thead><tbody>
+<tr><td>فتح</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/disputes</bdi></span></code></td><td>نزاع + رقم</td></tr>
+<tr><td>تعيين</td><td>إداري (<span dir="ltr"><code><bdi dir="ltr">assignedToId</bdi></code>)</td><td>مسؤول</td></tr>
+<tr><td>رسائل</td><td><code><bdi dir="ltr">dispute_messages</bdi></code></td><td>سجل محادثة</td></tr>
+<tr><td>أدلّة</td><td>مرفقات</td><td>إثبات</td></tr>
+<tr><td>تحقيق</td><td>قراءة الطلب + السجل</td><td>تقييم</td></tr>
+<tr><td>قرار</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/admin/disputes/</bdi>:<bdi dir="ltr">id/decide</bdi></code></td><td>حالة + مبرّر</td></tr>
+<tr><td>أثر</td><td><code><bdi dir="ltr">dispute_events</bdi></code> + إشعار</td><td>تدقيق</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">8.2</bdi> الشكاوى</h2>
+<table class="cols-3"><thead><tr><th>النوع</th><th>القناة</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>شكوى على طلب</td><td>نزاع</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>شكوى على مستخدم</td><td>نزاع/رسالة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>إبلاغ عن منتج محظور</td><td>مراجعة إدارية</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>شكوى على خصوصية</td><td><code><bdi dir="ltr">privacy</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>شكوى خارجية</td><td>جهة رقابية</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">8.3</bdi> الاسترجاع</h2>
+<table class="cols-2"><thead><tr><th>الحالة</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>استرجاع كامل</td><td>عبر المزوّد بعد التسوية</td></tr>
+<tr><td>استرجاع جزئي</td><td>توزيع على العناصر</td></tr>
+<tr><td>بلا رصيد</td><td>يُرفض (<code><bdi dir="ltr">refund-integrity</bdi></code>)</td></tr>
+<tr><td>الأثر المحاسبي</td><td>إشعار دائن</td></tr>
+</tbody></table>
+<p><strong>الحالة العامة</strong>: <code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code> — الآلية موجودة، والتنفيذ المالي يعتمد على مزوّد.</p>
+<h2><bdi dir="ltr">8.4</bdi> التقييمات</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>الجدول</td><td><code><bdi dir="ltr">reviews</bdi></code> ‏(مراجع، موضوع، نوع الموضوع، معاملة، تقييم، تعليق)</td></tr>
+<tr><td>الربط بالمعاملة</td><td><code><bdi dir="ltr">transactionId</bdi></code> ‏(اختياري)</td></tr>
+<tr><td>العرض</td><td>صفحة البائع/المنتج</td></tr>
+<tr><td>الاعتدال</td><td>لا سياسة معتمدة — <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>الحالة</td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code> ‏(لا اختبار مخصّص شامل)</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">8.5</bdi> درجة الثقة</h2>
+<table class="cols-2"><thead><tr><th>العامل</th><th>الاتجاه</th></tr></thead><tbody>
+<tr><td>عمر الحساب</td><td>إيجابي</td></tr>
+<tr><td>بريد/هاتف موثّق</td><td>إيجابي</td></tr>
+<tr><td>مستوى التحقّق</td><td>إيجابي</td></tr>
+<tr><td>معاملات مكتملة</td><td>إيجابي</td></tr>
+<tr><td>نزاعات</td><td>سلبي</td></tr>
+<tr><td>شكاوى</td><td>سلبي</td></tr>
+<tr><td>اكتمال الملف</td><td>إيجابي</td></tr>
+</tbody></table>
+<p>النتيجة <strong><bdi dir="ltr">0..100</bdi></strong> مع ملخّص تفسيري — <code><bdi dir="ltr">lib/trust-engine.ts</bdi></code>. الثقة <strong>منفصلة عن المخاطر</strong>:</p>
+<p><code><bdi dir="ltr">modules/trust</bdi></code> ‏(عام) و<code><bdi dir="ltr">modules/risk</bdi></code> ‏(داخلي).</p>
+</section><section class="chapter" id="ch9">
+<h1>الفصل <bdi dir="ltr">9:</bdi> الاشتراكات والإعلانات والتسويق والخدمات التجارية</h1>
+<h2><bdi dir="ltr">9.1</bdi> الاشتراكات</h2>
+<table class="cols-4"><thead><tr><th>الخطة</th><th>الجمهور</th><th>السعر</th><th>المصدر</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">CUSTOMER_FREE</bdi></code></td><td>أفراد</td><td><bdi dir="ltr">0</bdi></td><td><bdi dir="ltr">DB</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">SMALL_MERCHANT</bdi></code></td><td>تجّار صغار</td><td>من <bdi dir="ltr">DB</bdi></td><td><bdi dir="ltr">DB</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">COMPANY</bdi></code></td><td>شركات</td><td>من <bdi dir="ltr">DB</bdi></td><td><bdi dir="ltr">DB</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">GLOBAL</bdi></code></td><td>مؤسسات</td><td>من <bdi dir="ltr">DB</bdi></td><td><bdi dir="ltr">DB</bdi></td></tr>
+</tbody></table>
+<table class="cols-3"><thead><tr><th>الوظيفة</th><th>المسار</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>عرض الخطط</td><td><code><bdi dir="ltr">GET</bdi> /<bdi dir="ltr">api/subscriptions/plans</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>اشتراك (<bdi dir="ltr">idempotent</bdi>)</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/subscriptions</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>ترقية بفرق سعر</td><td><code><bdi dir="ltr">PATCH</bdi> /<bdi dir="ltr">api/subscriptions/me</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>إلغاء</td><td><code><bdi dir="ltr">DELETE</bdi> /<bdi dir="ltr">api/subscriptions/me</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>فواتير</td><td><code><bdi dir="ltr">GET</bdi> .../<bdi dir="ltr">invoices</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>تجديد تلقائي</td><td><bdi dir="ltr">rollover</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+</tbody></table>
+<blockquote><strong>لا دفع فعلي</strong>: الاشتراك يُسجَّل ويُفوتر، لكن تحصيل المبلغ يحتاج مزوّداً متعاقداً.</blockquote>
+<h2><bdi dir="ltr">9.2</bdi> الإعلانات</h2>
+<table class="cols-3"><thead><tr><th>العنصر</th><th>التفصيل</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>الحملات</td><td>إنشاء/تعديل/إيقاف</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+<tr><td>الإبداعات</td><td>صور/نصوص</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+<tr><td>الأحداث</td><td>ظهور/نقر/تحويل</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>الإحصاءات</td><td><bdi dir="ltr">CTR/</bdi>تحويلات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>توصيات <bdi dir="ltr">AI</bdi></td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/ai/ads-recommendations</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>الفوترة</td><td>لا عقد إعلاني</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">9.3</bdi> التسويق والمحتوى</h2>
+<table class="cols-3"><thead><tr><th>الخدمة</th><th>التفصيل</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>وكيل تسويق</td><td>زوايا محتوى ومزيج قنوات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>وكيل فيديو</td><td>توليد فيديو من قوالب</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code> ‏(يحتاج موافقة)</td></tr>
+<tr><td>كتالوج عام</td><td><bdi dir="ltr">SEO</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>حملات بريد</td><td><code><bdi dir="ltr">MAIL_TRANSPORT</bdi></code></td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code> ‏(<bdi dir="ltr">log</bdi> افتراضي)</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">9.4</bdi> الخدمات التجارية الأخرى</h2>
+<table class="cols-2"><thead><tr><th>الخدمة</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>تحقّق الكيانات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>دليل الكيانات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>تقييم دخول سوق</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>تقارير إدارية</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>مكتبة المشتري</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch10">
+<h1>الفصل <bdi dir="ltr">10:</bdi> الذكاء الاصطناعي والوكلاء و<bdi dir="ltr">Copilot</bdi></h1>
+<h2><bdi dir="ltr">10.1</bdi> المبدأ</h2>
+<p>الذكاء الاصطناعي <strong>مساعد تشغيلي</strong> لا صاحب قرار: لا شخصية قانونية، لا توقيع، لا صرف أموال، لا نشر إنتاجي.</p>
+<p>كل عملية حسّاسة تحتاج موافقة بشرية مسجّلة.</p>
+<table class="cols-2"><thead><tr><th>الطبقة</th><th>الدور</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">Copilot</bdi></code></td><td>واجهة مساعدة: يسأل ويقترح ويشرح — لا ينفّذ عملية حسّاسة بلا موافقة</td></tr>
+<tr><td><code><bdi dir="ltr">agent-supervisor</bdi></code></td><td>تخطيط وتوزيع وتحقّق نطاق وإيقاف عند الشك</td></tr>
+<tr><td><bdi dir="ltr">21</bdi> وكيلاً</td><td>تنفيذ مهام مقيّدة النطاق</td></tr>
+<tr><td><code><bdi dir="ltr">Tool Gateway</bdi></code></td><td>بوابة الأدوات: كل وصول إلى البيانات يمرّ منها</td></tr>
+<tr><td>سياسة + سقف تكلفة + تدقيق + مفتاح إيقاف</td><td>ضوابط التنفيذ</td></tr>
+<tr><td><bdi dir="ltr">DB</bdi> ‏(قراءة مقيّدة) / <bdi dir="ltr">LLM</bdi> ‏(اختياري)</td><td>مصدر الحقيقة، ومزوّد الصياغة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">10.2</bdi> كتالوج الوكلاء ‏(<bdi dir="ltr">21</bdi> وكيلاً)</h2>
+<p><code><bdi dir="ltr">AGENT_CATALOGUE</bdi></code> يضمّ <strong><bdi dir="ltr">21</bdi></strong> إدخالاً: <strong><bdi dir="ltr">12</bdi> وكيلاً متخصصاً أساسياً</strong> + <strong><bdi dir="ltr">8</bdi> وكلاء مساندين</strong> + <strong>مشرف واحد</strong>.</p>
+<p>و<code><bdi dir="ltr">Copilot</bdi></code> كتالوج منفصل ‏(<code><bdi dir="ltr">wasit-copilot</bdi></code>, طبقة <code><bdi dir="ltr">GOVERNANCE</bdi></code>) لا يُعدّ وكيل مهام ولا يدخل في <code><bdi dir="ltr">agentCount</bdi>()</code>.</p>
+<p>الأرقام مأخوذة من تشغيل الكتالوج فعلياً (<code><bdi dir="ltr">coreSpecialistAgents</bdi>()</code> = <bdi dir="ltr">12</bdi>، <code><bdi dir="ltr">supportingAgents</bdi>()</code> = <bdi dir="ltr">8</bdi>،</p>
+<p><code><bdi dir="ltr">governanceAgents</bdi>()</code> = <bdi dir="ltr">2</bdi> أي المشرف + <bdi dir="ltr">Copilot</bdi>).</p>
+<h3>أ) الوكلاء المتخصصون الأساسيون (<bdi dir="ltr">12</bdi>)</h3>
+<table class="cols-6"><thead><tr><th>#</th><th>الوكيل</th><th>المهمة</th><th>موافقة بشرية</th><th>نطاق البيانات</th><th>الصلاحيات</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td><code><bdi dir="ltr">sales-agent</bdi></code></td><td>تأهيل العملاء وأولويات البيع</td><td><strong>نعم</strong></td><td><code><bdi dir="ltr">own</bdi></code></td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td><code><bdi dir="ltr">marketing-agent</bdi></code></td><td>خطط الحملات والمحتوى</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><code><bdi dir="ltr">ads-agent</bdi></code></td><td>توصيات إعلانية وميزانيات</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code> + <code><bdi dir="ltr">ad</bdi>:<bdi dir="ltr">create</bdi></code></span></td></tr>
+<tr><td><span dir="ltr"><bdi dir="ltr">4</bdi></td><td><code><bdi dir="ltr">product-agent</bdi></code></td><td>تحليل جودة الإدراج</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td><code><bdi dir="ltr">support-agent</bdi></code></td><td>فرز المحادثات وتوصية ردّ</td><td>لا</td><td><code><bdi dir="ltr">own</bdi></code></td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><code><bdi dir="ltr">analytics-agent</bdi></code></td><td>لقطة مؤشرات المنصة</td><td>لا</td><td><code><bdi dir="ltr">platform</bdi></code></td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code> + <code><bdi dir="ltr">analytics</bdi>:<bdi dir="ltr">read</bdi>:<bdi dir="ltr">own</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><code><bdi dir="ltr">market-research-agent</bdi></code></td><td>أسعار وفئات وطلب</td><td>لا</td><td><code><bdi dir="ltr">platform</bdi></code></td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><code><bdi dir="ltr">b2b-agent</bdi></code></td><td>مطابقة مورّد ↔ تاجر</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td><code><bdi dir="ltr">risk-agent</bdi></code></td><td>وضع المخاطر والأحداث</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">risk</bdi>:<bdi dir="ltr">read</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td><code><bdi dir="ltr">dispute-assistant</bdi></code></td><td>مساعدة النزاعات</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">dispute</bdi>:<bdi dir="ltr">read</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td><code><bdi dir="ltr">development-agent</bdi></code></td><td>لقطة النمو والخطوات التالية</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td><code><bdi dir="ltr">marketing-video-agent</bdi></code></td><td>فيديو تسويقي من قوالب</td><td><strong>نعم</strong></td><td><code><bdi dir="ltr">own</bdi></code></td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+</tbody></table>
+<h3>ب) الوكلاء المساندون (<bdi dir="ltr">8</bdi>)</h3>
+<table class="cols-6"><thead><tr><th>#</th><th>الوكيل</th><th>المهمة</th><th>موافقة بشرية</th><th>نطاق البيانات</th><th>الصلاحيات</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">13</bdi></td><td><code><bdi dir="ltr">finance-agent</bdi></code></td><td>قراءة مؤشرات الإيراد</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code> + <code><bdi dir="ltr">revenue</bdi>:<bdi dir="ltr">read</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">14</bdi></td><td><code><bdi dir="ltr">payment-settlement-agent</bdi></code></td><td>مراقبة الدفع والتسوية ‏(قراءة)</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code> + <code><bdi dir="ltr">order</bdi>:<bdi dir="ltr">read</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">15</bdi></td><td><code><bdi dir="ltr">compliance-agent</bdi></code></td><td>فحص التزام تشغيلي</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code> + <code><bdi dir="ltr">order</bdi>:<bdi dir="ltr">read</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">16</bdi></td><td><code><bdi dir="ltr">supplier-agent</bdi></code></td><td>دعم المورّد</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">17</bdi></td><td><code><bdi dir="ltr">merchant-agent</bdi></code></td><td>دعم التاجر</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">18</bdi></td><td><code><bdi dir="ltr">customer-intelligence-agent</bdi></code></td><td>تحليل سلوك المشتري</td><td>لا</td><td><code><bdi dir="ltr">own</bdi></code></td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code> + <code><bdi dir="ltr">analytics</bdi>:<bdi dir="ltr">read</bdi>:<bdi dir="ltr">own</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">19</bdi></td><td><code><bdi dir="ltr">operations-agent</bdi></code></td><td>مهام تشغيلية</td><td>لا</td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">20</bdi></td><td><code><bdi dir="ltr">outreach-acquisition-agent</bdi></code></td><td>اكتشاف وتأهيل كيانات</td><td><strong>نعم</strong></td><td>عام</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+</tbody></table>
+<h3>ج) طبقة الحوكمة</h3>
+<table class="cols-5"><thead><tr><th>#</th><th>الإدخال</th><th>الدور</th><th>موافقة</th><th>الصلاحيات</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">21</bdi></td><td><code><bdi dir="ltr">agent-supervisor</bdi></code></td><td>مراقبة الوكلاء، كشف الحلقات/التوقّف/تجاوز الميزانية، وتصعيد إلى <code><bdi dir="ltr">SUPER_ADMIN</bdi></code></td><td>لا ‏(مهمّته المراقبة)</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">manage</bdi></code></td></tr>
+<tr><td>—</td><td><code><bdi dir="ltr">wasit-copilot</bdi></code></td><td>طبقة تنسيق وواجهة مساعدة — ليست وكيل مهام</td><td>—</td><td><code><bdi dir="ltr">ai</bdi>:<bdi dir="ltr">use</bdi></code></td></tr>
+</tbody></table>
+<blockquote><strong>ملاحظة دقّة</strong>: تعليق داخلي في الكتالوج ما زال يقول «<bdi dir="ltr">the</bdi> <bdi dir="ltr">20</bdi> <bdi dir="ltr">specialised agents</bdi>»؛ العدد الفعلي المُقاس هو <strong><bdi dir="ltr">21</bdi></strong> ‏(بما فيهم المشرف). الوثيقة تعتمد القياس لا التعليق.</blockquote>
+<h2><bdi dir="ltr">10.3</bdi> الإجراءات الحساسة (<bdi dir="ltr">16</bdi>)</h2>
+<p><code><bdi dir="ltr">SENSITIVE_ACTIONS</bdi></code> — كل واحدة منها <strong>لا تُنفَّذ تلقائياً</strong> مهما كان الوكيل:</p>
+<table class="cols-4"><thead><tr><th>#</th><th>الإجراء</th><th>#</th><th>الإجراء</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td><code><bdi dir="ltr">outreach.send</bdi></code></td><td><bdi dir="ltr">9</bdi></td><td><code><bdi dir="ltr">code.merge</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td><code><bdi dir="ltr">finance.payout</bdi></code></td><td><bdi dir="ltr">10</bdi></td><td><code><bdi dir="ltr">growth.paid_campaign</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><code><bdi dir="ltr">finance.refund</bdi></code></td><td><bdi dir="ltr">11</bdi></td><td><code><bdi dir="ltr">risk.block_account</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><code><bdi dir="ltr">payment.settle</bdi></code></td><td><bdi dir="ltr">12</bdi></td><td><code><bdi dir="ltr">dispute.final_decision</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td><code><bdi dir="ltr">commission.change</bdi></code></td><td><bdi dir="ltr">13</bdi></td><td><code><bdi dir="ltr">compliance.final_ruling</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><code><bdi dir="ltr">prod.deploy</bdi></code></td><td><bdi dir="ltr">14</bdi></td><td><code><bdi dir="ltr">ads.spend_increase</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><code><bdi dir="ltr">prod.migrate</bdi></code></td><td><bdi dir="ltr">15</bdi></td><td><code><bdi dir="ltr">video.publish</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><code><bdi dir="ltr">code.apply_patch</bdi></code></td><td><bdi dir="ltr">16</bdi></td><td><code><bdi dir="ltr">video.render_paid</bdi></code></td></tr>
+</tbody></table>
+<p><strong>حدود صلبة إضافية</strong>: <code><bdi dir="ltr">agent-scope.ts</bdi></code> يمنع على كل وكيل الوصول إلى جداول حركة الأموال</p>
+<p>(<code><bdi dir="ltr">payment_intents</bdi></code>, <code><bdi dir="ltr">payouts</bdi></code>, <code><bdi dir="ltr">transaction_ledger</bdi></code>, <code><bdi dir="ltr">refunds</bdi></code>) — الحجب على مستوى مصدر البيانات لا على</p>
+<p>مستوى الأمر فقط.</p>
+<h2><bdi dir="ltr">10.4</bdi> الحوكمة والمراقبة</h2>
+<table class="cols-2"><thead><tr><th>الضابط</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>الصلاحيات</td><td><code><bdi dir="ltr">permissionsRequired</bdi></code> + <code><bdi dir="ltr">requirePermission</bdi></code></td></tr>
+<tr><td>النطاق</td><td><code><bdi dir="ltr">own</bdi></code> / <code><bdi dir="ltr">platform</bdi></code> + استعلامات مقيّدة بالمالك</td></tr>
+<tr><td>السقف</td><td>لكل تشغيل + ميزانية شهرية</td></tr>
+<tr><td>الموافقة</td><td><code><bdi dir="ltr">awaiting_approval</bdi></code> → قرار <bdi dir="ltr">ADMIN</bdi> مسجَّل</td></tr>
+<tr><td>الإيقاف</td><td><bdi dir="ltr">Kill Switch</bdi> في <bdi dir="ltr">DB</bdi></td></tr>
+<tr><td>التكرار</td><td><bdi dir="ltr">state machine</bdi> + <bdi dir="ltr">fencing</bdi></span></td></tr>
+<tr><td>التدقيق</td><td><span dir="ltr"><code><bdi dir="ltr">audit_logs</bdi></code> + <code><bdi dir="ltr">ai_requests</bdi></code> + <code><bdi dir="ltr">ai_usage</bdi></code></span></td></tr>
+<tr><td>الشفافية</td><td><span dir="ltr"><code>/<bdi dir="ltr">api/ai/status</bdi></code> · <code>/<bdi dir="ltr">api/ai/activity</bdi></code> · تقارير الإنفاق الإدارية</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">10.5</bdi> <bdi dir="ltr">LLM</bdi> أم قواعد حتمية؟</h2>
+<table class="cols-2"><thead><tr><th>الوضع</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">AI_PROVIDER</bdi>=<bdi dir="ltr">none</bdi></code> ‏(افتراضي)</td><td>منفّذات حتمية على بيانات <bdi dir="ltr">DB</bdi> — نتائج قابلة للتكرار</td></tr>
+<tr><td>مزوّد <bdi dir="ltr">OpenAI-compatible</bdi> / <bdi dir="ltr">Anthropic</bdi></td><td>نفس المنفّذات + <bdi dir="ltr">LLM</bdi> للتلخيص/الصياغة</td></tr>
+<tr><td><code><bdi dir="ltr">local-heuristic</bdi></code></td><td><bdi dir="ltr">deterministic</bdi></td></tr>
+</tbody></table>
+<p><strong>لا وكيل يعتمد حصراً على <bdi dir="ltr">LLM</bdi> لإنتاج رقم مالي.</strong> الأرقام من <bdi dir="ltr">DB.</bdi></p>
+<h2><bdi dir="ltr">10.6</bdi> حدود وإفصاح</h2>
+<div class="numlist">
+<p class="numitem"><span class="num">1.</span>مخرجات الوكلاء <strong>توصيات</strong> قابلة للخطأ؛ المسؤولية البشرية.</p>
+<p class="numitem"><span class="num">2.</span>لا إرسال بيانات هوية إلى مزوّد <bdi dir="ltr">LLM</bdi> — نصّ المهمة فقط.</p>
+<p class="numitem"><span class="num">3.</span>أي نقل خارجي يحتاج أساساً قانونياً — <strong>غير محسوم</strong> (<code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code>).</p>
+<p class="numitem"><span class="num">4.</span>لا «تعلّم تلقائي» من بيانات المستخدمين؛ لا حلقة تدريب مفعّلة.</p>
+</ol>
+</section><section class="chapter" id="ch11">
+<h1>الفصل <bdi dir="ltr">11:</bdi> الأدوار والصلاحيات والحوكمة</h1>
+<h2><bdi dir="ltr">11.1</bdi> الأدوار العشرة</h2>
+<table class="cols-3"><thead><tr><th>الدور</th><th>المستخدم</th><th>الصلاحيات الأساسية</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">CUSTOMER</bdi></code></td><td>مشترٍ فرد</td><td>تصفّح، طلب، نزاع، تقييم، تصدير بياناته، <bdi dir="ltr">AI</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">MERCHANT</bdi></code></td><td>تاجر</td><td>نشر، مخزون، طلبات، إعلانات، اشتراك</td></tr>
+<tr><td><code><bdi dir="ltr">SUPPLIER</bdi></code></td><td>مورّد</td><td>نشر جملة، <bdi dir="ltr">RFQ</bdi>، مخزون</td></tr>
+<tr><td><code><bdi dir="ltr">COMPANY</bdi></code></td><td>شركة</td><td><bdi dir="ltr">RFQ</bdi>، شراء مؤسسي، ممثلون</td></tr>
+<tr><td><code><bdi dir="ltr">MARKETER</bdi></code></td><td>تسويق داخلي</td><td>حملات ومحتوى</td></tr>
+<tr><td><code><bdi dir="ltr">SUPPORT</bdi></code></td><td>دعم</td><td>قراءة محدودة + ردود</td></tr>
+<tr><td><code><bdi dir="ltr">RISK</bdi></code></td><td>مخاطر</td><td>ملفات/أحداث مخاطر</td></tr>
+<tr><td><code><bdi dir="ltr">DISPUTE</bdi></code></td><td>نزاعات</td><td>نظر النزاعات</td></tr>
+<tr><td><code><bdi dir="ltr">ADMIN</bdi></code></td><td>إدارة</td><td>مستخدمون/سياسات/طلبات/تدقيق</td></tr>
+<tr><td><code><bdi dir="ltr">SUPER_ADMIN</bdi></code></td><td>أعلى سلطة تقنية</td><td>كل شيء تقنياً</td></tr>
+</tbody></table>
+<p><strong>إجمالي الصلاحيات</strong>: <strong><bdi dir="ltr">119</bdi></strong> (<code><bdi dir="ltr">packages/shared/src/constants/permissions.ts</bdi></code>).</p>
+<h2><bdi dir="ltr">11.2</bdi> مبدأ الفرض</h2>
+<table class="cols-3"><thead><tr><th>الطبقة</th><th>الأداة</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td>المسار</td><td><code><bdi dir="ltr">requireAuth</bdi></code> / <code><bdi dir="ltr">requireRole</bdi></code> / <code><bdi dir="ltr">requirePermission</bdi></code></span></td><td>في الخادم حصراً</td></tr>
+<tr><td>الخدمة</td><td>تحقّق ملكية (<span dir="ltr"><code><bdi dir="ltr">resolveOwnedSellerId</bdi></code>)</td><td>لا ثقة بالمدخلات</td></tr>
+<tr><td>القاعدة</td><td><bdi dir="ltr">RLS</bdi> على جداول حساسة</td><td><code><bdi dir="ltr">market_isolation.sql</bdi></code></td></tr>
+<tr><td>الواجهة</td><td>إخفاء عناصر</td><td><strong>ليس</strong> ضماناً</td></tr>
+</tbody></table>
+<blockquote><strong>قاعدة</strong>: إخفاء زرّ في الواجهة لا يُنشئ صلاحية، ولا يمنع استدعاء الـ<bdi dir="ltr">API</bdi> مباشرة.</blockquote>
+<h2><bdi dir="ltr">11.3</bdi> الأدوار مقابل المسؤولية البشرية</h2>
+<table class="cols-2"><thead><tr><th>السؤال</th><th>الجواب</th></tr></thead><tbody>
+<tr><td>من يملك المنصة؟</td><td>شخص/شركة ‏(بيانات الكيان غير مسجّلة — <code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code>)</td></tr>
+<tr><td>هل <code><bdi dir="ltr">SUPER_ADMIN</bdi></code> = المالك؟</td><td><strong>لا</strong>. دور تقني يُمنح ويُسحب، لا يمنح ملكية</td></tr>
+<tr><td>من يمثّل المنصة قانونياً؟</td><td>ممثل قانوني معيّن ‏(غير محسوم)</td></tr>
+<tr><td>من يوقّع العقود؟</td><td>الممثل القانوني ‏(غير محسوم)</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">11.4</bdi> مصفوفة <bdi dir="ltr">RACI</bdi></h2>
+<table class="cols-7"><thead><tr><th>النشاط</th><th>المالك</th><th>المحامي</th><th>الجبائي</th><th>البنك/الدفع</th><th>التقني</th><th>الامتثال</th></tr></thead><tbody>
+<tr><td>اعتماد الشروط</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td></tr>
+<tr><td>سياسة الخصوصية</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td></tr>
+<tr><td>معاملة العمولة جبائياً</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">I</bdi></td></tr>
+<tr><td>عقد مزوّد الدفع</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">I</bdi></td></tr>
+<tr><td><bdi dir="ltr">KYC/AML</bdi></td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">R</bdi></td></tr>
+<tr><td>الحوادث الأمنية</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">C</bdi></td></tr>
+<tr><td>طلبات أصحاب البيانات</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">C</bdi></td></tr>
+<tr><td>الفوترة الإلكترونية</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">R</bdi></td><td><bdi dir="ltr">I</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">I</bdi></td></tr>
+<tr><td>الإطلاق التجاري</td><td><bdi dir="ltr">A</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td><td><bdi dir="ltr">C</bdi></td></tr>
+</tbody></table>
+<p><code><bdi dir="ltr">R</bdi></code> منفّذ · <code><bdi dir="ltr">A</bdi></code> مسؤول نهائي · <code><bdi dir="ltr">C</bdi></code> يُستشار · <code><bdi dir="ltr">I</bdi></code> يُبلَّغ.</p>
+<h2><bdi dir="ltr">11.5</bdi> فصل الواجبات</h2>
+<table class="cols-2"><thead><tr><th>القاعدة</th><th>التطبيق</th></tr></thead><tbody>
+<tr><td>لا يُمنح المستخدم صلاحية يمنح بها نفسه</td><td><code><bdi dir="ltr">SECURITY_READ</bdi></code> لا <bdi dir="ltr">self-grant</bdi></td></tr>
+<tr><td>التفويض الأمني مؤقّت</td><td><bdi dir="ltr">30</bdi> يوماً كحد أقصى</td></tr>
+<tr><td>الموافقة على وكيل <bdi dir="ltr">gated</bdi></td><td><bdi dir="ltr">ADMIN</bdi> لا صاحب الطلب</td></tr>
+<tr><td>تغيير السياسة</td><td>يتطلّب سبباً + نسخة + تدقيق</td></tr>
+<tr><td>صرف الأموال</td><td>خارج المنصة</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch12">
+<h1>الفصل <bdi dir="ltr">12:</bdi> العمولة والمالية والمدفوعات والتسوية</h1>
+<h2><bdi dir="ltr">12.1</bdi> العمولة</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>السياسة</td><td><code><bdi dir="ltr">commission_policies</bdi></code> (<bdi dir="ltr">BASE</bdi>)</td></tr>
+<tr><td>الإجمالي</td><td><strong><bdi dir="ltr">4%</bdi></strong></td></tr>
+<tr><td>على البائع</td><td><strong><bdi dir="ltr">2%</bdi></strong></td></tr>
+<tr><td>على المشتري</td><td><strong><bdi dir="ltr">2%</bdi></strong></td></tr>
+<tr><td>المصدر</td><td><code><bdi dir="ltr">packages/server/src/scripts/seed.ts</bdi>:<bdi dir="ltr">230-232</bdi></code></td></tr>
+<tr><td>التغيير</td><td>عبر <bdi dir="ltr">DB/Admin</bdi> فقط — <strong>لا نسبة في الكود</strong></td></tr>
+</tbody></table>
+<p><strong>مثال على <bdi dir="ltr">1000</bdi> د.ت</strong>:</p>
+<table class="cols-2"><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody>
+<tr><td>مجموع العناصر</td><td><bdi dir="ltr">1000.000</bdi></td></tr>
+<tr><td>عمولة البائع (<bdi dir="ltr">2%</bdi>)</td><td><bdi dir="ltr">20.000</bdi></td></tr>
+<tr><td>عمولة المشتري (<bdi dir="ltr">2%</bdi>)</td><td><bdi dir="ltr">20.000</bdi></td></tr>
+<tr><td>رسوم الدفع ‏(<bdi dir="ltr">2%</bdi> افتراضية)</td><td><bdi dir="ltr">20.000</bdi></td></tr>
+<tr><td><strong>يدفع المشتري</strong></td><td><strong><bdi dir="ltr">1020.000</bdi></strong></td></tr>
+<tr><td><strong>يستحق للبائع</strong></td><td><strong><bdi dir="ltr">980.000</bdi></strong></td></tr>
+<tr><td><strong>إيراد <bdi dir="ltr">WASIT</bdi> ‏(عمولة)</strong></td><td><strong><bdi dir="ltr">40.000</bdi></strong></td></tr>
+</tbody></table>
+<blockquote>رسوم الدفع تُحصَّل لصالح المزوّد، وليست إيراداً لـ<bdi dir="ltr">WASIT.</bdi></blockquote>
+<h2><bdi dir="ltr">12.2</bdi> مصادر الإيراد</h2>
+<table class="cols-3"><thead><tr><th>المصدر</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td>عمولة المعاملات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td><td><bdi dir="ltr">4%</bdi></td></tr>
+<tr><td>اشتراكات</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td><td>لا تحصيل فعلي</td></tr>
+<tr><td>إعلانات</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td><td>لا عقد</td></tr>
+<tr><td>خدمات <bdi dir="ltr">AI</bdi></td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>لا تسعير معتمد</td></tr>
+<tr><td>بيانات/تقارير</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>مسألة قانونية</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">12.3</bdi> مزوّدو الدفع</h2>
+<table class="cols-3"><thead><tr><th>المزوّد</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">noop</bdi></code></td><td>لا ينفّذ</td><td>افتراضي</td></tr>
+<tr><td><code><bdi dir="ltr">manual</bdi></code></td><td>يدوي/ديمو</td><td><code><bdi dir="ltr">DEMO_PAYMENT_MODE</bdi></code> فقط</td></tr>
+<tr><td><code><bdi dir="ltr">open-checkout</bdi></code></td><td>بوابة عامة</td><td>يتطلّب <code><bdi dir="ltr">PAYMENT_BASE_URL</bdi></code> + مفتاحاً — غير مضبوط</td></tr>
+<tr><td><code><bdi dir="ltr">sandbox</bdi></code></td><td>محاكي محلي</td><td>للتجربة فقط — غير مفعّل</td></tr>
+<tr><td><code><bdi dir="ltr">flouci</bdi></code></td><td>تونسي</td><td>موجود في الكود (<code><bdi dir="ltr">flouci.ts</bdi></code>) — لا مفاتيح ولا عقد</td></tr>
+<tr><td><code><bdi dir="ltr">clictopay</bdi></code></td><td>تونسي</td><td>موجود في الكود (<code><bdi dir="ltr">clictopay.ts</bdi></code>) — لا مفاتيح ولا عقد</td></tr>
+<tr><td><code><bdi dir="ltr">paymee</bdi></code></td><td>تونسي</td><td>غير موجود في الكود</td></tr>
+</tbody></table>
+<p><strong>القدرات المعلنة لكل مزوّد</strong>: <code><bdi dir="ltr">settlementEvidence</bdi></code> · <code><bdi dir="ltr">payout</bdi></code> · <code><bdi dir="ltr">demo</bdi></code>. لا يُقبل حدث تسوية من مزوّد</p>
+<p>لا يعلن <code><bdi dir="ltr">settlementEvidence</bdi></code>.</p>
+<h2><bdi dir="ltr">12.4</bdi> تدفّق الأموال</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>من</th><th>إلى</th><th>الطبيعة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>المشتري</td><td>مزوّد الدفع المرخّص</td><td>دفع</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>مزوّد الدفع</td><td>حساب التاجر/البنك</td><td>تسوية</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>مزوّد الدفع</td><td>حساب <bdi dir="ltr">WASIT</bdi></td><td>عمولة وفق العقد</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>مزوّد الدفع</td><td><bdi dir="ltr">WASIT</bdi></td><td>إشعار <code><bdi dir="ltr">settlement.confirmed</bdi></code> ‏(توثيق فقط)</td></tr>
+</tbody></table>
+<p><strong><bdi dir="ltr">WASIT</bdi> لا تلمس المال في أي خطوة</strong>؛ تُبلَّغ وتوثّق.</p>
+<h2><bdi dir="ltr">12.5</bdi> القيود المالية الصلبة</h2>
+<table class="cols-2"><thead><tr><th>القيد</th><th>التطبيق</th></tr></thead><tbody>
+<tr><td>لا محفظة</td><td>لا جدول رصيد مستخدم</td></tr>
+<tr><td>لا <bdi dir="ltr">Escrow</bdi></td><td>لا حساب أمانة</td></tr>
+<tr><td>لا تحويل نيابةً عن العميل</td><td>مسار أمر الدفع</td></tr>
+<tr><td>لا صرف آلي</td><td><code><bdi dir="ltr">finance.payout</bdi></code> محظور على الوكلاء</td></tr>
+<tr><td><code><bdi dir="ltr">PAID</bdi></code> ≠ <code><bdi dir="ltr">SETTLED</bdi></code></td><td>كاتب واحد للتسوية</td></tr>
+<tr><td>إثبات التسوية</td><td><code><bdi dir="ltr">SETTLEMENT.CONFIRMED</bdi></code> في التدقيق</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">12.6</bdi> العلاقة بالبنك</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>حساب بنكي تجاري</td><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td></tr>
+<tr><td>اتفاقية تحصيل</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>تسوية دورية</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>مطابقة (<bdi dir="ltr">reconciliation</bdi>)</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch13">
+<h1>الفصل <bdi dir="ltr">13:</bdi> الضرائب والفوترة الإلكترونية</h1>
+<h2><bdi dir="ltr">13.1</bdi> محرّك الضرائب</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>القواعد</td><td><bdi dir="ltr">4</bdi> قواعد تونسية</td></tr>
+<tr><td>المفعّل</td><td><strong><bdi dir="ltr">0</bdi></strong> (<code><bdi dir="ltr">ACTIVE</bdi></code>)</td></tr>
+<tr><td>المصدر</td><td><code><bdi dir="ltr">lib/tax-engine/registry/rules/tn.ts</bdi></code></td></tr>
+<tr><td>الحساب</td><td><bdi dir="ltr">server-side</bdi> فقط</td></tr>
+<tr><td>الحالات</td><td><code><bdi dir="ltr">ACTIVE</bdi></code> / <code><bdi dir="ltr">NEEDS_VERIFICATION</bdi></code> / <code><bdi dir="ltr">DISABLED</bdi></code></span></td></tr>
+</tbody></table>
+<h2><span dir="ltr"><bdi dir="ltr">13.2</bdi> المسائل الجبائية المفتوحة</h2>
+<table class="cols-3"><thead><tr><th>#</th><th>المسألة</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">T1</bdi></td><td>تصنيف العمولة ‏(خدمة وساطة)</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T2</bdi></td><td><bdi dir="ltr">TVA</bdi> على العمولة ‏(<bdi dir="ltr">19%</bdi>؟)</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T3</bdi></td><td><bdi dir="ltr">TVA</bdi> على رسوم الدفع</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T4</bdi></td><td>من يُصدر الفاتورة للمشتري</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T5</bdi></td><td>فوترة البائع مقابل العمولة</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T6</bdi></td><td>الفوترة الإلكترونية <bdi dir="ltr">TEIF</bdi></td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T7</bdi></td><td>التصدير ‏(مؤجَّل)</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T8</bdi></td><td>الضريبة على الشركات</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T9</bdi></td><td>الاشتراكات والإعلانات</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">T10</bdi></td><td>الاحتفاظ بالمستندات ‏(<bdi dir="ltr">10</bdi> سنوات)</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">13.3</bdi> التزامات محاسبية</h2>
+<table class="cols-2"><thead><tr><th>الالتزام</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>دفتر مبيعات/مشتريات</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>ترقيم فواتير متسلسل</td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td></tr>
+<tr><td>أرشفة</td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td></tr>
+<tr><td>تصدير محاسبي</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>مطابقة بنكية</td><td><code><bdi dir="ltr">IMPLEMENTED_NOT_FULLY_VERIFIED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">13.4</bdi> ما لا يجوز فعله اليوم</h2>
+<ul class="bullets">
+<li>إصدار فاتورة ضريبية «نهائية» بلا رأي جبائي.</li>
+<li>تحصيل <bdi dir="ltr">TVA</bdi> بلا تسجيل.</li>
+<li>الادّعاء بالامتثال لـ<bdi dir="ltr">TEIF.</bdi></li>
+</ul>
+</section><section class="chapter" id="ch14">
+<h1>الفصل <bdi dir="ltr">14:</bdi> حماية المعطيات الشخصية</h1>
+<h2><bdi dir="ltr">14.1</bdi> الأساس القانوني</h2>
+<table class="cols-3"><thead><tr><th>النص</th><th>الموضوع</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>القانون <bdi dir="ltr">2004-63</bdi></td><td>حماية المعطيات الشخصية</td><td><code><bdi dir="ltr">VERIFIED</bdi></code> ‏(وجود النص)</td></tr>
+<tr><td>الهيئة</td><td><bdi dir="ltr">INPDP</bdi></td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td>نقل خارج تونس</td><td>إذن مسبق</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">14.2</bdi> جرد المعطيات</h2>
+<table class="cols-5"><thead><tr><th>#</th><th>النوع</th><th>الغرض</th><th>الأساس</th><th>الاحتفاظ</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>الاسم</td><td>تعريف الحساب</td><td>عقد</td><td>مدة الحساب</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>البريد</td><td>تواصل/دخول</td><td>عقد</td><td>مدة الحساب</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>الهاتف</td><td>تحقّق/إشعار</td><td>عقد</td><td>مدة الحساب</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>كلمة المرور (<bdi dir="ltr">Argon2</bdi>)</td><td>مصادقة</td><td>أمن</td><td>مدة الحساب</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>سجل الدخول</td><td>أمن</td><td>مصلحة مشروعة</td><td><bdi dir="ltr">12</bdi> شهراً</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><bdi dir="ltr">IP/UA</bdi></td><td>أمن</td><td>مصلحة مشروعة</td><td><bdi dir="ltr">12</bdi> شهراً</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td>الجلسات</td><td>تشغيل</td><td>عقد</td><td>انتهاء الجلسة</td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td>المعاملات</td><td>تنفيذ/محاسبة</td><td>عقد/قانون</td><td><bdi dir="ltr">10</bdi> سنوات</td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td>الفواتير</td><td>محاسبة</td><td>قانون</td><td><bdi dir="ltr">10</bdi> سنوات</td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td>الرسائل</td><td>تنفيذ الخدمة</td><td>عقد</td><td>مدة الحساب</td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td>النزاعات</td><td>إثبات</td><td>مصلحة مشروعة</td><td><bdi dir="ltr">5</bdi> سنوات</td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td>التقييمات</td><td>شفافية</td><td>مصلحة مشروعة</td><td>مدة النشر</td></tr>
+<tr><td><bdi dir="ltr">13</bdi></td><td>بيانات التحقّق</td><td><bdi dir="ltr">KYC</bdi></td><td>قانون</td><td>حسب المتطلب</td></tr>
+<tr><td><bdi dir="ltr">14</bdi></td><td>المخاطر</td><td>منع الغش</td><td>مصلحة مشروعة</td><td><bdi dir="ltr">5</bdi> سنوات</td></tr>
+<tr><td><bdi dir="ltr">15</bdi></td><td>أحداث التحليل</td><td>تحسين</td><td>موافقة</td><td><bdi dir="ltr">24</bdi> شهراً</td></tr>
+<tr><td><bdi dir="ltr">16</bdi></td><td>بيانات <bdi dir="ltr">AI</bdi></td><td>تشغيل</td><td>عقد</td><td><bdi dir="ltr">90</bdi> يوماً</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">14.3</bdi> الموافقات</h2>
+<table class="cols-3"><thead><tr><th>النوع</th><th>إلزامي؟</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">TERMS</bdi></code></td><td>نعم</td><td>شرط استخدام</td></tr>
+<tr><td><code><bdi dir="ltr">PRIVACY_POLICY</bdi></code></td><td>نعم</td><td>إعلام</td></tr>
+<tr><td><code><bdi dir="ltr">COOKIE_POLICY</bdi></code></td><td>نعم ‏(حسب)</td><td>ملفات تعريف</td></tr>
+<tr><td><code><bdi dir="ltr">COMMUNICATIONS</bdi></code></td><td>لا</td><td>اختياري</td></tr>
+<tr><td><code><bdi dir="ltr">MARKETING</bdi></code></td><td>لا</td><td>اختياري</td></tr>
+<tr><td><code><bdi dir="ltr">DATA_PROCESSING</bdi></code></td><td>نعم للشركات</td><td>اتفاقية</td></tr>
+<tr><td><code><bdi dir="ltr">ANALYTICS</bdi></code></td><td>لا</td><td>اختياري</td></tr>
+<tr><td><code><bdi dir="ltr">THIRD_PARTY_SHARING</bdi></code></td><td>لا</td><td>اختياري</td></tr>
+<tr><td><code><bdi dir="ltr">B2B_PARTNER_DISCOVERY</bdi></code></td><td>لا</td><td>اختياري</td></tr>
+<tr><td><code><bdi dir="ltr">RFQ_PARTICIPATION</bdi></code></td><td>لا</td><td>للبائع</td></tr>
+</tbody></table>
+<p><strong>قاعدة</strong>: كل غرض بموافقته؛ لا إعادة استخدام موافقة لغرض آخر. السحب متاح (<code><bdi dir="ltr">consent_events</bdi></code>).</p>
+<h2><bdi dir="ltr">14.4</bdi> حقوق أصحاب البيانات</h2>
+<table class="cols-3"><thead><tr><th>الحق</th><th>المسار</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>الوصول</td><td><code><bdi dir="ltr">GET</bdi> /<bdi dir="ltr">api/privacy/me</bdi></span></code></td><td><span dir="ltr"><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>التصدير</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/privacy/export</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>الحذف</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/privacy/deletion</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>سحب الموافقة</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/privacy/consents</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>التصحيح</td><td>عبر الملف الشخصي</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>الاعتراض</td><td>غير منفّذ</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">14.5</bdi> الاحتفاظ والحذف</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القاعدة</th></tr></thead><tbody>
+<tr><td>مصدر المدة</td><td>سياسة <code><bdi dir="ltr">PRIVACY/DATA_RETENTION</bdi></code> من <bdi dir="ltr">DB</bdi></td></tr>
+<tr><td>لا رقم صلب</td><td>لا <bdi dir="ltr">90</bdi> يوماً في الكود</td></tr>
+<tr><td>المالية/التدقيق</td><td>محفوظة إلزامياً</td></tr>
+<tr><td>الحذف</td><td>إخفاء هوية (<bdi dir="ltr">anonymize</bdi>) لا حذف صفّ مالي</td></tr>
+<tr><td>التتبّع</td><td><code><bdi dir="ltr">data_deletion_requests.retention_policy</bdi></code></td></tr>
+<tr><td>الدولة</td><td>تجاوزات من جدول السياسات</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">14.6</bdi> النقل خارج تونس</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>استضافة</td><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">LLM</bdi> خارجي</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td>بريد (<bdi dir="ltr">SMTP</bdi>)</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">CDN</bdi></td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>نسخ احتياطي</td><td>داخل الموقع حالياً</td></tr>
+</tbody></table>
+<p><strong>لا ادعاء بامتثال نقل دولي.</strong></p>
+<h2><bdi dir="ltr">14.7</bdi> الفجوات</h2>
+<table class="cols-2"><thead><tr><th>#</th><th>الفجوة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">P1</bdi></td><td>إشعار <bdi dir="ltr">INPDP</bdi> بالتسجيل</td></tr>
+<tr><td><bdi dir="ltr">P2</bdi></td><td>سياسة خصوصية معتمدة</td></tr>
+<tr><td><bdi dir="ltr">P3</bdi></td><td>سجل معالجات (<bdi dir="ltr">ROPA</bdi>) رسمي</td></tr>
+<tr><td><bdi dir="ltr">P4</bdi></td><td>تقييم أثر (<bdi dir="ltr">DPIA</bdi>)</td></tr>
+<tr><td><bdi dir="ltr">P5</bdi></td><td>إجراء إشعار خرق ‏(<bdi dir="ltr">72</bdi> ساعة)</td></tr>
+<tr><td><bdi dir="ltr">P6</bdi></td><td>مسؤول حماية معيّن</td></tr>
+<tr><td><bdi dir="ltr">P7</bdi></td><td>عقود معالجة مع المزوّدين</td></tr>
+<tr><td><bdi dir="ltr">P8</bdi></td><td>أساس قانوني للنقل</td></tr>
+<tr><td><bdi dir="ltr">P9</bdi></td><td>تدقيق دوري</td></tr>
+<tr><td><bdi dir="ltr">P10</bdi></td><td>تدريب الفريق</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch15">
+<h1>الفصل <bdi dir="ltr">15:</bdi> الأمن السيبراني و<bdi dir="ltr">WCDC</bdi></h1>
+<h2><bdi dir="ltr">15.1</bdi> طبقات الحماية</h2>
+<table class="cols-2"><thead><tr><th>الطبقة</th><th>العناصر</th></tr></thead><tbody>
+<tr><td>الشبكة</td><td><bdi dir="ltr">nginx</bdi> + <code><bdi dir="ltr">TRUSTED_PROXY_CIDRS</bdi></code> + <bdi dir="ltr">real-IP</bdi></span></td></tr>
+<tr><td>التطبيق</td><td><span dir="ltr"><bdi dir="ltr">Helmet-like headers</bdi> · <bdi dir="ltr">CSRF</bdi> · <bdi dir="ltr">CORS</bdi> · حدود حجم · حدود معدل</td></tr>
+<tr><td>الهوية</td><td><bdi dir="ltr">Argon2</bdi> · جلسات · <bdi dir="ltr">MFA</bdi> · استعادة آمنة</td></tr>
+<tr><td>البيانات</td><td><bdi dir="ltr">RLS</bdi> · تشفير أسرار · تقليل</td></tr>
+<tr><td>المراقبة</td><td>سجلات <bdi dir="ltr">JSON</bdi> · مقاييس · تنبيهات · تتبّع</td></tr>
+<tr><td>الاستجابة</td><td><bdi dir="ltr">WCDC</bdi>: كشف/احتواء/تصعيد</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">15.2</bdi> رؤوس الأمان</h2>
+<table class="cols-2"><thead><tr><th>الرأس</th><th>القيمة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">X-Frame-Options</bdi></code></td><td><code><bdi dir="ltr">DENY</bdi></code></td></tr>
+<tr><td><code><bdi dir="ltr">X-Content-Type-Options</bdi></code></td><td><code><bdi dir="ltr">nosniff</bdi></code></td></tr>
+<tr><td><code><bdi dir="ltr">Referrer-Policy</bdi></code></td><td><code><bdi dir="ltr">strict-origin-when-cross-origin</bdi></code></td></tr>
+<tr><td><code><bdi dir="ltr">Content-Security-Policy</bdi></code></td><td>مقيّدة</td></tr>
+<tr><td><code><bdi dir="ltr">Strict-Transport-Security</bdi></code></td><td>عند <bdi dir="ltr">HTTPS</bdi> فقط</td></tr>
+<tr><td><code><bdi dir="ltr">Permissions-Policy</bdi></code></td><td>مقيّدة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">15.3</bdi> <bdi dir="ltr">WCDC</bdi> — قواعد الكشف (<bdi dir="ltr">18</bdi>)</h2>
+<table class="cols-3"><thead><tr><th>#</th><th>القاعدة</th><th>ما تكشفه</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td><code><bdi dir="ltr">RATE_BURST</bdi></code></td><td>اندفاع طلبات</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td><code><bdi dir="ltr">RATE_LIMIT_ABUSE</bdi></code></td><td>تكرار تجاوز الحدود</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><code><bdi dir="ltr">SQL_INJECTION</bdi></code></td><td>محاولة حقن <bdi dir="ltr">SQL</bdi></td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><code><bdi dir="ltr">XSS</bdi></code></td><td>محاولة حقن سكربت</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td><code><bdi dir="ltr">PATH_TRAVERSAL</bdi></code></td><td>اختراق مسارات</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><code><bdi dir="ltr">AUTH_BRUTEFORCE</bdi></code></td><td>تخمين كلمات المرور</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><code><bdi dir="ltr">CREDENTIAL_STUFFING</bdi></code></td><td>بيانات مسرّبة</td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><code><bdi dir="ltr">PRIVILEGE_PROBE</bdi></code></td><td>استكشاف صلاحيات</td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td><code><bdi dir="ltr">RBAC_TAMPER_ATTEMPT</bdi></code></td><td>محاولة تعديل الأدوار</td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td><code><bdi dir="ltr">CROSS_TENANT_PROBE</bdi></code></td><td>تجاوز حدود المستأجر</td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td><code><bdi dir="ltr">SESSION_ANOMALY</bdi></code></td><td>شذوذ جلسة</td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td><code><bdi dir="ltr">CSRF_VIOLATION</bdi></code></td><td>انتهاك <bdi dir="ltr">CSRF</bdi></td></tr>
+<tr><td><bdi dir="ltr">13</bdi></td><td><code><bdi dir="ltr">UPLOAD_REJECTED</bdi></code></td><td>رفع مرفوض</td></tr>
+<tr><td><bdi dir="ltr">14</bdi></td><td><code><bdi dir="ltr">MEDIA_LINK_TAMPER</bdi></code></td><td>تلاعب برابط وسيط</td></tr>
+<tr><td><bdi dir="ltr">15</bdi></td><td><code><bdi dir="ltr">AGENT_SCOPE_VIOLATION</bdi></code></td><td>تجاوز نطاق وكيل</td></tr>
+<tr><td><bdi dir="ltr">16</bdi></td><td><code><bdi dir="ltr">AUDIT_TAMPER_ATTEMPT</bdi></code></td><td>محاولة العبث بالتدقيق</td></tr>
+<tr><td><bdi dir="ltr">17</bdi></td><td><code><bdi dir="ltr">INTEGRITY_FAILURE</bdi></code></td><td>فشل تحقّق سلامة</td></tr>
+<tr><td><bdi dir="ltr">18</bdi></td><td><code><bdi dir="ltr">EMERGENCY_RECOVERY</bdi></code></td><td>استعادة طارئة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">15.4</bdi> الإجراءات</h2>
+<table class="cols-2"><thead><tr><th>الإجراء</th><th>الأثر</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">NOTIFY_GM</bdi></code></td><td>إشعار إداري</td></tr>
+<tr><td><code><bdi dir="ltr">RATE_LIMIT_TIGHTEN</bdi></code></td><td>تشديد الحدود</td></tr>
+<tr><td><code><bdi dir="ltr">BLOCK_IP</bdi></code> / <code><bdi dir="ltr">UNBLOCK_IP</bdi></code></td><td>حجب/رفع حجب</td></tr>
+<tr><td><code><bdi dir="ltr">REVOKE_SESSION</bdi></code></td><td>إنهاء جلسات</td></tr>
+<tr><td><code><bdi dir="ltr">QUARANTINE_ASSET</bdi></code></td><td>عزل ملف</td></tr>
+<tr><td><code><bdi dir="ltr">AI_KILL_SWITCH</bdi></code></td><td>إيقاف الوكلاء</td></tr>
+<tr><td><code><bdi dir="ltr">ESCALATE</bdi></code></td><td>تصعيد</td></tr>
+</tbody></table>
+<p><strong>محظور على <bdi dir="ltr">WCDC</bdi> دائماً</strong>: <code><bdi dir="ltr">GRANT_PERMISSION</bdi></code> · <code><bdi dir="ltr">MODIFY_RBAC</bdi></code> · <code><bdi dir="ltr">DISABLE_MFA</bdi></code> · <code><bdi dir="ltr">DELETE_DATA</bdi></code> ·</p>
+<p><code><bdi dir="ltr">DELETE_AUDIT</bdi></code>. الاحتواء التلقائي محدود (<code><bdi dir="ltr">autoContainment</bdi>=<bdi dir="ltr">limited</bdi></code>) وبقية الإجراءات توصية يقرّرها مشغّل.</p>
+<h2><bdi dir="ltr">15.5</bdi> ما هو مطبَّق وما هو خارجي</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>كشف تطبيقي</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>حجب <bdi dir="ltr">IP</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>مفتاح إيقاف <bdi dir="ltr">AI</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">WAF</bdi> مُدار (<bdi dir="ltr">CDN</bdi>)</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>حماية <bdi dir="ltr">DDoS</bdi> حجمية</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">SIEM</bdi></td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">SOC</bdi> <bdi dir="ltr">24/7</bdi></td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>اختبار اختراق</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>مراجعة كود خارجية</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<blockquote><strong>لا ادعاء بحماية كاملة</strong>: الحماية الحجمية (<bdi dir="ltr">DDoS</bdi>) و<bdi dir="ltr">WAF</bdi> المُدار خارج قدرة التطبيق وحده.</blockquote>
+</section><section class="chapter" id="ch16">
+<h1>الفصل <bdi dir="ltr">16:</bdi> التشفير والمصادقة و<bdi dir="ltr">MFA</bdi> والجلسات والتدقيق</h1>
+<h2><bdi dir="ltr">16.1</bdi> كلمات المرور</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>الخوارزمية</td><td><strong><bdi dir="ltr">Argon2</bdi></strong></td></tr>
+<tr><td>التخزين</td><td>هاش فقط</td></tr>
+<tr><td>الحد الأدنى للتعقيد</td><td>مفروض في التحقّق</td></tr>
+<tr><td>إعادة التعيين</td><td>رمز لمرة واحدة + انتهاء</td></tr>
+<tr><td>كشف التسريب</td><td>لا خدمة خارجية (<code><bdi dir="ltr">PLANNED</bdi></code>)</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">16.2</bdi> الجلسات</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>التخزين</td><td>كوكي <code><bdi dir="ltr">Secure</bdi></code> + <code><bdi dir="ltr">HttpOnly</bdi></code> + <code><bdi dir="ltr">SameSite</bdi></code></td></tr>
+<tr><td>الرمز</td><td>عشوائي مُهشَّر في <bdi dir="ltr">DB</bdi></td></tr>
+<tr><td>الانتهاء</td><td>مدة مطلقة + خمول</td></tr>
+<tr><td>الإبطال</td><td>تسجيل خروج + <code><bdi dir="ltr">REVOKE_SESSION</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">CSRF</bdi></td><td>تحقّق أصل الطلب لعمليات الكتابة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">16.3</bdi> <bdi dir="ltr">MFA</bdi></h2>
+<table class="cols-3"><thead><tr><th>الوظيفة</th><th>المسار</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>التسجيل</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/auth/mfa/enroll</bdi></span></code></td><td><span dir="ltr"><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>التأكيد</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/auth/mfa/confirm</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>التحدي عند الدخول</td><td><code><bdi dir="ltr">challengeToken</bdi></code> + <bdi dir="ltr">TOTP</bdi></span></td><td><span dir="ltr"><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>رموز الاسترداد</td><td><bdi dir="ltr">salted hash</bdi> + لمرة واحدة</td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td>التعطيل</td><td><code><bdi dir="ltr">POST</bdi> /<bdi dir="ltr">api/auth/mfa/disable</bdi></code></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><code><bdi dir="ltr">dev-totp</bdi></code></td><td>محجوب في <bdi dir="ltr">production</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+</tbody></table>
+<p><strong>التفصيل</strong>: جدول <code><bdi dir="ltr">mfa_challenges</bdi></code> يخزّن هاش الرمز فقط، أحادي الاستخدام، بمهلة وعدّاد محاولات.</p>
+<h2><bdi dir="ltr">16.4</bdi> التشفير</h2>
+<table class="cols-2"><thead><tr><th>المجال</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>النقل</td><td><bdi dir="ltr">TLS</bdi> عند الحافة ‏(يعتمد على النشر)</td></tr>
+<tr><td>الأسرار</td><td><bdi dir="ltr">env</bdi> + تحقّق إقلاع (<code><bdi dir="ltr">secret-validation.ts</bdi></code>)</td></tr>
+<tr><td>كلمات المرور</td><td><bdi dir="ltr">Argon2</bdi></td></tr>
+<tr><td>رموز <bdi dir="ltr">MFA</bdi></td><td><bdi dir="ltr">TOTP secret</bdi> مشفّر/محمي</td></tr>
+<tr><td>قواعد البيانات</td><td>يعتمد على مزوّد الاستضافة</td></tr>
+<tr><td>النسخ الاحتياطي</td><td>غير مشفّر افتراضياً — <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>المفاتيح</td><td>لا <bdi dir="ltr">KMS</bdi> — <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">16.5</bdi> التدقيق</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>الجدول</td><td><code><bdi dir="ltr">audit_logs</bdi></code></td></tr>
+<tr><td>الحقول</td><td>من، ماذا، قبل، بعد، متى، <bdi dir="ltr">IP</bdi>، <bdi dir="ltr">UA</bdi>، <bdi dir="ltr">traceId</bdi></td></tr>
+<tr><td>التغطية</td><td>كل تغيير مهم ‏(أوامر، سياسات، أدوار، دفع، نزاع)</td></tr>
+<tr><td>القراءة</td><td><code>/<bdi dir="ltr">api/admin/audit-logs</bdi></code></td></tr>
+<tr><td>الحماية</td><td>لا حذف عبر <bdi dir="ltr">WCDC</bdi></td></tr>
+<tr><td>الاحتفاظ</td><td>دائم ‏(مالي/قانوني)</td></tr>
+<tr><td>السلسلة</td><td>لا <bdi dir="ltr">hash-chain</bdi> — <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">16.6</bdi> <bdi dir="ltr">RBAC</bdi></h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>الأدوار</td><td><bdi dir="ltr">10</bdi></td></tr>
+<tr><td>الصلاحيات</td><td><bdi dir="ltr">119</bdi></td></tr>
+<tr><td>الفرض</td><td>خادم فقط</td></tr>
+<tr><td>التفويض الأمني</td><td><code><bdi dir="ltr">SECURITY_READ</bdi></code> مؤقّت ‏(<bdi dir="ltr">30</bdi> يوماً)</td></tr>
+<tr><td>التدقيق</td><td>كل منح/سحب</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch17">
+<h1>الفصل <bdi dir="ltr">17:</bdi> البنية التحتية وواجهات <bdi dir="ltr">API</bdi> والحافة والنسخ والتعافي</h1>
+<h2><bdi dir="ltr">17.1</bdi> نموذج النشر</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>الطبقة</th><th>المكوّن</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>الإنترنت</td><td>—</td><td>نقطة الدخول</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>الحافة</td><td><bdi dir="ltr">TLS terminator</bdi> / <bdi dir="ltr">CDN</bdi></td><td>غير مُتعاقد عليه (<code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code>)</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>البروكسي</td><td><bdi dir="ltr">nginx</bdi> (<code><bdi dir="ltr">deploy/nginx.conf</bdi></code>)</td><td>رؤوس أمان · حدّ حجم <bdi dir="ltr">20</bdi> م.ب · تمرير <code>/<bdi dir="ltr">api</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>التطبيق</td><td><bdi dir="ltr">API</bdi> ‏(<bdi dir="ltr">Node/Hono</bdi>، المنفذ <bdi dir="ltr">3000</bdi>)</td><td>الوحدات الـ<bdi dir="ltr">42</bdi></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>البيانات</td><td><bdi dir="ltr">PostgreSQL</bdi> <bdi dir="ltr">17</bdi></td><td><bdi dir="ltr">125</bdi> جدولاً</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>الوسائط</td><td>تخزين محلي</td><td>لا <bdi dir="ltr">CDN</bdi> — نسخ خارجية <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td>الويب</td><td>بناء ثابت ‏(<bdi dir="ltr">Vite preview</bdi> أو <bdi dir="ltr">nginx</bdi>)</td><td><bdi dir="ltr">55</bdi> صفحة</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">17.2</bdi> الحافة (<bdi dir="ltr">Edge</bdi>)</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">deploy/nginx.conf</bdi></code></td><td>موجود — رؤوس، حدود، تمرير</td></tr>
+<tr><td><code><bdi dir="ltr">TRUSTED_PROXY_CIDRS</bdi></code> + <code><bdi dir="ltr">TRUSTED_PROXY_HOPS</bdi></code></span></td><td><span dir="ltr"><code><bdi dir="ltr">IMPLEMENTED_AND_TESTED</bdi></code></td></tr>
+<tr><td><code><bdi dir="ltr">CF-Connecting-IP</bdi></code> لا يُقرأ في طبقة <bdi dir="ltr">API</bdi></td><td>مقصود</td></tr>
+<tr><td>مثال <bdi dir="ltr">real-IP</bdi> لـ<bdi dir="ltr">Cloudflare</bdi></td><td><code><bdi dir="ltr">deploy/nginx/wasit-real-ip.cloudflare.conf.example</bdi></code></td></tr>
+<tr><td>مختبر <bdi dir="ltr">Cloudflare</bdi> محلي</td><td><code><bdi dir="ltr">docs/EDGE-02_TRUSTED_PROXY_AND_CF_LAB.md</bdi></code></td></tr>
+<tr><td>حساب <bdi dir="ltr">CDN/WAF</bdi> إنتاجي</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>حماية <bdi dir="ltr">DDoS</bdi> حجمية</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">17.3</bdi> واجهات <bdi dir="ltr">API</bdi></h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>النمط</td><td><bdi dir="ltr">REST</bdi> + <bdi dir="ltr">JSON</bdi></td></tr>
+<tr><td>الاستجابة</td><td><code>{<bdi dir="ltr">success, data</bdi>}</code> / <code>{<bdi dir="ltr">success</bdi>:<bdi dir="ltr">false, error</bdi>}</code></span></td></tr>
+<tr><td>الأخطاء</td><td>رمز + رسالة + <span dir="ltr"><code><bdi dir="ltr">fieldErrors</bdi></code> + <code><bdi dir="ltr">traceId</bdi></code></span></td></tr>
+<tr><td>الحد العام</td><td>حد معدل على <span dir="ltr"><code>/<bdi dir="ltr">api</bdi></code> مع استثناء الصحة والمصادقة</td></tr>
+<tr><td>حجم الطلب</td><td><bdi dir="ltr">20</bdi> م.ب عند الحافة</td></tr>
+<tr><td>الإصدارات</td><td>لا إصدار صريح في المسار — <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>التوثيق</td><td><bdi dir="ltr">OpenAPI</bdi> — <code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">17.4</bdi> المراقبة</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>المسار/الأداة</th></tr></thead><tbody>
+<tr><td>الصحة</td><td><code>/<bdi dir="ltr">api/health</bdi></code>, <code>/<bdi dir="ltr">api/health/channels</bdi></code>, <code>/<bdi dir="ltr">api/health/ai</bdi></code></span></td></tr>
+<tr><td>المقاييس</td><td><span dir="ltr"><code>/<bdi dir="ltr">metrics</bdi></code> (<bdi dir="ltr">Prometheus</bdi>)</td></tr>
+<tr><td>التتبّع</td><td><bdi dir="ltr">W3C</bdi> <code><bdi dir="ltr">traceparent</bdi></code> + <code><bdi dir="ltr">X-Trace-Id</bdi></code></span></td></tr>
+<tr><td>السجلات</td><td><span dir="ltr"><bdi dir="ltr">JSON</bdi> على <bdi dir="ltr">stdout</bdi> مع تنقيح أسرار</td></tr>
+<tr><td>التنبيهات</td><td>قواعد + <code><bdi dir="ltr">alert_events</bdi></code> + <bdi dir="ltr">notifier</bdi></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">17.5</bdi> النسخ الاحتياطي</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">scripts/backup-db.sh</bdi></code></td><td>موجود</td></tr>
+<tr><td><code><bdi dir="ltr">scripts/restore-db.sh</bdi></code></td><td>موجود</td></tr>
+<tr><td><code><bdi dir="ltr">scripts/deploy/backup.timer</bdi></code></td><td>موجود (<bdi dir="ltr">systemd timer</bdi>)</td></tr>
+<tr><td>اختبار استعادة</td><td><code><bdi dir="ltr">scripts/backup-restore.test.sh</bdi></code></td></tr>
+<tr><td>تشفير النسخ</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>نسخ خارج الموقع</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">RPO/RTO</bdi></td><td><strong>غير محسوم</strong></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">17.6</bdi> التعافي</h2>
+<table class="cols-3"><thead><tr><th>السيناريو</th><th>الإجراء</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>فقدان قاعدة</td><td>استعادة من <bdi dir="ltr">dump</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td></tr>
+<tr><td>فقدان وسائط</td><td>لا نسخ خارجية</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>انقطاع مزوّد</td><td>تحويل يدوي</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td>تسريب أسرار</td><td>تدوير + إبطال جلسات</td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td></tr>
+<tr><td>استعادة طارئة</td><td><code><bdi dir="ltr">EMERGENCY_RECOVERY</bdi></code> في <bdi dir="ltr">WCDC</bdi></td><td><code><bdi dir="ltr">IMPLEMENTED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">17.7</bdi> متغيّرات البيئة الحرجة</h2>
+<table class="cols-2"><thead><tr><th>المتغيّر</th><th>الغرض</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">DATABASE_URL</bdi></code></td><td>قاعدة البيانات</td></tr>
+<tr><td><code><bdi dir="ltr">SESSION_SECRET</bdi></code></td><td>توقيع الجلسات</td></tr>
+<tr><td><code><bdi dir="ltr">TRUSTED_PROXY_CIDRS</bdi></code> / <code>_<bdi dir="ltr">HOPS</bdi></code></td><td>ثقة البروكسي</td></tr>
+<tr><td><code><bdi dir="ltr">RATE_LIMIT_STORE</bdi></code></td><td><bdi dir="ltr">memory/postgres</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">AI_PROVIDER</bdi></code></td><td><bdi dir="ltr">none/openai/anthropic</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">PAYMENT_PROVIDER</bdi></code></td><td>مزوّد الدفع</td></tr>
+<tr><td><code><bdi dir="ltr">DEMO_PAYMENT_MODE</bdi></code></td><td>ممنوع في <bdi dir="ltr">production</bdi></td></tr>
+<tr><td><code><bdi dir="ltr">OBS_ALERT_NOTIFY</bdi></code></td><td><bdi dir="ltr">log/webhook</bdi></td></tr>
+</tbody></table>
+<blockquote>كل الأسرار من البيئة؛ <strong>لا سرّ في الريبو</strong>. الإقلاع يرفض القيم الضعيفة/الافتراضية في <bdi dir="ltr">production.</bdi></blockquote>
+</section><section class="chapter" id="ch18">
+<h1>الفصل <bdi dir="ltr">18:</bdi> مسؤوليات الأطراف</h1>
+<h2><bdi dir="ltr">18.1</bdi> مصفوفة المسؤولية</h2>
+<table class="cols-7"><thead><tr><th>المجال</th><th><bdi dir="ltr">WASIT</bdi></th><th>البائع</th><th>المشتري</th><th>الشركة</th><th>مزوّد الدفع</th><th>البنك</th></tr></thead><tbody>
+<tr><td>صحة الإدراج</td><td>تتحقّق</td><td>مسؤول</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>مطابقة السلعة</td><td>لا</td><td>مسؤول</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>جودة السلعة</td><td>لا</td><td>مسؤول</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>التوصيل</td><td>لا</td><td>مسؤول/ناقل</td><td>يستلم</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>تنفيذ الدفع</td><td>لا</td><td>—</td><td>يدفع</td><td>يدفع</td><td>مسؤول</td><td>—</td></tr>
+<tr><td>حيازة الأموال</td><td><strong>لا</strong></td><td>—</td><td>—</td><td>—</td><td>مسؤول</td><td>—</td></tr>
+<tr><td>التسوية</td><td>توثّق</td><td>يستحق</td><td>—</td><td>—</td><td>مسؤول</td><td>ينفّذ</td></tr>
+<tr><td>المعطيات</td><td>معالج</td><td>متحكّم جزئي</td><td>صاحب</td><td>متحكّم</td><td>معالج مستقل</td><td>—</td></tr>
+<tr><td>النزاع</td><td>ينظر</td><td>يجيب</td><td>يشتكي</td><td>يشتكي</td><td>يقدّم أدلّة</td><td>—</td></tr>
+<tr><td>الضريبة</td><td>على عمولتها</td><td>على مبيعاتها</td><td>—</td><td>—</td><td>على رسومه</td><td>—</td></tr>
+<tr><td>الأمن</td><td>منصتها</td><td>حسابه</td><td>حسابه</td><td>حسابه</td><td>نظامه</td><td>نظامه</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">18.2</bdi> ما لا تتحمّله <bdi dir="ltr">WASIT</bdi></h2>
+<div class="numlist">
+<p class="numitem"><span class="num">1.</span>عيب السلعة أو مخالفتها للوصف ‏(مسؤولية البائع).</p>
+<p class="numitem"><span class="num">2.</span>تأخّر الناقل.</p>
+<p class="numitem"><span class="num">3.</span>قرار المزوّد برفض معاملة.</p>
+<p class="numitem"><span class="num">4.</span>إخلال المستخدم بحسابه.</p>
+<p class="numitem"><span class="num">5.</span>استخدام خارج الشروط.</p>
+</ol>
+<p><strong>ملاحظة</strong>: هذه التوزيعة <strong>مقترحة</strong> وتحتاج اعتماداً قانونياً (<code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code>).</p>
+<h2><bdi dir="ltr">18.3</bdi> مسؤولية الشركة</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>التفصيل</th></tr></thead><tbody>
+<tr><td>ممثلوها</td><td>مسؤولون عن أفعالهم</td></tr>
+<tr><td>بيانات موظفيها</td><td>متحكّم أصلي</td></tr>
+<tr><td>اتفاقية المعالجة</td><td>مسوّدة</td></tr>
+<tr><td>الاستخدام المؤسسي</td><td>وفق الشروط</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch19">
+<h1>الفصل <bdi dir="ltr">19:</bdi> الجهات الرسمية والرقابية</h1>
+<h2><bdi dir="ltr">19.1</bdi> الجهات</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>الجهة</th><th>الاختصاص</th><th>ما يُطلب منها</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td><strong><bdi dir="ltr">BCT</bdi></strong> ‏(البنك المركزي)</td><td>الدفع/التسوية</td><td>هل نشاط الوسيط يحتاج ترخيصاً؟ حدود التعامل مع مزوّد</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td><strong><bdi dir="ltr">INPDP</bdi></strong></td><td>حماية المعطيات</td><td>تسجيل/إذن نقل/إشعار خرق</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><strong><bdi dir="ltr">ANCS</bdi></strong></td><td>الأمن السيبرني</td><td>التزامات مشغّل الخدمات الرقمية</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><strong><bdi dir="ltr">DGI</bdi></strong></td><td>الضرائب</td><td>تصنيف العمولة + <bdi dir="ltr">TEIF</bdi></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td><strong>وزارة التجارة</strong></td><td>حماية المستهلك</td><td>الشروط والإرجاع</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><strong><bdi dir="ltr">ANCE</bdi></strong></td><td>التجارة الإلكترونية</td><td>تسجيل/التزامات</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><strong><bdi dir="ltr">CNS</bdi></strong> ‏(إن انطبق)</td><td>الأمن الغذائي/الصحي</td><td>منتجات مقيّدة</td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><strong><bdi dir="ltr">APII/</bdi>سجل الشركات</strong></td><td>تأسيس</td><td>الشكل القانوني</td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td><strong><bdi dir="ltr">CNSS</bdi></strong></td><td>اجتماعي</td><td>تصريح العاملين</td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td><strong>هيئة الاتصالات</strong></td><td>إن انطبق</td><td>خدمات رقمية</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">19.2</bdi> ترتيب المراجعة المقترح</h2>
+<div class="numlist">
+<p class="numitem"><span class="num">1.</span>محامٍ — تصنيف النشاط.</p>
+<p class="numitem"><span class="num">2.</span><bdi dir="ltr">BCT</bdi> — الدفع والتسوية.</p>
+<p class="numitem"><span class="num">3.</span><bdi dir="ltr">INPDP</bdi> — المعطيات الشخصية.</p>
+<p class="numitem"><span class="num">4.</span><bdi dir="ltr">DGI</bdi> — الجباية والفوترة.</p>
+<p class="numitem"><span class="num">5.</span><bdi dir="ltr">ANCS</bdi> — الأمن السيبرني.</p>
+<p class="numitem"><span class="num">6.</span>وزارة التجارة — حماية المستهلك.</p>
+</ol>
+<h2><bdi dir="ltr">19.3</bdi> قاعدة التعامل</h2>
+<table class="cols-2"><thead><tr><th>القاعدة</th><th>التطبيق</th></tr></thead><tbody>
+<tr><td>لا مراسلة بلا اعتماد</td><td>كل خطاب يمرّ بالمالك</td></tr>
+<tr><td>لا ادعاء موافقة</td><td>لا «موافقة <bdi dir="ltr">BCT</bdi>» بلا وثيقة</td></tr>
+<tr><td>التوثيق</td><td>كل ردّ يُحفظ في سجل المصادر</td></tr>
+<tr><td>التحديث</td><td>كل ردّ يُحدّث الوثيقة ‏(إصدار جديد)</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch20">
+<h1>الفصل <bdi dir="ltr">20:</bdi> المتطلبات القانونية والتعاقدية والجبائية</h1>
+<h2><bdi dir="ltr">20.1</bdi> الوثائق التعاقدية ‏(<bdi dir="ltr">9</bdi> مسوّدات)</h2>
+<table class="cols-3"><thead><tr><th>#</th><th>الوثيقة</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td><code><bdi dir="ltr">TERMS_OF_SERVICE</bdi></code></td><td>مسوّدة — <code><bdi dir="ltr">LEGAL_REVIEW_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td><code><bdi dir="ltr">PRIVACY_POLICY</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><code><bdi dir="ltr">COOKIE_POLICY</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><code><bdi dir="ltr">REFUND_DISPUTE_POLICY</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td><code><bdi dir="ltr">BUYER_TERMS</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><code><bdi dir="ltr">SELLER_MERCHANT_TERMS</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><code><bdi dir="ltr">SUPPLIER_TERMS</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><code><bdi dir="ltr">DATA_PROCESSING_AGREEMENT</bdi></code></td><td>مسوّدة</td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td><code><bdi dir="ltr">PROHIBITED_GOODS_POLICY</bdi></code></td><td>مسوّدة</td></tr>
+</tbody></table>
+<p><strong>المعتمد: <bdi dir="ltr">0.</bdi></strong> النشر «<bdi dir="ltr">fail-closed</bdi>»: لا وثيقة تُعرض للعموم قبل اعتمادها.</p>
+<h2><bdi dir="ltr">20.2</bdi> المتطلبات القانونية المفتوحة</h2>
+<table class="cols-3"><thead><tr><th>#</th><th>المتطلب</th><th>النوع</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">L1</bdi></td><td>تصنيف النشاط ‏(وسيط/منصة)</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L2</bdi></td><td>الشكل القانوني والترخيص</td><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L3</bdi></td><td>شروط الاستخدام</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L4</bdi></td><td>حماية المستهلك ‏(إرجاع/ضمان)</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L5</bdi></td><td>حماية المعطيات + <bdi dir="ltr">INPDP</bdi></td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L6</bdi></td><td>الأمن السيبرني (<bdi dir="ltr">ANCS</bdi>)</td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L7</bdi></td><td>الدفع (<bdi dir="ltr">BCT</bdi>)</td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L8</bdi></td><td><bdi dir="ltr">KYC/AML</bdi></td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L9</bdi></td><td>المنتجات المقيّدة</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">L10</bdi></td><td>الفوترة الإلكترونية</td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">20.3</bdi> المتطلبات التعاقدية</h2>
+<table class="cols-3"><thead><tr><th>العقد</th><th>الطرف</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>مزوّد دفع</td><td>مؤسسة دفع</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>حساب بنكي تجاري</td><td>بنك</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>استضافة</td><td>مزوّد سحابي</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>نطاق/<bdi dir="ltr">TLS</bdi></td><td>مسجّل/<bdi dir="ltr">CA</bdi></td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>بريد معاملات</td><td><bdi dir="ltr">SMTP</bdi></td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">LLM</bdi> ‏(اختياري)</td><td>مزوّد <bdi dir="ltr">AI</bdi></td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">KYC</bdi></td><td>مزوّد هوية</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td>تأمين</td><td>شركة تأمين</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">20.4</bdi> المتطلبات الجبائية</h2>
+<p>انظر الفصل <bdi dir="ltr">13:</bdi> <strong><bdi dir="ltr">10</bdi> مسائل</strong> كلها <code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code> أو <code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code>، و**<bdi dir="ltr">0</bdi> قاعدة</p>
+<p>ضريبية مفعّلة**.</p>
+<h2><bdi dir="ltr">20.5</bdi> قاعدة عدم الادعاء</h2>
+<blockquote>لا تُنشر عبارة «مرخّص»، «معتمد»، «مطابق»، «آمن وفق المعايير»، «<bdi dir="ltr">ISO</bdi>»، «<bdi dir="ltr">PCI-DSS</bdi>» في أي مادة تسويقية أو عقد قبل وجود وثيقة صادرة فعلاً. أي ادعاء بلا وثيقة = مخاطرة قانونية.</blockquote>
+</section><section class="chapter" id="ch21">
+<h1>الفصل <bdi dir="ltr">21:</bdi> الوضع التقني الحقيقي</h1>
+<h2><bdi dir="ltr">21.1</bdi> الأرقام المؤكَّدة</h2>
+<table class="cols-3"><thead><tr><th>المؤشّر</th><th>القيمة</th><th>كيف تحقّقنا</th></tr></thead><tbody>
+<tr><td>وحدات الخادم</td><td><strong><bdi dir="ltr">42</bdi></strong></td><td><code><bdi dir="ltr">ls packages/server/src/modules</bdi></code></td></tr>
+<tr><td>جداول قاعدة البيانات</td><td><strong><bdi dir="ltr">125</bdi></strong></td><td>عدّ <code><bdi dir="ltr">pgTable</bdi>(</code></td></tr>
+<tr><td>الترحيلات</td><td><strong><bdi dir="ltr">53</bdi></strong></td><td><code><bdi dir="ltr">ls db/migrations/</bdi>*.<bdi dir="ltr">sql</bdi></code></td></tr>
+<tr><td>تعريفات المسارات</td><td><strong><bdi dir="ltr">600</bdi></strong></td><td>عدّ <code>.<bdi dir="ltr">get/.post/.put/.patch/.delete</bdi>(</code></td></tr>
+<tr><td>ملفات الاختبار</td><td><strong><bdi dir="ltr">189</bdi></strong></td><td><code><bdi dir="ltr">ls packages/server/tests/</bdi>*.<bdi dir="ltr">test.ts</bdi></code></td></tr>
+<tr><td>صفحات الويب</td><td><strong><bdi dir="ltr">55</bdi></strong></td><td><code><bdi dir="ltr">ls packages/web/src/pages</bdi></code></td></tr>
+<tr><td>الأدوار</td><td><strong><bdi dir="ltr">10</bdi></strong></td><td><code><bdi dir="ltr">constants/roles.ts</bdi></code></td></tr>
+<tr><td>الصلاحيات</td><td><strong><bdi dir="ltr">119</bdi></strong> معرَّفاً ‏(<bdi dir="ltr">97</bdi> قيمة نصية فريدة)</td><td><code><bdi dir="ltr">constants/permissions.ts</bdi></code></td></tr>
+<tr><td>الوكلاء</td><td><strong><bdi dir="ltr">21</bdi></strong> ‏(<bdi dir="ltr">12</bdi> متخصص + <bdi dir="ltr">8</bdi> مساند + <bdi dir="ltr">1</bdi> مشرف) + <bdi dir="ltr">Copilot</bdi> منفصل</td><td>تشغيل الكتالوج فعلياً</td></tr>
+<tr><td>وثائق قانونية</td><td><strong><bdi dir="ltr">9</bdi> ‏(<bdi dir="ltr">0</bdi> معتمد)</strong></td><td><code><bdi dir="ltr">lib/legal/catalogue.ts</bdi></code></td></tr>
+<tr><td>قواعد <bdi dir="ltr">WCDC</bdi></td><td><strong><bdi dir="ltr">18</bdi></strong> ‏(+<bdi dir="ltr">18</bdi> بصمة حمولة)</td><td><code><bdi dir="ltr">lib/wcdc/types.ts</bdi></code> · <code><bdi dir="ltr">lib/wcdc/signatures.ts</bdi></code></td></tr>
+<tr><td>قواعد ضريبية مفعّلة</td><td><strong><bdi dir="ltr">0</bdi></strong></td><td><code><bdi dir="ltr">registry/rules/tn.ts</bdi></code></td></tr>
+<tr><td>مزوّدو دفع بعقود</td><td><strong><bdi dir="ltr">0</bdi></strong></td><td>لا مفاتيح ولا عقود</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">21.2</bdi> الوظائف المكتملة</h2>
+<table class="cols-2"><thead><tr><th>المجال</th><th>الوظائف</th></tr></thead><tbody>
+<tr><td>الهوية</td><td>تسجيل، دخول، جلسات، <bdi dir="ltr">MFA</bdi>، استعادة، أدوار</td></tr>
+<tr><td>الكتالوج</td><td>تصنيفات، منتجات، متغيّرات، وسائط، بحث، مقارنة، <bdi dir="ltr">SEO</bdi></td></tr>
+<tr><td>التجارة</td><td>طلبات، عمولة، رسوم، حالات، إلغاء</td></tr>
+<tr><td><bdi dir="ltr">B2B</bdi></td><td><bdi dir="ltr">RFQ</bdi>، عروض، إصدارات، مقارنة، دليل</td></tr>
+<tr><td>التشغيل</td><td>مخزون ذرّي، إشعارات، رسائل، تقارير</td></tr>
+<tr><td>الثقة</td><td>تحقّق، درجة، مخاطر، نزاعات، تقييمات</td></tr>
+<tr><td>المال ‏(بلا تحصيل)</td><td>فواتير، اشتراكات، ضرائب ‏(معطّلة)، مطابقة</td></tr>
+<tr><td><bdi dir="ltr">AI</bdi></td><td><bdi dir="ltr">21</bdi> وكيلاً ‏(منهم المشرف)، <bdi dir="ltr">Copilot</bdi>، سقوف، مفتاح إيقاف</td></tr>
+<tr><td>الحماية</td><td><bdi dir="ltr">WCDC</bdi>، خصوصية، تدقيق، تفويض أمني</td></tr>
+<tr><td>المراقبة</td><td>تتبّع، مقاييس، سجلات، تنبيهات</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">21.3</bdi> الوظائف غير المكتملة</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>الوظيفة</th><th>الحالة</th><th>الأثر</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>تحصيل دفع حقيقي</td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td><td>لا إيراد</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>تسوية مع مزوّد</td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td><td>لا إغلاق مالي</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td><bdi dir="ltr">KYC</bdi> آلي</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>لا تحقّق هوية</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td><bdi dir="ltr">AML</bdi> آلي</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>مخاطر امتثال</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>فوترة إلكترونية <bdi dir="ltr">TEIF</bdi></td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>مخاطر جبائية</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>إشعارات بريد حقيقية</td><td><code><bdi dir="ltr">CONFIGURED_NOT_ACTIVATED</bdi></code></td><td>تجربة محدودة</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><bdi dir="ltr">SMS</bdi></td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>تحقّق هاتف ضعيف</td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><bdi dir="ltr">CDN/WAF</bdi></td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td><td>حماية حجمية ناقصة</td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td>نسخ خارج الموقع</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>خطر فقدان</td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td><bdi dir="ltr">OpenAPI</bdi></td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>تكامل أصعب</td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td>اعتدال التقييمات</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>محتوى غير مراقب</td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td>تدريب/دعم مُعتمد</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td><td>جاهزية تشغيل</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">21.4</bdi> الاختبارات</h2>
+<table class="cols-2"><thead><tr><th>النوع</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>تكامل خادم (<bdi dir="ltr">Vitest</bdi>)</td><td><bdi dir="ltr">189</bdi> ملفاً — تُشغَّل على قاعدة <code><bdi dir="ltr">wasit_test</bdi></code></td></tr>
+<tr><td>وحدة</td><td>موجودة</td></tr>
+<tr><td><bdi dir="ltr">E2E</bdi> (<bdi dir="ltr">Playwright</bdi>)</td><td>موجودة ‏(تحتاج بيئة)</td></tr>
+<tr><td>أمني</td><td>جزئي</td></tr>
+<tr><td>حمل/أداء</td><td>غير منفّذ</td></tr>
+<tr><td>اختراق</td><td>غير منفّذ</td></tr>
+</tbody></table>
+<blockquote><strong>لم تُشغَّل الاختبارات في هذه المهمة</strong> ‏(توثيقية، ولا إذن لتشغيل قاعدة بيانات).</blockquote>
+</section><section class="chapter" id="ch22">
+<h1>الفصل <bdi dir="ltr">22:</bdi> عوائق الإطلاق والبوابات</h1>
+<h2><bdi dir="ltr">22.1</bdi> العوائق الخمسة</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>العائق</th><th>النوع</th><th>ما يغلقه</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">G1</bdi></td><td>لا مزوّد دفع متعاقد</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td><td>لا استلام أموال</td></tr>
+<tr><td><bdi dir="ltr">G2</bdi></td><td>معاملة العمولة جبائياً غير محسومة</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td><td>لا فوترة صحيحة</td></tr>
+<tr><td><bdi dir="ltr">G3</bdi></td><td><bdi dir="ltr">9</bdi> وثائق قانونية غير معتمدة</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td><td>لا شروط ملزمة</td></tr>
+<tr><td><bdi dir="ltr">G4</bdi></td><td>معالجة المعطيات غير مكتملة الامتثال</td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td><td>مخاطر قانونية</td></tr>
+<tr><td><bdi dir="ltr">G5</bdi></td><td><bdi dir="ltr">KYC/AML</bdi> غير مفعّل</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td><td>مخاطر غسل/احتيال</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">22.2</bdi> بوابات الإطلاق</h2>
+<table class="cols-3"><thead><tr><th>البوابة</th><th>الشرط</th><th>من يفتحها</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">B1</bdi> قانونية</td><td>شروط + خصوصية + إرجاع معتمدة</td><td>محامٍ</td></tr>
+<tr><td><bdi dir="ltr">B2</bdi> جبائية</td><td>تصنيف العمولة + طريقة الفوترة</td><td>مستشار جبائي</td></tr>
+<tr><td><bdi dir="ltr">B3</bdi> مالية</td><td>عقد مزوّد + حساب بنكي + تسوية</td><td>بنك/مزوّد</td></tr>
+<tr><td><bdi dir="ltr">B4</bdi> معطيات</td><td><bdi dir="ltr">INPDP</bdi> + <bdi dir="ltr">ROPA</bdi> + <bdi dir="ltr">DPIA</bdi></span></td><td>محامٍ/مسؤول حماية</td></tr>
+<tr><td><span dir="ltr"><bdi dir="ltr">B5</bdi> تشغيلية</td><td>دعم + مراقبة + خطة حادث</td><td>المالك</td></tr>
+</tbody></table>
+<p><strong>قاعدة</strong>: كل بوابة مفتوحة بوثيقة، لا برأي شفهي.</p>
+<h2><bdi dir="ltr">22.3</bdi> ما يمكن فعله قبل الإغلاق</h2>
+<table class="cols-2"><thead><tr><th>مسموح</th><th>ممنوع</th></tr></thead><tbody>
+<tr><td>تصفّح الكتالوج (<code><bdi dir="ltr">browse</bdi></code>)</td><td>استلام أموال</td></tr>
+<tr><td>تسجيل مستخدمين في بيئة مغلقة</td><td>إطلاق تجاري عام</td></tr>
+<tr><td>عروض <bdi dir="ltr">RFQ</bdi> داخلية</td><td>تعهّدات للعملاء</td></tr>
+<tr><td>اختبار داخلي/تجريبي</td><td>ادعاء امتثال</td></tr>
+<tr><td>تدريب الفريق</td><td>نشر أسعار ملزمة</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch23">
+<h1>الفصل <bdi dir="ltr">23:</bdi> خطة الإطلاق والتشغيل والتوسع</h1>
+<h2><bdi dir="ltr">23.1</bdi> المراحل</h2>
+<table class="cols-4"><thead><tr><th>المرحلة</th><th>المدة</th><th>المخرَج</th><th>الشرط</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">0</bdi> — تحضير</td><td><bdi dir="ltr">0</bdi>–<bdi dir="ltr">4</bdi> أسابيع</td><td>بيانات الكيان + رأي محامٍ أولي</td><td><code><bdi dir="ltr">OWNER_INPUT</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">1</bdi> — قانوني</td><td><bdi dir="ltr">4</bdi>–<bdi dir="ltr">10</bdi> أسابيع</td><td><bdi dir="ltr">9</bdi> وثائق معتمدة</td><td><bdi dir="ltr">B1</bdi></td></tr>
+<tr><td><bdi dir="ltr">2</bdi> — جبائي</td><td><bdi dir="ltr">6</bdi>–<bdi dir="ltr">12</bdi> أسبوعاً</td><td>تصنيف + فوترة</td><td><bdi dir="ltr">B2</bdi></td></tr>
+<tr><td><bdi dir="ltr">3</bdi> — مالي</td><td><bdi dir="ltr">8</bdi>–<bdi dir="ltr">16</bdi> أسبوعاً</td><td>عقد مزوّد + حساب</td><td><bdi dir="ltr">B3</bdi></td></tr>
+<tr><td><bdi dir="ltr">4</bdi> — معطيات</td><td><bdi dir="ltr">8</bdi>–<bdi dir="ltr">12</bdi> أسبوعاً</td><td><bdi dir="ltr">INPDP</bdi> + <bdi dir="ltr">ROPA</bdi></span></td><td><bdi dir="ltr">B4</bdi></td></tr>
+<tr><td><bdi dir="ltr">5</bdi> — تشغيلي</td><td><bdi dir="ltr">10</bdi>–<bdi dir="ltr">16</bdi> أسبوعاً</td><td>دعم + مراقبة</td><td><bdi dir="ltr">B5</bdi></td></tr>
+<tr><td><bdi dir="ltr">6</bdi> — إطلاق محدود</td><td><bdi dir="ltr">16</bdi>–<bdi dir="ltr">20</bdi> أسبوعاً</td><td>مجموعة مغلقة</td><td>كل البوابات</td></tr>
+<tr><td><bdi dir="ltr">7</bdi> — إطلاق عام</td><td>بعد التحقّق</td><td><code><bdi dir="ltr">tradeEnabled</bdi>=<bdi dir="ltr">true</bdi></code></td><td>قرار مالك</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">23.2</bdi> الإطلاق المحدود (<bdi dir="ltr">Pilot</bdi>)</h2>
+<table class="cols-2"><thead><tr><th>العنصر</th><th>القيمة المقترحة</th></tr></thead><tbody>
+<tr><td>المستخدمون</td><td><bdi dir="ltr">20</bdi>–<bdi dir="ltr">50</bdi> تاجراً/مشترياً</td></tr>
+<tr><td>الفئات</td><td>غير مقيّدة تنظيمياً</td></tr>
+<tr><td>الدفع</td><td>مزوّد واحد</td></tr>
+<tr><td>الدعم</td><td>ساعات محدّدة</td></tr>
+<tr><td>المراقبة</td><td>يومية</td></tr>
+<tr><td>معايير النجاح</td><td><bdi dir="ltr">0</bdi> حادث مالي، <bdi dir="ltr">0</bdi> خرق، رضا &gt; <bdi dir="ltr">80%</bdi></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">23.3</bdi> التشغيل اليومي</h2>
+<table class="cols-3"><thead><tr><th>المهمة</th><th>التكرار</th><th>الأداة</th></tr></thead><tbody>
+<tr><td>فحص الصحة</td><td>آلي</td><td><code>/<bdi dir="ltr">api/health</bdi></code></td></tr>
+<tr><td>مراجعة التنبيهات</td><td>يومي</td><td>لوحة المراقبة</td></tr>
+<tr><td>نسخ احتياطي</td><td>يومي</td><td><code><bdi dir="ltr">backup.timer</bdi></code></td></tr>
+<tr><td>اختبار استعادة</td><td>شهري</td><td><code><bdi dir="ltr">backup-restore.test.sh</bdi></code></td></tr>
+<tr><td>مراجعة التدقيق</td><td>أسبوعي</td><td><code><bdi dir="ltr">audit-logs</bdi></code></td></tr>
+<tr><td>مراجعة النزاعات</td><td>يومي</td><td>مركز النزاعات</td></tr>
+<tr><td>تقرير مالي</td><td>شهري</td><td><code><bdi dir="ltr">revenue</bdi></code></td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">23.4</bdi> التوسّع المستقبلي</h2>
+<table class="cols-3"><thead><tr><th>المرحلة</th><th>المحتوى</th><th>الشرط</th></tr></thead><tbody>
+<tr><td>التصدير</td><td>بيع خارج تونس</td><td>قرار مالك + جباية + دفع دولي</td></tr>
+<tr><td>دول جديدة</td><td>مغرب/جزائر/سنغال…</td><td><code><bdi dir="ltr">geo</bdi></code> جاهزة، الامتثال لا</td></tr>
+<tr><td>خدمات لوجستية</td><td>شراكة ناقل</td><td>عقد</td></tr>
+<tr><td>تمويل</td><td><bdi dir="ltr">Factoring/BNPL</bdi></td><td>ترخيص</td></tr>
+<tr><td><bdi dir="ltr">API</bdi> عام</td><td>تكامل</td><td><bdi dir="ltr">OpenAPI</bdi> + مفاتيح</td></tr>
+</tbody></table>
+<blockquote><strong>كل توسّع يحتاج قراراً مكتوباً جديداً</strong> — لا توسّع ضمني.</blockquote>
+</section><section class="chapter" id="ch24">
+<h1>الفصل <bdi dir="ltr">24:</bdi> قاموس المصطلحات</h1>
+<table class="cols-4"><thead><tr><th>المصطلح</th><th><bdi dir="ltr">FR</bdi></th><th><bdi dir="ltr">EN</bdi></th><th>التعريف</th></tr></thead><tbody>
+<tr><td>وسيط</td><td><bdi dir="ltr">Intermédiaire</bdi></td><td><bdi dir="ltr">Intermediary</bdi></td><td>طرف يقرّب البائع والمشتري بلا حيازة</td></tr>
+<tr><td>عمولة</td><td><bdi dir="ltr">Commission</bdi></td><td><bdi dir="ltr">Commission</bdi></td><td>نسبة على المعاملة</td></tr>
+<tr><td>طلب</td><td><bdi dir="ltr">Commande</bdi></td><td><bdi dir="ltr">Order</bdi></td><td>التزام شراء موثّق</td></tr>
+<tr><td>عرض سعر</td><td><bdi dir="ltr">Devis</bdi></td><td><bdi dir="ltr">Quote</bdi></td><td>عرض ملزم زمنياً</td></tr>
+<tr><td>طلب عروض</td><td><bdi dir="ltr">Appel d</bdi>&#x27;<bdi dir="ltr">offres</bdi></td><td><bdi dir="ltr">RFQ</bdi></td><td>طلب عروض متعدد</td></tr>
+<tr><td>مخزون</td><td><bdi dir="ltr">Stock</bdi></td><td><bdi dir="ltr">Inventory</bdi></td><td>كمية متاحة</td></tr>
+<tr><td>حجز</td><td><bdi dir="ltr">Réservation</bdi></td><td><bdi dir="ltr">Reservation</bdi></td><td>تخصيص مؤقت</td></tr>
+<tr><td>تسوية</td><td><bdi dir="ltr">Règlement</bdi></td><td><bdi dir="ltr">Settlement</bdi></td><td>إغلاق مالي بدليل</td></tr>
+<tr><td>استرجاع</td><td><bdi dir="ltr">Remboursement</bdi></td><td><bdi dir="ltr">Refund</bdi></td><td>إعادة مبلغ</td></tr>
+<tr><td>نزاع</td><td><bdi dir="ltr">Litige</bdi></td><td><bdi dir="ltr">Dispute</bdi></td><td>خلاف موثّق</td></tr>
+<tr><td>تحقّق</td><td><bdi dir="ltr">Vérification</bdi></td><td><bdi dir="ltr">Verification</bdi></td><td>إثبات هوية/كيان</td></tr>
+<tr><td>درجة ثقة</td><td><bdi dir="ltr">Score de confiance</bdi></td><td><bdi dir="ltr">Trust score</bdi></td><td>تقييم <bdi dir="ltr">0..100</bdi></td></tr>
+<tr><td>مخاطر</td><td><bdi dir="ltr">Risque</bdi></td><td><bdi dir="ltr">Risk</bdi></td><td>احتمال ضرر</td></tr>
+<tr><td>تدقيق</td><td><bdi dir="ltr">Audit</bdi></td><td><bdi dir="ltr">Audit trail</bdi></td><td>سجل غير قابل للإنكار عملياً</td></tr>
+<tr><td>موافقة</td><td><bdi dir="ltr">Consentement</bdi></td><td><bdi dir="ltr">Consent</bdi></td><td>إذن غرض محدّد</td></tr>
+<tr><td>معالج</td><td><bdi dir="ltr">Sous-traitant</bdi></td><td><bdi dir="ltr">Processor</bdi></td><td>يعالج لحساب غيره</td></tr>
+<tr><td>متحكّم</td><td><bdi dir="ltr">Responsable</bdi></td><td><bdi dir="ltr">Controller</bdi></td><td>يحدّد الغرض</td></tr>
+<tr><td>إخفاء هوية</td><td><bdi dir="ltr">Anonymisation</bdi></td><td><bdi dir="ltr">Anonymization</bdi></td><td>إزالة معرّفات</td></tr>
+<tr><td>وكيل</td><td><bdi dir="ltr">Agent</bdi></td><td><bdi dir="ltr">AI agent</bdi></td><td>منفّذ مهام مقيّد</td></tr>
+<tr><td>مشرف</td><td><bdi dir="ltr">Superviseur</bdi></td><td><bdi dir="ltr">Supervisor</bdi></td><td>منسّق الوكلاء</td></tr>
+<tr><td>مفتاح إيقاف</td><td><bdi dir="ltr">Interrupteur</bdi></td><td><bdi dir="ltr">Kill switch</bdi></td><td>إيقاف طارئ</td></tr>
+<tr><td>بوابة</td><td><bdi dir="ltr">Passerelle</bdi></td><td><bdi dir="ltr">Gate</bdi></td><td>شرط إلزامي</td></tr>
+<tr><td>وضع التصفّح</td><td><bdi dir="ltr">Mode navigation</bdi></td><td><bdi dir="ltr">Browse mode</bdi></td><td>بلا تجارة</td></tr>
+<tr><td>تسريب</td><td><bdi dir="ltr">Fuite</bdi></td><td><bdi dir="ltr">Breach</bdi></td><td>وصول غير مصرّح</td></tr>
+<tr><td>احتواء</td><td><bdi dir="ltr">Confinement</bdi></td><td><bdi dir="ltr">Containment</bdi></td><td>منع الانتشار</td></tr>
+<tr><td>حافة</td><td><bdi dir="ltr">Périphérie</bdi></td><td><bdi dir="ltr">Edge</bdi></td><td>طبقة أمام التطبيق</td></tr>
+<tr><td><bdi dir="ltr">WAF</bdi></td><td><bdi dir="ltr">Pare-feu applicatif</bdi></td><td><bdi dir="ltr">WAF</bdi></td><td>جدار تطبيقي</td></tr>
+<tr><td><bdi dir="ltr">DDoS</bdi></td><td><bdi dir="ltr">Déni de service</bdi></td><td><bdi dir="ltr">DDoS</bdi></td><td>إغراق</td></tr>
+<tr><td><bdi dir="ltr">TLS</bdi></td><td><bdi dir="ltr">TLS</bdi></td><td><bdi dir="ltr">TLS</bdi></td><td>تشفير النقل</td></tr>
+<tr><td><bdi dir="ltr">RPO/RTO</bdi></td><td><bdi dir="ltr">RPO/RTO</bdi></td><td><bdi dir="ltr">RPO/RTO</bdi></td><td>حدود الفقد/التعافي</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch25">
+<h1>الفصل <bdi dir="ltr">25:</bdi> سجل المصادر</h1>
+<blockquote>السجل التفصيلي ‏(روابط + درجة ثقة + ما لم يُتحقَّق) في ملف مستقل: <strong><code><bdi dir="ltr">WASIT-LEGAL-AND-TECHNICAL-SOURCES.md</bdi></code></strong>. هذا الفصل خلاصة.</blockquote>
+<h2><bdi dir="ltr">25.1</bdi> النصوص القانونية التونسية</h2>
+<table class="cols-4"><thead><tr><th>#</th><th>النص</th><th>الموضوع</th><th>الثقة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>القانون <bdi dir="ltr">2000-83</bdi></td><td>التجارة الإلكترونية</td><td>عالية</td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>القانون <bdi dir="ltr">2004-63</bdi></td><td>حماية المعطيات الشخصية</td><td>عالية</td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>القانون <bdi dir="ltr">2016-48</bdi></td><td>البنوك ومؤسسات الدفع</td><td>عالية</td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>القانون <bdi dir="ltr">2005-51</bdi></td><td>تحويل الأموال</td><td>متوسطة</td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>المرسوم <bdi dir="ltr">2023-17</bdi></td><td>السلامة السيبرنية</td><td>عالية</td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td>القانون <bdi dir="ltr">1992-117</bdi></td><td>حماية المستهلك</td><td>عالية</td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td>قانون المالية <bdi dir="ltr">2026</bdi></td><td>الفوترة الإلكترونية</td><td>متوسطة</td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td>منشور <bdi dir="ltr">BCT</bdi> <bdi dir="ltr">2026-10</bdi></td><td>الدفع عبر الهاتف</td><td><code><bdi dir="ltr">SOURCE_NOT_VERIFIED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td>القانون <bdi dir="ltr">2018-44</bdi></td><td>‏(غير مؤكَّد)</td><td><code><bdi dir="ltr">SOURCE_NOT_VERIFIED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td>مجلة الشركات التجارية</td><td>الشكل القانوني</td><td>عالية</td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td>مجلة الحقوق والإجراءات الجبائية</td><td>الالتزامات</td><td>عالية</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">25.2</bdi> المصادر التقنية الداخلية</h2>
+<table class="cols-2"><thead><tr><th>المصدر</th><th>المحتوى</th></tr></thead><tbody>
+<tr><td><code><bdi dir="ltr">packages/server/src/modules/</bdi>**</code></td><td><bdi dir="ltr">42</bdi> وحدة</td></tr>
+<tr><td><code><bdi dir="ltr">packages/server/src/lib/</bdi>**</code></td><td>محرّكات ‏(عمولة، ضرائب، ثقة، <bdi dir="ltr">WCDC</bdi>، <bdi dir="ltr">AI</bdi>)</td></tr>
+<tr><td><code><bdi dir="ltr">packages/server/src/db/schema/</bdi>**</code></td><td><bdi dir="ltr">125</bdi> جدولاً</td></tr>
+<tr><td><code><bdi dir="ltr">packages/server/tests/</bdi>**</code></td><td><bdi dir="ltr">189</bdi> ملف اختبار</td></tr>
+<tr><td><code><bdi dir="ltr">docs/DEPLOYMENT.md</bdi></code></td><td>النشر</td></tr>
+<tr><td><code><bdi dir="ltr">docs/EDGE-02_TRUSTED_PROXY_AND_CF_LAB.md</bdi></code></td><td>الحافة</td></tr>
+<tr><td><code><bdi dir="ltr">docs/OWNER-ACTION-PACK/</bdi>**</code></td><td>قرارات المالك</td></tr>
+</tbody></table>
+<h2><bdi dir="ltr">25.3</bdi> ما لم يُتحقَّق</h2>
+<table class="cols-2"><thead><tr><th>البند</th><th>السبب</th></tr></thead><tbody>
+<tr><td>نصّ منشور <bdi dir="ltr">BCT</bdi> <bdi dir="ltr">2026-10</bdi></td><td>غير منشور علنياً</td></tr>
+<tr><td>الفصل <bdi dir="ltr">44</bdi> من ق.م <bdi dir="ltr">2018</bdi></td><td>لم يُقرأ نصّه</td></tr>
+<tr><td>شروط <bdi dir="ltr">TEIF</bdi> التفصيلية</td><td>تحتاج تأكيد <bdi dir="ltr">DGI</bdi></td></tr>
+<tr><td>تصنيف العمولة</td><td>يحتاج رأياً</td></tr>
+<tr><td>متطلبات <bdi dir="ltr">INPDP</bdi> العملية</td><td>تحتاج مراسلة</td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch26">
+<h1>الملحق أ: قائمة المسائل المفتوحة ‏(موحّدة)</h1>
+<table class="cols-4"><thead><tr><th>#</th><th>المسألة</th><th>المسؤول</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr">1</bdi></td><td>الشكل القانوني والكيان</td><td>المالك</td><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">2</bdi></td><td>تصنيف النشاط</td><td>محامٍ</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">3</bdi></td><td>ترخيص الدفع</td><td><bdi dir="ltr">BCT</bdi></td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">4</bdi></td><td>عقد مزوّد الدفع</td><td>بنك/مزوّد</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">5</bdi></td><td>تصنيف العمولة ضريبياً</td><td>مستشار جبائي</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">6</bdi></td><td><bdi dir="ltr">TVA</bdi> على العمولة</td><td>مستشار جبائي</td><td><code><bdi dir="ltr">TAX_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">7</bdi></td><td><bdi dir="ltr">TEIF</bdi></td><td><bdi dir="ltr">DGI</bdi></td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">8</bdi></td><td><bdi dir="ltr">INPDP</bdi> ‏(تسجيل/نقل)</td><td><bdi dir="ltr">INPDP</bdi></td><td><code><bdi dir="ltr">OFFICIAL_CONFIRMATION_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">9</bdi></td><td><bdi dir="ltr">DPIA/ROPA</bdi></td><td>مسؤول حماية</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">10</bdi></td><td><bdi dir="ltr">KYC/AML</bdi></td><td>محامٍ/بنك</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">11</bdi></td><td>شروط الاستخدام</td><td>محامٍ</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">12</bdi></td><td>سياسة الإرجاع</td><td>محامٍ</td><td><code><bdi dir="ltr">LEGAL_ADVICE_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">13</bdi></td><td>استضافة/نقل بيانات</td><td>المالك</td><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">14</bdi></td><td><bdi dir="ltr">CDN/WAF</bdi></td><td>المالك</td><td><code><bdi dir="ltr">EXTERNAL_DEPENDENCY</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">15</bdi></td><td>نسخ خارج الموقع</td><td>المالك</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">16</bdi></td><td><bdi dir="ltr">RTO/RPO</bdi></td><td>المالك/تقني</td><td><code><bdi dir="ltr">OWNER_INPUT_REQUIRED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">17</bdi></td><td>تأمين مسؤولية</td><td>المالك</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">18</bdi></td><td>فريق دعم</td><td>المالك</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">19</bdi></td><td>تدقيق اختراق</td><td>المالك</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+<tr><td><bdi dir="ltr">20</bdi></td><td>مراجعة كود خارجية</td><td>المالك</td><td><code><bdi dir="ltr">PLANNED</bdi></code></td></tr>
+</tbody></table>
+</section><section class="chapter" id="ch27">
+<h1>الملحق ب: إقرار</h1>
+<p>أُعدّت هذه الوثيقة من <strong>المستودع الفعلي</strong> (<code><bdi dir="ltr">Rhimi99/wasit-platform999</bdi></code>) بتاريخ <strong><bdi dir="ltr">2026-11-20</bdi></strong>.</p>
+<p>كل رقم مذكور أعلاه يمكن إعادة إنتاجه بالأوامر الموضّحة في الفصل <bdi dir="ltr">21.</bdi> كل ما لم يُتحقَّق منه مذكور</p>
+<p>صراحةً في الفصل <bdi dir="ltr">25</bdi> والملحق أ.</p>
+<p><strong>لا تمثّل هذه الوثيقة</strong>: شهادة امتثال · ترخيصاً · رأياً قانونياً · تعهّداً تعاقدياً · ضماناً أمنياً.</p>
+</section></body></html>

@@ -1,9 +1,14 @@
 import { execFile } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { promisify } from 'node:util';
 import { env } from '../env.js';
 import { ffmpegBin, ffprobeBin, ffprobeProblem } from './binaries.js';
 import { MARKETING_VIDEO_DURATION } from '@wasit/shared';
 import type { ProducedVideo, SceneTimeline } from './marketing-video.js';
+import { productBoxFor, sha256Of, type RenderImageInput } from './render-image.js';
+import { resolveMediaStorage } from './resolve.js';
 import type { VideoLanguage } from './tts.js';
 
 const run = promisify(execFile);
@@ -264,10 +269,21 @@ function untraceableNumbers(copy: string, allowed: Set<string>): string[] {
   });
 }
 
+export interface EvaluateImage extends RenderImageInput {
+  storageKey?: string;
+}
+
 export interface EvaluateInput {
   file: string;
   produced: ProducedVideo;
-  expected: { language: VideoLanguage; width: number; height: number; fps: number };
+  expected: {
+    language: VideoLanguage;
+    width: number;
+    height: number;
+    fps: number;
+    /** When present, the product-photograph checks run and are required. */
+    images?: EvaluateImage[];
+  };
   /** Product text the copy may quote; used to trace every number it states. */
   productSource: string;
 }
@@ -439,6 +455,118 @@ export async function evaluateMarketingVideo(input: EvaluateInput): Promise<Qual
   const subtitleIssue = subtitleSyncIssue(produced.timeline.scenes, produced.subtitleCues);
   add('text.subtitles', 'ترجمة نصية متزامنة', subtitleIssue === null, subtitleIssue ?? `${produced.subtitleCues} cues inside their scene windows`);
 
+  // Product-photograph checks. They only run when the caller declares the
+  // images it composed, so a text-only cut keeps its previous contract.
+  const images = expected.images ?? [];
+  if (images.length > 0) {
+    add('image.present', 'صورة منتج حقيقية في الفيديو', true, `${images.length} product image(s) supplied to the renderer`);
+
+    const undecodable = images.filter((i) => !(i.width > 0 && i.height > 0 && i.bytes.length > 0));
+    add(
+      'image.decoded',
+      'الصور قابلة للفك',
+      undecodable.length === 0,
+      undecodable.length === 0 ? 'every image decoded to positive dimensions' : `${undecodable.length} image(s) failed to decode`,
+    );
+
+    const small = images.filter((i) => Math.max(i.width, i.height) < 600);
+    add(
+      'image.min_resolution',
+      'دقة الصورة كافية',
+      small.length === 0,
+      small.length === 0 ? 'all images have a long edge ≥ 600px' : small.map((i) => `${i.width}x${i.height}`).join(', '),
+    );
+
+    const geometry = images.map((image) => ({
+      image,
+      box: productBoxFor(image.width, image.height, expected.width, expected.height),
+    }));
+    const distorted = geometry.filter(({ image, box }) => {
+      const source = image.width / image.height;
+      const rendered = box.w / box.h;
+      return Math.abs(rendered - source) / source > 0.01;
+    });
+    add(
+      'image.aspect_preserved',
+      'نسبة أبعاد المنتج محفوظة',
+      distorted.length === 0,
+      distorted.length === 0
+        ? geometry.map(({ image, box }) => `${image.width}x${image.height}→${box.w}x${box.h}`).join(' · ')
+        : `${distorted.length} image(s) would be stretched`,
+    );
+
+    const upscaled = geometry.filter(({ box }) => box.scale > 1.0001);
+    add(
+      'image.no_upscale',
+      'لا تكبير يتجاوز دقة المصدر',
+      upscaled.length === 0,
+      upscaled.length === 0
+        ? `max scale ${Math.max(...geometry.map((g) => g.box.scale)).toFixed(3)}`
+        : upscaled.map((g) => g.box.scale.toFixed(2)).join(', '),
+    );
+
+    let hashIssue: string | null = null;
+    for (const image of images) {
+      if (!image.storageKey) {
+        hashIssue = `asset ${image.assetId} has no storage key to re-read`;
+        break;
+      }
+      try {
+        const stored = await resolveMediaStorage().get(image.storageKey);
+        const after = sha256Of(stored);
+        if (after !== image.sha256) {
+          hashIssue = `asset ${image.assetId} changed after the render (${image.sha256.slice(0, 8)}→${after.slice(0, 8)})`;
+          break;
+        }
+      } catch (error) {
+        hashIssue = `asset ${image.assetId} could not be re-read: ${(error as Error).message.slice(0, 120)}`;
+        break;
+      }
+    }
+    add(
+      'image.hash_match',
+      'بصمة الصورة مطابقة قبل وبعد',
+      hashIssue === null,
+      hashIssue ?? 'stored bytes still hash to the value recorded before the render',
+    );
+
+    const heroScene = produced.timeline.scenes.find((scene) => scene.imageAssetId);
+    const heroImage = heroScene ? images.find((i) => i.assetId === heroScene.imageAssetId) : undefined;
+    let presence: { ok: boolean; detail: string };
+    if (!heroScene || !heroImage) {
+      presence = { ok: false, detail: 'no scene reports a product image, so the frame cannot be checked' };
+    } else {
+      try {
+        const box = productBoxFor(heroImage.width, heroImage.height, expected.width, expected.height);
+        const midpoint = (heroScene.startSeconds + heroScene.endSeconds) / 2;
+        const [frameGray, sourceGray] = await Promise.all([
+          grayFromFrame(input.file, midpoint, box),
+          grayFromImage(heroImage.bytes),
+        ]);
+        // A flat-colour photograph has no variance, so a correlation is
+        // undefined (it reported -0.34 for a solid magenta image). Compare the
+        // pixels directly in that case instead of pretending the score means
+        // something.
+        if (variance(sourceGray) < 4 || variance(frameGray) < 4) {
+          const difference = meanAbsDiff(frameGray, sourceGray);
+          presence = {
+            ok: difference <= 14,
+            detail: `flat-colour frame, mean absolute difference ${difference.toFixed(1)}/255 at ${midpoint.toFixed(2)}s (threshold 14)`,
+          };
+        } else {
+          const score = pearson(frameGray, sourceGray);
+          presence = {
+            ok: score >= 0.5,
+            detail: `frame/source correlation ${score.toFixed(3)} at ${midpoint.toFixed(2)}s (threshold 0.50)`,
+          };
+        }
+      } catch (error) {
+        presence = { ok: false, detail: `frame extraction failed: ${(error as Error).message.slice(0, 200)}` };
+      }
+    }
+    add('image.frame_presence', 'الصورة ظاهرة فعلاً في الإطار النهائي', presence.ok, presence.detail);
+  }
+
   const failed = checks.filter((c) => c.required && !c.passed);
   return {
     passed: failed.length === 0,
@@ -490,6 +618,98 @@ function subtitleSyncIssue(scenes: readonly SceneTimeline[], cues: number): stri
     }
   }
   return null;
+}
+
+/** 64×64 grayscale samples, as floats in 0–255. */
+function toGray(buffer: Buffer): Float32Array {
+  const out = new Float32Array(buffer.length);
+  for (let i = 0; i < buffer.length; i += 1) out[i] = buffer[i];
+  return out;
+}
+
+function variance(a: Float32Array): number {
+  const n = a.length;
+  if (n === 0) return 0;
+  let mean = 0;
+  for (let i = 0; i < n; i += 1) mean += a[i];
+  mean /= n;
+  let sum = 0;
+  for (let i = 0; i < n; i += 1) sum += (a[i] - mean) ** 2;
+  return sum / n;
+}
+
+function meanAbsDiff(a: Float32Array, b: Float32Array): number {
+  const n = Math.min(a.length, b.length);
+  if (n === 0) return 255;
+  let sum = 0;
+  for (let i = 0; i < n; i += 1) sum += Math.abs(a[i] - b[i]);
+  return sum / n;
+}
+
+function pearson(a: Float32Array, b: Float32Array): number {
+  const n = Math.min(a.length, b.length);
+  if (n === 0) return 0;
+  let sa = 0;
+  let sb = 0;
+  for (let i = 0; i < n; i += 1) {
+    sa += a[i];
+    sb += b[i];
+  }
+  const ma = sa / n;
+  const mb = sb / n;
+  let num = 0;
+  let da = 0;
+  let db = 0;
+  for (let i = 0; i < n; i += 1) {
+    const x = a[i] - ma;
+    const y = b[i] - mb;
+    num += x * y;
+    da += x * x;
+    db += y * y;
+  }
+  const den = Math.sqrt(da * db);
+  return den < 1e-6 ? 0 : num / den;
+}
+
+const GRAY_SIZE = 64;
+
+async function grayFromImage(bytes: Buffer): Promise<Float32Array> {
+  const dir = await mkdtemp(path.join(tmpdir(), 'wasit-qimg-'));
+  try {
+    const file = path.join(dir, 'source.img');
+    await writeFile(file, bytes);
+    const { stdout } = await run(
+      ffmpegBin(),
+      ['-v', 'error', '-i', file, '-frames:v', '1', '-vf', `scale=${GRAY_SIZE}:${GRAY_SIZE},format=gray`, '-f', 'rawvideo', '-'],
+      { encoding: 'buffer', maxBuffer: 4 * 1024 * 1024 },
+    );
+    return toGray(stdout as unknown as Buffer);
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+async function grayFromFrame(
+  file: string,
+  atSeconds: number,
+  box: { x: number; y: number; w: number; h: number },
+): Promise<Float32Array> {
+  // Even dimensions keep the raw frame aligned; a 1px trim is invisible at 64².
+  const w = Math.max(2, box.w - (box.w % 2));
+  const h = Math.max(2, box.h - (box.h % 2));
+  const { stdout } = await run(
+    ffmpegBin(),
+    [
+      '-v', 'error',
+      '-ss', Math.max(0, atSeconds).toFixed(3),
+      '-i', file,
+      '-frames:v', '1',
+      '-vf', `crop=${w}:${h}:${box.x}:${box.y},scale=${GRAY_SIZE}:${GRAY_SIZE},format=gray`,
+      '-f', 'rawvideo', '-',
+    ],
+    { encoding: 'buffer', maxBuffer: 4 * 1024 * 1024 },
+  );
+  return toGray(stdout as unknown as Buffer);
 }
 
 /** Human-readable one-liner for logs and the UI. */

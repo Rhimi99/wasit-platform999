@@ -8,6 +8,7 @@ import { smsStatus } from '../../lib/sms/resolve.js';
 import { rateLimitStoreStatus } from '../../lib/rate-limit/resolve.js';
 import { checkRateLimitStoreReadiness } from '../../lib/rate-limit/readiness.js';
 import { alertStatus } from '../../lib/observability/resolve-notifier.js';
+import { externalHeartbeatStatus } from '../../lib/observability/external-heartbeat.js';
 import { describeMediaProviders } from '../../lib/media/resolve.js';
 import { readCacheStatus } from '../../lib/cache/resolve.js';
 import { publicClientIpDiagnostics } from '../../lib/net/client-ip.js';
@@ -73,7 +74,7 @@ healthRoutes.get('/channels', async (c) =>
     rateLimit: { ...rateLimitStoreStatus(getDb(c)), ...(await checkRateLimitStoreReadiness(getDb(c))) },
     clientIp: publicClientIpDiagnostics(),
     cache: await readCacheStatus(),
-    observability: { alerts: alertStatus() },
+    observability: { alerts: alertStatus(), externalHeartbeat: externalHeartbeatStatus() },
     media: await describeMediaProviders(),
     backup: backupStatus(),
     timestamp: new Date().toISOString(),

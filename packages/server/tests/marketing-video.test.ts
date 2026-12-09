@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { existsSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { createApp } from '../src/app.js';
 import { db } from '../src/db/client.js';
 import { mediaAssets } from '../src/db/schema/media.js';
@@ -8,6 +12,19 @@ import { eq } from 'drizzle-orm';
 import { resolveMediaStorage, resolveVideoProvider } from '../src/lib/media/resolve.js';
 import { StructuralVideoProvider } from '../src/lib/media/video-provider.js';
 import { measureMp4DurationSeconds } from '../src/lib/media/mp4.js';
+import { ffmpegBin } from '../src/lib/media/binaries.js';
+
+const execFileAsync = promisify(execFile);
+
+/** A real 1200×1500 PNG, produced by ffmpeg, for the upload path. */
+async function productPhoto(): Promise<Buffer> {
+  const dir = await mkdtemp(path.join(tmpdir(), 'it-media-photo-'));
+  const file = path.join(dir, 'photo.png');
+  await execFileAsync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1200x1500', '-frames:v', '1', '-y', file]);
+  const bytes = await readFile(file);
+  await rm(dir, { recursive: true, force: true });
+  return bytes;
+}
 
 const app = createApp();
 
@@ -44,6 +61,14 @@ function makeClient() {
       const data = isJson ? await res.json().catch(() => null) : await res.arrayBuffer();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return { res, data: data as any, status: res.status, contentType };
+    },
+    async reqForm(url: string, form: FormData) {
+      const headers: Record<string, string> = { 'x-forwarded-for': ip };
+      if (cookie) headers.Cookie = cookie;
+      const res = await app.request(url, { method: 'POST', headers, body: form });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data = (await res.json().catch(() => null)) as any;
+      return { res, data, status: res.status };
     },
   };
 }
@@ -102,6 +127,15 @@ async function setupSellerWithProduct() {
     body: { status: 'ACTIVE' },
   });
   expect(activated.status).toBe(200);
+
+  // P2: a product video must show the product, so the fixture uploads a real
+  // photograph through the same multipart endpoint a merchant uses.
+  const form = new FormData();
+  form.append('file', new Blob([await productPhoto()], { type: 'image/png' }), 'photo.png');
+  form.append('productId', productId);
+  form.append('isPrimary', 'true');
+  const uploaded = await client.reqForm('/api/media/product-images', form);
+  expect(uploaded.status).toBe(201);
 
   return { client, supplierId, productId };
 }

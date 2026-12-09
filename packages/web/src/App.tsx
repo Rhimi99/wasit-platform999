@@ -40,6 +40,7 @@ import { AdminSubscriptionsPage } from './pages/AdminSubscriptionPages';
 import { AdminAiPage } from './pages/AdminAiPage';
 import { AdminGmPage } from './pages/AdminGmPage';
 import { AdminObservabilityPage } from './pages/AdminObservabilityPage';
+import { AdminMonitoringPage } from './pages/AdminMonitoringPage';
 import { AdminSecurityPage } from './pages/AdminSecurityPage';
 import { AdminRecoveryPage } from './pages/AdminRecoveryPage';
 import { AdminPrivacyPage } from './pages/AdminPrivacyPage';
@@ -163,6 +164,7 @@ export default function App() {
       <Route path="/admin/ai" element={<RequireAuth><AdminOnly><AdminAiPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/gm" element={<RequireAuth><AdminOnly><AdminGmPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/observability" element={<RequireAuth><AdminOnly><AdminObservabilityPage /></AdminOnly></RequireAuth>} />
+      <Route path="/admin/monitoring" element={<RequireAuth><AdminOnly><AdminMonitoringPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/security" element={<RequireAuth><AdminOnly><AdminSecurityPage /></AdminOnly></RequireAuth>} />
       <Route path="/admin/security/recovery" element={<RequireAuth><AdminOnly><AdminRecoveryPage /></AdminOnly></RequireAuth>} />
       {/* Reachable without the authenticated shell on purpose: an address block is

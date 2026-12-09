@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { env } from '../env.js';
+import { imagePlateFilter, productBoxFor } from './render-image.js';
 import type { RenderSpec, RenderedVideo, VideoGenerationProvider } from './video-types.js';
 
 /**
@@ -126,7 +127,11 @@ export interface RenderSlide {
   lines: string[];
 }
 
-export function planRenderSlides(spec: RenderSpec, slideSeconds: number): RenderSlide[] {
+export function planRenderSlides(
+  spec: RenderSpec,
+  slideSeconds: number,
+  layout: 'TEXT_ONLY' | 'PRODUCT' = 'TEXT_ONLY',
+): RenderSlide[] {
   const copy = COPY[spec.language];
   const priceLine = spec.price ? `${spec.price} ${spec.currencyCode}` : '';
   const sellerLine = spec.sellerName ?? '';
@@ -135,7 +140,9 @@ export function planRenderSlides(spec: RenderSpec, slideSeconds: number): Render
 
   const slides: Array<{ style: 'Title' | 'Body'; lines: string[] }> = [
     { style: 'Title', lines: [copy.intro, spec.productName] },
-    { style: 'Body', lines: [spec.description.slice(0, 240)] },
+    // With a photograph the copy must stay below the product band, so the
+    // description is shortened instead of growing up into the image.
+    { style: 'Body', lines: [spec.description.slice(0, layout === 'PRODUCT' ? 110 : 240)] },
     { style: 'Title', lines: priceAndSeller.length > 0 ? priceAndSeller : [spec.productName] },
     { style: 'Title', lines: [audienceLine, copy.cta] },
   ];
@@ -149,7 +156,13 @@ export function planRenderSlides(spec: RenderSpec, slideSeconds: number): Render
   }));
 }
 
-export function buildAss(spec: RenderSpec, width: number, height: number, slideSeconds: number): string {
+export function buildAss(
+  spec: RenderSpec,
+  width: number,
+  height: number,
+  slideSeconds: number,
+  layout: 'TEXT_ONLY' | 'PRODUCT' = 'TEXT_ONLY',
+): string {
   const palette = STYLE_PALETTE[spec.style];
   const copy = COPY[spec.language];
   const font = fontFor(spec);
@@ -166,7 +179,9 @@ export function buildAss(spec: RenderSpec, width: number, height: number, slideS
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Title,${font},${titleSize},${assColor(palette.fg)},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,1,5,40,40,40,1`,
+    layout === 'PRODUCT'
+      ? `Style: Title,${font},${titleSize},${assColor(palette.fg)},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,1,8,40,40,${Math.round(height * 0.10)},1`
+      : `Style: Title,${font},${titleSize},${assColor(palette.fg)},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,1,5,40,40,40,1`,
     `Style: Body,${font},${bodySize},${assColor(palette.fg)},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,1,2,40,40,60,1`,
     '',
     '[Events]',
@@ -176,7 +191,7 @@ export function buildAss(spec: RenderSpec, width: number, height: number, slideS
   // Escape each line, then join with a real ASS line break. Joining *before*
   // escaping would have produced `\\N`, which libass renders as the literal
   // characters rather than a newline (the price/seller slide used to do that).
-  planRenderSlides(spec, slideSeconds).forEach((slide) => {
+  planRenderSlides(spec, slideSeconds, layout).forEach((slide) => {
     const text = slide.lines.map(assEscape).join('\\N');
     lines.push(
       `Dialogue: 0,${fmtTime(slide.startSeconds)},${fmtTime(slide.endSeconds)},${slide.style},,0,0,0,,${text}`,
@@ -220,26 +235,57 @@ export class StructuralVideoProvider implements VideoGenerationProvider {
     const palette = STYLE_PALETTE[spec.style];
     const fontsDir = resolveFontsDir();
 
+    // A reference without bytes is refused rather than dereferenced: the
+    // renderer never fetches a URL, so a crafted `imageUrl` cannot reach the
+    // network or the filesystem.
+    if (spec.imageUrl && (!spec.images || spec.images.length === 0)) {
+      throw new Error(`image reference ${spec.imageUrl} was supplied without bytes; the renderer does not fetch URLs`);
+    }
+    const image = spec.images?.[0] ?? null;
+    const layout = image ? 'PRODUCT' : 'TEXT_ONLY';
+
     const dir = await mkdtemp(path.join(os.tmpdir(), 'wasit-video-'));
     const assPath = path.join(dir, 'slides.ass');
     const outPath = path.join(dir, 'out.mp4');
-    await writeFile(assPath, buildAss(spec, width, height, slideSeconds), 'utf8');
+    await writeFile(assPath, buildAss(spec, width, height, slideSeconds, layout), 'utf8');
 
     const assFilter = `ass=${assPath}${fontsDir ? `:fontsdir=${fontsDir}` : ''}`;
 
     try {
-      await run(ffmpeg, [
-        '-hide_banner',
-        '-loglevel', 'error',
-        '-f', 'lavfi',
-        '-i', `color=c=${rgbHex(palette.accent)}:s=${width}x${height}:r=${fps}:d=${duration}`,
-        '-vf', assFilter,
-        '-c:v', 'libx264',
-        '-pix_fmt', 'yuv420p',
-        '-movflags', '+faststart',
-        '-t', String(duration),
-        '-y', outPath,
-      ]);
+      if (image) {
+        const extension = image.mimeType === 'image/png' ? 'png' : image.mimeType === 'image/webp' ? 'webp' : 'jpg';
+        const imagePath = path.join(dir, `product.${extension}`);
+        await writeFile(imagePath, image.bytes);
+        const box = productBoxFor(image.width, image.height, width, height);
+        await run(ffmpeg, [
+          '-hide_banner',
+          '-loglevel', 'error',
+          '-loop', '1',
+          '-framerate', String(fps),
+          '-t', String(duration),
+          '-i', imagePath,
+          '-filter_complex', `${imagePlateFilter(box, width, height, fps, duration, '[0:v]')};[v]${assFilter}[vout]`,
+          '-map', '[vout]',
+          '-c:v', 'libx264',
+          '-pix_fmt', 'yuv420p',
+          '-movflags', '+faststart',
+          '-t', String(duration),
+          '-y', outPath,
+        ]);
+      } else {
+        await run(ffmpeg, [
+          '-hide_banner',
+          '-loglevel', 'error',
+          '-f', 'lavfi',
+          '-i', `color=c=${rgbHex(palette.accent)}:s=${width}x${height}:r=${fps}:d=${duration}`,
+          '-vf', assFilter,
+          '-c:v', 'libx264',
+          '-pix_fmt', 'yuv420p',
+          '-movflags', '+faststart',
+          '-t', String(duration),
+          '-y', outPath,
+        ]);
+      }
       const bytes = await readFile(outPath);
       return {
         bytes,
