@@ -54,7 +54,17 @@ export type ErrorCode =
   // P2 — a product advert was requested for a product with no usable
   // photograph. Distinct from VALIDATION_ERROR so the client can send the user
   // straight to the upload step.
-  | 'PRODUCT_IMAGE_REQUIRED';
+  | 'PRODUCT_IMAGE_REQUIRED'
+  // GMI-01 — market enforcement. Distinct codes so a client can explain why a
+  // commercial action is refused in a browse-only market, and so an operator
+  // sees which prerequisite blocks a market from being opened for trade.
+  | 'MARKET_NOT_FOUND'
+  | 'MARKET_INACTIVE'
+  | 'MARKET_BROWSE_ONLY'
+  | 'MARKET_MIXED_BASKET'
+  | 'MARKET_UNRESOLVED'
+  | 'MARKET_READINESS_INCOMPLETE'
+  | 'MARKET_CONFIG_INVALID';
 
 export interface ApiErrorBody {
   error: {

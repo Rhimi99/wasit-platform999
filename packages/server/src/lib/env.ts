@@ -90,6 +90,12 @@ const envSchema = z.object({
   // `flouci` and `clictopay` are online adapters; `manual` is the offline desk
   // used for development and testing (no network, no real money).
   PAYMENT_PROVIDER: z.enum(['noop', 'manual', 'open-checkout', 'flouci', 'clictopay', 'sandbox']).default('noop'),
+  /**
+   * GMI-01 — the owner declares a contracted AML/sanctions screening provider.
+   * It is a gate for opening a market for trade, never a claim of compliance:
+   * an empty value keeps every market's trade mode closed by policy.
+   */
+  AML_PROVIDER: z.string().default(''),
   PAYMENT_API_KEY: z.string().optional(),
   PAYMENT_BASE_URL: z.string().optional(),
   /** HMAC secret used to sign/verify provider webhooks (manual / open-checkout). */

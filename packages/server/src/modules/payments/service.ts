@@ -28,6 +28,13 @@ import { createNotification } from '../../lib/notifications-service.js';
 import { resolvePaymentProvider, resolvePaymentProviderById } from '../../lib/payments/resolve';
 import { isUniqueViolation } from '../../lib/postgres-error.js';
 import {
+  assertMarketTradeEnabled,
+  loadMarketByCountryId,
+  resolveSellerCountryId,
+  singleTradeMarket,
+} from '../../lib/market-policy';
+import { products } from '../../db/schema/products';
+import {
   canProveRefund,
   evidenceMatchesRefund,
   isTrustedEvidenceProvider,
@@ -119,6 +126,34 @@ export async function createPaymentIntent(
   provider: PaymentProvider = resolvePaymentProvider(),
 ) {
   const order = await assertOrderAccess(db, input.orderId, input.actorId);
+
+  // GMI-01 — money may only move in a market that is open for trade. The market
+  // is read from the order snapshot written at creation; legacy orders fall back
+  // to their product countries, then to the single trade market.
+  const snapshotCountryId =
+    (order.metadata as { market?: { countryId?: string } } | null)?.market?.countryId ?? null;
+  let marketCountryId: string | null = snapshotCountryId;
+  if (!marketCountryId) {
+    const lines = await db
+      .selectDistinct({ countryId: products.countryId })
+      .from(orderItems)
+      .innerJoin(products, eq(products.id, orderItems.productId))
+      .where(eq(orderItems.orderId, order.id));
+    const declared = lines.map((l) => l.countryId).filter((c): c is string => Boolean(c));
+    if (declared.length === 1) marketCountryId = declared[0];
+  }
+  if (!marketCountryId && order.sellerId && order.sellerType) {
+    marketCountryId = await resolveSellerCountryId(
+      db,
+      order.sellerId,
+      order.sellerType as 'SUPPLIER' | 'MERCHANT' | 'COMPANY',
+    );
+  }
+  if (!marketCountryId) marketCountryId = (await singleTradeMarket(db))?.countryId ?? null;
+  assertMarketTradeEnabled(
+    marketCountryId ? await loadMarketByCountryId(db, marketCountryId) : null,
+    'Payment',
+  );
 
   if (order.paymentStatus === 'PAID') {
     throw ApiError.conflict('Order is already paid');

@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const de: CountryTaxProfile = {
+  countryCode: 'DE',
+  name: { en: 'Germany', ar: 'ألمانيا', fr: 'Allemagne' },
+  currencyCode: 'EUR',
+  languages: ['de'],
+  authority: {
+    name: 'Bundesministerium der Finanzen / Landesfinanzämter',
+    nameLocal: 'Bundesministerium der Finanzen',
+    url: 'https://www.bundesfinanzministerium.de',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.15',
+    notes: 'Corporate income tax 15% plus solidarity surcharge; trade tax varies by municipality. Not verified against the statute here.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Körperschaftsteuer', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'MANDATORY',
+    model: 'XRechnung / ZUGFeRD (B2G), E-Rechnung (B2B phasing)',
+    notes: 'Structured e-invoicing for B2B is being phased in; B2G already requires XRechnung.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'E-Rechnung', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'No deemed-supplier rule identified; the seller of record remains liable.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Umsatzsteuer bei Marktplätzen', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'Withholding applies to certain cross-border and construction services; fact-specific.',
+    citations: [cite({ authority: 'Bundesministerium der Finanzen', title: 'Abzugsteuer', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT is collected at importation; intra-EU B2B supplies are reverse-charged.',
+    citations: [cite({ authority: 'Zoll', title: 'Einfuhrumsatzsteuer', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'DE-VAT-STANDARD',
+      countryCode: 'DE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.19',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: '2007-01-01',
+      status: 'VERIFIED',
+      liability: sellerVat(),
+      citations: [official({ authority: "Bundesministerium der Finanzen", title: "Umsatzsteuergesetz 12 Abs. 1 - Steuersaetze", url: "https://www.gesetze-im-internet.de/ustg_1980/__12.html", article: "12 Abs. 1 UStG", lastCheckedAt: "2026-11-20", notes: "Statute states 19% for every taxable supply." }), official({ authority: "Bundesministerium der Finanzen", title: "Monatsbericht 12/2019 - 100 Jahre Umsatzsteuer", url: "https://www.bundesfinanzministerium.de/Monatsberichte/2019/12/Inhalte/Kapitel-3-Analysen/3-4-100-jahre-umsatzsteuer_pdf.pdf", publishedAt: "2019-12-01", lastCheckedAt: "2026-11-20", notes: "States: seit dem 1. Januar 2007 betraegt der Regelsatz der Umsatzsteuer 19 Prozent." })],
+      notes: "19% standard rate in force since 2007-01-01 (BMF). Trade tax (Gewerbesteuer) and municipal taxes are separate and not modelled here.",
+    }),
+    rule({
+      id: 'DE-VAT-REDUCED-7',
+      countryCode: 'DE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'REDUCED',
+      rate: '0.07',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: sellerVat(),
+      citations: [official({ authority: "Bundesministerium der Finanzen", title: "Umsatzsteuergesetz 12 Abs. 2 - ermaessigter Steuersatz", url: "https://www.gesetze-im-internet.de/ustg_1980/__12.html", article: "12 Abs. 2 UStG", lastCheckedAt: "2026-11-20", notes: "Statute states 7% for the listed supplies. BMF states the reduced rate has been 7% since 1983, without a day." })],
+      notes: "7% reduced rate. The commencement day is not stated by the official sources retrieved (BMF gives the year 1983 only), so the rule stays unusable for computation.",
+    }),
+    rule({
+      id: 'DE-VAT-EXPORT-ZERO',
+      countryCode: 'DE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: null,
+      status: 'NEEDS_VERIFICATION',
+      liability: reverseCharge(),
+      citations: [official({ authority: "Bundesministerium der Finanzen", title: "Umsatzsteuergesetz 4 - Steuerbefreiungen", url: "https://www.gesetze-im-internet.de/ustg_1980/__4.html", article: "4 Nr. 1a UStG", lastCheckedAt: "2026-11-20", notes: "Exports are exempt; the applicable wording version was not dated in this environment." })],
+      notes: "Exports are tax-free under 4 UStG. Commencement of the applicable version not established.",
+    }),
+  ],
+};

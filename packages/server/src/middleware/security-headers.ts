@@ -33,6 +33,12 @@ export async function securityHeaders(c: Context, next: Next): Promise<Response 
       `script-src 'self'${env.NODE_ENV === 'development' ? ` http://localhost:*` : ``}`,
       `style-src 'self' 'unsafe-inline'${env.NODE_ENV === 'development' ? ` http://localhost:*` : ``}`,
       `img-src 'self' data: blob:`,
+      // These four close the classic gaps a `default-src` alone leaves open:
+      // plugin embedding, <base> hijacking, framing and cross-origin form posts.
+      `object-src 'none'`,
+      `base-uri 'self'`,
+      `frame-ancestors 'none'`,
+      `form-action 'self'`,
     ].join('; '),
   );
 

@@ -1602,3 +1602,133 @@ npx playwright install --with-deps chromium
 - الحل: اربط الحارس **لكل مسار** (`get('/x', requireAuth, requireRole(...), handler)`) أو استخدم
   `isSpecializedDeskPath()` كما في `modules/admin/routes.ts`.
 - `GET /api/admin/entities*` (PR-02 slice 1) قراءة فقط ومحمي بهذه الطريقة؛ لا تُضِف `use('*')` هناك.
+
+## WASIT GLOBAL TAX ENGINE (2026-11-20) — 17 سوقاً · 60 قاعدة · 0 ACTIVE
+- **المسار**: `packages/server/src/lib/tax-engine/` — `registry/` (دراسة لكل دولة في ملف مستقل) + `rules-engine` + `responsibility` + `calculation` + `invoice` + `compliance` + `audit` + `versioning` + `reporting` + `integration`.
+- **الحالة عند التسليم**: 17 دولة، 60 قاعدة، **0 ACTIVE**، 11 VERIFIED (FR 4 · ES 3 · GB 3 · CI 1)، 49 NEEDS_VERIFICATION.
+- **قاعدة صارمة**: لا نسبة في المنطق، ولا `ACTIVE` تلقائياً. `commit` يقبل `ACTIVE` فقط؛ `preview` يقبل `VERIFIED/APPROVED`. `effectiveFrom: null` = تاريخ سريان غير مثبت ⇒ القاعدة غير قابلة للاستخدام (لا تواريخ بديلة).
+- **WASIT وسيط**: أي قاعدة تفرض تحصيلاً على المنصة تحمل `requiresOwnerApproval` و`assertPlatformMayCollect()` يرفضها.
+- **الضريبة ≠ العمولة**: `commissionBase()` + `assertCommissionIndependent()` يثبتان أن العمولة 4% على البضاعة فقط (2%+2%) ولا تتراكب مع الضريبة.
+- **الاختبارات**: `tests/global-tax-engine.test.ts` — **55/55**، نقية بلا قاعدة بيانات (لا globalSetup، لا DB).
+- **تقرير الجاهزية**: `npx tsx src/scripts/tax-engine-report.ts` → `docs/TAX-ENGINE/COUNTRY_MATRIX.md`.
+- **لا migration ولا seed ولا جدول جديد** لهذه المرحلة؛ الطبقة P1 (`lib/tax.ts` + `order_tax_decisions`) تبقى المسار المخزَّن الوحيد.
+- **قرارات مفتوحة**: `docs/TAX-ENGINE/DECISIONS.md` (D1 تفعيل القواعد، D2 تواريخ السريان، D3 تحصيل المنصة، D4 US، D5 CA، D6 الفوترة الإلكترونية، D7 الربط بالطلبات، D8 الاقتطاع).
+## TAX OFFICIAL-SOURCES PASS (2026-11-20) — 9 VERIFIED · 51 NEEDS_VERIFICATION
+- الفرع: `feature/tax-official-sources-verification-01` (من `b985f6c`). **لا قاعدة ACTIVE ولا APPROVED.**
+- **الشرط الجديد للترقية**: لا تُرقّى قاعدة إلى `VERIFIED` إلا بدليل رسمي يثبت النسبة **ونطاقها وتاريخ سريانها**. نسبة بلا تاريخ = `NEEDS_VERIFICATION`.
+- **المتحقق (9)**: FR 20/10/5.5/2.1 (Legifrance + تواريخ «en vigueur depuis») · DE 19% (BMF: seit 1.1.2007) · ES 21% (BOE: efectos 1.9.2012) · GB 20% (gov.uk: 4.1.2011) · AE 5% (Art.3+Art.85 ⇒ 2018-01-01) · SA 15% (ZATCA + Royal Order A/638 ⇒ 2020-07-01).
+- **خُفّضت 5** لأن السعر مؤكد بلا تاريخ سريان رسمي: ES 10/4 · GB 5/0 · CI عمولة المنصة.
+- **تنبيهات جوهرية**: TN (قانون المالية الرسمي 2017 يعرض 18/12/6 لا 19/13/7) · MA (7% يُرجّح إلغاؤه 2026-01-01) · TR (المادة 28 تقول 10% لا 20%؛ الـ20% بمرسوم رئاسي) · CN (قانون VAT جديد ساري 2026-01-01).
+- **الاختبارات**: `tests/global-tax-engine.test.ts` — **66/66** (أُضيف بلوك `source verification`: 60 قاعدة، لا تكرار، نطاقات رسمية https، لا VERIFIED بمصدر ثانوي، تاريخ سريان لكل VERIFIED).
+- التفاصيل: `docs/TAX-ENGINE/SOURCES.md` (سجل التحقق) + `DECISIONS.md` (D9–D12).
+## TAX REMAINING-51 PASS (2026-11-20) — 25 VERIFIED · 34 NEEDS · 1 EXPIRED
+- الفرع: `feature/tax-remaining-51-verification-01` (من `a17eedf`). **لا ACTIVE ولا APPROVED.**
+- **رُقّيت 16 قاعدة**: TN 19/13/7 (JORT n°101, Loi 2017-66 art. 43 + art. 67 ⇒ 2018-01-01) · MA 20/10 (BO art. 99، LF 2026 ⇒ 2026-01-01) · TR 20/10 (قرار 7346، RG 32241 ⇒ 2023-07-10) · CN 13/9/6/0 (قانون VAT art. 10 ⇒ 2026-01-01) · IT 22% (Circolare 32/E ⇒ 2013-10-01) · CA 5% GST (ETA s.165 + S.C. 2007 c.35 ⇒ 2008-01-01) · ES 10% (BOE art. 91 ⇒ 2012-09-01) · AE zero/export (FDL 8/2017 ⇒ 2018-01-01).
+- **EXPIRED**: `MA-VAT-REDUCED-7` (`effectiveTo: 2025-12-31`) — المادة 99 المعدّلة تسرد 20% و10% فقط.
+- **بقي 34**: US (لا ضريبة فيدرالية) · CA provincial · EG (ETA غير متاح) · DZ · SN · CI · DE 7% · IT reduced · GB 5/0 · ES 4% · TR 1% · AE/SA/MA/FR/CA zero-export.
+- **درس مهم**: صفحة وزارة المالية التونسية تعرض 18/12/6 (قديمة) — المصدر الصحيح هو JORT. لا تثق بصفحات الملخص الرسمية دون تاريخ.
+- **الاختبارات**: 68/68 (`global-tax-engine.test.ts`) — أُضيف فحص EXPIRED (تاريخ انتهاء + سبب + غير قابل للاستخدام).
+## TAX & MARKET ENTRY GATE (2026-11-20) — بوابة دخول الأسواق
+- الفرع: `feature/tax-market-entry-gate-01` (من `cf20159`). **لا تفعيل لأي سوق.**
+- **المكتبة النقية**: `src/lib/market-entry/` — `types.ts` (SourcedValue/UNKNOWN) · `engine.ts` (السيناريوهات + السياسة) · `catalog.ts` (الأسواق الـ17) · `journal.ts` (سجل قرارات hash-chained) · `governance.ts` (`assertDecisionAllowed`).
+- **المسارات**: `/api/admin/market-entry` (`admin:policies` للقراءة) + `POST /:code/decision` بـ`SUPER_ADMIN` فقط + Audit `MARKET_ENTRY.DECISION_RECORDED`.
+- **الواجهة**: `/admin/market-entry` (`AdminMarketEntryPage`) — ترتيب حسب الجدوى، موانع، دليل ضريبي، سيناريوهات، تسجيل قرار للمالك.
+- **قاعدة ذهبية جديدة**: `NEEDS_VERIFICATION`/`EXPIRED` لا تنتج بنداً ضريبياً أبداً؛ وغياب البيانات = REVIEW لا GO؛ وارتفاع الضريبة وحده لا يعني NO-GO (ضريبة السلعة pass-through).
+- **العمولة**: تُقرأ من `commission_policies` عبر `resolveBaseCommissionPolicy` — لا `0.02`/`0.04` في الكود (مُثبت باختبار بنيوي).
+- **الوضع الحالي**: 17/17 = REVIEW (لا سوق يملك سلة مقاسة/مزود دفع/برنامج امتثال)، 0 GO، 0 NO-GO.
+- **الاختبارات**: 47/47 (`tests/market-entry-gate.test.ts`، بلا DB). التشغيل: `npx vitest run tests/market-entry-gate.test.ts` (يتطلب `TEST_DATABASE_URL` لبقية الملفات فقط).
+- **غير مربوط بالطلبات/المدفوعات**: المحرك لا يحتفظ بأموال ولا يحرّكها، ولا يغيّر وضع أي سوق.
+## INTERMEDIARY COMMISSION TAX (2026-11-20) — دراسة ضريبة عمولة الوساطة
+- الفرع: `feature/intermediary-commission-tax-legal-01` (من `83a7d48`).
+- **الوحدة**: `src/lib/intermediary-tax/` — `types.ts` (4 حالات لكل سوق + فصل المسؤوليات السبع) · `profiles.ts` (17 سوقاً) · `resolver.ts` (`commissionTaxGate`).
+- **النتيجة**: 2 VERIFIED (DE, GB) · 9 NEEDS_VERIFICATION · 6 LEGAL_REVIEW_REQUIRED · 0 NOT_APPLICABLE. **لا APPROVED/ACTIVE**.
+- **المصادر التي قُرئت فعلاً**: §1(1) و§3a(2) UStG (gesetze-im-internet) · VATA s.4 (legislation.gov.uk) · VAT Notice 741A + gov.uk/vat-rates · ZATCA (للمعدل).
+- **قاعدة صلبة**: `rateFor()` يعيد `null` لأي معالجة غير محسومة — حتى لو سُجّل معدل استرشادي. الاختبار يفرض ذلك.
+- **التكامل**: بوابة دخول السوق تعرض `commissionTax.status/rate/responsible/openQuestions`، وتُصدر `TAX_COMMISSION_TREATMENT_UNRESOLVED` الذي يمنع GO.
+- **الاختبارات**: 138/138 (23 دراسة + 47 بوابة + 68 محرك ضرائب) — بلا DB.
+- **درس**: لا تفترض أن تقسيم 2%+2% يعني خدمتين ضريبيتين؛ ولا أن غياب النص = لا ضريبة.
+## MARKET ECONOMIC SCENARIOS (2026-11-20) — محرك السيناريوهات الاقتصادية
+- الفرع: `feature/market-economic-scenarios-01` (من `1c663ee`).
+- **الوحدة**: `src/lib/market-economics/` — `types.ts` (جودة البيانات + العقود) · `inputs.ts` (حزمة الفرضية الواحدة) · `engine.ts` (`evaluateMarketEconomics` / `recommendFromEconomics`).
+- **المسارات**: `GET /api/admin/market-entry/economics` و`/economics/:code` (قراءة فقط، `admin:policies`).
+- **الواجهة**: `/admin/market-economics` — جدول الـ17 + ثلاث بطاقات سيناريو + التوصية + القيود.
+- **الحساب**: يعيد استخدام `computeScenario` من البوابة (لا نسخة ثانية من معادلة المال)، ويضيف GMV وتقسيم العمولة ونقطة التعادل وسقف الهامش وأدنى حجم.
+- **نقطة التعادل** تُحسب من هامش المساهمة (بدون حصة التكاليف الثابتة) — لا من الهامش المحمّل، وإلا دارت حول نفسها.
+- **سقف الهامش** = مساهمة/إيراد؛ إذا كان < 15% فـ`minViableOrders = null` (الهدف غير قابل للتحقيق، ليس «رقم كبير»).
+- **حزمة الفرضية**: 300 سلة، 500 طلب، EUR، موحّدة للجميع وموسومة ASSUMED — أي فرق بين سوقين يأتي من الضريبة وحدها.
+- **البوابة**: `ECONOMICS_ILLUSTRATIVE_ONLY` (HYPOTHESIS→REVIEW) · `ECONOMICS_NEGATIVE_PROFIT_EVIDENCED` (EVIDENCE→NO-GO) · `ECONOMICS_STRESS_NEGATIVE` · `ECONOMICS_NOT_COMPUTABLE`.
+- **الاختبارات**: 166/166 (28 اقتصادية + 23 دراسة عمولة + 47 بوابة + 68 محرك ضرائب) — بلا DB.
+### إضافة (الدورة الثانية) — افتراضات قابلة للتعديل ومسؤولية ضريبية
+- `POST /api/admin/market-entry/economics/:code` — تعديل أي مدخل بـ`{value, quality, source, asOf}` أو تعديل فروق السيناريو الثلاثة. **لا يحفظ شيئاً**؛ override بلا `source` يبقى `ASSUMED` فلا يُنتج GO.
+- `MarketEconomics` صار يحمل `scenarioDefinition` (الفروق المستخدمة) و`responsible` (من يسجّل/يصرّح/يسدد/يصدر الفاتورة) و`inputs` (كل قيمة بجودتها ومصدرها).
+- الاختبارات: **170/170** (32 اقتصادية).
+## TN MEASURED ECONOMIC PILOT (2026-11-20)
+- **الفرع**: `feature/tn-measured-economic-pilot-01` (من `8fe234d`). الوحدة: `src/lib/tn-pilot/`.
+- **سجل الأدلة** `evidence.ts`: 26 مدخلاً (8 MEASURED · 6 ESTIMATED · 9 ASSUMED · 3 UNKNOWN) + `validateEvidenceRegister()` يفرض القواعد بالكود (MEASURED يحتاج رابطاً وتاريخاً، UNKNOWN = null، الافتراض لا يدّعي جهة رسمية، النسب كسور عشرية).
+- **السلة المشتقة**: (412م دولار ÷ 20.2م عملية) × 3.10 = **63.23 TND** — ESTIMATED لأن سعر الصرف افتراض.
+- **النتيجة**: عند 500 عملية/شهر صافي الربح **−1,010 TND**، التعادل **1,356 عملية** (≈ حجم موقع تونسي متوسط). السبب ليس الضريبة بل السلة الصغيرة: رسوم الدفع 49% من الإيراد.
+- **قراءتان للعمولة**: HT (ضريبة تُحصَّل وتُورَّد، تكلفة 0) وTTC (خسارة 19/119 = 201.97). الفرق قرار مالك.
+- **البوابة**: REVIEW — `TAX_COMMISSION_TREATMENT_UNRESOLVED` · `ECONOMICS_ILLUSTRATIVE_ONLY` · `COMPLIANCE_PROGRAMS_UNKNOWN` · `PAYMENT_PROVIDERS_UNKNOWN`.
+- **`tnGateInput()`** يحوّل كل ASSUMED إلى UNKNOWN قبل البوابة — لا تبييض للافتراضات.
+- **إعادة التوليد**: `npx tsx src/scripts/tn-pilot-report.ts` → `evidence-register.md` + `scenarios.md`.
+- **اختبارات**: 203/203 (33 للـpilot).
+## TN EVIDENCE CLOSURE (2026-11-20)
+- **الفرع**: `feature/tn-economic-evidence-closure-01` (من `2d287a2`).
+- **تصحيح قانوني مهم**: في مجلة الضريبة التونسية **المادة 3** = المكان (الخدمة مستعملة في تونس)، **المادة 7** = المعدل (بند احتياط)، **المادة 10** = الضريبة غير القابلة للخصم. الاقتباس السابق «art. 10 للمكان/المعدل» كان **خطأً** وصُحّح في `intermediary-tax/profiles.ts` + السجل.
+- **19% يبقى ESTIMATED**: نص المادة 44 (LF 2018) غير متاح (404)؛ الإحالة الرسمية في LF 2020 art. 31 كافية للنمذجة لا للتحقق.
+- **`lib/tn-pilot/conventions.ts`**: `conventionComparison()` (HT/TTC/SPLIT مع فاتورة كل طرف ومن يخصم) + `buildMatrix()` (سلة × رسوم × قراءة) عبر `buildTnMatrix()` في `analysis.ts`.
+- **اكتشاف**: رسوم البطاقة الدولية (2.9%) ترفع التعادل 1,356→3,060 — أثرها أكبر من الضريبة. 1,000/2.9%/TTC = +76.72 فقط (هامش 0.5%).
+- **السجل**: 33 مدخلاً (11 MEASURED · 7 ESTIMATED · 9 ASSUMED · 6 UNKNOWN).
+- **البوابة**: ما زالت REVIEW بنفس الموانع الأربعة.
+- **اختبارات**: 229/229 (25 للـclosure).
+## TN COMMERCIAL PILOT READINESS (2026-11-20)
+- **الفرع**: `feature/tn-commercial-pilot-readiness-01` (من `36f2dd7`).
+- **`src/lib/commercial-pilot/`**: `types` (سجل + تصنيف أدلة + تحقق) · `store` (port + memory + JSON ذرّي) · `metrics` · `engine` (HT/TTC/SPLIT) · `gate`.
+- **قاعدة الأدلة**: MEASURED يتطلب source+measuredAt+enteredBy؛ UNKNOWN قيمته `null` حصراً؛ ASSUMED يتطلب note؛ ESTIMATED يتطلب source أو note. `unit: 'text'` مطلوب للقيم النصية (مثل اسم مزود الدفع) وإلا يرفضها المدقق كرقم.
+- **API**: `/api/admin/pilot/{summary,transactions,transactions/:id/evidence,fixed-costs,audit,gate}` — `requireRole('ADMIN','SUPER_ADMIN')`. لا يوجد أي endpoint لتفعيل السوق.
+- **التخزين**: `PILOT_DATA_PATH` → ملف JSON (كتابة ذرّية tmp+rename)؛ بدونه memory. **لا جدول DB ولا migration.**
+- **الثقة**: NONE/LOW(30 خلال 14 يوم)/MEDIUM(100/30)/HIGH(300/60)؛ أي رسم دفع مجهول يسقّفها عند LOW.
+- **البوابة**: `pilotGateSummary` يعيد HYPOTHESIS حتى 30 عملية خلال 14 يوماً بلا رسوم مجهولة ⇒ `ECONOMICS_ILLUSTRATIVE_ONLY` يبقى. وحتى مع EVIDENCE يبقى REVIEW (ضريبة/دفع/امتثال).
+- **الواجهة**: `/admin/pilot` (`AdminPilotPage`) بستة أقسام مفصولة: مقاس / HT-TTC-SPLIT / إسقاط / مجهول / بوابة / تدقيق.
+- **سكربت**: `npx tsx src/scripts/pilot-validate.ts <file.json> 0.02 0.02` يتحقق من تصدير قبل إدخاله.
+- **اختبارات**: `tests/commercial-pilot.test.ts` (38) — الإجمالي مع حزم الضريبة 267/267.
+## TN PILOT OPERATIONAL VALIDATION (2026-11-20)
+- **الفرع**: `feature/tn-commercial-pilot-readiness-01` (من `39b6ac5`).
+- **أربع ثغرات أُصلحت**: (1) `load()` كان يمحو سجل التدقيق ويولّد قيود `restore` — الآن استعادة حرفية؛ (2) ملف تالف كان يُستبدل صامتاً — الآن `PilotStoreCorruptError` والملف يبقى كما هو؛ (3) `__proto__` في PATCH — الآن `assertSafePatchPath`؛ (4) السجلات الاصطناعية كانت تُحتسب كقياسات وتفتح البوابة — الآن `synthetic` مستبعد من كل رقم ومن الكفاية.
+- **سلسلة تدقيق**: كل قيد يحمل `seq`/`prevHash`/`hash` (SHA-256)؛ `verifyAudit()` يكشف الحذف والتعديل؛ `/api/admin/pilot/audit` يعيد `integrity`.
+- **التخزين**: قفل `wx` + استصلاح قفل قديم + `tmp`+`rename` + `mode 0600` + رفض التحميل عند سلسلة مكسورة.
+- **PATCH**: يسمح فقط بـ `goodsValue/goodsVat/commission/payment/costs/status`؛ `id`/`market`/`recordedAt`/`recordedBy`/`synthetic` محصّنة.
+- **المسترجعة**: لا عمولة، لكن رسومها (`refundedFees`) تُخصم — كانت تختفي سابقاً.
+- **اختبارات**: `tests/pilot-operational-validation.test.ts` (34) — الإجمالي 301/301.
+- **R4 مفتوح**: `pilotGateInput` يستخدم `fixedCosts.monthly` لكل من compliance وoperating (ازدواج). يحتاج حقلين منفصلين في `FixedCostRecord`.
+## TN PILOT RELIABILITY CLOSURE (2026-11-20)
+- **الفرع**: `feature/tn-pilot-reliability-closure-01` (من `81c32a3`).
+- **R1 idempotency**: `idempotencyKey` (8–128 من `[A-Za-z0-9_.:-]`) + `transactionFingerprint()` (SHA-256 لحقول الهوية بلا مصدر/مُدخِل). نفس المفتاح+نفس البصمة ⇒ `200 deduplicated:true` بلا أثر؛ نفس المفتاح+بصمة مختلفة ⇒ 409 + قيد `IDEMPOTENCY_CONFLICT`. بلا مفتاح ⇒ لا إدماج أبداً (سجلان حتى لو تطابق كل شيء).
+- **R2 concurrency**: كل تغيير = قفل `wx` → `reload()` من القرص (يتحقق من السلسلة) → تعديل → `tmp`+`rename` → تحرير. `revision` عدّاد كتابة في اللقطة. لا Last-Writer-Wins.
+- **R3 permissions**: هارنس يضع هوية على السياق ويمرّر الطلب عبر `requireAuth`/`requireRole` الحقيقيين (loadAuthUser يعود مبكراً بلا كوكي). CUSTOMER/SUPPLIER/MERCHANT/COMPANY/SUPPORT ⇒ 403.
+- **R4 fixed costs**: `metrics.fixedCosts` = `{monthly, operations, compliance, other}`؛ `pilotGateInput` يرسل compliance→compliance وoperations+other→operating. كل تكلفة مرة واحدة.
+- **اختبارات**: `tests/pilot-reliability-closure.test.ts` (26) — الإجمالي 327/327.
+- **إثبات تزامن حقيقي**: عمليتان OS × 10 تحديثات ⇒ 20/20 محفوظة، chain ok.
+## TN COMMERCIAL PILOT PROTOCOL (2026-11-20)
+- **الفرع**: `feature/tn-commercial-pilot-protocol-01` (من `062e82b`).
+- **`lib/commercial-pilot/protocol.ts`**: نطاق (فئات مسموحة/مستبعدة، عابر للحدود `live:false`)، هوية `SYN-` إلزامية، آلة حالات `NEW→…→CLOSED/CANCELLED/REFUNDED→RECORDED` بحراس ترتيب (`OUT_OF_ORDER`)، `assertIntermediaryOnly` (لا WASIT بائعاً/مشترياً/حارساً/ناقلاً/خارج المنصة)، عمولة مشتقة ترفض أي سياسة ≠ 2%+2%، `buildSamplePlan` (30/14، 12 B2B + 18 B2C، 26 محلي + 4 عابر)، `evaluateSample`، `costEvidenceFloor`، `protocolGateState` (REVIEW/BLOCKED دائماً — لا فرع GO).
+- **`scenarios.ts`**: 12 سيناريو (`runScenarioSuite`) + `runArithmeticRehearsal` (30 سجلاً في الذاكرة فقط، ترفض العمل مع `PILOT_DATA_PATH`).
+- **CLI**: `npx tsx src/scripts/pilot-protocol.ts --scenarios`.
+- **قيود الكيان**: `PaymentStatus` أضيف `NOT_ATTEMPTED`؛ الملغاة/المسترجعة تحمل عمولة 0 مع بقاء `goodsValue` (لا يُخفى ما كانت قيمته).
+- **اختبارات**: `tests/pilot-protocol.test.ts` (34) — الإجمالي 361/361.
+## TN PILOT ADMIN OPERATIONS (2026-11-20)
+- **الفرع**: `feature/tn-pilot-admin-operations-01` (من `026acef`).
+- **`lib/commercial-pilot/operations.ts`**: يجمع لوحة الإدارة من المحركات القائمة (`operationsDashboard`, `advanceCase`, `attachEvidence`, `closeConditionWithEvidence`, `registerParty`, `reviewEvidence`, `economicsPanel`, `eventLog`, `derivePilotStatus`).
+- **حالة التجربة مشتقة لا مضبوطة**: `NOT_STARTED` (لا بيانات) → `PREPARATION` (العينة ناقصة) → `BLOCKED` (عينة كاملة + شرط مفتوح) → `READY_FOR_APPROVAL` (الشروط التقنية الأربعة مغلقة، بانتظار المالك). ليست إذناً.
+- **الشرط لا يُغلق بلا مستند**: `attachConditionEvidence` يشترط مرجعاً + SHA-256 + تاريخ إصدار، و`closeCondition` يشترط سبباً ≥12 محرفاً.
+- **`PilotStore` v4**: snapshot يضيف `cases`/`conditions`/`parties` (متوافق مع v3) + تدقيق `CASE_UPDATED`/`CONDITION_UPDATED`/`PARTY_REGISTERED`.
+- **مسارات**: `/api/admin/pilot/{operations,operations/:id/advance,conditions,parties,evidence,economics,events}` — كلها `requireRole('ADMIN','SUPER_ADMIN')`؛ لا مسار يفعّل السوق.
+- **الواجهة**: `AdminPilotCenterPage.tsx` على `/admin/pilot/center` بسبعة تبويبات + i18n ar/en/fr.
+- **اختبارات**: `tests/pilot-admin-operations.test.ts` (31) — الإجمالي 392/392.
+## Launch Readiness Register (2026-11-20)
+- **`docs/LAUNCH-READINESS/REGISTER.md` هو مرجع الحالة الفعلية** لبنود الإطلاق (57 بنداً، كل بند بدليل `ملف:سطر` أو أمر مُشغَّل). `docs/MASTER_GAP_AUDIT.md` أصبح **مرجعاً تاريخياً** (2026-09-24) وفيه تنبيه بذلك — لا تُغلق بنوداً منه دون تحقق جديد.
+- **صفر قاعدة ضريبية `ACTIVE`** في 17 سوقاً ⇒ لا سوق «قابل للحساب» (`docs/TAX-ENGINE/COUNTRY_MATRIX.md`). الترقية إلى `ACTIVE` قرار مالك بعد اعتماد قانوني؛ `lib/tax-engine/versioning.ts` يرفض الترقية الذاتية بالتصميم.
+- **نمط الترجمة (F-01)**: أي جملة يولّدها الخادم للواجهة يجب أن تُرسل مع **كود ثابت** بجانبها (`reasonCodes`, `blockerCodes`, `gateBlockerCodes`)، والواجهة تترجم الكود وتقع على نص الخادم عند غياب الترجمة (`useCodeText()` في `AdminPilotCenterPage.tsx`). لا تُرسل نثراً فقط لواجهة متعددة اللغات.
+- **أكواد فحوص العينة الحقيقية** هي `SAMPLE_SIZE` / `SAMPLE_WINDOW` / `SAMPLE_B2B_B2C` / `SAMPLE_DOMESTIC_CROSS_BORDER` (`evaluateSample` في `protocol.ts`)، و`condition.owner` رمز (`TAX_ADVISER`/`PAYMENT_PROVIDER`/`COMPLIANCE`/`WASIT`/`PLATFORM_OWNER`) لا نص عرض. كان الـfixture القديم يخالف ذلك.
+- **CSP**: `middleware/security-headers.ts` يحمل الآن `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'` — `tests/security-headers.test.ts` يحرسها.
+- **تشغيل الاختبارات بلا قاعدة**: `vitest.config.ts` يرفض الإقلاع بلا `TEST_DATABASE_URL`. لتشغيل ملفات نقية استخدم config مؤقتاً بـ`include` محدود و`DOTENV_CONFIG_PATH=/nonexistent/.env`. الملفات الأمنية التي تحتاج DB: `wcdc-*`, `media-*`, `security-privacy`.
