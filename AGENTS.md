@@ -697,7 +697,6 @@ npx playwright install --with-deps chromium
 - أعد تشغيل `seed-demo` مع `.env.demo` الكامل (يحوي مفاتيح كل حساب) كي لا تعود كلمة المرور
   المنشورة. التفاصيل: `docs/DEMO-03_CREDENTIAL_ROTATION.md`.
 
-<<<<<<< HEAD
 ## AFC-06.1 — الصوت التونسي (حزمة تسجيل مرخَّصة) — 2026-11-22
 
 - **لا نموذج تونسي بترخيص تجاري**: Piper فيه صوتان عربيان فقط (`ar_JO-kareem`)، وكل نماذج الدارجة المنشورة `CC-BY-NC-4.0` (`Ghazouaniwala/silma-tts-derja`, `Nouira-Oussema/Tunisian-TTS`) أو بلا ترخيص (`amenIKh/Tunisian_TTS`). الأساسات نفسها NC: XTTS-v2 (CPML)، F5-TTS، MMS.
@@ -746,8 +745,6 @@ npx playwright install --with-deps chromium
 - **التكلفة**: العرض بصورة ≈ 1.4× زمن الفيديو النصي (خلفية مموّهة لكل مشهد).
 - **غير منفَّذ**: image-to-video، إزالة خلفية، قص ذكي — قرارات لمرحلة لاحقة.
 
-=======
->>>>>>> demo/security-03
 ## Landing page (public marketing surface)
 
 - The homepage is the **dark navy premium** theme (`bg-ink-950`, i.e. `#050c24`). All other public routes keep the light/white header.
