@@ -1530,6 +1530,13 @@ npx playwright install --with-deps chromium
 - **اختبارات**: `tests/wcdc-f08-recovery-ui.test.ts` (خادم، قاعدة حقيقية، CI) · `packages/web/tests/wcdc-f08-recovery-i18n.test.ts` (بلا قاعدة) · `e2e/admin-security-recovery.spec.ts` (**لا تنفيذ استرداد حقيقي**: يتحقق أن زر التنفيذ يبقى معطّلاً حتى التأكيد، وأن المعاينة لا ترفع شيئاً).
 - **قواعد ثابتة**: لا تمنح `SECURITY_RESPOND` من الواجهة؛ `canRespond` للعرض فقط والخادم يقرر؛ لا ترسل عنواناً من العميل (الخادم يستعمل عنوان الطلب)؛ لا تعطّل WCDC/الـkill switch؛ `preview` يستهلك محاولة من الميزانية — لا تجعله مجانياً.
 
+## EDGE-01 — الحافة الخارجية (تقييم وتصميم، 2026-11-20)
+
+- **الحافة غير محمية اليوم**: لا CDN/WAF/DDoS، و`deploy/nginx.conf` يخدم HTTP فقط (لا TLS/HSTS/CSP للـSPA). حماية WCDC كلها **بعد** وصول الطلب إلى Node.
+- **فخ G4**: compose لا يضبط `TRUSTED_PROXY_HOPS/CIDRS` ⇒ كل الطلبات تُنسب إلى IP حاوية nginx: حدود الـIP تصبح مشتركة بين الجميع، وحظر WCDC يستهدف عنوان الوكيل. الحل المصمم: `real_ip` من نطاقات CF + **استبدال** XFF (`$remote_addr` لا `$proxy_add_x_forwarded_for`) + `TRUSTED_PROXY_HOPS=1` وCIDR = شبكة nginx وحدها (لا نطاقات CF أبدًا).
+- المخرجات (غير مُفعَّلة): `docs/EDGE-01_EXTERNAL_EDGE_PROTECTION.md`, `deploy/edge/*`, `scripts/edge/verify-edge.mjs`.
+- التوصية: Cloudflare Business ($200/شهر سنويًا)، AOP/Tunnel لقفل الأصل، GraphQL Analytics (قراءة فقط) لتغذية WCDC. `coversVolumetric` يجب أن يُشتق من سجل تحقّق لا من env.
+
 ## WASIT-WCDC-EDGE-02 — الثقة بالبروكسي ومختبر Cloudflare المحلي (فرع `fix/wcdc-edge-02-trusted-proxy-lab`)
 
 - **G4 مُصلَح**: `resolveClientIp` لا يقرأ السلسلة إلا إذا كان **الـpeer** داخل `TRUSTED_PROXY_CIDRS`، ويأخذ العميل من اليمين بعدد `TRUSTED_PROXY_HOPS`. ما دون ذلك ⇒ عنوان المقبس أو `unknown` (fail-closed).
