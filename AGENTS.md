@@ -673,7 +673,7 @@ npx playwright install --with-deps chromium
 
 - الرابط العام الحالي يُخدَم من `vite preview` على 12000 + API على 3000 + PostgreSQL 17 على
   `127.0.0.1:5434` بقاعدة **`wasit_demo` معزولة** (migrate + `seed.ts` + `seed-demo.ts`).
-  التفاصيل والاستعادة في `docs/DEMO-01_PUBLIC_DEMO.md` (لا يوجد مستند DEMO-02 على هذا الفرع).
+  التفاصيل والاستعادة في `docs/DEMO-02_PUBLIC_DEMO_RESTART.md` (المرجع السابق: `docs/DEMO-01_PUBLIC_DEMO.md`).
 - **سبب تعطّل الرابط السابق**: قاعدة `wasit_demo` كانت في حاوية Docker اختفت مع إعادة إنشاء
   الحاوية، و`vite preview` يرفض أي Host غير مُدرج. الآن `allowedHosts` يُشتق من `APP_URL`
   و`CORS_ORIGIN` و`WEB_ALLOWED_HOSTS` (`packages/web/vite.config.ts`, اختبار
@@ -697,6 +697,7 @@ npx playwright install --with-deps chromium
 - أعد تشغيل `seed-demo` مع `.env.demo` الكامل (يحوي مفاتيح كل حساب) كي لا تعود كلمة المرور
   المنشورة. التفاصيل: `docs/DEMO-03_CREDENTIAL_ROTATION.md`.
 
+<<<<<<< HEAD
 ## AFC-06.1 — الصوت التونسي (حزمة تسجيل مرخَّصة) — 2026-11-22
 
 - **لا نموذج تونسي بترخيص تجاري**: Piper فيه صوتان عربيان فقط (`ar_JO-kareem`)، وكل نماذج الدارجة المنشورة `CC-BY-NC-4.0` (`Ghazouaniwala/silma-tts-derja`, `Nouira-Oussema/Tunisian-TTS`) أو بلا ترخيص (`amenIKh/Tunisian_TTS`). الأساسات نفسها NC: XTTS-v2 (CPML)، F5-TTS، MMS.
@@ -745,6 +746,8 @@ npx playwright install --with-deps chromium
 - **التكلفة**: العرض بصورة ≈ 1.4× زمن الفيديو النصي (خلفية مموّهة لكل مشهد).
 - **غير منفَّذ**: image-to-video، إزالة خلفية، قص ذكي — قرارات لمرحلة لاحقة.
 
+=======
+>>>>>>> demo/security-03
 ## Landing page (public marketing surface)
 
 - The homepage is the **dark navy premium** theme (`bg-ink-950`, i.e. `#050c24`). All other public routes keep the light/white header.
