@@ -9,7 +9,9 @@ import { countries } from '../src/db/schema/geo.js';
 import { auditLogs } from '../src/db/schema/audit.js';
 import { countryPolicyGaps } from '../src/db/schema/engine.js';
 import { taxJurisdictions, orderTaxDecisions } from '../src/db/schema/tax.js';
-import { resolveTax, computeTaxAmount, recordOrderTaxDecision } from '../src/lib/tax.js';
+import { resolveTax, computeTaxAmount, recordOrderTaxDecision, ConfiguredTaxRuleProvider } from '../src/lib/tax.js';
+import { PolicyThenRegistryProvider, RegistryTaxRuleProvider } from '../src/lib/tax-engine/provider.js';
+import type { CountryTaxProfile } from '../src/lib/tax-engine/types.js';
 import { configureTaxRule, markTaxRuleDecisionRequired, listCountryTaxRules } from '../src/modules/tax/service.js';
 import { toDecimal } from '../src/lib/money.js';
 
@@ -385,5 +387,107 @@ describe('P1 tax — country changes behaviour (no global default)', () => {
     expect(inTn.amount).toBe('19.0000');
     expect(inFr.status).toBe('DECISION_REQUIRED');
     expect(inFr.amount).toBeNull();
+  });
+});
+
+/**
+ * P1 ← global tax engine bridge (UNIFICATION-02).
+ *
+ * The registry is injected here so the assertions are about the bridge itself,
+ * not about which rules the study happens to carry today. `resolveTax` still
+ * runs for real: it reads the country row, records the gap, and reports status.
+ */
+describe('P1 tax — the global registry feeds resolveTax, ACTIVE rules only', () => {
+  // The engine reads only `countryCode` and `rules`; the rest of the profile is
+  // irrelevant to resolution, so the fixture carries just those two fields.
+  const profileWith = (status: 'ACTIVE' | 'VERIFIED') =>
+    ({
+      countryCode: 'TN',
+      rules: [
+        {
+          id: `tn-vat-${status.toLowerCase()}`,
+          countryCode: 'TN',
+          taxType: 'VAT',
+          regime: 'VAT',
+          category: 'STANDARD',
+          rate: '0.19',
+          priceIncludesTax: false,
+          scope: 'DOMESTIC',
+          party: 'ANY',
+          effectiveFrom: '2020-01-01',
+          effectiveTo: null,
+          status,
+          version: 1,
+          supersedes: null,
+          liability: [{ actor: 'SELLER', owesTax: true }],
+          citations: [],
+        },
+      ],
+    }) as unknown as CountryTaxProfile;
+
+  const registry = (status: 'ACTIVE' | 'VERIFIED') =>
+    new RegistryTaxRuleProvider({ at: '2026-06-01', profileFor: () => profileWith(status) });
+
+  it('uses an ACTIVE registry rule when nothing is configured, and says so', async () => {
+    const cid = await countryId('TN');
+    await clearRule(cid, 'VAT');
+
+    const res = await resolveTax(db, {
+      countryCode: 'TN',
+      taxType: 'VAT',
+      amount: '1000.0000',
+      currencyCode: 'TND',
+      provider: registry('ACTIVE'),
+    });
+
+    expect(res.status).toBe('PROVIDER_MANAGED');
+    expect(res.providerId).toBe('tax-engine-registry');
+    expect(res.rate).toBe('0.19');
+    expect(res.amount).toBe('190.0000');
+    expect(res.appliesTo).toBe('SELLER');
+    expect(res.policyGapId).toBeNull();
+  });
+
+  it('keeps a non-ACTIVE registry rule at DECISION_REQUIRED and records why', async () => {
+    const cid = await countryId('TN');
+    await clearRule(cid, 'VAT');
+
+    const res = await resolveTax(db, {
+      countryCode: 'TN',
+      taxType: 'VAT',
+      amount: '1000.0000',
+      currencyCode: 'TND',
+      provider: registry('VERIFIED'),
+    });
+
+    expect(res.status).toBe('DECISION_REQUIRED');
+    expect(res.rate).toBeNull();
+    expect(res.amount).toBeNull();
+    expect(res.policyGapId).not.toBeNull();
+
+    const [gap] = await db.select().from(countryPolicyGaps).where(eq(countryPolicyGaps.id, res.policyGapId!)).limit(1);
+    expect(gap.reason).toMatch(/will not assume a rate/i);
+    expect((gap.metadata as Record<string, unknown>).providerReason).toBe('RULE_STATUS_NOT_USABLE');
+  });
+
+  it('a configured rule still wins over an ACTIVE registry rule', async () => {
+    const cid = await countryId('TN');
+    await clearRule(cid, 'VAT');
+    await configureTaxRule(db, { countryId: cid, taxType: 'VAT', rate: '0.07', actorId: 'test-admin' });
+
+    const res = await resolveTax(db, {
+      countryCode: 'TN',
+      taxType: 'VAT',
+      amount: '1000.0000',
+      currencyCode: 'TND',
+      provider: new PolicyThenRegistryProvider(
+        new ConfiguredTaxRuleProvider(db),
+        registry('ACTIVE'),
+      ),
+    });
+
+    expect(res.status).toBe('CONFIGURED');
+    expect(res.rate).toBe('0.07');
+    expect(res.providerId).toBe('configured');
   });
 });

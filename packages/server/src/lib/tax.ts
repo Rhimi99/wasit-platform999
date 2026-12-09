@@ -6,6 +6,7 @@ import { countryByCode } from './country';
 import { recordCountryPolicyGap } from './country-policy-gaps';
 import { newId } from './ids';
 import { roundMoney, toDecimal } from './money';
+import { PolicyThenRegistryProvider, RegistryTaxRuleProvider } from './tax-engine/provider';
 
 /**
  * Tax Engine (P1) — abstraction only.
@@ -21,8 +22,9 @@ import { roundMoney, toDecimal } from './money';
  *
  *   caller (service/route)
  *     → resolveTaxForOrder   (this file: policy + jurisdiction resolution)
- *       → TaxRuleProvider    (optional external authority, see port below)
- *         → tax_jurisdictions / policies (configured data)
+ *       → TaxRuleProvider    (port below)
+ *         → ConfiguredTaxRuleProvider  (tax_jurisdictions: a human decision)
+ *         → RegistryTaxRuleProvider    (17-market study, ACTIVE rules only)
  *
  * Nothing here reads payment, settlement or payout state, and no rate is ever
  * defaulted: a NULL rate stays NULL, and `amount` is NULL (not 0) when undecided.
@@ -44,6 +46,23 @@ export interface TaxRule {
   providerRef?: string | null;
 }
 
+/** Where the supply takes place. Only the registry needs it today. */
+export type TaxScope = 'DOMESTIC' | 'CROSS_BORDER' | 'IMPORT' | 'EXPORT' | 'DIGITAL';
+
+/** Who the customer is. `ANY` when the jurisdiction makes no distinction. */
+export type TaxParty = 'B2B' | 'B2C' | 'ANY';
+
+/** What a provider is asked. Scope/party/date are optional for policy readers. */
+export interface TaxRuleRequest {
+  countryCode: string;
+  regionCode?: string | null;
+  taxType: string;
+  scope?: TaxScope;
+  party?: TaxParty;
+  /** Transaction date the rule must be in force on. Defaults to now. */
+  at?: string | Date;
+}
+
 /**
  * External tax authority port. A licensed tax provider (or an internal
  * configuration reader) implements this. The engine never fabricates a rule: an
@@ -58,11 +77,17 @@ export interface TaxRuleProvider {
    * determine it. Returning `null` is the correct answer for "unknown" — the
    * engine turns that into DECISION_REQUIRED rather than a zero rate.
    */
-  resolveRule(input: {
-    countryCode: string;
-    regionCode?: string | null;
-    taxType: string;
-  }): Promise<TaxRule | null>;
+  resolveRule(input: TaxRuleRequest): Promise<TaxRule | null>;
+  /**
+   * Optional: same resolution, plus which concrete provider answered (so P1 can
+   * still report CONFIGURED when the policy layer won) and why nothing was found
+   * (so the recorded gap names the reason).
+   */
+  resolveRuleWithSource?(input: TaxRuleRequest): Promise<{
+    rule: TaxRule | null;
+    providerId: string | null;
+    reason: string | null;
+  }>;
 }
 
 /**
@@ -75,11 +100,7 @@ export class ConfiguredTaxRuleProvider implements TaxRuleProvider {
   isAvailable(): boolean {
     return true;
   }
-  async resolveRule(input: {
-    countryCode: string;
-    regionCode?: string | null;
-    taxType: string;
-  }): Promise<TaxRule | null> {
+  async resolveRule(input: TaxRuleRequest): Promise<TaxRule | null> {
     const country = await countryByCode(this.db, input.countryCode);
     if (!country) return null;
     const rows = await this.db
@@ -141,6 +162,19 @@ export interface TaxResolution {
 }
 
 /**
+ * The production chain: the configured policy answers first (it is a decision),
+ * and the global registry answers only when no rule is configured (it is a
+ * study, and only its `ACTIVE` rules may be used). With neither, P1 reports
+ * DECISION_REQUIRED — the marketplace keeps trading, tax stays undecided.
+ */
+function defaultTaxRuleProvider(db: DB, at?: string | Date): TaxRuleProvider {
+  return new PolicyThenRegistryProvider(
+    new ConfiguredTaxRuleProvider(db),
+    new RegistryTaxRuleProvider({ at }),
+  );
+}
+
+/**
  * Resolves the tax decision for an amount in a jurisdiction.
  *
  * `taxType` is required because the set of taxes is jurisdiction-defined: the
@@ -158,6 +192,12 @@ export async function resolveTax(
     countryCode: string;
     regionCode?: string | null;
     taxType: string;
+    /** Where the supply takes place. The registry needs it; policy rows ignore it. */
+    scope?: TaxScope;
+    /** Customer type. The registry needs it; policy rows ignore it. */
+    party?: TaxParty;
+    /** Transaction date the rule must be in force on. Defaults to now. */
+    at?: string | Date;
     /** Amount the tax is computed against (the taxable base). */
     amount: string;
     currencyCode: string;
@@ -184,14 +224,28 @@ export async function resolveTax(
   }
 
   const country = await countryByCode(db, input.countryCode);
-  const provider = input.provider ?? new ConfiguredTaxRuleProvider(db);
-  const rule = provider.isAvailable()
-    ? await provider.resolveRule({
-        countryCode: input.countryCode,
-        regionCode: input.regionCode ?? null,
-        taxType: input.taxType,
-      })
-    : null;
+  const provider = input.provider ?? defaultTaxRuleProvider(db, input.at);
+  const request: TaxRuleRequest = {
+    countryCode: input.countryCode,
+    regionCode: input.regionCode ?? null,
+    taxType: input.taxType,
+    scope: input.scope,
+    party: input.party,
+    at: input.at,
+  };
+  let rule: TaxRule | null = null;
+  let sourceId: string | null = provider.id;
+  let reason: string | null = null;
+  if (provider.isAvailable()) {
+    if (provider.resolveRuleWithSource) {
+      const resolved = await provider.resolveRuleWithSource(request);
+      rule = resolved.rule;
+      sourceId = resolved.providerId ?? provider.id;
+      reason = resolved.reason;
+    } else {
+      rule = await provider.resolveRule(request);
+    }
+  }
 
   if (!rule) {
     // Undecided. Record the gap (DECISION_REQUIRED) and report nulls — never 0,
@@ -205,7 +259,13 @@ export async function resolveTax(
         reason:
           `Tax rule for '${input.taxType}' is not configured for this jurisdiction. ` +
           'A legal/fiscal decision is required before tax can be applied; the platform will not assume a rate.',
-        metadata: { countryCode: country.code, regionCode: input.regionCode ?? null, currencyCode: input.currencyCode },
+        metadata: {
+          countryCode: country.code,
+          regionCode: input.regionCode ?? null,
+          currencyCode: input.currencyCode,
+          providerId: provider.isAvailable() ? sourceId : null,
+          providerReason: reason,
+        },
       });
       policyGapId = gap.id;
     }
@@ -221,7 +281,7 @@ export async function resolveTax(
       appliesTo: null,
       jurisdictionId: null,
       policyGapId,
-      providerId: provider.isAvailable() ? provider.id : null,
+      providerId: provider.isAvailable() ? sourceId ?? provider.id : null,
     };
   }
 
@@ -236,7 +296,7 @@ export async function resolveTax(
   const amount = computeTaxAmount(base, rule);
 
   return {
-    status: provider.id === 'configured' ? 'CONFIGURED' : 'PROVIDER_MANAGED',
+    status: sourceId === 'configured' ? 'CONFIGURED' : 'PROVIDER_MANAGED',
     countryId: country?.id ?? null,
     countryCode: input.countryCode,
     regionCode: input.regionCode ?? null,
@@ -247,7 +307,7 @@ export async function resolveTax(
     appliesTo: rule.appliesTo,
     jurisdictionId: jurisdiction[0]?.id ?? null,
     policyGapId: null,
-    providerId: provider.id,
+    providerId: sourceId,
   };
 }
 
