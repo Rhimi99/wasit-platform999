@@ -12,19 +12,24 @@ import path from 'node:path';
  * covers the rotating `work-N-<id>` subdomains. Vite treats a leading dot as a
  * subdomain wildcard.
  */
-function resolveAllowedHosts(): string[] {
+export function resolveAllowedHosts(env: Record<string, string | undefined> = process.env): string[] {
   const hosts = new Set<string>(['localhost', '127.0.0.1', '.prod-runtime.all-hands.dev']);
-  for (const raw of (process.env.WEB_ALLOWED_HOSTS ?? '').split(',')) {
-    const host = raw.trim();
-    if (host) hosts.add(host);
-  }
-  for (const key of ['APP_URL', 'API_URL'] as const) {
+  // Entries arrive as hostnames, origins or `host:port`; Vite compares the bare
+  // Host header, so a scheme or port left in place silently fails to match.
+  const addHost = (raw: string): void => {
+    const value = raw.trim();
+    if (!value) return;
+    let host = value;
     try {
-      const url = new URL(process.env[key] ?? '');
-      if (url.hostname) hosts.add(url.hostname);
+      host = new URL(value.includes('://') ? value : `http://${value}`).hostname;
     } catch {
-      // Not a URL: nothing to add.
+      return;
     }
+    if (host && !/\s/.test(host)) hosts.add(host);
+  };
+  for (const raw of (env.WEB_ALLOWED_HOSTS ?? '').split(',')) addHost(raw);
+  for (const key of ['APP_URL', 'API_URL', 'CORS_ORIGIN'] as const) {
+    for (const raw of (env[key] ?? '').split(',')) addHost(raw);
   }
   return [...hosts];
 }

@@ -2126,7 +2126,7 @@ export interface OperationsSnapshot {
       ageHours: number | null;
       maxAgeHours: number;
     };
-    killSwitch: { enabled: boolean; source: 'runtime' | 'env' };
+    killSwitch: { enabled: boolean; source: 'database' | 'env' | 'unavailable' };
   };
   scheduler: {
     running: boolean;

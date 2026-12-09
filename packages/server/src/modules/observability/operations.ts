@@ -71,7 +71,7 @@ export interface PlatformHealth {
   };
   rateLimitRejections: number;
   backup: ReturnType<typeof backupStatus>;
-  killSwitch: { enabled: boolean; source: 'runtime' | 'env' };
+  killSwitch: { enabled: boolean; source: 'database' | 'env' | 'unavailable' };
 }
 
 export interface AgentOperations {
@@ -451,7 +451,7 @@ export async function buildOperationsSnapshot(
       },
       rateLimitRejections: sumCounters('wasit_rate_limit_rejections_total'),
       backup: backupStatus(),
-      killSwitch: getAiExecutionSwitchState(),
+      killSwitch: await getAiExecutionSwitchState(db),
     },
     scheduler: {
       ...scheduler,

@@ -252,7 +252,6 @@ export function startScheduler(options: {
     // DB lease inside recoverStuckSteps is what keeps separate instances apart;
     // this guard only prevents self-overlap when a sweep outruns its interval.
     // The guard releases in `finally`, so a thrown sweep never wedges it.
-    await recoveryGuard(async () => {
       const correlationId = newId();
       const startedAt = Date.now();
       try {
@@ -296,7 +295,6 @@ export function startScheduler(options: {
     const outcome = await supervisorGuard(async (): Promise<JobOutcome> => {
     // In-process guard: never overlap two supervisor cycles in this instance.
     // Cross-instance safety is the conditional DB writes inside the cycle.
-    await supervisorGuard(async () => {
       const startedAt = Date.now();
       try {
         const result = await runSupervisorCycle(db, { actorId: null, actorType: 'SYSTEM' });
@@ -327,7 +325,6 @@ export function startScheduler(options: {
     const outcome = await escalationsGuard(async (): Promise<JobOutcome> => {
     // Overlap protection only; duplicate cases are prevented by the store's
     // per-fingerprint advisory lock, not by this flag.
-    await escalationsGuard(async () => {
       const startedAt = Date.now();
       try {
         const result = await scanEscalations(db, { actorId: null, actorType: 'SYSTEM' });

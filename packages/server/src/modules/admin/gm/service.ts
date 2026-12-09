@@ -33,7 +33,7 @@ import { derivePlatformScope } from '../../ai/scope.js';
 import { agentLayerSummary, listAgents } from '../../ai/agents.js';
 import { buildSupervisorOverview } from '../../ai/supervisor.js';
 import { listCopilotRequests } from '../../ai/copilot/service.js';
-import { backupStatus } from '../../health/routes.js';
+import { backupStatus } from '../../../lib/observability/backup-status.js';
 import type {
   ApprovalItem,
   GmAgentRow,
