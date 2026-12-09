@@ -1732,3 +1732,14 @@ npx playwright install --with-deps chromium
 - **أكواد فحوص العينة الحقيقية** هي `SAMPLE_SIZE` / `SAMPLE_WINDOW` / `SAMPLE_B2B_B2C` / `SAMPLE_DOMESTIC_CROSS_BORDER` (`evaluateSample` في `protocol.ts`)، و`condition.owner` رمز (`TAX_ADVISER`/`PAYMENT_PROVIDER`/`COMPLIANCE`/`WASIT`/`PLATFORM_OWNER`) لا نص عرض. كان الـfixture القديم يخالف ذلك.
 - **CSP**: `middleware/security-headers.ts` يحمل الآن `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'` — `tests/security-headers.test.ts` يحرسها.
 - **تشغيل الاختبارات بلا قاعدة**: `vitest.config.ts` يرفض الإقلاع بلا `TEST_DATABASE_URL`. لتشغيل ملفات نقية استخدم config مؤقتاً بـ`include` محدود و`DOTENV_CONFIG_PATH=/nonexistent/.env`. الملفات الأمنية التي تحتاج DB: `wcdc-*`, `media-*`, `security-privacy`.
+
+## UNIFICATION-01 — مستودع واحد لكل العمل المعتمد (2026-12-09)
+
+- **الفرع:** `integration/unification-01` فوق `master@dbe4ac8`. مرجع السلامة: `/workspace/wasit-preservation/20261209T092811Z` (D1 حزم git + patch الـ49 تغييراً، D2 عناقيد PostgreSQL).
+- **المدمج (7):** `docs/wcdc-edge-01-assessment` · `preservation/persist-02` · `demo/security-03` · `pr-02-admin-desks` · `pr-10-notification-preferences` · `obs-ops-01-wip` · `feature/wasit-complete-platform-profile-01` (+27). التفاصيل والقرارات في `docs/UNIFICATION-01.md`.
+- **`scheduler.ts` بُني من جديد لا من طرف واحد:** مهام master الأحدث (WCDC sweep، RFQ expiry، heartbeat) + `trackJob`/`markSchedulerStarted` من OBS-OPS-01. أي مهمة جديدة تُضاف إلى `tracked` وإلا تختفي من مكتب العمليات.
+- **`backupStatus` صار في `lib/observability/backup-status.ts` فقط** — لا تُعِد النسخة المضمّنة في `modules/health/routes.ts` (استهلاكها من GM وhealth معاً).
+- **`operations.killSwitch`** = `await getAiExecutionSwitchState(db)` ومصدره `database|env|unavailable` (مفاتيح i18n موجودة للثلاثة).
+- **طبقة الضرائب طبقتان لا نظامان:** `lib/tax.ts` (P1: قرار الالتزام والحالة) + `lib/tax-engine/*` (السجل/القواعد/المسؤولية) والجسر `integration.ts` لا يمرّر إلا قاعدة `ACTIVE`. **الجسر غير موصول بـ`resolveTax` بعد.**
+- **غير مدمج بقرار:** `verify/wcdc-*` (إعادات تحقّق)، `origin/ci/repair-sandbox-*` (تفرّع قديم توقّف عند الترحيل 0026)، `origin/session-selftest-*` (التزامات اختبار)، `tests/_p205-*` (ترويسة الملفات تقول «never committed»).
+- **التحقق:** server tsc 0 · web tsc 0 · web vitest 122/122 · vite build ناجح · 0 علامة تعارض. **لم يُشغَّل** `npm test` للخادم ولا `db:migrate` (يحتاجان قاعدة اختبار وموافقة).
