@@ -666,7 +666,7 @@ export function d2InvalidSignature(): DrillResult {
   const rejected: number[] = [];
   for (let i = 0; i < 3; i += 1) {
     world.clock.advance(5_000);
-    const res = world.beat({ instanceId: 'api-1', seq: 2 + i, secret: 'wrong-synthetic-key-0000000000000000' });
+    const res = world.beat({ instanceId: 'api-1', seq: 2 + i, secret: 'wrong-dummy-key-0000000000000000' });
     rejected.push(res.status);
   }
   world.clock.advance(EVAL_EVERY_MS);

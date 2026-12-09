@@ -59,7 +59,7 @@ describe('Delivery — security', () => {
       id: 'webhook',
       channel: 'primary',
       url: 'https://monitor.invalid/hook',
-      token: 'synthetic-provider-token-abc',
+      token: 'dummy-provider-token-abc',
       fetchImpl: (async () => ({ status: 200 }) as Response) as unknown as typeof fetch,
     });
     const engine = new DeliveryEngine({ primary: provider, backup: null, clock: clock.now }, new MemoryDeliveryStore());
@@ -67,7 +67,7 @@ describe('Delivery — security', () => {
     await engine.tick(T0);
 
     const persisted = JSON.stringify(engine.snapshot(T0));
-    expect(persisted).not.toContain('synthetic-provider-token-abc');
+    expect(persisted).not.toContain('dummy-provider-token-abc');
     expect(persisted).not.toMatch(/hmac|secret/i);
   });
 

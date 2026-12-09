@@ -263,7 +263,7 @@ describe('2. Storage', () => {
   });
 
   it('does not echo record contents in a corrupt-file error', () => {
-    const secret = 'sensitive-looking-value-42';
+    const secret = 'sample-sensitive-looking-value-42';
     writeFileSync(file, `{ "transactions": [${secret}`);
     try {
       new FilePilotStore(file);
