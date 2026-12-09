@@ -1682,6 +1682,169 @@ export interface AdminDisputePolicy {
   updatedAt: string;
 }
 
+/** PR-02 slice 1 — Entities Desk (merchants / suppliers / companies). */
+export type AdminEntityType = 'merchant' | 'supplier' | 'company';
+
+export interface AdminEntitySummary {
+  type: AdminEntityType;
+  total: number;
+  active: number;
+  inactive: number;
+  verified: number;
+  unverified: number;
+  newLast30Days: number;
+}
+
+export interface AdminEntityRow {
+  type: AdminEntityType;
+  id: string;
+  name: string;
+  slug: string;
+  verified: boolean;
+  isActive: boolean;
+  createdAt: string;
+  ownerEmail: string | null;
+  ownerActive: boolean | null;
+  countryCode: string | null;
+  productCount: number;
+  orderCount: number;
+  gmv: string;
+}
+
+export interface AdminEntityList {
+  items: AdminEntityRow[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminEntityDetail {
+  type: AdminEntityType;
+  entity: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    verified: boolean;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+    countryCode: string | null;
+    countryName: string | null;
+    registrationNumber: string | null;
+    taxId: string | null;
+    industry: string | null;
+  };
+  owner: { id: string; email: string; isActive: boolean; createdAt: string } | null;
+  metrics: {
+    products: number;
+    publishedProducts: number;
+    orders: number;
+    gmv: string;
+    openDisputes: number;
+    openDisputeValue: string;
+  };
+  trust: { score: number; level: string } | null;
+  verification: { status: string; targetLevel: string; submittedAt: string } | null;
+  recentOrders: Array<{
+    id: string;
+    orderNumber: string;
+    status: string;
+    grandTotal: string;
+    currencyCode: string;
+    createdAt: string;
+  }>;
+}
+
+/** PR-02 slice 2 — Categories Desk (read-only). */
+export interface AdminCategorySummary {
+  total: number;
+  active: number;
+  inactive: number;
+  roots: number;
+  children: number;
+  maxDepth: number;
+  withProducts: number;
+  empty: number;
+  totalProducts: number;
+  publishedProducts: number;
+  newLast30Days: number;
+}
+
+export interface AdminCategoryRow {
+  id: string;
+  name: string;
+  nameAr: string | null;
+  nameFr: string | null;
+  slug: string;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  parentId: string | null;
+  parentName: string | null;
+  depth: number;
+  path: string;
+  childrenCount: number;
+  productCount: number;
+  publishedProductCount: number;
+  subtreeProductCount: number;
+}
+
+export interface AdminCategoryList {
+  items: AdminCategoryRow[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminCategoryDetail {
+  category: {
+    id: string;
+    name: string;
+    nameAr: string | null;
+    nameFr: string | null;
+    slug: string;
+    description: string | null;
+    icon: string | null;
+    isActive: boolean;
+    sortOrder: number;
+    parentId: string | null;
+    parentName: string | null;
+    depth: number;
+    path: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  ancestors: Array<{ id: string; name: string; depth: number }>;
+  children: Array<{
+    id: string;
+    name: string;
+    isActive: boolean;
+    sortOrder: number;
+    productCount: number;
+    childrenCount: number;
+  }>;
+  metrics: {
+    directProducts: number;
+    publishedProducts: number;
+    draftProducts: number;
+    subtreeProducts: number;
+    subtreePublishedProducts: number;
+    children: number;
+    descendants: number;
+  };
+  recentProducts: Array<{
+    id: string;
+    name: string;
+    status: string;
+    isPublished: boolean;
+    basePrice: string;
+    currencyCode: string;
+    sellerType: string;
+    createdAt: string;
+  }>;
+}
+
 export interface AdminRetentionPolicy {
   id: string;
   name: string;

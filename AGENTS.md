@@ -1594,3 +1594,11 @@ npx playwright install --with-deps chromium
 - 🛠 **فخ حقيقي كشفه fail-closed**: `audit_logs.entity_id` = `varchar(36)` و`agent.customer-intelligence-agent.run` = **37 حرفاً** ⇒ الإدراج كان يُرفض (SQLSTATE 22001) ويُبتلع صامتاً، فكل تشغيل لهذا الوكيل كان **بلا سجل تدقيق**. الحل: `auditEntityId = toolId.length <= 36 ? toolId : null` مع `metadata.toolId` دائماً. قرار مؤجّل للمالك: توسيع العمود إلى `varchar(120)`.
 - **fixtures تأثرت بالفحص التنفيذي**: الـfake DB في `tests/unit/*` تحتاج صف `users` نشط + `requestedBy` في السياق؛ و`ai-met01` كان ينشئ مهمة `ads-agent` بدور ADMIN لمستخدم CUSTOMER (تعارض كشفه إعادة قراءة الدور).
 - **تشغيل كامل معزول**: `TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/wasit_test npx vitest run` (data_directory=`/tmp/pgtest5434`، والقاعدة الوحيدة هناك `wasit_test`). النتيجة 2998/3003؛ الفشل الأربعة = فيديو بلا ffmpeg.
+## Admin sub-apps — لا `use('*')` على راوتر مُركَّب على `/api/admin` (2026-11-22)
+- Hono يطبّق `use('*')` في تطبيق فرعي مُركَّب على `/api/admin` على **كل** مسار تحت البادئة، فحارس
+  `requireRole('ADMIN','SUPER_ADMIN')` بهذا الشكل يرفض مكاتب الطاقم المتخصصة أيضاً
+  (`/api/admin/trust`, `/api/admin/disputes`, `/api/admin/risk`, `/api/admin/verification`) — كشفته الحزمة
+  الكاملة أثناء PR-02 (7 إخفاقات في `perm01a-staff-desk-access` و`lc04-dispute-rails`).
+- الحل: اربط الحارس **لكل مسار** (`get('/x', requireAuth, requireRole(...), handler)`) أو استخدم
+  `isSpecializedDeskPath()` كما في `modules/admin/routes.ts`.
+- `GET /api/admin/entities*` (PR-02 slice 1) قراءة فقط ومحمي بهذه الطريقة؛ لا تُضِف `use('*')` هناك.
