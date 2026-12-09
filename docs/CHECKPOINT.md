@@ -1,6 +1,24 @@
 # CHECKPOINT — WASIT BUSINESS GLOBAL
 
-آخر تحديث: **2026-11-25**
+آخر تحديث: **2026-12-09**
+
+## UNIFICATION-02 — إغلاق الفجوات محلياً (PARTIAL — 2026-12-09)
+
+### ما نُفِّذ
+- **جسر الضرائب موصول:** `resolveTax` صار يسأل `PolicyThenRegistryProvider` — `ConfiguredTaxRuleProvider` (قرار بشري) أولاً، ثم `RegistryTaxRuleProvider` (دراسة 17 سوقاً، `commit` ⇒ `ACTIVE` فقط). كل ما ليس `ACTIVE` (أو بلا تاريخ بدء/منتهٍ/مُلتبس) يبقى `DECISION_REQUIRED`، وعطل السجل يُلتقط ⇒ `REGISTRY_UNAVAILABLE` بلا تعطيل التداول. **صفر قاعدة `ACTIVE` اليوم ⇒ لا تغيير سلوكي.**
+- **`GAP_REGISTER` §38:** إعادة عدّ من الصفوف لا من النثر — **61 DONE · 5 PARTIAL · 16 OPEN · 4 BLOCKED = 86**؛ أُزيل تكرار 9 صفوف، وأُضيفت §6 (15 معرّفاً لم تُحتسب قط)، ولكل فجوة غير مغلقة مالك وظيفي وخطوة إغلاق.
+- **إصلاح انحدار `secret-scan`:** ثلاثة حرفيات أضافتها الفروع المدمجة كانت تُفشل الحارس؛ صارت تُعلن نفسها كـfixtures (`sample-`/`dummy-`) دون إضعاف الفحص.
+
+### الإثبات (مُشغَّل فعلاً)
+- `tests/unit/tax-bridge.test.ts` **24/24** · ملفات الخادم بلا قاعدة **72/73 ملفاً، 1086 ناجحاً، 14 متخطّى، 0 فاشل** · `tsc` server = 0 · `tsc` web = 0 · `vitest` web **122/122** · `vite build` ناجح · 0 علامات تعارض.
+
+### المحظور (بانتظار موافقة)
+- حزمة الخادم الكاملة و3 حالات الجسر في `tests/tax-engine.test.ts` تحتاج `127.0.0.1:5434/wasit_test` (لا PostgreSQL يعمل، ولم تُنفَّذ migrations/seeds).
+- `PR-02` بقي PARTIAL (مكاتب Currencies/Languages/Commissions)، و`LC-01`/`LC-04` بانتظار نصوص قانونية.
+
+### ملاحظة
+لم يُبدأ OBS-01 أو AI HUB أو Marketing Video Agent من جديد — كلها أعمال معتمدة قائمة، وهذه الجولة إصلاح فجوات فقط.
+
 
 ## B2B-01 phase 4 — قبول عرض وتحويله إلى طلب (COMPLETE_VERIFIED — 2026-11-25)
 

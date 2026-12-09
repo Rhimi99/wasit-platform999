@@ -659,7 +659,9 @@ npx playwright install --with-deps chromium
 - **Always run UI suites against the public HTTPS link**, not `http://127.0.0.1:12000`. The session cookie `wasit_session` is issued with `Secure`, so Playwright's `page.request.*` silently drops it on plain HTTP and returns spurious `401`s. The app itself is fine in that case — an in-page `fetch('/api/...', { credentials: 'include' })` still returns `200`. Suites affected if run over HTTP: `ui-messages-check`, `ui-subscription-check`, `ui-inventory-search-check`.
 - Run: `node scripts/ui-redesign-check.mjs https://work-1-hnqubekeiztmrmck.prod-runtime.all-hands.dev`.
 - Preview servers: `vite preview` on port 12000 proxies `/api`, `/sitemap.xml`, `/robots.txt` to the backend (same-origin session semantics as production nginx). Build first with `VITE_DEMO_MODE=true npm run build -w @wasit/web` (the flag turns on the demo banner), then `cd packages/web && npx vite preview --port 12000 --host 0.0.0.0`.
-- **Server integration tests need a disposable DB**: `TEST_DATABASE_URL` must name a database ending in `_test` (hard guard in `packages/server/tests/setup.ts`). `npm test` alone fails with `password authentication failed for user "wasit"`. Use: `PW=$(grep '^DATABASE_URL' .env.demo | sed 's/.*:\/\/[^:]*:\([^@]*\)@.*/\1/'); TEST_DATABASE_URL="postgresql://wasit_demo:${PW}@localhost:5432/wasit_test" npm test`.
+- **Server integration tests need a disposable DB, and only one target is allowed**: `tests/test-db-guard.ts` accepts **nothing but** `127.0.0.1:5434/wasit_test`, supplied explicitly in `TEST_DATABASE_URL` — no fallback to `DATABASE_URL`, `localhost`, or port 5432 (the guard rejects the process before `tests/setup.ts` can `DROP DATABASE`). `npm test` without it fails at config load, by design. Canonical run:
+  `TEST_DATABASE_URL='postgresql://<role>:<pw>@127.0.0.1:5434/wasit_test' npx vitest run` (from `packages/server`).
+- **DB-free files can run with no database at all**: `TEST_DATABASE_URL='postgresql://x:y@127.0.0.1:5434/wasit_test' SKIP_DB_SETUP=1 npx vitest run <files>` — the guard validates the *string* (pure), the setup skips provisioning, and specs that never query pass. A spec that does query fails with `ECONNREFUSED`, which is the honest signal that it belongs to the DB suite. Measured 2026-12-09: 73 files → 72 passed / 1 skipped / 0 failed, 1086 passed / 14 skipped.
 
 ## DEMO-SEC-01 — تأمين العرض العام (2026-11-21)
 
@@ -1740,6 +1742,19 @@ npx playwright install --with-deps chromium
 - **`scheduler.ts` بُني من جديد لا من طرف واحد:** مهام master الأحدث (WCDC sweep، RFQ expiry، heartbeat) + `trackJob`/`markSchedulerStarted` من OBS-OPS-01. أي مهمة جديدة تُضاف إلى `tracked` وإلا تختفي من مكتب العمليات.
 - **`backupStatus` صار في `lib/observability/backup-status.ts` فقط** — لا تُعِد النسخة المضمّنة في `modules/health/routes.ts` (استهلاكها من GM وhealth معاً).
 - **`operations.killSwitch`** = `await getAiExecutionSwitchState(db)` ومصدره `database|env|unavailable` (مفاتيح i18n موجودة للثلاثة).
-- **طبقة الضرائب طبقتان لا نظامان:** `lib/tax.ts` (P1: قرار الالتزام والحالة) + `lib/tax-engine/*` (السجل/القواعد/المسؤولية) والجسر `integration.ts` لا يمرّر إلا قاعدة `ACTIVE`. **الجسر غير موصول بـ`resolveTax` بعد.**
+- **طبقة الضرائب طبقتان لا نظامان:** `lib/tax.ts` (P1: قرار الالتزام والحالة) + `lib/tax-engine/*` (السجل/القواعد/المسؤولية). **موصولة منذ UNIFICATION-02:** `resolveTax` يسأل `PolicyThenRegistryProvider` = `ConfiguredTaxRuleProvider` أولاً ثم `RegistryTaxRuleProvider` (commit mode ⇒ `ACTIVE` فقط). التفاصيل في القسم التالي.
 - **غير مدمج بقرار:** `verify/wcdc-*` (إعادات تحقّق)، `origin/ci/repair-sandbox-*` (تفرّع قديم توقّف عند الترحيل 0026)، `origin/session-selftest-*` (التزامات اختبار)، `tests/_p205-*` (ترويسة الملفات تقول «never committed»).
 - **التحقق:** server tsc 0 · web tsc 0 · web vitest 122/122 · vite build ناجح · 0 علامة تعارض. **لم يُشغَّل** `npm test` للخادم ولا `db:migrate` (يحتاجان قاعدة اختبار وموافقة).
+
+## UNIFICATION-02 — إغلاق الفجوات محلياً (2026-12-09)
+
+- **جسر الضرائب موصول (لا تغيير في السلوك اليوم):** `resolveTax` صار يسأل سلسلة `PolicyThenRegistryProvider`:
+  `ConfiguredTaxRuleProvider` (صف `tax_jurisdictions` = قرار بشري) **ثم** `RegistryTaxRuleProvider` (دراسة 17 سوقاً، `commit` mode ⇒ `ACTIVE` فقط).
+  غير النشط/غير المؤكد/بلا تاريخ بدء/منتهٍ/مُلتبس ⇒ `DECISION_REQUIRED` كما كان. عطل السجل يُلتقط ⇒ `REGISTRY_UNAVAILABLE` ولا يمنع التداول.
+  اليوم **صفر قاعدة `ACTIVE`** في السجل ⇒ لا سلوك تشغيلي متغيّر حتى يفعّل المالك قاعدة.
+- **حقول جديدة في المنفذ (اختيارية):** `scope`/`party`/`at` — المحرّك يحتاجها، صفوف السياسة تتجاهلها؛ و`resolveRuleWithSource?` كي يبقى `CONFIGURED` صحيحاً ويُسجَّل `providerReason` في `country_policy_gaps.metadata`.
+- **اختبارات الجسر:** `tests/unit/tax-bridge.test.ts` **24/24** (نقي، بلا DB) + 3 حالات DB في `tests/tax-engine.test.ts` **لم تُشغَّل** (تحتاج قاعدة الاختبار المعتمدة).
+- **`GAP_REGISTER` §38 هو المرجع العددي:** 61 DONE · 5 PARTIAL · 16 OPEN · 4 BLOCKED = 86 معرّفاً (كانت الترويسة 21/44 وتُسقط §6 كاملاً وتعدّ 9 صفوف مرتين). لا فجوة أُغلقت بلا دليل في صفّها.
+- **بيئة اختبار الخادم (حقائق، لا تشغيل):** الحارس يقبل `127.0.0.1:5434/wasit_test` فقط؛ `tests/setup.ts` يعيد إنشاء القاعدة ثم `drizzle-kit migrate` (53 ملفاً) + `seed.ts` + فتح سوق TN للتجارة. **لا PostgreSQL يعمل في هذه الجولة** ولم تُنفَّذ أي migration/seed.
+- **مشاريع معتمدة قائمة — لا تُعاد من الصفر:** **AI HUB** (`/api/ai` + `/api/admin/ai` + copilot + بوابة أدوات واحدة + مفتاح إيقاف واحد)، **OBS-01** (استعادة webhooks + مكتب العمليات، `docs/OBS-01_WEBHOOK_RECOVERY.md`)، **Marketing Video Agent** (`docs/AI_MARKETING_VIDEO_AGENT.md`). العمل في هذه الجولة إصلاح فجوات فقط.
+- **ثوابت لم تُمسّ:** لا Wallet · العمولة من `commission_policies` (4% = 2%+2%) · RBAC يُفرض في الخادم · كل تغيير مالي عبر Service + Audit · `Payment ≠ Settlement`.
