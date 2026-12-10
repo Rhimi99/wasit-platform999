@@ -1,0 +1,48 @@
+=== ai module files ===
+ 15695 total
+  3033 server/src/modules/ai/agent-implementations.ts
+  1343 server/src/modules/ai/catalogue.ts
+  1198 server/src/modules/ai/agents.ts
+  1132 server/src/modules/ai/metrics.ts
+  1004 server/src/modules/ai/memory.ts
+   924 server/src/modules/ai/dispatcher.ts
+   920 server/src/modules/ai/escalations.ts
+   654 server/src/modules/ai/diagnostics.ts
+   644 server/src/modules/ai/agent-metrics.ts
+   609 server/src/modules/ai/agent-scope.ts
+   555 server/src/modules/ai/supervisor.ts
+   522 server/src/modules/ai/scheduling.ts
+   520 server/src/modules/ai/dispute-summary.ts
+   511 server/src/modules/ai/routes.ts
+
+=== lib/ai files ===
+  6852 total
+   867 server/src/lib/ai/tool-handlers.ts
+   860 server/src/lib/ai/provider-config.ts
+   824 server/src/lib/ai/spend-limits.ts
+   588 server/src/lib/ai/tool-registry.ts
+   510 server/src/lib/ai/tool-gateway.ts
+   508 server/src/lib/ai/runtime.ts
+   414 server/src/lib/ai/execution-switch.ts
+   398 server/src/lib/ai/endpoints.ts
+   333 server/src/lib/ai/agent-run-context.ts
+   330 server/src/lib/ai/cost-control.ts
+   244 server/src/lib/ai/provider.ts
+
+=== web pages count ===
+51
+LegalAcceptancePage.tsx
+LegalPage.tsx
+LoginPage.tsx
+MarketPages.tsx
+MarketplacePage.tsx
+MerchantsPage.tsx
+OnboardingPage.tsx
+PriceComparisonPage.tsx
+ProductDetailsPage.tsx
+RegisterPage.tsx
+SearchPage.tsx
+SuppliersPage.tsx
+
+=== web routes ===
+92

@@ -1,0 +1,19 @@
+# FINAL STATE — 2026-12-09T09:21:23Z
+HEAD=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+branch=feat/obs-01-p2-5-monitoring-drills
+origin_master=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+dirty_count=49
+status_sha256=185fffd91a37a8d2e8d8c0bc777a58348e489b45dca81181d19ea53c2fa548a5
+refs_sha256=cf84db1b5fc3a738513233362203f496e516d3cd79175d8f0ecd7155415ce8a4
+refs_count=127
+branches_local=76
+branches_remote=46
+worktrees=15
+stash=0
+tags=1
+index_sha256=102c9af246f8e1ee00acfecc4988cefb09668e28a1da6751fde69ceffab96e13
+project_files=15160
+postgres_procs=0
+pg_listening=0
+audit_dirs=43
+wt_dirs=14

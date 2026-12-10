@@ -1,0 +1,33 @@
+# bundle coverage of local-only branch tips
+# bundle_heads_total:
+49
+
+# per local-only branch: tip present as a bundle head?
+feature/external-launch-readiness-closure-01|4b7e42c75954cea9ad6af5368dd073738f71c773|bundle_head_hits=15
+feature/global-market-intelligence-01|86a702e24b5ee587a2cb89af0a5391f249c21d59|bundle_head_hits=39
+feature/global-tax-engine-01|b985f6ca707cefdc401e9000b98bf180d8652d84|bundle_head_hits=36
+feature/intermediary-commission-tax-legal-01|1c663eee401c78dfb9bd413cb9f166fbbf6668f2|bundle_head_hits=32
+feature/market-db-validation-01|84d6c906cfa66628e9231da21e42faa4ae29e8e7|bundle_head_hits=37
+feature/market-economic-scenarios-01|8fe234d00814779af1c99bc516c8186e3b605572|bundle_head_hits=30
+feature/tax-market-entry-gate-01|83a7d48ff5054503d9105cf6c8b3bf308fabebba|bundle_head_hits=33
+feature/tax-official-sources-verification-01|a17eedf6117412362d5e21fc2a869ffc0eefbf46|bundle_head_hits=35
+feature/tax-remaining-51-verification-01|cf20159e3c67896b5a30380099a05e98d7c04d21|bundle_head_hits=34
+feature/tn-commercial-pilot-protocol-01|026acef97a8ef3597c99ee698b435fc11bd27fa8|bundle_head_hits=21
+feature/tn-commercial-pilot-readiness-01|81c32a3711ca9d8d8b3186ccb0fa6355174fd80a|bundle_head_hits=25
+feature/tn-economic-evidence-closure-01|36f2dd7a9bf00c380151ac9673b5c0ff6a24ebdb|bundle_head_hits=28
+feature/tn-measured-economic-pilot-01|2d287a26586d8169c91698f9d523dcefb8ff8f69|bundle_head_hits=29
+feature/tn-owner-action-pack-01|36c6ad53bdf58be67fec0c32c5613554e9ea8a68|bundle_head_hits=14
+feature/tn-phase-0-owner-actions-01|f499117b4b7e8522aa899bce2803ba0cde6a7aa2|bundle_head_hits=12
+feature/tn-phase-0-owner-actions-02|7b64b3b006e08bcbaef5236c739d9f9549767a4e|bundle_head_hits=10
+feature/tn-pilot-admin-operations-01|8ee6277eeb0301433bc3a16cc6facdbaa2642c1f|bundle_head_hits=19
+feature/tn-pilot-admin-ui-verification-01|365e2fc1c284dd80474a53d65ad6adc036e2e312|bundle_head_hits=17
+feature/tn-pilot-reliability-closure-01|062e82bf51963299f03348a18724fe3ededde889|bundle_head_hits=23
+feature/wasit-a03-launch-scope-decision-01|27be2be165ed8af78495b605f2d46aff0a2276ad|bundle_head_hits=8
+feature/wasit-a03-owner-decision-record-01|b30942e66f2f4d0c048f41ef06b14a09387597bf|bundle_head_hits=6
+feature/wasit-complete-platform-profile-01|f5a6aac0d2ebb4ec90d36b03fe1a436c812d842b|bundle_head_hits=1
+feature/wasit-institutional-dossier-01|50d4dee3b58933e4128ff522e83d76822f4d8fd7|bundle_head_hits=4
+preview/global-market-activation-01|ae46d85070a8c37dd524efde69a438cadd672efb|bundle_head_hits=40
+verify/wcdc-11-stack|6c4e94fa8b5f3ee0de4b7ce9c37e2d8a72c77cef|bundle_head_hits=41
+verify/wcdc-12-on-master|f39ff49ac26cd635b5f4a26ad33d0b31772ed8b4|bundle_head_hits=41
+verify/wcdc-13-on-master|c4ef5e4a11e3c1460ac672e620bcca4550b63d81|bundle_head_hits=41
+verify/wcdc-15-on-master|66bf453560a3ab07ee4782b1a1c6920b864381d0|bundle_head_hits=41

@@ -1,0 +1,24 @@
+=== last 6 snapshots ===
+0047_snapshot.json
+0048_snapshot.json
+0049_snapshot.json
+0050_snapshot.json
+0051_snapshot.json
+0052_snapshot.json
+
+=== sql files without snapshot (last 6) ===
+
+=== postgres binaries present? ===
+no /usr/lib/postgresql
+no pg in PATH
+
+=== any port listening (proc) ===
+00000000:EA60
+00000000:EA61
+C556080A:86D8
+C556080A:A470
+C556080A:A49C
+C556080A:AD9E
+C556080A:BB7A
+C556080A:D434
+C556080A:EA60

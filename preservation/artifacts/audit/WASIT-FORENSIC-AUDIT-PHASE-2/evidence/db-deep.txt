@@ -1,0 +1,18 @@
+=== main cluster: any 'dev' string in pg_database heap ===
+(end)
+
+=== global key files ===
+pg_internal.init size=28724 mtime=2026-12-08 19:14:46.475041672 +0000 sha=e30d2ea7bf3fd09e
+pg_control size=8192 mtime=2026-12-08 18:10:16.955036352 +0000 sha=21dc32288e88f3ca
+1262 size=8192 mtime=2026-12-08 17:52:01.430733717 +0000 sha=7dceffa1e3d96bec
+1260 size=8192 mtime=2026-12-03 19:16:14.026050028 +0000 sha=d0844dd8278d2358
+
+=== cluster creation (PG_VERSION mtime) ===
+/workspace/pgdata -> 2026-12-03 19:15:58.402062250 +0000
+/workspace/pgdata-demo -> 2026-12-06 19:20:56.567176890 +0000
+/workspace/pgdata-p205 -> 2026-11-27 17:34:36.039441550 +0000
+/workspace/pgdata-order01 -> 2026-11-24 04:46:31.710170421 +0000
+
+=== base OIDs per cluster (top) ===
+/workspace/pgdata-p205: 1 154356 396594 4 5 
+/workspace/pgdata-order01: 1 123339 26586 4 5 

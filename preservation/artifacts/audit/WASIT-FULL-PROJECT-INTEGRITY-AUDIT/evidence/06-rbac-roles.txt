@@ -1,0 +1,30 @@
+=== roles ===
+3:import { USER_ROLES, type UserRole } from './roles';
+4-
+5-type PermissionKey = keyof typeof P;
+6-const perm = (k: PermissionKey): Permission => P[k];
+7-
+8-/**
+9- * Role -> Permission matrix. All grants are explicit.
+10- * The hierarchy does NOT imply permission inheritance automatically:
+11- * higher roles must still be granted the permissions explicitly (principle of least privilege).
+12- */
+13-export const ROLE_PERMISSIONS: Record<UserRole, ReadonlySet<Permission>> = {
+14-  CUSTOMER: new Set([
+15-    perm('AUTH_READ_OWN'), perm('AUTH_UPDATE_OWN'),
+16-    perm('USER_READ_OWN'),
+17-    perm('PRODUCT_READ'), perm('PRODUCT_LIST'),
+18-    perm('SUPPLIER_READ'), perm('SUPPLIER_LIST'),
+--
+241:export const ALL_USER_ROLES = USER_ROLES;
+
+=== owner/platform_owner refs ===
+(end)
+
+=== permissions count ===
+120
+
+=== commission defaults ===
+41:  commissionRate: string;
+830:        commissionRate: commissionTotalRate,
+861:      commissionRate: commissionTotalRate,

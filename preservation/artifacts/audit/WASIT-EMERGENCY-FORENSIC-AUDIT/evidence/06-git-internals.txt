@@ -1,0 +1,87 @@
+=== .git control files ===
+PRESENT: ORIG_HEAD (2026-12-06 20:12:18.004775676 +0000 41 bytes)
+absent : MERGE_HEAD
+absent : REBASE_HEAD
+absent : CHERRY_PICK_HEAD
+absent : BISECT_LOG
+PRESENT: FETCH_HEAD (2026-12-03 08:54:48.451186990 +0000 106 bytes)
+PRESENT: packed-refs (2026-11-20 18:35:53.642458707 +0000 114 bytes)
+
+=== refs/original (filter-branch) ===
+absent
+
+=== .git/refs dirs ===
+.git/refs
+.git/refs/preservation-tmp
+.git/refs/heads
+.git/refs/heads/demo
+.git/refs/heads/docs
+.git/refs/heads/feat
+.git/refs/heads/preview
+.git/refs/heads/verify
+.git/refs/heads/feature
+.git/refs/heads/preservation
+
+=== rebase/merge markers in all reflogs ===
+dbe4ac8 HEAD@{2026-12-06 20:12:18 +0000}: reset: moving to HEAD
+dbe4ac8 refs/heads/master@{2026-12-06 16:15:37 +0000}: merge feat/ai-tool-gateway-enforcement-01: Fast-forward
+dbe4ac8 HEAD@{2026-12-06 16:15:37 +0000}: merge feat/ai-tool-gateway-enforcement-01: Fast-forward
+aa573e7 HEAD@{2026-12-03 20:24:16 +0000}: reset: moving to HEAD
+ad2cc00 refs/heads/master@{2026-12-02 08:34:49 +0000}: merge origin/master: Fast-forward
+ad2cc00 HEAD@{2026-12-02 08:34:49 +0000}: merge origin/master: Fast-forward
+a636c99 HEAD@{2026-12-02 08:34:49 +0000}: checkout: moving from wcdc-p1-f08-emergency-recovery-ui to master
+ca56e2e refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:30:58 +0000}: update by push
+ca56e2e refs/heads/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:30:43 +0000}: commit: test(security): keep the F-08 fixtures off the hardening spec's addresses
+81d2871 refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:14:53 +0000}: update by push
+81d2871 refs/heads/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:14:51 +0000}: commit: fix(security): read the recovery trail from what the route actually wrote
+ef391d2 refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:02:39 +0000}: update by push
+ef391d2 refs/heads/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 06:57:23 +0000}: commit: feat(security): a recovery desk the GM can actually use while blocked
+a636c99 refs/heads/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 06:46:24 +0000}: branch: Created from HEAD
+a636c99 HEAD@{2026-12-02 06:46:24 +0000}: checkout: moving from master to wcdc-p1-f08-emergency-recovery-ui
+a636c99 refs/heads/master@{2026-12-02 06:26:15 +0000}: merge origin/master: Fast-forward
+a636c99 HEAD@{2026-12-02 06:26:15 +0000}: merge origin/master: Fast-forward
+8be2a31 refs/heads/master@{2026-12-01 20:51:54 +0000}: merge origin/master: Fast-forward
+8be2a31 HEAD@{2026-12-01 20:51:54 +0000}: merge origin/master: Fast-forward
+7a70a2b refs/remotes/origin/fix/wcdc-08-ci-branch-filters@{2026-12-01 05:40:31 +0000}: fetch origin --quiet: fast-forward
+
+=== config (redacted, no values for secrets) ===
+file:/home/openhands/.gitconfig	user.name=openhands
+file:/home/openhands/.gitconfig	user.email=openhands@all-hands.dev
+file:/home/openhands/.gitconfig	credential.https://github.com.username=x-access-token
+file:/home/openhands/.gitconfig	credential.https://github.com.helper=!"/home/openhands/.openhands/git-credential-helper" github
+file:.git/config	core.repositoryformatversion=0
+file:.git/config	core.filemode=true
+file:.git/config	core.bare=false
+file:.git/config	core.logallrefupdates=true
+file:.git/config	remote.origin.url=https://***@github.com/Rhimi99/wasit-platform999.git
+file:.git/config	remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+file:.git/config	remote.origin.fetch=refs/tags/*:refs/tags/*
+file:.git/config	branch.master.remote=origin
+file:.git/config	branch.master.merge=refs/heads/master
+file:.git/config	branch.master.vscode-merge-base=origin/master
+file:.git/config	branch.obs-ops-01-wip.remote=origin
+file:.git/config	branch.obs-ops-01-wip.merge=refs/heads/obs-ops-01-wip
+file:.git/config	branch.pr-10-notification-preferences.remote=origin
+file:.git/config	branch.pr-10-notification-preferences.merge=refs/heads/pr-10-notification-preferences
+file:.git/config	branch.ai-first-completion.remote=origin
+file:.git/config	branch.ai-first-completion.merge=refs/heads/ai-first-completion
+file:.git/config	branch.afc-08.remote=origin
+file:.git/config	branch.afc-08.merge=refs/heads/afc-08
+file:.git/config	branch.GM-ACCESS-01.remote=origin
+file:.git/config	branch.GM-ACCESS-01.merge=refs/heads/GM-ACCESS-01
+file:.git/config	branch.preservation/persist-02.remote=origin
+file:.git/config	branch.preservation/persist-02.merge=refs/heads/preservation/persist-02
+file:.git/config	branch.ai-spend-guard-01.remote=origin
+file:.git/config	branch.ai-spend-guard-01.merge=refs/heads/ai-spend-guard-01
+file:.git/config	branch.ai-rate-limit-01.remote=origin
+file:.git/config	branch.ai-rate-limit-01.merge=refs/heads/ai-rate-limit-01
+file:.git/config	branch.ai-rate-limit-hardening-01.remote=origin
+file:.git/config	branch.ai-rate-limit-hardening-01.merge=refs/heads/ai-rate-limit-hardening-01
+file:.git/config	branch.ai-llm-01.remote=origin
+file:.git/config	branch.ai-llm-01.merge=refs/heads/ai-llm-01
+file:.git/config	branch.wasit-copilot-01.remote=origin
+file:.git/config	branch.wasit-copilot-01.merge=refs/heads/wasit-copilot-01
+file:.git/config	branch.wasit-master-p1-01.remote=origin
+file:.git/config	branch.wasit-master-p1-01.merge=refs/heads/wasit-master-p1-01
+file:.git/config	branch.ci-baseline-repair-01.remote=origin
+file:.git/config	branch.ci-baseline-repair-01.merge=refs/heads/ci-baseline-repair-01

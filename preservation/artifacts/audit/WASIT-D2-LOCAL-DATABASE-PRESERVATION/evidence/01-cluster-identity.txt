@@ -1,0 +1,112 @@
+# D2 PHASE 1 — cluster identity & state
+# generated 2026-12-09T09:42:39Z
+
+=== pgdata (/workspace/pgdata) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 750
+pg_control: 8192 bytes, 2026-12-08 18:10:16.955036352 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 16385 4 5 89411 
+wal segments: 4
+postmaster.pid: 19917 /workspace/pgdata 1796748157 5434 /var/run/postgresql 127.0.0.1      6682         4 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata" "-c" "config_file=/etc/postgresql/17/main/postgresql.conf"
+files modified in last 24h: 1169
+
+=== pgdata-afc10 (/workspace/pgdata-afc10) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 750
+pg_control: 8192 bytes, 2026-11-24 06:28:01.620934481 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 128974 130968 4 5 
+wal segments: 3
+postmaster.pid: 
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-afc10" "-p" "5435" "-c" "listen_addresses=127.0.0.1" "-c" "unix_socket_directories=/tmp"
+files modified in last 24h: 0
+
+=== pgdata-demo (/workspace/pgdata-demo) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 700
+pg_control: 8192 bytes, 2026-12-06 20:19:53.931420643 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 16385 4 5 
+wal segments: 4
+postmaster.pid: 6377 /workspace/pgdata-demo 1796584861 5434 /tmp 127.0.0.1   1365044         8 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-demo"
+files modified in last 24h: 0
+
+=== pgdata-edge02 (/workspace/pgdata-edge02) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 700
+pg_control: 8192 bytes, 2026-12-02 21:58:58.454137059 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 16385 4 5 52265 
+wal segments: 3
+postmaster.pid: 5699 /workspace/pgdata-edge02 1796244661 5434 /tmp localhost   1340709         9 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-edge02" "-p" "5434" "-k" "/tmp"
+files modified in last 24h: 0
+
+=== pgdata-obs01 (/workspace/pgdata-obs01) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 750
+pg_control: 8192 bytes, 2026-11-24 06:48:22.827923951 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 163796 291901 4 5 
+wal segments: 3
+postmaster.pid: 4440 /workspace/pgdata-obs01 1795501700 5434 /tmp 127.0.0.1   1184295         6 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-obs01" "-p" "5434" "-c" "listen_addresses=127.0.0.1" "-c" "unix_socket_directories=/tmp"
+files modified in last 24h: 0
+
+=== pgdata-order01 (/workspace/pgdata-order01) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 700
+pg_control: 8192 bytes, 2026-11-24 22:00:19.058165709 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 123339 26586 4 5 
+wal segments: 3
+postmaster.pid: 3612 /workspace/pgdata-order01 1795552090 5434 /var/run/postgresql localhost   1190156         4 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-order01" "-c" "config_file=/etc/postgresql/17/main/postgresql.conf"
+files modified in last 24h: 0
+
+=== pgdata-p03test-20261208T085817Z (/workspace/pgdata-p03test-20261208T085817Z) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 700
+pg_control: 8192 bytes, 2026-12-08 09:55:41.569724879 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 25713 4 5 
+wal segments: 2
+postmaster.pid: 5236 /workspace/pgdata-p03test-20261208T085817Z 1796720298 5434 /tmp/p03sock 127.0.0.1   1366908         8 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-p03test-20261208T085817Z" "-p" "5434" "-c" "listen_addresses=127.0.0.1" "-k" "/tmp/p03sock"
+files modified in last 24h: 1084
+
+=== pgdata-p205 (/workspace/pgdata-p205) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 750
+pg_control: 8192 bytes, 2026-12-01 09:08:37.097823648 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 154356 396594 4 5 
+wal segments: 4
+postmaster.pid: 4847 /workspace/pgdata-p205 1796106758 5434 /tmp/pgsock 127.0.0.1   1325666         4 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-p205" "-p" "5434" "-k" "/tmp/pgsock" "-c" "listen_addresses=127.0.0.1"
+files modified in last 24h: 0
+
+=== pgdata-pr10 (/workspace/pgdata-pr10) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 700
+pg_control: 8192 bytes, 2026-11-25 08:11:59.484139143 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 16385 16386 24099 4 5 
+wal segments: 3
+postmaster.pid: 
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-pr10" "-p" "5434" "-c" "listen_addresses=127.0.0.1"
+files modified in last 24h: 0
+
+=== pgdata-rl01 (/workspace/pgdata-rl01) ===
+PG_VERSION: 17
+owner(uid:gid) perms: 100:102 750
+pg_control: 8192 bytes, 2026-11-26 07:53:52.158535238 +0000
+key dirs: base global pg_wal pg_xact 
+base OIDs: 1 118696 4 5 
+wal segments: 3
+postmaster.pid: 4914 /workspace/pgdata-rl01 1795675524 5434 /tmp localhost   1207340         4 ready    
+postmaster.opts: /usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-rl01" "-p" "5434" "-k" "/tmp"
+files modified in last 24h: 0

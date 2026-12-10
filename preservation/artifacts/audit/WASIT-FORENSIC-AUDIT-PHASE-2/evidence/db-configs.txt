@@ -1,0 +1,11 @@
+CLUSTER|postgresql.conf|auto.conf|pg_hba.conf|log dir|logs
+pgdata|yes|yes|yes|none|0
+pgdata-demo|yes|yes|yes|none|0
+pgdata-p205|yes|yes|yes|none|0
+pgdata-order01|yes|yes|yes|none|0
+pgdata-obs01|yes|yes|yes|none|0
+pgdata-edge02|yes|yes|yes|none|0
+pgdata-rl01|yes|yes|yes|none|0
+pgdata-pr10|yes|yes|yes|none|0
+pgdata-afc10|yes|yes|yes|none|0
+pgdata-p03test-20261208T085817Z|yes|yes|yes|none|0

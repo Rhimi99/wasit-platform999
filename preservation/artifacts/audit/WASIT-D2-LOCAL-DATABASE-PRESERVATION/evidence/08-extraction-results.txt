@@ -1,0 +1,11 @@
+# per-cluster extraction & comparison
+pgdata: files=3188 entries=3188 status=OK
+pgdata-afc10: files=2302 entries=2302 status=OK
+pgdata-demo: files=2046 entries=2046 status=OK
+pgdata-edge02: files=3181 entries=3181 status=OK
+pgdata-obs01: files=2915 entries=2915 status=OK
+pgdata-order01: files=3036 entries=3036 status=OK
+pgdata-p03test-20261208T085817Z: files=2042 entries=2042 status=OK
+pgdata-p205: files=3181 entries=3181 status=OK
+pgdata-pr10: files=3202 entries=3202 status=OK
+pgdata-rl01: files=1997 entries=1997 status=OK

@@ -1,0 +1,41 @@
+# UNIFICATION PHASE 1 — preflight 2026-12-09T09:58:14Z
+HEAD=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+branch=feat/obs-01-p2-5-monitoring-drills
+dirty=49
+status_sha=185fffd91a37a8d2e8d8c0bc777a58348e489b45dca81181d19ea53c2fa548a5
+refs=127
+worktrees=15
+
+## D1 package
+00-MANIFEST
+10-git
+20-worktree
+30-reports
+40-worktrees
+50-database
+60-assets
+70-secrets
+90-verify
+d1_files=39 d1_size=644M
+d1_bundles:
+25235138 /workspace/wasit-preservation/20261209T092811Z/10-git/wasit-all-refs-20261209T092811Z.bundle
+2762668 /workspace/wasit-preservation/20261209T092811Z/10-git/wasit-tax-chain-20261209T092811Z.bundle
+d1_patch=139524B
+
+## D2 package
+10
+260M	/workspace/wasit-preservation/20261209T092811Z/50-database
+
+## reports
+9
+8
+# safety-net accessibility test
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+142
+PATCH_MATCHES_TREE=YES
+63
+
+# D2 archive readable
+pgdata/
+pgdata/postgresql.auto.conf

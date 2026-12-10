@@ -1,0 +1,20 @@
+=== AGENTS.md size/claims ===
+1573 AGENTS.md
+123:npm run test:e2e     # من الجذر — يشغّل server + web تلقائياً ضد wasit_dev
+133:# ثم: أنشئ دور wasit + قاعدة wasit_dev، ثم
+134:cd packages/server && DATABASE_URL=...wasit_dev npx drizzle-kit migrate   # 41 ترحيلاً → 104 جدولاً
+135:DATABASE_URL=...wasit_dev npx tsx src/scripts/seed.ts
+143:- `e2e/{auth,marketplace,rbac,ads}.spec.ts` — 28 اختباراً، لا Mocks ولا route interception.
+177:- **Backups**: `scripts/backup-db.sh` (pg_dump لـ wasit_dev + wasit_test + globals نحو `backups/<stamp>/`) و `scripts/restore-db.sh`. الاحتياطيات الحالية في `backups/`.
+188:## الحالة الحالية(2026-09-17) — Revenue & Profitability — 139/139 Tests
+198:- ✅ **المجموعة الكاملة**: **13 Test Files · 139/139 Tests · Exit 0** — بعد دمج Revenue لا كسر في أي module سابقا.
+333:## مستخدمو اختبار Dev (Demo Seed في wasit_dev — كلمة السر: Passw0rd!2026)
+343:> ملاحظة: مستخدمو Dev/seed أُنشئوا في `wasit_dev` (ليست من الاختبار). حسابات الـstaff (`admin@`/`admin2@`) تأخذ كلمة مرورها من `DEMO_STAFF_PASSWORD`: على الـDemo العام (`NODE_ENV=staging`) تُولَّد عشوائيًا إن لم تُضبط، فلا تُفتح أبدًا بكلمة المرور المنشورة حتى بعد إعادة بناء قاعدة الـDemo (انظر `lib/demo-account.ts: resolveStaffPassword`).
+
+=== e2e specs ===
+45
+
+=== docs count vs CHECKPOINT size ===
+  1554 docs/CHECKPOINT.md
+   674 docs/ARCHITECTURE_DECISIONS.md
+  2228 total

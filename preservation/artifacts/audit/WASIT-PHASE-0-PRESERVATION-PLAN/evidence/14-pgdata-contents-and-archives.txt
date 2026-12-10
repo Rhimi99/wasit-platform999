@@ -1,0 +1,56 @@
+=== pgdata contents ===
+-- pgdata:
+ls: cannot open directory 'pgdata': Permission denied
+-- pgdata-demo:
+ls: cannot open directory 'pgdata-demo': Permission denied
+-- pgdata-p205:
+ls: cannot open directory 'pgdata-p205': Permission denied
+
+=== other PG locations ===
+no postgres binaries
+
+=== /workspace/backups ===
+total 940332
+drwxr-sr-x 15 openhands openhands     4096 Dec  6 08:44 .
+drwxr-sr-x 24 openhands openhands     4096 Dec  8 08:58 ..
+drwxr-sr-x  3 openhands openhands     4096 Dec  6 08:47 WASIT-GIT-PRESERVATION-01
+drwxr-sr-x  2 openhands openhands     4096 Nov 26 17:13 ai-killswitch-fleet-20261126T171331Z
+drwxr-sr-x  2 openhands openhands     4096 Nov 26 18:08 ai-killswitch-fleet-phase2-20261126T180817Z
+drwxr-sr-x  2 openhands openhands     4096 Nov 26 18:58 ai-killswitch-pr4-fix01-20261126T185658Z
+drwxr-sr-x  2 openhands openhands     4096 Nov 26 16:14 gm-dashboard-20261126T160110Z
+-rw-r--r--  1 openhands openhands 22936166 Dec  5 20:38 wasit-a03-decision-post-20261205T203858Z.bundle
+-rw-r--r--  1 openhands openhands      133 Dec  5 20:38 wasit-a03-decision-post-20261205T203858Z.bundle.sha256
+-rw-r--r--  1 openhands openhands 22928800 Dec  5 20:37 wasit-a03-decision-pre-20261205T203713Z.bundle
+-rw-r--r--  1 openhands openhands      132 Dec  5 20:37 wasit-a03-decision-pre-20261205T203713Z.bundle.sha256
+-rw-r--r--  1 openhands openhands 22942295 Dec  5 20:45 wasit-a03-decision-record-post-20261205T204511Z.bundle
+-rw-r--r--  1 openhands openhands      140 Dec  5 20:45 wasit-a03-decision-record-post-20261205T204511Z.bundle.sha256
+-rw-r--r--  1 openhands openhands 22932316 Dec  5 20:43 wasit-a03-decision-record-pre-20261205T204330Z.bundle
+-rw-r--r--  1 openhands openhands      139 Dec  5 20:43 wasit-a03-decision-record-pre-20261205T204330Z.bundle.sha256
+-rw-r--r--  1 openhands openhands 24060430 Dec  5 21:16 wasit-complete-profile-pre-20261205T211656Z.bundle
+-rw-r--r--  1 openhands openhands      136 Dec  5 21:16 wasit-complete-profile-pre-20261205T211656Z.bundle.sha256
+-rw-r--r--  1 openhands openhands 22497713 Dec  4 19:14 wasit-db-validation-20261204T191432Z.bundle
+-rw-r--r--  1 openhands openhands 24016358 Dec  5 21:12 wasit-institutional-dossier-post-20261205T211249Z.bundle
+size=1.2G
+
+=== /workspace/recovery ===
+total 906244
+drwxr-sr-x 16 openhands openhands      4096 Nov 27 17:57 .
+drwxr-sr-x 24 openhands openhands      4096 Dec  8 08:58 ..
+-rw-r--r--  1 openhands openhands 247073896 Nov 25 19:45 ai-rate-limit-01-ignored-20261125T194454Z.tar.gz
+-rw-r--r--  1 openhands openhands 563346359 Nov 25 20:16 ai-rate-limit-hardening-01-ignored-20261125T201609Z.tar.gz
+-rw-r--r--  1 openhands openhands    326365 Nov 25 18:16 ai-spend-guard-01-wip-20261125T181617Z.tar.gz
+-rw-r--r--  1 openhands openhands    326494 Nov 25 18:17 ai-spend-guard-01-wip-final-20261125T181734Z.tar.gz
+drwxr-sr-x  2 openhands openhands      4096 Nov 22 07:24 media-obs-ops-01-20261122T072415Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 21 04:43 offsite-staging
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 09:03 p1-merge-master-01-20261127T090315Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 06:29 p1-piper-fix-01-20261127T062924Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 07:19 p1-test-isolation-01-20261127T071910Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 11:28 p2-01-hono-security-20261127T112835Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 11:53 p2-01-merge-pr7-20261127T115304Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 16:15 p2-02-pr4-conflicts-20261127T155450Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 17:11 p2-04-merge-pr8-20261127T171014Z
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 17:52 p2-05-audit
+drwxr-sr-x  2 openhands openhands      4096 Nov 27 17:34 p2-05-audit-20261127T173400Z
+drwxr-sr-x  3 openhands openhands      4096 Nov 20 18:41 verify-20261119
+drwxr-sr-x 10 openhands openhands      4096 Nov 20 18:42 verify-bundle
+size=1.3G

@@ -1,0 +1,57 @@
+=== untracked features dir ===
+packages/web/src/features/monitoring/derive.ts
+packages/web/src/features/monitoring/types.ts
+packages/web/src/features/monitoring/source.ts
+packages/web/src/features/monitoring/MonitoringView.tsx
+files=4
+
+=== wasit-copilot-01 files (vs its parent) ===
+1ef9c3d WASIT-COPILOT-01: coordinate the specialist agents from one request
+ AGENTS.md                                         |  16 +
+ docs/ARCHITECTURE_DECISIONS.md                    |  12 +
+ docs/WASIT-COPILOT-01.md                          | 105 ++++
+ packages/server/src/lib/ai/llm/contract.ts        |  60 ++-
+ packages/server/src/lib/ai/llm/coordinator.ts     |  38 ++
+ packages/server/src/lib/ai/llm/limits.ts          |  13 +
+ packages/server/src/lib/ai/llm/prompts.ts         |  28 +-
+ packages/server/src/lib/ai/llm/service.ts         |  84 +++-
+ packages/server/src/modules/admin/ai-routes.ts    |   7 +
+ packages/server/src/modules/ai/copilot/domains.ts | 219 +++++++++
+ packages/server/src/modules/ai/copilot/intent.ts  | 120 +++++
+ packages/server/src/modules/ai/copilot/planner.ts | 194 ++++++++
+ packages/server/src/modules/ai/copilot/routes.ts  |  70 +++
+ packages/server/src/modules/ai/copilot/service.ts | 476 ++++++++++++++++++
+
+=== worktrees ===
+/workspace/project/wasit-platform999  dbe4ac8 [feat/obs-01-p2-5-monitoring-drills]
+/workspace/wt/p1-iso                  6b21027 [p1-test-isolation-01]
+/workspace/wt/p2-01-hono              e4cc3c8 [wasit-p2-01-hono-security]
+/workspace/wt/p2-02-pr4               c184890 [wasit-p2-02-pr4-conflicts]
+/workspace/wt/p2-05-audit             a7fa4e7 (detached HEAD)
+/workspace/wt/voice-pack-01           b797be3 [fix/voice-pack-repair-01]
+/workspace/wt/wcdc-01                 6693101 [feat/wcdc-02-security-read-delegation]
+/workspace/wt/wcdc-04                 78fc83d [fix/wcdc-hardening-01]
+/workspace/wt/wcdc-06                 fd722db [fix/wcdc-06-review-followups]
+/workspace/wt/wcdc-08                 7a70a2b [fix/wcdc-08-ci-branch-filters]
+/workspace/wt/wcdc-10                 4f696a0 [fix/wcdc-10-delegation-cap]
+/workspace/wt/wcdc-11-integration     6c4e94f [verify/wcdc-11-stack]
+/workspace/wt/wcdc-12-verify          f39ff49 [verify/wcdc-12-on-master]
+/workspace/wt/wcdc-13-verify          c4ef5e4 [verify/wcdc-13-on-master]
+/workspace/wt/wcdc-15-verify          66bf453 [verify/wcdc-15-on-master]
+
+=== worktree dirty state ===
+/workspace/project/wasit-platform999|refs/heads/feat/obs-01-p2-5-monitoring-drills|dbe4ac8|dirty=49
+/workspace/wt/p1-iso|refs/heads/p1-test-isolation-01|6b21027|dirty=2
+/workspace/wt/p2-01-hono|refs/heads/wasit-p2-01-hono-security|e4cc3c8|dirty=0
+/workspace/wt/p2-02-pr4|refs/heads/wasit-p2-02-pr4-conflicts|c184890|dirty=0
+/workspace/wt/p2-05-audit|DETACHED|a7fa4e7|dirty=3
+/workspace/wt/voice-pack-01|refs/heads/fix/voice-pack-repair-01|b797be3|dirty=0
+/workspace/wt/wcdc-01|refs/heads/feat/wcdc-02-security-read-delegation|6693101|dirty=0
+/workspace/wt/wcdc-04|refs/heads/fix/wcdc-hardening-01|78fc83d|dirty=0
+/workspace/wt/wcdc-06|refs/heads/fix/wcdc-06-review-followups|fd722db|dirty=0
+/workspace/wt/wcdc-08|refs/heads/fix/wcdc-08-ci-branch-filters|7a70a2b|dirty=0
+/workspace/wt/wcdc-10|refs/heads/fix/wcdc-10-delegation-cap|4f696a0|dirty=0
+/workspace/wt/wcdc-11-integration|refs/heads/verify/wcdc-11-stack|6c4e94f|dirty=0
+/workspace/wt/wcdc-12-verify|refs/heads/verify/wcdc-12-on-master|f39ff49|dirty=0
+/workspace/wt/wcdc-13-verify|refs/heads/verify/wcdc-13-on-master|c4ef5e4|dirty=0
+/workspace/wt/wcdc-15-verify|refs/heads/verify/wcdc-15-on-master|66bf453|dirty=0

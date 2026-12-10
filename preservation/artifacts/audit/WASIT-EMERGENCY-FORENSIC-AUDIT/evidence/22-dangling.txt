@@ -1,0 +1,14 @@
+=== dangling commit count ===
+10
+
+=== dangling commits detail ===
+fc5b98a 2026-12-06 20:12:17 +0000 On fix/obs-01-p0-3-scheduler-silence: p03-baseline
+e54e30d 2026-11-23 20:46:28 +0000 On GM-ACCESS-01: media01-wip
+e1deaa0 2026-11-22 19:37:43 +0000 On afc-09: afc10-wip-temp
+df3f6d9 2026-11-23 06:33:16 +0000 On GM-ACCESS-01: gm5-probe
+8820ef9 2026-11-22 07:43:04 +0000 On pr-10-notification-preferences: pr10-wip
+7e5f3c6 2026-11-28 21:03:53 +0000 WIP on fix/wcdc-10-delegation-cap: 39b0f92 fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+6b1d8ab 2026-11-25 19:42:24 +0000 On ai-rate-limit-01: ai-rate-limit-wip
+6ac6214 2026-12-03 20:24:16 +0000 On master: market-wip
+324434d 2026-11-25 17:58:13 +0000 On ai-spend-guard-01: spend-guard-wip
+27897a6 2026-11-24 16:41:12 +0000 WIP on GM-ACCESS-01: bbbde91 feat(cart): let a buyer check out several products from several sellers once (CART-01)

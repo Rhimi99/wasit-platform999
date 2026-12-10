@@ -1,0 +1,28 @@
+################ docs/wcdc-edge-01-assessment
+== tip ==
+ba4d10b260adcd8e7da9b8803851496e502de4ec
+== commits ahead of origin/master ==
+1
+== commits behind origin/master ==
+4
+== merge-base ==
+ad2cc00ae74a0c48828681bc02c81e9dae565b33
+== log ==
+ba4d10b260adcd8e7da9b8803851496e502de4ec|2026-12-02 20:30:11 +0000|openhands|docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+== cherry (+ = not in master) ==
++ ba4d10b260adcd8e7da9b8803851496e502de4ec docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+== diffstat ==
+ AGENTS.md                                |   7 +
+ deploy/edge/README.md                    |  20 ++
+ deploy/edge/nginx-edge.conf.example      | 134 ++++++++++
+ deploy/edge/sync-cloudflare-ranges.sh    |  99 ++++++++
+ docs/EDGE-01_EXTERNAL_EDGE_PROTECTION.md | 414 +++++++++++++++++++++++++++++++
+ scripts/edge/verify-edge.mjs             | 146 +++++++++++
+ 6 files changed, 820 insertions(+)
+== name-status ==
+M	AGENTS.md
+A	deploy/edge/README.md
+A	deploy/edge/nginx-edge.conf.example
+A	deploy/edge/sync-cloudflare-ranges.sh
+A	docs/EDGE-01_EXTERNAL_EDGE_PROTECTION.md
+A	scripts/edge/verify-edge.mjs

@@ -1,0 +1,45 @@
+=== roles ===
+export const USER_ROLES = [
+  'CUSTOMER',
+  'MERCHANT',
+  'SUPPLIER',
+  'COMPANY',
+  'MARKETER',
+  'SUPPORT',
+  'RISK',
+  'DISPUTE',
+  'ADMIN',
+  'SUPER_ADMIN',
+] as const;
+
+export type UserRole = (typeof USER_ROLES)[number];
+
+/**
+ * Roles a visitor may choose for themselves at public registration.
+ *
+ * This is an allow-list, not a deny-list: a role is self-selectable only by
+ * being named here, so adding a new privileged role to {@link USER_ROLES} can
+ * never make it self-grantable by omission. Staff and platform roles (SUPPORT,
+ * RISK, DISPUTE, ADMIN, SUPER_ADMIN) are deliberately absent — they are
+ * provisioned out of band (seeder, or the super-admin bootstrap) and can never
+ * be requested through the public API.
+ */
+export const SELF_SELECTABLE_ROLES = [
+  'CUSTOMER',
+  'MERCHANT',
+  'SUPPLIER',
+  'COMPANY',
+
+=== commission resolution in orders ===
+46:  paymentFeePolicyId: string | null;
+289:  const { percentRate, flatFee, policyId: feePolicyId } = await getPaymentFeeRate(db, { currencyCode });
+303:    feePolicyId,
+661:      feePolicyId,
+835:        feePolicyId,
+866:      paymentFeePolicyId: feePolicyId,
+
+=== hardcoded rates scan ===
+server/src/lib/media/marketing-video.ts:550:    filters.push(`[mb][${voiceIndex}:a]sidechaincompress=threshold=0.03:ratio=8:attack=8:release=320[mbd]`);
+server/src/lib/media/video-quality.ts:176:    // 0.03, not ffmpeg's 0.10 default: the brand's dark navy (#0B1220) sits at
+server/src/lib/media/video-quality.ts:178:    ['-hide_banner', '-nostats', '-i', file, '-vf', 'blackdetect=d=0.5:pix_th=0.03', '-f', 'null', '-'],
+(end)

@@ -1,0 +1,23 @@
+# largest dirs (excl .git, node_modules)
+822M	backups
+475M	packages
+20M	wasit-gm-access-02-7b1ecc3-20261123T043512Z.bundle
+20M	wasit-gm-access-01-ba511c5-20261122T203815Z.bundle
+20M	wasit-afc-10-bfdce13-20261122T200215Z.bundle
+20M	wasit-afc-09-efe9b68-20261122T175615Z.bundle
+20M	wasit-afc-08-c710956-20261122T171910Z.bundle
+12M	docs
+2.0M	.partner-docs
+1.3M	WASIT_BUSINESS_GLOBAL_UI_REFERENCE_PHASE17.png
+560K	scripts
+536K	e2e
+
+# vendor contents
+total 12
+drwxr-sr-x  3 openhands openhands 4096 Nov 22 13:24 .
+drwxr-sr-x 11 openhands openhands 4096 Dec  8 18:04 ..
+drwxr-sr-x  5 openhands openhands 4096 Nov 22 13:24 piper
+306M	packages/server/vendor/piper
+
+# storage dir
+0

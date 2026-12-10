@@ -1,0 +1,33 @@
+=== /workspace/wt/p1-iso
+  branch=p1-test-isolation-01 head=6b21027 ahead_of_master=0 behind=74
+  ?? node_modules
+  ?? packages/server/node_modules
+=== /workspace/wt/p2-01-hono
+  branch=wasit-p2-01-hono-security head=e4cc3c8 ahead_of_master=0 behind=72
+=== /workspace/wt/p2-02-pr4
+  branch=wasit-p2-02-pr4-conflicts head=c184890 ahead_of_master=0 behind=40
+=== /workspace/wt/p2-05-audit
+  branch=HEAD head=a7fa4e7 ahead_of_master=0 behind=39
+  ?? packages/server/tests/_p205-a-admin-ai.test.ts
+  ?? packages/server/tests/_p205-b-commerce-b2b.test.ts
+  ?? packages/server/tests/_p205-c-security-ops.test.ts
+=== /workspace/wt/voice-pack-01
+  branch=fix/voice-pack-repair-01 head=b797be3 ahead_of_master=0 behind=37
+=== /workspace/wt/wcdc-01
+  branch=feat/wcdc-02-security-read-delegation head=6693101 ahead_of_master=0 behind=34
+=== /workspace/wt/wcdc-04
+  branch=fix/wcdc-hardening-01 head=78fc83d ahead_of_master=0 behind=32
+=== /workspace/wt/wcdc-06
+  branch=fix/wcdc-06-review-followups head=fd722db ahead_of_master=0 behind=33
+=== /workspace/wt/wcdc-08
+  branch=fix/wcdc-08-ci-branch-filters head=7a70a2b ahead_of_master=0 behind=32
+=== /workspace/wt/wcdc-10
+  branch=fix/wcdc-10-delegation-cap head=4f696a0 ahead_of_master=0 behind=33
+=== /workspace/wt/wcdc-11-integration
+  branch=verify/wcdc-11-stack head=6c4e94f ahead_of_master=5 behind=28
+=== /workspace/wt/wcdc-12-verify
+  branch=verify/wcdc-12-on-master head=f39ff49 ahead_of_master=1 behind=26
+=== /workspace/wt/wcdc-13-verify
+  branch=verify/wcdc-13-on-master head=c4ef5e4 ahead_of_master=1 behind=31
+=== /workspace/wt/wcdc-15-verify
+  branch=verify/wcdc-15-on-master head=66bf453 ahead_of_master=1 behind=29

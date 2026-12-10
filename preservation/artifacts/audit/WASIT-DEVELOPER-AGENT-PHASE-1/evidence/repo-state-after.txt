@@ -1,0 +1,11 @@
+=== AFTER (same session) ===
+branch=feat/obs-01-p2-5-monitoring-drills HEAD=dbe4ac8
+staged=0 modified=13 untracked=18
+status_sha256=7da931890ccc0830feba3c8b74b6a45880d4ee405714c7f13c0f27e722293b31
+912cb699f99ccf08 packages/server/src/modules/ai/catalogue.ts
+b5c072c4d0151429 packages/server/src/modules/ai/agent-implementations.ts
+e12c121061e5155a packages/server/src/lib/ai/tool-registry.ts
+2608c7fe866a349a packages/server/src/lib/ai/tool-gateway.ts
+8f62021615287147 packages/server/src/modules/ai/agent-scope.ts
+94c7a1406ff3d659 packages/server/src/lib/ai/kill-switch.ts
+17ac429df8443f92 packages/shared/src/constants/rbac.ts

@@ -1,0 +1,12 @@
+=== processes (postgres/node/vite/tsx/docker) ===
+     63       09:26 /openhands/.code-server/lib/node /tmp/_MEI00000001iT9mnC/openhands/agent_server/code_server_proxy.cjs
+     85       09:26 /openhands/.code-server/lib/node /openhands/.code-server --config /dev/null --auth none --socket /tmp/openhands-code-server-vnYOUQ/editor.sock --socket-mode 0600 --session-socket /tmp/openhands-code-server-vnYOUQ/session.sock --disable-telemetry --disable-update-check --disable-proxy --disable-workspace-trust --user-data-dir /home/openhands/.local/share/openhands-code-server/60001
+    104       09:26 /openhands/.code-server/lib/node /openhands/.code-server/out/node/entry
+(end)
+
+=== listening sockets ===
+
+=== PGDATA ===
+drwxr-x--- 19 100 102 4096 Dec  8 16:42 /workspace/pgdata
+
+=== pg logs (last lines, read-only) ===

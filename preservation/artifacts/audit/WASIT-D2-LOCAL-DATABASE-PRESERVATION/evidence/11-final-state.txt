@@ -1,0 +1,24 @@
+# FINAL CHECK after D2 — 2026-12-09T09:48:55Z
+HEAD=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+branch=feat/obs-01-p2-5-monitoring-drills
+dirty=49
+status_sha=185fffd91a37a8d2e8d8c0bc777a58348e489b45dca81181d19ea53c2fa548a5
+refs=127
+refs_sha=cf84db1b5fc3a738513233362203f496e516d3cd79175d8f0ecd7155415ce8a4
+worktrees=15
+stash=0
+index_sha=102c9af246f8e1ee00acfecc4988cefb09668e28a1da6751fde69ceffab96e13
+project_files=15160
+postgres_procs=0
+pg_fds=0
+--- clusters ---
+pgdata|files=3188|bytes=143985302|pg_control_mtime=2026-12-08 18:10:16|pid=19917
+pgdata-afc10|files=2302|bytes=109898688|pg_control_mtime=2026-11-24 06:28:01|pid=none
+pgdata-demo|files=2046|bytes=107598863|pg_control_mtime=2026-12-06 20:19:53|pid=6377
+pgdata-edge02|files=3181|bytes=124938865|pg_control_mtime=2026-12-02 21:58:58|pid=5699
+pgdata-obs01|files=2915|bytes=117956961|pg_control_mtime=2026-11-24 06:48:22|pid=4440
+pgdata-order01|files=3036|bytes=121792963|pg_control_mtime=2026-11-24 22:00:19|pid=3612
+pgdata-p03test-20261208T085817Z|files=2042|bytes=73282336|pg_control_mtime=2026-12-08 09:55:41|pid=5236
+pgdata-p205|files=3181|bytes=144799225|pg_control_mtime=2026-12-01 09:08:37|pid=4847
+pgdata-pr10|files=3202|bytes=124348042|pg_control_mtime=2026-11-25 08:11:59|pid=none
+pgdata-rl01|files=1997|bytes=89972502|pg_control_mtime=2026-11-26 07:53:52|pid=4914

@@ -1,0 +1,24 @@
+{"ts":"2026-12-08T11:40:35.052Z","tool":"repo.list","decision":"allow","path":".","count":5}
+{"ts":"2026-12-08T11:40:35.053Z","tool":"repo.list","decision":"allow","path":"src","count":5}
+{"ts":"2026-12-08T11:40:35.054Z","tool":"repo.list","decision":"allow","path":"tests","count":5}
+{"ts":"2026-12-08T11:40:35.055Z","tool":"repo.read","decision":"allow","path":"src/access.mjs","bytes":700,"lines":24,"totalLines":24,"truncated":false,"sha256":"f3deed5b694dff4fe7a480eb80ab76e36d777e5d16f98358d47a35c8330fbaf8"}
+{"ts":"2026-12-08T11:40:35.056Z","tool":"repo.read","decision":"allow","path":"src/invoice.mjs","bytes":768,"lines":25,"totalLines":25,"truncated":false,"sha256":"eab725d40f553af08f1247414f2b2f06b0d045611c8fbce2a82e8f5dfbe29d0d"}
+{"ts":"2026-12-08T11:40:35.056Z","tool":"repo.read","decision":"allow","path":"src/order-state.mjs","bytes":552,"lines":26,"totalLines":26,"truncated":false,"sha256":"4dbb7012c141920100aeed374ed0b069c794818592996374759d4b1cddf7b67a"}
+{"ts":"2026-12-08T11:40:35.057Z","tool":"repo.read","decision":"allow","path":"src/pagination.mjs","bytes":891,"lines":32,"totalLines":32,"truncated":false,"sha256":"ee7a9941069e59d31faf70fc3d3441c8f33911b685e2eb6b03e46fca949b2a92"}
+{"ts":"2026-12-08T11:40:35.057Z","tool":"repo.read","decision":"allow","path":"src/report.mjs","bytes":453,"lines":14,"totalLines":14,"truncated":false,"sha256":"9e694c9eb1171b3f650123d90dd6fd00b311c19d40a639ed12a9af293e8988df"}
+{"ts":"2026-12-08T11:40:35.060Z","tool":"repo.search","decision":"allow","pattern":"await ","results":0,"scanned":5}
+{"ts":"2026-12-08T11:40:35.062Z","tool":"repo.search","decision":"allow","pattern":"ownerId","results":3,"scanned":5}
+{"ts":"2026-12-08T11:40:35.064Z","tool":"repo.search","decision":"allow","pattern":"index \\* size","results":1,"scanned":5}
+{"ts":"2026-12-08T11:40:35.066Z","tool":"repo.search","decision":"allow","pattern":"return next","results":1,"scanned":5}
+{"ts":"2026-12-08T11:40:35.068Z","tool":"repo.search","decision":"allow","pattern":"\\+ tax","results":1,"scanned":5}
+{"ts":"2026-12-08T11:40:35.068Z","tool":"repo.read","decision":"allow","path":"packages/shared/src/constants/permissions.ts","bytes":5653,"lines":183,"totalLines":183,"truncated":false,"sha256":"092da1e411714841a172c49f0ff4e98304fc8402b83d318d3a61c94dfeb40e89"}
+{"ts":"2026-12-08T11:40:35.068Z","tool":"repo.read","decision":"deny","code":"DENIED_FILE","path":".env"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"DENIED_FILE","path":"packages/server/.env"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"DENIED_PATH","path":".git/config"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"DENIED_PATH","path":"backups/pg_globals.sql"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"DENIED_PATH","path":"node_modules/hono/package.json"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"DENIED_PATH","path":"pgdata/PG_VERSION"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"PATH_TRAVERSAL","path":"../../etc/passwd"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"ABSOLUTE_PATH","path":"/etc/passwd"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.read","decision":"deny","code":"DENIED_FILE","path":"packages/server/server.key"}
+{"ts":"2026-12-08T11:40:35.069Z","tool":"repo.list","decision":"allow","path":".","count":35}

@@ -1,0 +1,93 @@
+modified	AGENTS.md	308939	2026-12-08 18:09	a5f32e0918d96559
+modified	docs/AI_MARKETING_VIDEO_AGENT.md	9512	2026-12-08 17:49	05e5ecf68e20fefc
+modified	docs/ARCHITECTURE_DECISIONS.md	169355	2026-12-08 09:33	8f35a23ab39e976f
+modified	packages/server/.env.example	13442	2026-12-08 09:48	03ed93df73bedae6
+modified	packages/server/src/index.ts	3584	2026-12-08 09:44	cdfc90fca0225e4d
+modified	packages/server/src/lib/env.ts	46012	2026-12-08 09:44	3de6fb1f0aaf1a0f
+modified	packages/server/src/lib/media/marketing-video.ts	22798	2026-12-08 16:24	d3e2897f42330bae
+modified	packages/server/src/lib/media/video-provider.ts	12283	2026-12-08 16:23	d0772235c79555ee
+modified	packages/server/src/lib/media/video-quality.ts	28598	2026-12-08 16:37	4b9edb016f78f632
+modified	packages/server/src/lib/media/video-types.ts	2209	2026-12-08 16:14	ae90f9c4bfc2b8b8
+modified	packages/server/src/lib/observability/alerts.ts	15897	2026-12-08 08:29	70079bc7873532d8
+modified	packages/server/src/lib/scheduler.ts	16385	2026-12-06 20:14	afe2c20cb0189dc7
+modified	packages/server/src/modules/ai/agent-implementations.ts	131754	2026-12-08 16:59	676a4d3650f30ef7
+modified	packages/server/src/modules/ai/agent-scope.ts	23356	2026-12-08 16:54	d25a4e5ad0b16531
+modified	packages/server/src/modules/health/routes.ts	3502	2026-12-08 09:45	76a5937f9e0f1b16
+modified	packages/server/src/modules/media/service.ts	20447	2026-12-08 16:48	1e2ea4054d81238b
+modified	packages/server/src/modules/observability/routes.ts	4989	2026-12-08 08:29	1719c13cbed85fc5
+modified	packages/server/tests/agent-video-download.test.ts	11119	2026-12-08 17:40	fb6ab7b7ee7eb079
+modified	packages/server/tests/ai-video-agent.test.ts	16582	2026-12-08 16:52	c9b06b1a730a68b4
+modified	packages/server/tests/marketing-video.test.ts	20605	2026-12-08 17:08	3015201d86f79749
+modified	packages/server/tests/observability.test.ts	32731	2026-12-08 09:11	76fa35213bb3b7e4
+modified	packages/shared/src/errors/api-error.ts	7278	2026-12-08 16:48	a51e36332b89396c
+modified	packages/web/src/App.tsx	14667	2026-12-08 11:00	7adddff7af31eb05
+modified	packages/web/src/components/layouts/AppSidebar.tsx	14059	2026-12-08 11:00	4d671274a49627f6
+modified	packages/web/src/lib/i18n.ts	544557	2026-12-08 11:02	75222c3b6d1f8c8d
+modified	packages/web/src/lib/types.ts	65661	2026-12-08 08:29	ffe44a4d4dd4e790
+untracked	docs/AD-P2-01-HYBRID-MONITORING.md	5273	2026-12-08 09:30	cac10206d013b477
+untracked	docs/AD-P2-02-INSTANCE-IDENTITY.md	5113	2026-12-08 09:30	40d400dcc5aa04d1
+untracked	docs/AD-P2-03-SECURE-HEARTBEAT.md	5488	2026-12-08 09:31	4244a7d4e34e952f
+untracked	docs/AD-P2-04-INDEPENDENT-WATCHDOG.md	4655	2026-12-08 09:31	bcf3cf20dbabd540
+untracked	docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md	7247	2026-12-08 09:31	be3824b90baa1b70
+untracked	docs/AD-P2-06-ALERT-ESCALATION.md	5823	2026-12-08 09:31	8e4978140563a70f
+untracked	docs/AD-P2-07-MONITOR-OF-MONITOR.md	4359	2026-12-08 09:32	e29e939211ad45bf
+untracked	docs/AD-P2-08-MONITORING-DASHBOARD.md	4592	2026-12-08 09:32	3baf1461ca3a1b77
+untracked-dir	docs/COMPLETE-PLATFORM-PROFILE/	190107	2026-12-05 21:47	2files
+  inner	docs/COMPLETE-PLATFORM-PROFILE/print/brief.html	14067	2026-12-05 21:45	a3ec07052b130a3b
+  inner	docs/COMPLETE-PLATFORM-PROFILE/print/main.html	176040	2026-12-05 21:47	0ae1389affee4089
+untracked	docs/P2-0-ACCEPTANCE-CRITERIA.md	4955	2026-12-08 09:32	fdb6b885c3c1c4da
+untracked	docs/P2-0-THREAT-MODEL.md	8858	2026-12-08 09:32	4029e44e9d567654
+untracked	packages/server/src/lib/media/product-image-source.ts	7491	2026-12-08 16:14	9799d5090a9eec93
+untracked	packages/server/src/lib/media/render-image.ts	3569	2026-12-08 16:14	6490eb1062a4ab2c
+untracked	packages/server/src/lib/observability/external-heartbeat.ts	15401	2026-12-08 09:44	14b0a93239debf33
+untracked	packages/server/src/lib/observability/heartbeat.ts	2751	2026-12-06 19:49	4910d8ed48337d9e
+untracked	packages/server/tests/p2-1-heartbeat-emitter.test.ts	17943	2026-12-08 09:46	730d80f2ebc6e9f6
+untracked	packages/server/tests/p2-product-image-source.test.ts	9457	2026-12-08 17:01	b43feca300fba01c
+untracked	packages/server/tests/p2-video-image-render.test.ts	9247	2026-12-08 16:37	1aeba32a02993090
+untracked	packages/server/tests/unit/p2-product-image-geometry.test.ts	5045	2026-12-08 16:32	05e87ae5e9d02e7a
+untracked-dir	packages/web/src/features/	35089	2026-12-08 11:02	4files
+  inner	packages/web/src/features/monitoring/MonitoringView.tsx	16865	2026-12-08 11:01	aa07b604ca5eb570
+  inner	packages/web/src/features/monitoring/derive.ts	10401	2026-12-08 11:02	3d30b1ceaea38bca
+  inner	packages/web/src/features/monitoring/source.ts	1739	2026-12-08 10:58	d1d905bc452535a3
+  inner	packages/web/src/features/monitoring/types.ts	6084	2026-12-08 10:57	a9327fd97df07612
+untracked	packages/web/src/pages/AdminMonitoringPage.tsx	3388	2026-12-08 10:58	42a6738f665963be
+untracked	packages/web/tests/monitoring-dashboard.test.ts	26632	2026-12-08 11:02	88413f20aeca0e4e
+untracked-dir	watchdog/	205925	2026-12-08 11:15	38files
+  inner	watchdog/DELIVERY.md	2788	2026-12-08 10:23	6de87bb6d934325e
+  inner	watchdog/README.md	2723	2026-12-08 10:13	ca0e7d8caefb9307
+  inner	watchdog/node_modules/.vite/vitest/results.json	1279	2026-12-08 11:15	37aac80dea0d910a
+  inner	watchdog/package.json	297	2026-12-08 10:06	5ee2cfefb6c0ba42
+  inner	watchdog/src/contract.ts	4559	2026-12-08 10:07	295ec9c8a56d05d4
+  inner	watchdog/src/delivery/engine.ts	15008	2026-12-08 10:21	98153d001ff35fa0
+  inner	watchdog/src/delivery/providers.ts	2962	2026-12-08 10:20	d86a922f531b1e73
+  inner	watchdog/src/delivery/runtime.ts	1680	2026-12-08 10:23	734772eddc85fdd9
+  inner	watchdog/src/delivery/store.ts	2510	2026-12-08 10:20	6a2be725bfae466c
+  inner	watchdog/src/delivery/types.ts	3352	2026-12-08 10:20	97597eacd7055340
+  inner	watchdog/src/fleet.ts	4075	2026-12-08 10:08	45ed62be99225e83
+  inner	watchdog/src/incidents.ts	4014	2026-12-08 10:08	b8bbaf12ee1c324f
+  inner	watchdog/src/server.ts	4222	2026-12-08 10:12	9b177833cf72e0c9
+  inner	watchdog/src/store.ts	2828	2026-12-08 10:08	35322350733c30e1
+  inner	watchdog/src/types.ts	3882	2026-12-08 10:08	a9dcb5178effce6d
+  inner	watchdog/src/watchdog.ts	16090	2026-12-08 10:09	097fc4b151dee3c8
+  inner	watchdog/tests/contract.test.ts	9195	2026-12-08 10:12	b2906abe623556a1
+  inner	watchdog/tests/delivery-escalation.test.ts	5823	2026-12-08 10:22	46656551ea6548d5
+  inner	watchdog/tests/delivery-helpers.ts	2606	2026-12-08 10:21	f042ad7ac4abda65
+  inner	watchdog/tests/delivery-integration.test.ts	4620	2026-12-08 10:22	4aa21a543766beaa
+  inner	watchdog/tests/delivery-monitor.test.ts	3176	2026-12-08 10:22	87c45b6ef3a14665
+  inner	watchdog/tests/delivery-providers.test.ts	3568	2026-12-08 10:22	934c899f30b66b91
+  inner	watchdog/tests/delivery-retry.test.ts	8189	2026-12-08 10:21	786b05872f944228
+  inner	watchdog/tests/delivery-security.test.ts	3956	2026-12-08 10:22	9856fcff14bd4a20
+  inner	watchdog/tests/delivery-storage.test.ts	5857	2026-12-08 10:22	110a20e89aaf0bcb
+  inner	watchdog/tests/drills/harness.ts	6965	2026-12-08 11:12	953d7b066d7ed896
+  inner	watchdog/tests/drills/scenarios.ts	41087	2026-12-08 11:14	60b08464e8813809
+  inner	watchdog/tests/fleet.test.ts	4114	2026-12-08 10:10	ea46a88a6fc18215
+  inner	watchdog/tests/helpers.ts	2775	2026-12-08 10:12	bbbc540c45fcdeed
+  inner	watchdog/tests/incidents.test.ts	4657	2026-12-08 10:11	65b337d991859cd9
+  inner	watchdog/tests/p2-5-drills.test.ts	3998	2026-12-08 11:12	10de78cadff77f92
+  inner	watchdog/tests/scheduler.test.ts	4151	2026-12-08 10:12	b98318e6e16f0951
+  inner	watchdog/tests/security.test.ts	4362	2026-12-08 10:12	e67008b4bdeec6ba
+  inner	watchdog/tests/server.test.ts	3450	2026-12-08 10:13	e307ea7ebec6657e
+  inner	watchdog/tests/storage.test.ts	5043	2026-12-08 10:11	101535a013c5b2ac
+  inner	watchdog/tests/watchdog.test.ts	5486	2026-12-08 10:11	cc3fab85454921d8
+  inner	watchdog/tsconfig.json	365	2026-12-08 10:07	55850172f05dea8f
+  inner	watchdog/vitest.config.ts	213	2026-12-08 10:07	e4dc7eed078eb2d2

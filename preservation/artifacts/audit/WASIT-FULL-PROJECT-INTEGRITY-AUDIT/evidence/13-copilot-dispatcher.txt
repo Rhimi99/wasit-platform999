@@ -1,0 +1,54 @@
+=== copilot dir ===
+total 60
+drwxr-sr-x 2 openhands openhands  4096 Nov 26 19:02 .
+drwxr-sr-x 3 openhands openhands  4096 Dec  6 16:15 ..
+-rw------- 1 openhands openhands  7161 Nov 26 06:40 domains.ts
+-rw------- 1 openhands openhands  5177 Nov 26 06:49 intent.ts
+-rw------- 1 openhands openhands  7457 Nov 26 06:46 planner.ts
+-rw------- 1 openhands openhands  2433 Nov 26 06:42 routes.ts
+-rw------- 1 openhands openhands 19130 Nov 26 19:04 service.ts
+-rw------- 1 openhands openhands  4029 Nov 26 06:39 types.ts
+
+=== copilot exports ===
+13:export interface CopilotDomainRule {
+24:export const NON_PLANNABLE_AGENTS: ReadonlySet<string> = new Set([
+29:export const COPILOT_DOMAIN_RULES: readonly CopilotDomainRule[] = [
+213:export function plannableRules(): CopilotDomainRule[] {
+217:export function ruleFor(agentKey: string): CopilotDomainRule | undefined {
+27:export function detectLocale(text: string): CopilotLocale {
+49:export function detectSignals(text: string): string[] {
+82:export function parseIntent(rawText: string, forcedLocale?: CopilotLocale): CopilotIntent {
+112:export function clarificationQuestionFor(locale: CopilotLocale): string {
+37:export const MAX_COPILOT_STEPS = 6;
+
+=== dispatcher purpose ===
+import { and, eq, inArray, sql } from 'drizzle-orm';
+import { ApiError, ROLE_PERMISSIONS, type UserRole } from '@wasit/shared';
+import type { DB } from '../../db/client';
+import { agentRuns, agentRunSteps } from '../../db/schema/agent_runs';
+import { agentTasks, agentRegistry } from '../../db/schema/agents';
+import { userRoles, roles } from '../../db/schema/auth';
+import { writeAudit, type AuditContext } from '../../lib/audit';
+import { isBudgetExhausted } from '../../lib/ai/cost-control';
+import { isAiExecutionBlocked, assertAiExecutionEnabled } from '../../lib/ai/kill-switch';
+import { env } from '../../lib/env';
+import { createAgentTask, decideAgentTask } from './agents.js';
+import { agentRunRefusal, findAgentSpec } from './catalogue.js';
+import {
+  assertRunTransition,
+  assertRunCompletion,
+  isTerminalStepStatus,
+  type AgentRunStatus,
+  type AgentRunStepStatus,
+  type StepOutcome,
+} from './run-state-machine.js';
+
+/**
+ * AI-02.3 — Dispatch & Controlled Execution.
+ *
+ * Sends a planned step to the EXISTING agent-task system (`createAgentTask` /
+
+=== who imports dispatcher ===
+/workspace/project/wasit-platform999/packages/server/src/modules/ai/supervisor.ts:27:import { dispatchStep } from './dispatcher.js';
+/workspace/project/wasit-platform999/packages/server/src/modules/admin/ai-routes.ts:22:} from '../ai/dispatcher.js';
+/workspace/project/wasit-platform999/packages/server/src/lib/scheduler.ts:7:import { recoverStuckSteps } from '../modules/ai/dispatcher';

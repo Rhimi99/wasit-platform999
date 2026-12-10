@@ -1,0 +1,28 @@
+=== verify/wcdc-11-stack ===
+diff vs master (files changed by branch, compared to master):
+ packages/web/src/lib/api.ts                     |  57 ++++++
+ packages/web/src/lib/i18n.ts                    | 256 ++++++++++++++++++++++++
+ 9 files changed, 635 insertions(+), 39 deletions(-)
+  -> empty means master already has the branch content
+
+=== verify/wcdc-12-on-master ===
+diff vs master (files changed by branch, compared to master):
+ packages/server/src/modules/security/routes.ts  | 128 ++++++++++++++++++++----
+ packages/server/src/modules/security/service.ts | 113 +++++++++++++++++++++
+ 6 files changed, 300 insertions(+), 31 deletions(-)
+  -> empty means master already has the branch content
+
+=== verify/wcdc-13-on-master ===
+diff vs master (files changed by branch, compared to master):
+ packages/web/src/lib/i18n.ts                       | 256 +++++++++++++++++++++
+ packages/web/src/pages/AdminSecurityPage.tsx       |   2 +-
+ 5 files changed, 473 insertions(+), 5 deletions(-)
+  -> empty means master already has the branch content
+
+=== verify/wcdc-15-on-master ===
+diff vs master (files changed by branch, compared to master):
+ packages/server/src/lib/env.ts                 |  58 +++++++++---
+ packages/server/src/modules/security/routes.ts | 126 ++++++++++++++++++++++++-
+ 2 files changed, 171 insertions(+), 13 deletions(-)
+  -> empty means master already has the branch content
+

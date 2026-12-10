@@ -1,0 +1,29 @@
+# mismatched bundle detail
+b9e7683b7ccb667012a218ce5b8a231d0c0a5ec34d13ab7f29103d1da8e3c4b7  wasit-profile-BEFORE-20261205T214759Z.bundle
+b9e7683b7ccb667012a218ce5b8a231d0c0a5ec34d13ab7f29103d1da8e3c4b7  wasit-profile-BEFORE-20261205T214759Z.bundle
+-rw-r--r-- 1 openhands openhands 24063151 Dec  5 21:48 wasit-profile-BEFORE-20261205T214759Z.bundle
+
+# does it open?
+88a183283e21176d728032be6f3819658577893c refs/backup/ai-spend-guard-01-final-20261125T181734Z
+737a674d83f273ea526ec9962cfac98f778eaab6 refs/backup/ai-spend-guard-01-wip-20261125T181622Z
+bbcb638bea11daa61b335898ebbfa8845e954682 refs/heads/GM-ACCESS-01
+
+# WASIT-GIT-PRESERVATION-01 manifest head
+# n<TAB>sha<TAB>date<TAB>subject
+1	ae46d85070a8c37dd524efde69a438cadd672efb	2026-12-03 20:36:08 +0000	feat(markets): selectable global markets with per-market currency and language
+2	9118a9a6c65785072baa13db3a02b7e85b1713a8	2026-12-04 18:13:48 +0000	feat(markets): enforce per-market trade mode and add the market desk
+3	86a702e24b5ee587a2cb89af0a5391f249c21d59	2026-12-04 18:59:44 +0000	feat(markets): complete the market desk, market scope and enforcement tests
+4	84d6c906cfa66628e9231da21e42faa4ae29e8e7	2026-12-04 20:13:27 +0000	test(market): prove RLS isolation and remove the gate's regressions
+5	b985f6ca707cefdc401e9000b98bf180d8652d84	2026-12-04 21:09:25 +0000	feat(tax): add the global tax engine for the 17 WASIT markets
+...
+25	b30942e66f2f4d0c048f41ef06b14a09387597bf	2026-12-05 20:45:07 +0000	docs(a03): record the owner's decision - S3, B2B and B2C inside Tunisia
+26	50d4dee3b58933e4128ff522e83d76822f4d8fd7	2026-12-05 21:12:44 +0000	docs(dossier): add the institutional, legal and technical reference dossier
+27	f5a6aac0d2ebb4ec90d36b03fe1a436c812d842b	2026-12-05 21:48:22 +0000	docs(profile): ship the complete Arabic platform dossier as print-ready PDF and DOCX
+
+# its SHA256SUMS check
+orphan-objects/tree-9ae47c380bb38dfd25ca2c008c2305e948d94022.txt: OK
+orphan-objects/tree-9df3bea385b686c90ea4d149c6b72dfa78165ec3.txt: OK
+orphan-objects/tree-e2d448ffa4a975016792dfd34e704097ab4c94cc.txt: OK
+/workspace/audit/WASIT-GIT-COMMITS-27-REPORT-AR.md: OK
+/workspace/audit/WASIT-GIT-BRANCHES-35-REPORT-AR.md: OK
+/workspace/audit/WASIT-GIT-PRESERVATION-FINAL-REPORT-AR.md: OK

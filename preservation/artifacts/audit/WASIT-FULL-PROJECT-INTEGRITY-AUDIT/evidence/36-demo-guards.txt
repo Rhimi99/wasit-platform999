@@ -1,0 +1,24 @@
+=== sandbox payment guard ===
+15: * SANDBOX payment provider — a controllable test/demo harness, NOT an acquirer.
+18: * or a demo without an external service: success, failure, pending, amount
+23: *   1. It declares `demo: true`, so `resolvePaymentProvider()` refuses it unless
+24: *      the deployment is explicitly in demo payment mode.
+70:   * `demo: true` → refused outside demo mode. `settlementEvidence: false` → this
+75:  readonly capabilities = { settlementEvidence: false, payout: true, demo: true };
+196:  /** Emits a signed sandbox webhook body. Test/demo helper only. */
+
+=== demo-account guard ===
+32: * public demo (`NODE_ENV=staging`) this must not fall back to it. An explicit
+49:  if (options.nodeEnv === 'staging') return options.generate();
+
+=== demo routes guard ===
+34:  demoAutoLogin,
+35:  demoAuditLogin,
+41:import { env, devToolingActive, cookieSecure, demoAutoLoginEnabled } from '../../lib/env';
+186:// POST /api/auth/demo-session — public-demo auto-login for the single seeded
+187:// demo account. Exists only while DEMO_AUTO_LOGIN is enabled (never production).
+192:  '/demo-session',
+193:  rateLimit({ windowSeconds: 60, max: 30, keyPrefix: 'auth-demo-session' }),
+196:    const session = await demoAutoLogin(ctx.db, {
+212:// POST /api/auth/demo-audit-session — opens a session for one of the whitelisted
+213:// demo fixtures so the Owner Audit Center can hop between real, role-scoped

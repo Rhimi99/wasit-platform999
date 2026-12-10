@@ -1,0 +1,61 @@
+=== AI HUB refs ===
+server/src/scripts/seed-demo.ts:386:      sellerId: merchantId, sellerType: 'MERCHANT' as const, categoryId: ELECTRONICS_CAT, name: 'Smart Home Hub WS-200',
+server/src/scripts/seed-demo.ts:387:      nameAr: 'مركز المنزل الذكي WS-200', sku: 'MER-HUB-002', basePrice: '59.5000', moq: 5, unit: 'unit',
+server/src/scripts/seed-demo.ts:389:      description: 'Wi-Fi smart home hub with mobile app.',
+web/src/components/brand/GlobalCommerceHero.tsx:6: * great-circle trade arcs linking market hubs. Pure SVG/CSS — no external
+web/src/components/brand/GlobalCommerceHero.tsx:29:/** Trade hubs as [label, latitude, longitude]. */
+web/src/components/brand/GlobalCommerceHero.tsx:30:const HUBS: Array<[string, number, number]> = [
+web/src/components/brand/GlobalCommerceHero.tsx:45:/** Hub pairs that carry a visible trade lane. */
+web/src/components/brand/GlobalCommerceHero.tsx:79:        const A = HUBS[a];
+web/src/components/brand/GlobalCommerceHero.tsx:80:        const B = HUBS[b];
+web/src/components/brand/GlobalCommerceHero.tsx:113:function HubMarkers() {
+web/src/components/brand/GlobalCommerceHero.tsx:114:  const hubs = useMemo(
+web/src/components/brand/GlobalCommerceHero.tsx:116:      HUBS.map(([label, lat, lon]) => {
+web/src/components/brand/GlobalCommerceHero.tsx:125:      {hubs.map((h) => (
+web/src/components/brand/GlobalCommerceHero.tsx:169:              <linearGradient id="gch-hub" x1="0" y1="0" x2="1" y2="1">
+web/src/components/brand/GlobalCommerceHero.tsx:184:            <HubMarkers />
+(end)
+
+=== web pages ===
+AdminAdsPage.tsx
+AdminAiPage.tsx
+AdminEnginesPages.tsx
+AdminFinancePages.tsx
+AdminGmPage.tsx
+AdminMonitoringPage.tsx
+AdminObservabilityPage.tsx
+AdminPages.tsx
+AdminPolicyPages.tsx
+AdminPrivacyPage.tsx
+AdminRecoveryPage.tsx
+AdminReportsPage.tsx
+AdminSecurityPage.tsx
+AdminStaffPage.tsx
+AdminSubscriptionPages.tsx
+AuthPages.tsx
+BusinessCalculatorPage.tsx
+CartPage.tsx
+CategoriesPage.tsx
+CheckoutPage.tsx
+CompaniesPage.tsx
+DashboardAgentVideoPage.tsx
+DashboardBusinessPages.tsx
+DashboardEnginesPages.tsx
+DashboardEntityPage.tsx
+DashboardInventoryPages.tsx
+DashboardLibraryPage.tsx
+DashboardListPages.tsx
+DashboardMessagesPage.tsx
+DashboardOrdersPage.tsx
+DashboardOverviewPage.tsx
+DashboardPartnersPage.tsx
+DashboardProductsPage.tsx
+DashboardRfqPages.tsx
+DashboardSimplePages.tsx
+DashboardVideoStudioPage.tsx
+DemoCustomerEntryPage.tsx
+DemoOwnerAuditPage.tsx
+HomePage.tsx
+LegalAcceptancePage.tsx
+
+=== conversations tables ===

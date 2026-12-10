@@ -1,0 +1,12 @@
+M DIFF AGENTS.md
+A ABSENT docs/DEMO-02_PUBLIC_DEMO_RESTART.md
+A SAME docs/DEMO-03_CREDENTIAL_ROTATION.md
+A SAME packages/server/src/lib/demo-credentials.ts
+A SAME packages/server/src/scripts/rotate-demo-credentials.ts
+M SAME packages/server/src/scripts/seed-demo.ts
+A SAME packages/server/tests/demo-credentials.test.ts
+M DIFF packages/web/src/components/layouts/AppLayout.tsx
+M DIFF packages/web/src/components/layouts/AppSidebar.tsx
+M DIFF packages/web/src/lib/i18n.ts
+A ABSENT packages/web/tests/preview-hosts.test.ts
+M DIFF packages/web/vite.config.ts

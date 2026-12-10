@@ -1,0 +1,21 @@
+=== pgdata size/contents ===
+4.0K	/workspace/pgdata
+
+=== pg log candidates ===
+
+=== repo logs dir ===
+total 0
+
+=== .demo-run / .entity-run ===
+.demo-run:
+total 128
+-rw-r--r-- 1 openhands openhands 111678 Dec  6 19:43 api.log
+-rw-r--r-- 1 openhands openhands    187 Dec  6 19:33 web.log
+-rw-r--r-- 1 openhands openhands    745 Dec  3 19:17 build.log
+-rw------- 1 openhands openhands    945 Nov 22 16:18 demo-credentials.txt
+
+.entity-run:
+total 324
+-rw-r--r-- 1 openhands openhands 291173 Nov 24 10:04 full-suite.log
+-rw-r--r-- 1 openhands openhands  24499 Nov 24 10:01 api.log
+-rw------- 1 openhands openhands   7065 Nov 24 10:01 entity-check.mjs

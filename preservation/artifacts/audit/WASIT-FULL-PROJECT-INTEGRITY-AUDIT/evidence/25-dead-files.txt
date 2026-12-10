@@ -1,0 +1,13 @@
+12
+src/db/migrate.ts
+src/scripts/bootstrap-super-admin.ts
+src/scripts/explain-hot-queries.ts
+src/scripts/load-smoke.ts
+src/scripts/purge-agent-videos.ts
+src/scripts/render-test-video.ts
+src/scripts/rotate-demo-credentials.ts
+src/scripts/seed-demo.ts
+src/scripts/seed.ts
+src/scripts/verify-audit-chain.ts
+src/scripts/verify-marketing-videos.ts
+src/scripts/verify-money-path.ts

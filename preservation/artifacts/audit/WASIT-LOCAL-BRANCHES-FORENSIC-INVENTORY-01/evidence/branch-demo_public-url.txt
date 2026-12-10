@@ -1,0 +1,30 @@
+################ demo/public-url
+== tip ==
+9f2d7d995f54cd07ee5775196de9efe8e60ce9fd
+== commits ahead of origin/master ==
+1
+== commits behind origin/master ==
+88
+== merge-base ==
+2780e3f5245b41b61546affd72522454f321d114
+== log ==
+9f2d7d995f54cd07ee5775196de9efe8e60ce9fd|2026-11-22 10:13:49 +0000|openhands|feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+== cherry (+ = not in master) ==
++ 9f2d7d995f54cd07ee5775196de9efe8e60ce9fd feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+== diffstat ==
+ AGENTS.md                                          | 15 ++++
+ docs/DEMO-02_PUBLIC_DEMO_RESTART.md                | 92 ++++++++++++++++++++++
+ packages/web/src/components/layouts/AppLayout.tsx  | 17 ++--
+ packages/web/src/components/layouts/AppSidebar.tsx | 46 +++++++++--
+ packages/web/src/lib/i18n.ts                       |  8 ++
+ packages/web/tests/preview-hosts.test.ts           | 38 +++++++++
+ packages/web/vite.config.ts                        | 36 ++++++++-
+ 7 files changed, 237 insertions(+), 15 deletions(-)
+== name-status ==
+M	AGENTS.md
+A	docs/DEMO-02_PUBLIC_DEMO_RESTART.md
+M	packages/web/src/components/layouts/AppLayout.tsx
+M	packages/web/src/components/layouts/AppSidebar.tsx
+M	packages/web/src/lib/i18n.ts
+A	packages/web/tests/preview-hosts.test.ts
+M	packages/web/vite.config.ts

@@ -1,0 +1,95 @@
+=== mtimes: modified tracked files ===
+2026-12-06 20:14:45.070661140 +0000  packages/server/src/lib/scheduler.ts
+2026-12-08 08:29:18.777230505 +0000  packages/server/src/lib/observability/alerts.ts
+2026-12-08 08:29:29.461217451 +0000  packages/server/src/modules/observability/routes.ts
+2026-12-08 08:29:29.462217449 +0000  packages/web/src/lib/types.ts
+2026-12-08 09:11:01.170147468 +0000  packages/server/tests/observability.test.ts
+2026-12-08 09:33:19.000411617 +0000  docs/ARCHITECTURE_DECISIONS.md
+2026-12-08 09:44:31.537560699 +0000  packages/server/src/lib/env.ts
+2026-12-08 09:44:51.361534807 +0000  packages/server/src/index.ts
+2026-12-08 09:45:02.790519880 +0000  packages/server/src/modules/health/routes.ts
+2026-12-08 09:48:44.750241784 +0000  packages/server/.env.example
+2026-12-08 11:00:40.418356659 +0000  packages/web/src/App.tsx
+2026-12-08 11:00:40.418356659 +0000  packages/web/src/components/layouts/AppSidebar.tsx
+2026-12-08 11:02:25.719318282 +0000  packages/web/src/lib/i18n.ts
+2026-12-08 16:14:36.733789566 +0000  packages/server/src/lib/media/video-types.ts
+2026-12-08 16:23:02.608005819 +0000  packages/server/src/lib/media/video-provider.ts
+2026-12-08 16:24:39.460855762 +0000  packages/server/src/lib/media/marketing-video.ts
+2026-12-08 16:37:34.737654509 +0000  packages/server/src/lib/media/video-quality.ts
+2026-12-08 16:48:17.386658553 +0000  packages/server/src/modules/media/service.ts
+2026-12-08 16:48:52.526604095 +0000  packages/shared/src/errors/api-error.ts
+2026-12-08 16:52:45.006243757 +0000  packages/server/tests/ai-video-agent.test.ts
+2026-12-08 16:54:15.492103540 +0000  packages/server/src/modules/ai/agent-scope.ts
+2026-12-08 16:59:39.996600829 +0000  packages/server/src/modules/ai/agent-implementations.ts
+2026-12-08 17:08:03.868820213 +0000  packages/server/tests/marketing-video.test.ts
+2026-12-08 17:40:51.242772110 +0000  packages/server/tests/agent-video-download.test.ts
+2026-12-08 17:49:10.242998959 +0000  docs/AI_MARKETING_VIDEO_AGENT.md
+2026-12-08 18:09:16.311130302 +0000  AGENTS.md
+
+=== mtimes: untracked top-level entries ===
+2026-12-06 12:14:14.158645145 +0000  docs/COMPLETE-PLATFORM-PROFILE/
+2026-12-06 19:49:01.843863530 +0000  packages/server/src/lib/observability/heartbeat.ts
+2026-12-08 09:30:33.609614156 +0000  docs/AD-P2-01-HYBRID-MONITORING.md
+2026-12-08 09:30:49.709594440 +0000  docs/AD-P2-02-INSTANCE-IDENTITY.md
+2026-12-08 09:31:03.800577186 +0000  docs/AD-P2-03-SECURE-HEARTBEAT.md
+2026-12-08 09:31:15.722562582 +0000  docs/AD-P2-04-INDEPENDENT-WATCHDOG.md
+2026-12-08 09:31:38.874534229 +0000  docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md
+2026-12-08 09:31:54.044515650 +0000  docs/AD-P2-06-ALERT-ESCALATION.md
+2026-12-08 09:32:06.627500242 +0000  docs/AD-P2-07-MONITOR-OF-MONITOR.md
+2026-12-08 09:32:19.419484579 +0000  docs/AD-P2-08-MONITORING-DASHBOARD.md
+2026-12-08 09:32:41.627457379 +0000  docs/P2-0-THREAT-MODEL.md
+2026-12-08 09:32:55.172440792 +0000  docs/P2-0-ACCEPTANCE-CRITERIA.md
+2026-12-08 09:44:23.360571377 +0000  packages/server/src/lib/observability/external-heartbeat.ts
+2026-12-08 09:46:55.357377446 +0000  packages/server/tests/p2-1-heartbeat-emitter.test.ts
+2026-12-08 10:57:27.728427638 +0000  packages/web/src/features/
+2026-12-08 10:58:57.055394443 +0000  packages/web/src/pages/AdminMonitoringPage.tsx
+2026-12-08 11:02:25.689318293 +0000  packages/web/tests/monitoring-dashboard.test.ts
+2026-12-08 11:15:20.824034888 +0000  watchdog/
+2026-12-08 16:14:21.105813774 +0000  packages/server/src/lib/media/product-image-source.ts
+2026-12-08 16:14:31.343797916 +0000  packages/server/src/lib/media/render-image.ts
+2026-12-08 16:32:13.525152205 +0000  packages/server/tests/unit/p2-product-image-geometry.test.ts
+2026-12-08 16:37:34.757654479 +0000  packages/server/tests/p2-video-image-render.test.ts
+2026-12-08 17:01:30.078430278 +0000  packages/server/tests/p2-product-image-source.test.ts
+
+=== newest files in tree (excluding .git, node_modules, dist) ===
+./docs/AI_MARKETING_VIDEO_AGENT.md
+./docs/AD-P2-03-SECURE-HEARTBEAT.md
+./docs/AD-P2-01-HYBRID-MONITORING.md
+./docs/AD-P2-06-ALERT-ESCALATION.md
+./docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md
+./docs/AD-P2-08-MONITORING-DASHBOARD.md
+./docs/AD-P2-07-MONITOR-OF-MONITOR.md
+./docs/P2-0-THREAT-MODEL.md
+./docs/ARCHITECTURE_DECISIONS.md
+./docs/P2-0-ACCEPTANCE-CRITERIA.md
+./docs/AD-P2-04-INDEPENDENT-WATCHDOG.md
+./docs/AD-P2-02-INSTANCE-IDENTITY.md
+./watchdog/vitest.config.ts
+./watchdog/DELIVERY.md
+./watchdog/tsconfig.json
+./watchdog/tests/delivery-integration.test.ts
+./watchdog/tests/delivery-providers.test.ts
+./watchdog/tests/fleet.test.ts
+./watchdog/tests/delivery-monitor.test.ts
+./watchdog/tests/watchdog.test.ts
+./watchdog/tests/drills/scenarios.ts
+./watchdog/tests/drills/harness.ts
+./watchdog/tests/helpers.ts
+./watchdog/tests/delivery-security.test.ts
+./watchdog/tests/storage.test.ts
+./watchdog/tests/delivery-retry.test.ts
+./watchdog/tests/delivery-helpers.ts
+./watchdog/tests/p2-5-drills.test.ts
+./watchdog/tests/incidents.test.ts
+./watchdog/tests/server.test.ts
+./watchdog/tests/delivery-escalation.test.ts
+./watchdog/tests/contract.test.ts
+./watchdog/tests/security.test.ts
+./watchdog/tests/delivery-storage.test.ts
+./watchdog/tests/scheduler.test.ts
+./watchdog/package.json
+./watchdog/README.md
+./watchdog/src/types.ts
+./watchdog/src/incidents.ts
+./watchdog/src/server.ts
+(end)

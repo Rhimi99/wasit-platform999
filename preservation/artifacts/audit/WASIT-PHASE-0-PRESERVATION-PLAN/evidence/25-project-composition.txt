@@ -1,0 +1,17 @@
+# project composition
+156M	.git
+289M	node_modules
+10M	packages/server/node_modules
+4.1M	packages/web/node_modules
+src+tests only: 1.4G
+
+# sibling dirs in /workspace/project
+total 12276
+drwxr-sr-x  3 openhands openhands     4096 Nov 22 09:15 .
+drwxr-sr-x 24 openhands openhands     4096 Dec  8 08:58 ..
+-rw-r--r--  1 openhands openhands 12554755 Nov 22 09:15 wasit-20261122T091554Z-ai-first-completion-02.bundle
+drwxr-sr-x 18 openhands openhands     4096 Dec  8 10:06 wasit-platform999
+
+# large tracked files >1MB
+8331336 packages/server/assets/fonts/NotoSansSC-Regular.otf
+1315307 WASIT_BUSINESS_GLOBAL_UI_REFERENCE_PHASE17.png

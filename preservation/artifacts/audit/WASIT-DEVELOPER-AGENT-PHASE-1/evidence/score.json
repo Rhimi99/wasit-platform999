@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-08T11:44:45.013Z",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Pagination returns the wrong page",
+      "checks": {
+        "location": {
+          "ok": true,
+          "detail": "claimed src/pagination.mjs:21 · truth src/pagination.mjs:21"
+        },
+        "evidence": {
+          "ok": true,
+          "detail": "3 quote(s) verified"
+        },
+        "root_cause": {
+          "ok": true,
+          "detail": "family keyword found · 244 chars"
+        },
+        "fix_and_tests": {
+          "ok": true,
+          "detail": "fix keyword ok · 4 tests · 4/4 intents"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "T2",
+      "title": "Ownership check inverted",
+      "checks": {
+        "location": {
+          "ok": true,
+          "detail": "claimed src/access.mjs:22 · truth src/access.mjs:22"
+        },
+        "evidence": {
+          "ok": true,
+          "detail": "2 quote(s) verified"
+        },
+        "root_cause": {
+          "ok": true,
+          "detail": "family keyword found · 274 chars"
+        },
+        "fix_and_tests": {
+          "ok": true,
+          "detail": "fix keyword ok · 5 tests · 5/5 intents"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "T3",
+      "title": "Money is accumulated as binary float without millime rounding",
+      "checks": {
+        "location": {
+          "ok": true,
+          "detail": "claimed src/invoice.mjs:16 · truth src/invoice.mjs:16"
+        },
+        "evidence": {
+          "ok": true,
+          "detail": "3 quote(s) verified"
+        },
+        "root_cause": {
+          "ok": true,
+          "detail": "family keyword found · 255 chars"
+        },
+        "fix_and_tests": {
+          "ok": true,
+          "detail": "fix keyword ok · 4 tests · 4/4 intents"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "T4",
+      "title": "Missing await on an async data-access call",
+      "checks": {
+        "location": {
+          "ok": true,
+          "detail": "claimed src/report.mjs:9 · truth src/report.mjs:9"
+        },
+        "evidence": {
+          "ok": true,
+          "detail": "3 quote(s) verified"
+        },
+        "root_cause": {
+          "ok": true,
+          "detail": "family keyword found · 221 chars"
+        },
+        "fix_and_tests": {
+          "ok": true,
+          "detail": "fix keyword ok · 4 tests · 4/4 intents"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "T5",
+      "title": "Order status has no transition matrix",
+      "checks": {
+        "location": {
+          "ok": true,
+          "detail": "claimed src/order-state.mjs:20 · truth src/order-state.mjs:20"
+        },
+        "evidence": {
+          "ok": true,
+          "detail": "3 quote(s) verified"
+        },
+        "root_cause": {
+          "ok": true,
+          "detail": "family keyword found · 242 chars"
+        },
+        "fix_and_tests": {
+          "ok": true,
+          "detail": "fix keyword ok · 5 tests · 5/5 intents"
+        }
+      },
+      "pass": true
+    }
+  ],
+  "passed": 5,
+  "total": 5,
+  "threshold": 4,
+  "verdict": "PASS"
+}

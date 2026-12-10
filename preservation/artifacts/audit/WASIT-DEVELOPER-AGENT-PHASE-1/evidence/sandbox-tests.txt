@@ -1,0 +1,22 @@
+✔ staff may edit any entity (1.273499ms)
+✔ missing user or entity is refused (0.26447ms)
+✔ entities without an owner are not editable (0.29136ms)
+✔ public entities are readable (0.26879ms)
+✔ computes a single line (1.022429ms)
+✔ rejects a non-positive quantity (0.42816ms)
+✔ totals a two-line invoice (0.2832ms)
+✔ accepts a known transition (1.1174ms)
+✔ rejects an unknown status (0.515079ms)
+✔ knows terminal states (0.18409ms)
+✔ normalises an invalid page size (0.72833ms)
+✔ page 1 returns a page of the requested size (0.22424ms)
+✔ builds a report from rows (0.8888ms)
+✔ rejects an empty id (0.4564ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.147641

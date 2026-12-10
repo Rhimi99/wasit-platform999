@@ -1,0 +1,35 @@
+=== catalogue keys (fixed) ===
+20
+=== scope keys (fixed) ===
+20
+
+=== in catalogue NOT in scope ===
+=== in scope NOT in catalogue ===
+
+=== executable lines ===
+18: *  - It declares nothing executable. An entry with `executable: false` has no
+162:  executable: false,
+169: * (`executable: true`). Entries 12–20 are restored organisational definitions
+170: * with no executor yet (`executable: false`) — they are catalogued, described
+222:    executable: true,
+268:    executable: true,
+307:    executable: true,
+350:    executable: true,
+389:    executable: true,
+429:    executable: true,
+477:    executable: true,
+512:    executable: true,
+551:    executable: true,
+590:    executable: true,
+657:    executable: true,
+728:    executable: true,
+791:    executable: true,
+833:    executable: true,
+873:    executable: true,
+912:    executable: true,
+951:    executable: true,
+990:    executable: true,
+1030:    executable: true,
+1129:    executable: true,
+1191:    executable: false,
+1327:  executable: number;

@@ -1,0 +1,9 @@
+=== storage of selftest refs ===
+.git/refs/remotes/origin/session-selftest-20261120-192915
+.git/refs/remotes/origin/session-selftest-20261120-193523
+packed-refs mtime: 2026-11-20 18:35:53.642458707 +0000
+
+=== packed entries ===
+
+=== local branches with same names? ===
+(none above = remote-only)

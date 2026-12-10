@@ -1,0 +1,15 @@
+# PHASE A — pre-flight 2026-12-09T09:28:05Z
+HEAD=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+branch=feat/obs-01-p2-5-monitoring-drills
+dirty=49
+status_sha=185fffd91a37a8d2e8d8c0bc777a58348e489b45dca81181d19ea53c2fa548a5
+refs=127
+worktrees=15
+disk_avail=16G
+
+CHECK_HEAD=PASS
+CHECK_DIRTY=PASS
+CHECK_STATUS_SHA=PASS
+CHECK_REFS=PASS
+CHECK_WORKTREES=PASS
+postgres_procs=0

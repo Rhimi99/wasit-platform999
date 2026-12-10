@@ -1,0 +1,48 @@
+worktrees=15
+/workspace/project/wasit-platform999 dbe4ac8
+/workspace/wt/p1-iso 6b21027
+/workspace/wt/p2-01-hono e4cc3c8
+/workspace/wt/p2-02-pr4 c184890
+/workspace/wt/p2-05-audit a7fa4e7
+/workspace/wt/voice-pack-01 b797be3
+/workspace/wt/wcdc-01 6693101
+/workspace/wt/wcdc-04 78fc83d
+/workspace/wt/wcdc-06 fd722db
+/workspace/wt/wcdc-08 7a70a2b
+/workspace/wt/wcdc-10 4f696a0
+/workspace/wt/wcdc-11-integration 6c4e94f
+/workspace/wt/wcdc-12-verify f39ff49
+/workspace/wt/wcdc-13-verify c4ef5e4
+/workspace/wt/wcdc-15-verify 66bf453
+
+size:
+1.9G	/workspace/project
+wt size: 3.1G
+p1-iso 6b21027 ahead=0
+p2-01-hono e4cc3c8 ahead=0
+p2-02-pr4 c184890 ahead=0
+p2-05-audit a7fa4e7 ahead=0
+voice-pack-01 b797be3 ahead=0
+wcdc-01 6693101 ahead=0
+wcdc-04 78fc83d ahead=0
+wcdc-06 fd722db ahead=0
+wcdc-08 7a70a2b ahead=0
+wcdc-10 4f696a0 ahead=0
+wcdc-11-integration 6c4e94f ahead=5
+wcdc-12-verify f39ff49 ahead=1
+wcdc-13-verify c4ef5e4 ahead=1
+wcdc-15-verify 66bf453 ahead=1
+=== wcdc-11 commits ===
+6c4e94f integration: WCDC-08 (PR #14) CI filters
+44bd3fb integration: WCDC-04 (PR #12) onto the delegation stack
+afadca1 integration: WCDC-10 (PR #15) onto WCDC-06
+fa3e5ba integration: WCDC-06 (PR #13) onto WCDC-02
+178b704 integration: WCDC-02 (PR #11) onto master
+
+=== branches containing it ===
++ verify/wcdc-11-stack
+
+=== verify commits ===
+f39ff49 2026-11-30 06:58:55 +0000 verify: WCDC-04 (PR #12) on master 71e0369
+c4ef5e4 2026-11-29 20:44:42 +0000 verify: WCDC-06 (PR #13) on master 311ff09
+66bf453 2026-11-30 04:52:45 +0000 verify: WCDC-10 (PR #15) on master 5bc5c2c

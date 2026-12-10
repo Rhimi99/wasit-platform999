@@ -1,0 +1,13 @@
+# remote containment of unique refs
+88a1832|remote_refs=NONE
+737a674|remote_refs=NONE
+a8cdb67|remote_refs=NONE
+
+# are they inside existing bundles?
+(bundle head scan done)
+
+# bundle heads (all)
+-- wasit-afc-06-06983a2-20261122T151922Z.bundle: 06983a2c31d9419e4f64a1ab8a1dcc89b3251f37 136368215105404cbb38551e5956c953cf89a365 
+-- wasit-afc-06-1da9a26-20261122T153525Z.bundle: 1da9a269f8199bafd17daa5b00f427bc28f46c56 136368215105404cbb38551e5956c953cf89a365 
+-- wasit-afc-06-25e65d3.bundle: 25e65d3b878b17e366126ad7be7af36af622a730 136368215105404cbb38551e5956c953cf89a365 
+-- wasit-afc-06-ebcd687-20261122T163505Z.bundle: ebcd6879e29ac9756f1a69b1ee21e0d45949de84 

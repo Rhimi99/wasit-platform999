@@ -1,0 +1,24 @@
+# WCDC-related docs
+/workspace/backups/wcdc-04-20261128T171625Z
+/workspace/backups/wcdc-01-20261127T210834Z
+/workspace/backups/wcdc-01-20261127T210834Z/wcdc-01-branch.bundle
+/workspace/backups/wcdc-01-committed-20261127T214444Z.bundle
+/workspace/backups/wcdc-08-20261128T194419Z
+/workspace/backups/wcdc-08-20261128T194419Z/wasit-wcdc-08.bundle
+/workspace/backups/wcdc-harden-01-20261130T173727Z
+/workspace/backups/wcdc-01-pre-master.bundle
+/workspace/backups/wcdc-03
+/workspace/backups/wcdc-06-20261128T183433Z
+/workspace/backups/wcdc-06-20261128T183433Z/wasit-wcdc-06.bundle
+/workspace/backups/wcdc-04
+/workspace/backups/wcdc-10-20261128T203924Z
+/workspace/backups/wcdc-10-20261128T203924Z/wasit-pre-wcdc-10.bundle
+
+# in repo docs
+WCDC-01_SECURITY_CENTER.md
+WCDC-02_SECURITY_READ_DELEGATION.md
+WCDC-F07_DATABASE_LEAST_PRIVILEGE.md
+WCDC-F08_EMERGENCY_RECOVERY_RUNBOOK.md
+
+# edge
+EDGE-02_TRUSTED_PROXY_AND_CF_LAB.md

@@ -1,0 +1,13 @@
+=== PR refs locally? ===
+no refs/pull
+0
+
+=== MASTER-SYNC: authorization/session evidence ===
+5:**المستودع:** `/workspace/project/wasit-platform999` → `github.com/Rhimi99/wasit-platform999`
+34:a3ec07052b130a3ba4f5094818766a4c8a944bedda5c7337550b0520a774ce70  docs/COMPLETE-PLATFORM-PROFILE/print/brief.html
+35:0ae1389affee4089e6b424d849d58912d2bfcfd962863a267154f9a3198f66d7  docs/COMPLETE-PLATFORM-PROFILE/print/main.html
+110:| `docs/COMPLETE-PLATFORM-PROFILE/print/brief.html` | `a3ec0705…74ce70` | ✅ مطابق |
+111:| `docs/COMPLETE-PLATFORM-PROFILE/print/main.html` | `0ae1389a…98f66d7` | ✅ مطابق |
+125:## 8. حدود التفويض — التزام
+
+=== conversation dirs ===

@@ -1,0 +1,31 @@
+######## feature/external-launch-readiness-closure-01
+merge-base=aa573e7  branch-files=135  master-changed-since=0  shared=0
+  shared: 
+######## feature/global-market-intelligence-01
+merge-base=aa573e7  branch-files=32  master-changed-since=0  shared=0
+  shared: 
+######## demo/security-03
+merge-base=2780e3f  branch-files=12  master-changed-since=441  shared=10
+  shared: AGENTS.md
+  shared: docs/DEMO-03_CREDENTIAL_ROTATION.md
+  shared: packages/server/src/lib/demo-credentials.ts
+  shared: packages/server/src/scripts/rotate-demo-credentials.ts
+  shared: packages/server/src/scripts/seed-demo.ts
+  shared: packages/server/tests/demo-credentials.test.ts
+  shared: packages/web/src/components/layouts/AppLayout.tsx
+  shared: packages/web/src/components/layouts/AppSidebar.tsx
+  shared: packages/web/src/lib/i18n.ts
+  shared: packages/web/vite.config.ts
+######## demo/public-url
+merge-base=2780e3f  branch-files=7  master-changed-since=441  shared=5
+  shared: AGENTS.md
+  shared: packages/web/src/components/layouts/AppLayout.tsx
+  shared: packages/web/src/components/layouts/AppSidebar.tsx
+  shared: packages/web/src/lib/i18n.ts
+  shared: packages/web/vite.config.ts
+######## docs/wcdc-edge-01-assessment
+merge-base=ad2cc00  branch-files=6  master-changed-since=17  shared=1
+  shared: AGENTS.md
+######## feat/ai-tool-gateway-enforcement-01
+merge-base=aa573e7  branch-files=16  master-changed-since=0  shared=0
+  shared: 

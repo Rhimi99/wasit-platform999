@@ -1,0 +1,43 @@
+=== pgdata dirs under /workspace ===
+/workspace/pgdata-rl01
+/workspace/pgdata-pr10
+/workspace/pgdata-demo
+/workspace/pgdata-afc10
+/workspace/pgdata-p205
+/workspace/pgdata-edge02
+/workspace/pgdata-obs01
+/workspace/pgdata
+/workspace/pgdata-order01
+/workspace/pgdata-p03test-20261208T085817Z
+
+=== PG_VERSION of each ===
+
+=== authorization wording in MASTER-SYNC ===
+125:## 8. حدود التفويض — التزام
+
+=== POST-MERGE verification head ===
+# WASIT — POST-MERGE FINAL GIT STATE VERIFICATION
+
+**المعرّف:** WASIT-POST-MERGE-GIT-VERIFICATION-01
+**التاريخ:** 2026-11-20
+**المشروع:** `/workspace/project/wasit-platform999`
+**النوع:** قراءة وتحقق فقط — لم يُنفَّذ أي أمر يعدّل المستودع أو قواعد البيانات.
+
+---
+
+# الحكم النهائي
+
+# ✅ VERIFIED
+
+كل عناصر الحالة المرجعية مطابقة. لا commits مفقودة، لا ملفات محذوفة، لا merge commit، لا تغيير في `origin/master`، والنسخة الاحتياطية سليمة ومطابقة لما تم التحقق منه سابقاً.
+
+**الاختلافات المسجّلة (لا تغيّر الحكم):** بندان بيئيان/توثيقيان فقط — انظر §5.
+
+---
+
+## 1. الحالة الفعلية
+
+| العنصر | القيمة الفعلية | المرجعي | مطابقة |
+| --- | --- | --- | --- |
+| الفرع الحالي | `master` | — | ✅ |
+| `HEAD` | `dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9` | `dbe4ac8` | ✅ |

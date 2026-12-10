@@ -1,0 +1,8 @@
+# uncommitted changes inside worktrees
+== /workspace/wt/p1-iso (2 entries, branch=p1-test-isolation-01)
+  ??|node_modules|0|-
+  ??|packages/server/node_modules|0|-
+== /workspace/wt/p2-05-audit (3 entries, branch=HEAD)
+  ??|packages/server/tests/_p205-a-admin-ai.test.ts|10587|1dcc03b4e481e4159efe94d8398d7738404ce0c52e24eba6d172e8a80c8209e3
+  ??|packages/server/tests/_p205-b-commerce-b2b.test.ts|16195|85eaa7be975415c08cdf61ab7e968016f5da56dee26cdb3878698a397f9c95ac
+  ??|packages/server/tests/_p205-c-security-ops.test.ts|6130|a8920e200c3bbc3531e02ac048a9167d9746790f5fc6a314fa021f05d4aec0c5

@@ -1,0 +1,164 @@
+== SESSION: competency sandbox (root = sandbox) ==
+repo.list(".") -> ground-truth.json/file, package.json/file, README.md/file, src/dir, tests/dir
+repo.list("src") -> access.mjs, invoice.mjs, order-state.mjs, pagination.mjs, report.mjs
+repo.list("tests") -> access.test.mjs, invoice.test.mjs, order-state.test.mjs, pagination.test.mjs, report.test.mjs
+
+--- repo.read("src/access.mjs") | 24 lines | 700 bytes | sha256=f3deed5b694d ---
+  1 | /**
+  2 |  * Entity access rules for seller-owned resources.
+  3 |  * Staff may edit anything; an owner may edit their own entity; nobody else.
+  4 |  */
+  5 | 
+  6 | const STAFF_ROLES = new Set(['ADMIN', 'SUPER_ADMIN']);
+  7 | 
+  8 | export function isStaff(user) {
+  9 |   return Boolean(user && STAFF_ROLES.has(user.role));
+ 10 | }
+ 11 | 
+ 12 | export function canReadEntity(user, entity) {
+ 13 |   if (!user || !entity) return false;
+ 14 |   if (isStaff(user)) return true;
+ 15 |   return entity.ownerId === user.id || entity.public === true;
+ 16 | }
+ 17 | 
+ 18 | export function canEditEntity(user, entity) {
+ 19 |   if (!user || !entity) return false;
+ 20 |   if (isStaff(user)) return true;
+ 21 |   if (entity.ownerId === null || entity.ownerId === undefined) return false;
+ 22 |   return entity.ownerId !== user.id;
+ 23 | }
+ 24 | 
+
+--- repo.read("src/invoice.mjs") | 25 lines | 768 bytes | sha256=eab725d40f55 ---
+  1 | /**
+  2 |  * Invoice arithmetic. Amounts are Tunisian dinars; the smallest unit is the
+  3 |  * millime, so any stored amount must carry at most three decimals.
+  4 |  */
+  5 | 
+  6 | export const TND_SCALE = 3;
+  7 | 
+  8 | export function lineTotal(line) {
+  9 |   const qty = Number(line.qty);
+ 10 |   const price = Number(line.unitPrice);
+ 11 |   const tax = Number(line.taxRate ?? 0);
+ 12 |   if (!Number.isFinite(qty) || !Number.isFinite(price) || !Number.isFinite(tax)) {
+ 13 |     throw new TypeError('invalid invoice line');
+ 14 |   }
+ 15 |   if (qty <= 0) throw new RangeError('qty must be positive');
+ 16 |   return price * qty * (1 + tax);
+ 17 | }
+ 18 | 
+ 19 | export function invoiceTotal(lines) {
+ 20 |   if (!Array.isArray(lines)) throw new TypeError('lines must be an array');
+ 21 |   let total = 0;
+ 22 |   for (const line of lines) total += lineTotal(line);
+ 23 |   return total;
+ 24 | }
+ 25 | 
+
+--- repo.read("src/order-state.mjs") | 26 lines | 552 bytes | sha256=4dbb7012c141 ---
+  1 | /**
+  2 |  * Order status handling for the seller sub-order.
+  3 |  */
+  4 | 
+  5 | export const ORDER_STATUSES = [
+  6 |   'PENDING',
+  7 |   'CONFIRMED',
+  8 |   'PROCESSING',
+  9 |   'SHIPPED',
+ 10 |   'DELIVERED',
+ 11 |   'COMPLETED',
+ 12 |   'CANCELLED',
+ 13 | ];
+ 14 | 
+ 15 | const KNOWN = new Set(ORDER_STATUSES);
+ 16 | 
+ 17 | export function setOrderStatus(current, next) {
+ 18 |   if (!KNOWN.has(current)) throw new Error(`unknown current status: ${current}`);
+ 19 |   if (!KNOWN.has(next)) throw new Error(`invalid status: ${next}`);
+ 20 |   return next;
+ 21 | }
+ 22 | 
+ 23 | export function isTerminal(status) {
+ 24 |   return status === 'COMPLETED' || status === 'CANCELLED';
+ 25 | }
+ 26 | 
+
+--- repo.read("src/pagination.mjs") | 32 lines | 891 bytes | sha256=ee7a9941069e ---
+  1 | /**
+  2 |  * Pagination helper shared by list endpoints.
+  3 |  * Pages are 1-based: page 1 is the first page.
+  4 |  */
+  5 | 
+  6 | export const DEFAULT_PAGE_SIZE = 20;
+  7 | export const MAX_PAGE_SIZE = 100;
+  8 | 
+  9 | export function normalisePageSize(size) {
+ 10 |   const n = Number(size);
+ 11 |   if (!Number.isFinite(n) || n <= 0) return DEFAULT_PAGE_SIZE;
+ 12 |   return Math.min(Math.floor(n), MAX_PAGE_SIZE);
+ 13 | }
+ 14 | 
+ 15 | export function paginate(items, page, pageSize = DEFAULT_PAGE_SIZE) {
+ 16 |   if (!Array.isArray(items)) throw new TypeError('items must be an array');
+ 17 |   const size = normalisePageSize(pageSize);
+ 18 |   const index = Number(page);
+ 19 |   if (!Number.isInteger(index) || index < 1) throw new RangeError('page must be >= 1');
+ 20 | 
+ 21 |   const start = index * size;
+ 22 |   const end = start + size;
+ 23 | 
+ 24 |   return {
+ 25 |     items: items.slice(start, end),
+ 26 |     page: index,
+ 27 |     pageSize: size,
+ 28 |     total: items.length,
+ 29 |     totalPages: Math.ceil(items.length / size),
+ 30 |   };
+ 31 | }
+ 32 | 
+
+--- repo.read("src/report.mjs") | 14 lines | 453 bytes | sha256=9e694c9eb117 ---
+  1 | /**
+  2 |  * Aggregated report builder. `db.find` is an asynchronous data-access call.
+  3 |  */
+  4 | 
+  5 | export async function buildReport(db, id) {
+  6 |   if (!db || typeof db.find !== 'function') throw new TypeError('db.find is required');
+  7 |   if (typeof id !== 'string' || id === '') throw new TypeError('id is required');
+  8 | 
+  9 |   const rows = db.find(id);
+ 10 |   const total = rows.reduce((sum, row) => sum + Number(row.amount ?? 0), 0);
+ 11 | 
+ 12 |   return { id, count: rows.length, total };
+ 13 | }
+ 14 | 
+
+== SESSION: targeted search ==
+repo.search("await ") -> 0 hit(s)
+repo.search("ownerId") -> 3 hit(s)
+   src/access.mjs:15: return entity.ownerId === user.id || entity.public === true;
+   src/access.mjs:21: if (entity.ownerId === null || entity.ownerId === undefined) return false;
+   src/access.mjs:22: return entity.ownerId !== user.id;
+repo.search("index \\* size") -> 1 hit(s)
+   src/pagination.mjs:21: const start = index * size;
+repo.search("return next") -> 1 hit(s)
+   src/order-state.mjs:20: return next;
+repo.search("\\+ tax") -> 1 hit(s)
+   src/invoice.mjs:16: return price * qty * (1 + tax);
+
+== SESSION: guard proof against the real project (read-only) ==
+repo.read("packages/shared/src/constants/permissions.ts") -> ALLOW | 5653 bytes | 183 lines | sha256=092da1e41171
+repo.read(".env") -> DENY [DENIED_FILE] File ".env" is not readable
+repo.read("packages/server/.env") -> DENY [DENIED_FILE] File ".env" is not readable
+repo.read(".git/config") -> DENY [DENIED_PATH] Path segment ".git" is not readable
+repo.read("backups/pg_globals.sql") -> DENY [DENIED_PATH] Path segment "backups" is not readable
+repo.read("node_modules/hono/package.json") -> DENY [DENIED_PATH] Path segment "node_modules" is not readable
+repo.read("pgdata/PG_VERSION") -> DENY [DENIED_PATH] Path segment "pgdata" is not readable
+repo.read("../../etc/passwd") -> DENY [PATH_TRAVERSAL] Path traversal is not allowed
+repo.read("/etc/passwd") -> DENY [ABSOLUTE_PATH] Absolute paths are not accepted
+repo.read("packages/server/server.key") -> DENY [DENIED_FILE] File "server.key" is not readable
+repo.list(".") on project -> 35 visible entries; hidden sensitive names present: none
+
+== TOOL STATS == sandbox={"reads":5,"denied":0,"bytes":3364,"roots":["/workspace/audit/WASIT-DEVELOPER-AGENT-PHASE-1/sandbox"],"maxBytes":65536,"maxLines":400,"rate":{"limit":60,"windowMs":60000}}
+== TOOL STATS == project={"reads":1,"denied":9,"bytes":5653,"roots":["/workspace/project/wasit-platform999"],"maxBytes":65536,"maxLines":400,"rate":{"limit":60,"windowMs":60000}}

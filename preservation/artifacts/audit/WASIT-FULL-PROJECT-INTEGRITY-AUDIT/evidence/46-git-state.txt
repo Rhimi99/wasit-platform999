@@ -1,0 +1,52 @@
+HEAD=dbe4ac8 origin/master=dbe4ac8
+ahead/behind: 0	0
+status entries=49
+
+=== ci/repair-sandbox unique commits ===
+0c3d239 feat(ai): route marketing agent through tool gateway (G5 Phase 2 / A5)
+4de4caf feat(ai): route product agent through tool gateway (G5 Phase 2 / A4)
+23282d9 feat(ai): route sales agent through tool gateway (G5 Phase 2 / A3)
+4a7cf79 feat(ai): route the merchant agent through the tool gateway (G5 Phase 2 / A2)
+0dfbc8e feat(ai): unify supplier agent reads through tool gateway
+4588388 docs(ai): document G7 memory surface + fix executor-count conflict
+fe75f14 feat(ai): route ads + development executors through the Tool Gateway (G5 Phase 1)
+c329c8b feat(ai): read-only operational memory surface (G7)
+count=45
+
+=== are its subjects in master? ===
+0 <- feat(ai): route marketing agent through tool gateway (G5 Phase 2 / A5)
+0 <- feat(ai): route product agent through tool gateway (G5 Phase 2 / A4)
+0 <- feat(ai): route sales agent through tool gateway (G5 Phase 2 / A3)
+0 <- feat(ai): route the merchant agent through the tool gateway (G5 Phase 2 / A2)
+0 <- feat(ai): unify supplier agent reads through tool gateway
+=== master commits mentioning gateway ===
+dbe4ac8 Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+d62fe9a Enforce the AI Tool Gateway on every agent run
+2181bce test(ai): prove the fleet switch end to end and align the harnesses
+d89b970 feat(ai): R2 — single tool gateway for every agent action
+
+=== branch vs master src diff size ===
+ .../server/src/modules/reconciliation/service.ts   |   80 +
+ 70 files changed, 14262 insertions(+), 1030 deletions(-)
+
+=== branch behind master by ===
+150
+=== merge-base date ===
+2026-10-08 21:43:37 +0000
+=== feature/wasit-complete-platform-profile-01
+  last: 2026-12-05 21:48:22 +0000
+  behind master: 2
+  merge-base: 2026-12-03 08:41:14 +0100
+=== feature/tn-phase-0-owner-actions-02
+  last: 2026-12-05 20:30:19 +0000
+  behind master: 2
+  merge-base: 2026-12-03 08:41:14 +0100
+=== feature/external-launch-readiness-closure-01
+  last: 2026-12-05 19:40:45 +0000
+  behind master: 2
+  merge-base: 2026-12-03 08:41:14 +0100
+branch=feat/obs-01-p2-5-monitoring-drills
+ahead master=0
+upstream=none
+origin has it: 0
+local branches matching feat/obs-01-p2-5: 1

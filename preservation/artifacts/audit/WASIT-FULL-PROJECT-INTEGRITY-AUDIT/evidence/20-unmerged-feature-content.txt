@@ -1,0 +1,22 @@
+=== feature/wasit-complete-platform-profile-01 unique commits: 27
+files touched in unique commits:
+     19 docs/INSTITUTIONAL-DOSSIER
+     18 packages/server/tests
+     18 packages/server/src/lib/tax-engine/registry/rules
+     14 docs/OWNER-ACTION-PACK/PHASE-0
+     11 packages/server/src/lib/tax-engine
+     11 docs/TAX-ENGINE
+      9 packages/server/src/lib/commercial-pilot
+      7 packages/web/src/pages
+  src files: 116
+=== feature/tn-phase-0-owner-actions-02 unique commits: 23
+files touched in unique commits:
+     18 packages/server/tests
+     18 packages/server/src/lib/tax-engine/registry/rules
+     12 docs/OWNER-ACTION-PACK/PHASE-0
+     11 packages/server/src/lib/tax-engine
+     11 docs/TAX-ENGINE
+      9 packages/server/src/lib/commercial-pilot
+      7 packages/web/src/pages
+      7 packages/server/src/scripts
+  src files: 116

@@ -1,0 +1,31 @@
+# D2 PHASE 5 — PostgreSQL tooling availability (no install performed)
+# 2026-12-09T09:46:19Z
+
+## PATH lookup
+postgres=NOT_FOUND
+pg_ctl=NOT_FOUND
+pg_ctlcluster=NOT_FOUND
+initdb=NOT_FOUND
+pg_dump=NOT_FOUND
+pg_dumpall=NOT_FOUND
+pg_restore=NOT_FOUND
+pg_basebackup=NOT_FOUND
+pg_controldata=NOT_FOUND
+pg_waldump=NOT_FOUND
+psql=NOT_FOUND
+createdb=NOT_FOUND
+dropdb=NOT_FOUND
+
+## common install locations
+/usr/lib/postgresql absent
+/usr/local/pgsql absent
+/opt/postgresql absent
+/usr/pgsql-17 absent
+/snap/postgresql absent
+
+## packages installed?
+(none above = no postgres package)
+
+## apt cache availability (offline check, no install)
+
+## cluster server version recorded in data dirs

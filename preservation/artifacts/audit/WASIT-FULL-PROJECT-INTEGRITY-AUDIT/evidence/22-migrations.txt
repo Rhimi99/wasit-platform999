@@ -1,0 +1,18 @@
+sql=53
+journal 53 last 0052_wcdc_f07_audit_integrity
+snapshots=50
+
+=== destructive ===
+0052_wcdc_f07_audit_integrity.sql:142:-- Refuses UPDATE / DELETE / TRUNCATE from any role that does not own the table.
+0052_wcdc_f07_audit_integrity.sql:165:  -- OLD/NEW are unassigned in a statement-level trigger (TRUNCATE), and touching
+0052_wcdc_f07_audit_integrity.sql:196:DROP TRIGGER IF EXISTS "audit_logs_block_truncate" ON "audit_logs";
+0052_wcdc_f07_audit_integrity.sql:198:CREATE TRIGGER "audit_logs_block_truncate"
+0052_wcdc_f07_audit_integrity.sql:199:  BEFORE TRUNCATE ON "audit_logs"
+0052_wcdc_f07_audit_integrity.sql:214:DROP TRIGGER IF EXISTS "audit_log_chain_block_truncate" ON "audit_log_chain";
+0052_wcdc_f07_audit_integrity.sql:216:CREATE TRIGGER "audit_log_chain_block_truncate"
+0052_wcdc_f07_audit_integrity.sql:217:  BEFORE TRUNCATE ON "audit_log_chain"
+(end)
+
+=== missing journal tags ===
+tags without sql: []
+sql without tag: []

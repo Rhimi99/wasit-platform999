@@ -1,0 +1,43 @@
+=== hooks (non-sample) ===
+total 72
+drwxr-sr-x 2 openhands openhands 4096 Nov 20 18:35 .
+drwxr-sr-x 9 openhands openhands 4096 Dec  9 07:56 ..
+
+=== info/exclude ===
+(empty)
+
+=== hooksPath / push settings ===
+
+=== reflog mentions: selftest / push ===
+dbe4ac8 refs/remotes/origin/master@{2026-12-06 18:54:40 +0000}: update by push
+f48a976 refs/remotes/origin/fix/wcdc-edge-02-trusted-proxy-lab@{2026-12-02 21:57:28 +0000}: update by push
+79ced22 refs/remotes/origin/fix/wcdc-edge-02-trusted-proxy-lab@{2026-12-02 21:47:12 +0000}: update by push
+5040b63 refs/remotes/origin/fix/wcdc-edge-02-trusted-proxy-lab@{2026-12-02 21:19:23 +0000}: update by push
+ba4d10b refs/remotes/origin/docs/wcdc-edge-01-assessment@{2026-12-02 20:30:24 +0000}: update by push
+ca56e2e refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:30:58 +0000}: update by push
+81d2871 refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:14:53 +0000}: update by push
+ef391d2 refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui@{2026-12-02 07:02:39 +0000}: update by push
+3779721 refs/remotes/origin/wcdc-p1-f07-db-least-privilege@{2026-12-02 05:11:44 +0000}: update by push
+5d8d969 refs/remotes/origin/fix/p0-02-staging-secrets-defaults@{2026-12-01 19:10:45 +0000}: update by push
+2f9f4cd refs/remotes/origin/fix/p0-02-staging-secrets-defaults@{2026-12-01 18:55:15 +0000}: update by push
+4e8bd25 refs/remotes/origin/fix/p0-02-staging-secrets-defaults@{2026-12-01 18:33:48 +0000}: update by push
+d67c951 refs/remotes/origin/fix/p0-01-dependency-advisories@{2026-12-01 08:46:54 +0000}: update by push
+d5aa5c3 refs/remotes/origin/fix/p0-01-dependency-advisories@{2026-12-01 08:22:15 +0000}: update by push
+437a729 refs/remotes/origin/fix/wcdc-emergency-unblock-hardening@{2026-11-30 20:02:47 +0000}: update by push
+cbad9ca refs/remotes/origin/fix/wcdc-emergency-unblock-hardening@{2026-11-30 18:28:43 +0000}: update by push
+4f696a0 refs/remotes/origin/fix/wcdc-10-delegation-cap@{2026-11-28 21:32:30 +0000}: update by push
+6693101 refs/remotes/origin/feat/wcdc-02-security-read-delegation@{2026-11-28 04:50:17 +0000}: update by push
+552821d refs/remotes/origin/feat/wcdc-01-security-center@{2026-11-27 21:43:55 +0000}: update by push
+b797be3 refs/remotes/origin/fix/voice-pack-repair-01@{2026-11-27 19:02:54 +0000}: update by push
+21a0029 refs/remotes/origin/fix/voice-pack-repair-01@{2026-11-27 18:35:44 +0000}: update by push
+c184890 refs/remotes/origin/wasit-p2-02-pr4-conflicts@{2026-11-27 15:57:38 +0000}: update by push
+e4cc3c8 refs/remotes/origin/wasit-p2-01-hono-security@{2026-11-27 11:33:33 +0000}: update by push
+6b21027 refs/remotes/origin/wasit-master-p1-01@{2026-11-27 08:37:50 +0000}: update by push
+6b21027 refs/remotes/origin/p1-test-isolation-01@{2026-11-27 07:19:19 +0000}: update by push
+
+=== remote refs selftest ===
+refs/remotes/origin/session-selftest-20261120-192915 7009c0e 2026-11-20 19:29:22 +0000
+refs/remotes/origin/session-selftest-20261120-192945 1578b02 2026-11-20 19:29:52 +0000
+refs/remotes/origin/session-selftest-20261120-193115 c0aa1a3 2026-11-20 19:31:23 +0000
+refs/remotes/origin/session-selftest-20261120-193410 b2783fd 2026-11-20 19:34:18 +0000
+refs/remotes/origin/session-selftest-20261120-193523 3f7e165 2026-11-20 19:35:32 +0000

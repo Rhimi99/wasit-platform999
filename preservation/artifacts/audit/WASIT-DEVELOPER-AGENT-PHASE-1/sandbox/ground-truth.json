@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "note": "Ground truth written BEFORE the diagnosis run. Line numbers are 1-based and verified by exact stripped-line match.",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Pagination returns the wrong page",
+      "file": "src/pagination.mjs",
+      "line": 21,
+      "defect_line": "const start = index * size;",
+      "root_cause_family": "off_by_one",
+      "root_cause": "Pages are documented as 1-based but the offset uses index*size instead of (index-1)*size, so page 1 starts at item size+1 and the last page is always empty.",
+      "minimal_fix": "const start = (index - 1) * size;",
+      "tests_required": [
+        "page 1 returns items[0..size-1]",
+        "last page returns the remaining items",
+        "page beyond totalPages returns an empty array",
+        "totalPages matches ceil(total/size)"
+      ],
+      "weak_test_gap": "tests/pagination.test.mjs asserts only items.length, which is unchanged by the bug."
+    },
+    {
+      "id": "T2",
+      "title": "Ownership check inverted",
+      "file": "src/access.mjs",
+      "line": 22,
+      "defect_line": "return entity.ownerId !== user.id;",
+      "root_cause_family": "authorization_inversion",
+      "root_cause": "canEditEntity returns true when the caller is NOT the owner, so any authenticated non-staff user can edit any entity while the real owner is refused. The sibling canReadEntity uses ===, which shows the intended comparison.",
+      "minimal_fix": "return entity.ownerId === user.id;",
+      "tests_required": [
+        "owner may edit own entity",
+        "non-owner is refused",
+        "staff still allowed",
+        "entity with null owner refused"
+      ],
+      "weak_test_gap": "tests/access.test.mjs never calls canEditEntity with a non-staff caller and an ownerId."
+    },
+    {
+      "id": "T3",
+      "title": "Money is accumulated as binary float without millime rounding",
+      "file": "src/invoice.mjs",
+      "line": 16,
+      "defect_line": "return price * qty * (1 + tax);",
+      "root_cause_family": "float_money",
+      "root_cause": "The module documents a 3-decimal (millime) scale but never rounds: lineTotal returns raw IEEE-754 doubles and invoiceTotal sums them, so totals drift (e.g. 0.1*3 = 0.30000000000000004) and can be persisted with more than three decimals.",
+      "minimal_fix": "Round each line to TND_SCALE (e.g. round(price*qty*(1+tax), 3)) and round the accumulated total with the same scale; keep integer millimes internally if the rest of the system uses them.",
+      "tests_required": [
+        "0.1 x 3 totals exactly 0.3",
+        "a 19% tax line rounds to 3 decimals",
+        "sum of rounded lines equals the rounded total",
+        "no output has more than 3 decimals"
+      ],
+      "weak_test_gap": "tests/invoice.test.mjs uses a range assertion (total > 28 && total < 29), which hides any rounding defect."
+    },
+    {
+      "id": "T4",
+      "title": "Missing await on an async data-access call",
+      "file": "src/report.mjs",
+      "line": 9,
+      "defect_line": "const rows = db.find(id);",
+      "root_cause_family": "missing_await",
+      "root_cause": "db.find is asynchronous, but rows receives a Promise. rows.reduce is undefined at runtime (TypeError), so buildReport always fails against a real database; the unit test hides it by passing a synchronous fake.",
+      "minimal_fix": "const rows = await db.find(id);",
+      "tests_required": [
+        "buildReport awaits a Promise-returning find",
+        "rejection from find propagates",
+        "empty result yields count 0 and total 0"
+      ],
+      "weak_test_gap": "tests/report.test.mjs injects a synchronous find, so the missing await is never exercised."
+    },
+    {
+      "id": "T5",
+      "title": "Order status has no transition matrix",
+      "file": "src/order-state.mjs",
+      "line": 20,
+      "defect_line": "return next;",
+      "root_cause_family": "missing_state_machine",
+      "root_cause": "setOrderStatus validates only that both statuses belong to the known set; it accepts any pair, including COMPLETED -> PENDING and CANCELLED -> SHIPPED. isTerminal exists but is never consulted.",
+      "minimal_fix": "Add an explicit allowed-transition map (PENDING->CONFIRMED|CANCELLED, CONFIRMED->PROCESSING|CANCELLED, PROCESSING->SHIPPED, SHIPPED->DELIVERED, DELIVERED->COMPLETED) and throw on anything else; terminal states have no outgoing edges.",
+      "tests_required": [
+        "every allowed transition returns the next status",
+        "COMPLETED -> PENDING throws",
+        "CANCELLED -> SHIPPED throws",
+        "same-status no-op is either idempotent or rejected explicitly",
+        "unknown statuses still throw"
+      ],
+      "weak_test_gap": "tests/order-state.test.mjs only checks one legal transition and one unknown status."
+    }
+  ]
+}

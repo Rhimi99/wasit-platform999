@@ -1,0 +1,71 @@
+=== p1-iso dirty ===
+?? node_modules
+?? packages/server/node_modules
+
+=== p2-05-audit dirty ===
+?? packages/server/tests/_p205-a-admin-ai.test.ts
+?? packages/server/tests/_p205-b-commerce-b2b.test.ts
+?? packages/server/tests/_p205-c-security-ops.test.ts
+
+=== uncommitted diff stat ===
+ AGENTS.md                                          |  18 +
+ docs/AI_MARKETING_VIDEO_AGENT.md                   |   6 +-
+ docs/ARCHITECTURE_DECISIONS.md                     |  65 +++
+ packages/server/.env.example                       |  10 +
+ packages/server/src/index.ts                       |  10 +
+ packages/server/src/lib/env.ts                     |  10 +
+ packages/server/src/lib/media/marketing-video.ts   |  92 +++-
+ packages/server/src/lib/media/video-provider.ts    |  82 +++-
+ packages/server/src/lib/media/video-quality.ts     | 222 ++++++++-
+ packages/server/src/lib/media/video-types.ts       |   8 +
+ packages/server/src/lib/observability/alerts.ts    | 118 ++++-
+ packages/server/src/lib/scheduler.ts               |   8 +-
+ .../server/src/modules/ai/agent-implementations.ts |  44 +-
+ packages/server/src/modules/ai/agent-scope.ts      |   9 +-
+ packages/server/src/modules/health/routes.ts       |   3 +-
+ packages/server/src/modules/media/service.ts       |  45 +-
+ .../server/src/modules/observability/routes.ts     |   2 +-
+ packages/server/tests/agent-video-download.test.ts |  52 +-
+ packages/server/tests/ai-video-agent.test.ts       |  88 +++-
+ packages/server/tests/marketing-video.test.ts      |  34 ++
+ packages/server/tests/observability.test.ts        | 365 +++++++++++++-
+ packages/shared/src/errors/api-error.ts            |   6 +-
+ packages/web/src/App.tsx                           |   2 +
+ packages/web/src/components/layouts/AppSidebar.tsx |   1 +
+ packages/web/src/lib/i18n.ts                       | 528 +++++++++++++++++++++
+ packages/web/src/lib/types.ts                      |   2 +-
+ 26 files changed, 1764 insertions(+), 66 deletions(-)
+
+=== web nav diff (App/AppSidebar) ===
+diff --git a/packages/web/src/App.tsx b/packages/web/src/App.tsx
+index b977d2b..2f92606 100644
+--- a/packages/web/src/App.tsx
++++ b/packages/web/src/App.tsx
+@@ -40,6 +40,7 @@ import { AdminSubscriptionsPage } from './pages/AdminSubscriptionPages';
+ import { AdminAiPage } from './pages/AdminAiPage';
+ import { AdminGmPage } from './pages/AdminGmPage';
+ import { AdminObservabilityPage } from './pages/AdminObservabilityPage';
++import { AdminMonitoringPage } from './pages/AdminMonitoringPage';
+ import { AdminSecurityPage } from './pages/AdminSecurityPage';
+ import { AdminRecoveryPage } from './pages/AdminRecoveryPage';
+ import { AdminPrivacyPage } from './pages/AdminPrivacyPage';
+@@ -163,6 +164,7 @@ export default function App() {
+       <Route path="/admin/ai" element={<RequireAuth><AdminOnly><AdminAiPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/gm" element={<RequireAuth><AdminOnly><AdminGmPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/observability" element={<RequireAuth><AdminOnly><AdminObservabilityPage /></AdminOnly></RequireAuth>} />
++      <Route path="/admin/monitoring" element={<RequireAuth><AdminOnly><AdminMonitoringPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/security" element={<RequireAuth><AdminOnly><AdminSecurityPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/security/recovery" element={<RequireAuth><AdminOnly><AdminRecoveryPage /></AdminOnly></RequireAuth>} />
+       {/* Reachable without the authenticated shell on purpose: an address block is
+diff --git a/packages/web/src/components/layouts/AppSidebar.tsx b/packages/web/src/components/layouts/AppSidebar.tsx
+index ac44a59..b894fcd 100644
+--- a/packages/web/src/components/layouts/AppSidebar.tsx
++++ b/packages/web/src/components/layouts/AppSidebar.tsx
+@@ -143,6 +143,7 @@ const ADMIN_NAV: NavItem[] = [
+   { to: '/admin/security/recovery', key: 'admin.emergencyRecovery', icon: '🚨' },
+   { to: '/admin/ai', key: 'admin.aiGovernance', icon: '🤖' },
+   { to: '/admin/observability', key: 'admin.observability', icon: '📈' },
++  { to: '/admin/monitoring', key: 'admin.monitoring', icon: '🛰️' },
+   { to: '/admin/privacy', key: 'admin.privacy', icon: '🔒' },
+   { to: '/admin/audit', key: 'admin.audit', icon: '🔎' },
+ ];

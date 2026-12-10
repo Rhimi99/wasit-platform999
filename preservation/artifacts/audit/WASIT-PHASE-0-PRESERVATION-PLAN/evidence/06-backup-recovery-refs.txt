@@ -1,0 +1,12 @@
+# backup/ and recovery/ refs
+refs/backup/ai-spend-guard-01-final-20261125T181734Z|88a1832|2026-11-25 18:17:34 +0000|backup(AI-SPEND-GUARD-01): final WIP snapshot before checkpoint
+refs/backup/ai-spend-guard-01-wip-20261125T181622Z|737a674|2026-11-25 18:16:22 +0000|backup(AI-SPEND-GUARD-01): WIP snapshot before checkpoint
+refs/recovery/t53|f9ebec6|2026-11-20 17:54:39 +0000|docs(agents): record the real E2E result and two environment traps
+refs/tags/backup/a8cdb67|a8cdb67|2026-09-29 10:31:03 +0000|fix(payments): P6 dispute financial effects + P7 webhook retry/DLQ
+
+# tag detail
+a8cdb67 2026-09-29 10:31:03 +0000 fix(payments): P6 dispute financial effects + P7 webhook retry/DLQ
+
+# does a8cdb67 exist in master history?
+ancestor=NO
+commits in tag not in master: 1

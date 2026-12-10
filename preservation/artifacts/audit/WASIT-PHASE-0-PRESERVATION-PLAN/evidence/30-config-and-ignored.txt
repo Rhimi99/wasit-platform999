@@ -1,0 +1,47 @@
+# config/secret-bearing files (names only, no content)
+./.env.demo|1636B|mtime=2026-11-25
+./packages/server/.env.example|13442B|mtime=2026-12-08
+./.env.staging.example|5794B|mtime=2026-12-01
+./.env.demo.secrets|646B|mtime=2026-11-22
+
+# are they gitignored?
+.gitignore:5:.env	.env
+.gitignore:35:.env.demo	.env.demo
+.gitignore:5:.env	packages/server/.env
+
+# gitignored but large/important dirs
+!! .demo-run/
+!! .e2e/
+!! .entity-run/
+!! .env.demo
+!! .env.demo.secrets
+!! backups/
+!! e2e/.auth/
+!! logs/
+!! node_modules/
+!! packages/server/.wasit-media/
+!! packages/server/artifacts/
+!! packages/server/dist-bundle/
+!! packages/server/dist/
+!! packages/server/node_modules/
+!! packages/server/vendor/
+# ignored dirs sizes
+.demo-run|132K|files=4
+.e2e|8.0K|files=1
+.entity-run|328K|files=4
+backups|822M|files=87
+logs|4.0K|files=1
+packages/server/.wasit-media|24M|files=46
+packages/server/artifacts|104M|files=68
+packages/server/dist|9.3M|files=1044
+packages/server/dist-bundle|9.8M|files=5
+packages/server/vendor|306M|files=370
+e2e/.auth|28K|files=6
+
+# .wasit-media sample
+packages/server/.wasit-media/agent-videos/eaa32ec7-8541-4a60-8d67-af15a589031f/73fc48fa-1317-42fd-9a6f-23a3eff6892b-eda753db4ee7.mp4
+packages/server/.wasit-media/agent-videos/1ddfee9a-6b3d-4bd1-a24e-9a65c4790bcc/56ee4fea-9b36-43a9-9b40-bdd61c5515e3-3de402005de5.mp4
+packages/server/.wasit-media/agent-videos/1ddfee9a-6b3d-4bd1-a24e-9a65c4790bcc/4a0e0b9e-b729-44ed-a9e8-670cfa55ece4-3de402005de5.mp4
+packages/server/.wasit-media/agent-videos/1ddfee9a-6b3d-4bd1-a24e-9a65c4790bcc/166635d0-97ae-46f2-8051-7e433fb85d49-3de402005de5.mp4
+packages/server/.wasit-media/agent-videos/1ddfee9a-6b3d-4bd1-a24e-9a65c4790bcc/772f40d5-59f9-498b-8ecd-0a73612f2115-3de402005de5.mp4
+count=46

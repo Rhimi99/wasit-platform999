@@ -1,0 +1,29 @@
+=== memory tables ===
+18:export const agentRegistry = pgTable(
+60:export const agentTasks = pgTable(
+125:export const agentMetrics = pgTable(
+159:export const agentMemory = pgTable(
+
+=== memory purpose ===
+import { createHash } from 'node:crypto';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { ApiError } from '@wasit/shared';
+import type { DB } from '../../db/client';
+import { agentMemory, agentTasks } from '../../db/schema/agents';
+import { env } from '../../lib/env';
+import { writeAudit, type AuditContext } from '../../lib/audit';
+import { newId } from '../../lib/ids';
+import { COPILOT_KEY, findAgentSpec } from './catalogue.js';
+
+/**
+ * AI-MEM-01 — institutional agent memory, isolated per agent and per owner.
+ *
+ * The layer is deliberately narrow. A memory is a SHORT operational note an
+ * agent (through its owner) keeps for later runs: a preference, a procedure, a
+ * context label, or the deterministic outcome of a task. It is not a store for
+ * business records, personal data or secrets — those live in their own tables
+ * with their own retention rules.
+ *
+ * Isolation is structural, not conventional:
+
+=== escalation states ===

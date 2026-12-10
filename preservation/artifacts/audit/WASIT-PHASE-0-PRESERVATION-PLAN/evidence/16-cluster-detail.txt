@@ -1,0 +1,16 @@
+# cluster detail (sudo read-only)
+pgdata|v=17|wal=65M|base_oids=1,16385,4,5,89411,|last_db_activity=2026-12-08|pidfile=no
+pgdata-afc10|v=17|wal=49M|base_oids=1,128974,130968,4,5,|last_db_activity=2026-11-24|pidfile=no
+pgdata-demo|v=17|wal=65M|base_oids=1,16385,4,5,|last_db_activity=2026-12-06|pidfile=no
+pgdata-edge02|v=17|wal=49M|base_oids=1,16385,4,5,52265,|last_db_activity=2026-12-02|pidfile=no
+pgdata-obs01|v=17|wal=49M|base_oids=1,163796,291901,4,5,|last_db_activity=2026-11-24|pidfile=no
+pgdata-order01|v=17|wal=49M|base_oids=1,123339,26586,4,5,|last_db_activity=2026-11-24|pidfile=no
+pgdata-p03test-20261208T085817Z|v=17|wal=33M|base_oids=1,25713,4,5,|last_db_activity=2026-12-08|pidfile=no
+pgdata-p205|v=17|wal=65M|base_oids=1,154356,396594,4,5,|last_db_activity=2026-12-01|pidfile=no
+pgdata-pr10|v=17|wal=49M|base_oids=1,16385,16386,24099,4,5,|last_db_activity=2026-11-25|pidfile=no
+pgdata-rl01|v=17|wal=49M|base_oids=1,118696,4,5,|last_db_activity=2026-11-26|pidfile=no
+
+# per-cluster base dir sizes
+-- pgdata
+-- pgdata-demo
+-- pgdata-p205

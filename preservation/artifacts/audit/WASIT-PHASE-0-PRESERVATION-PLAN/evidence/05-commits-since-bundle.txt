@@ -1,0 +1,88 @@
+# 83 commits since last bundle (ebcd687..master)
+bundle_head=ebcd687 ancestor_of_master=YES
+count=83
+all_reachable_from_origin_master=0 missing
+
+c710956|2026-11-22 17:18:41 +0000|feat(ai): create the dispute assistant task on reviewer assignment (AFC-08)
+efe9b68|2026-11-22 17:55:55 +0000|feat(ai): manage AI providers securely from the database (AI-04)
+118e60c|2026-11-22 20:02:01 +0000|feat(ai): enforce spend limits and record exact AI consumption (AI-05)
+bfdce13|2026-11-22 20:02:12 +0000|docs(agents): record AI-05 spend-control invariants
+ba511c5|2026-11-22 20:37:59 +0000|feat(auth): GM-ACCESS-01 — general manager can sign in without a delivered email
+7b1ecc3|2026-11-23 04:34:56 +0000|GM-ACCESS-02: rotate the general manager password from the operator CLI
+c19eb96|2026-11-23 05:04:10 +0000|GM-ACCESS-04: refuse credential changes unless the target is a proven production database
+2835f64|2026-11-23 06:34:14 +0000|GM-ACCESS-05: ship the recovery as an inspectable, refuse-by-default package
+a5ec8a1|2026-11-23 07:21:29 +0000|CI-01: make the CI gate actually run
+aa2db3a|2026-11-23 07:39:11 +0000|CI-01: install what the tests exercise, and match client to server
+f167f62|2026-11-23 07:46:23 +0000|CI-01: fix the piper installer and stop guessing the drill's server major
+e3afa7f|2026-11-23 08:02:01 +0000|CI-01: record what the repaired gate proved on a real runner
+768e1c2|2026-11-23 17:39:06 +0000|test(ci): close webhook failure desk e2e coverage
+b64394c|2026-11-23 18:16:20 +0000|chore(deps): patch reachable hono advisories
+a5773e6|2026-11-23 20:57:23 +0000|feat(media): product image upload, storefront gallery, phone-sized dashboard (MEDIA-01)
+efda98a|2026-11-24 05:11:24 +0000|feat(orders): prove the buyer identity instead of trusting the payload (ORDER-01)
+c354359|2026-11-24 10:08:01 +0000|feat(entities): let a party edit its own profile and nothing else (ENTITY-01)
+5aacdd9|2026-11-24 12:19:51 +0000|feat(rbac): put staff and role administration behind SUPER_ADMIN (RBAC-02)
+bbbde91|2026-11-24 16:05:07 +0000|feat(cart): let a buyer check out several products from several sellers once (CART-01)
+6fa1c3e|2026-11-24 17:06:06 +0000|feat(b2b): requests for quotation behind participant-only isolation (B2B-01 phase 1)
+01148b1|2026-11-24 21:26:51 +0000|feat(b2b): give a request for quotation a real lifecycle, offers and negotiation (B2B-01 phase 2)
+6d047eb|2026-11-24 22:00:44 +0000|feat(b2b): compare supplier offers and expire requests reliably (B2B-01 phase 3)
+dc0bd22|2026-11-25 05:06:55 +0000|feat(b2b): accept one offer and turn it into a real order (B2B-01 phase 4)
+bbcb638|2026-11-25 05:56:56 +0000|feat(b2b): prove the RFQ journey end to end and fix what only the whole cycle shows (B2B-01 phase 5)
+747dc70|2026-11-25 18:18:02 +0000|feat(ai): refuse paid providers without a global spend cap (AI-SPEND-GUARD-01)
+39de50b|2026-11-25 19:44:01 +0000|AI-RATE-LIMIT-01: per-class rate limits for every AI surface
+d125e39|2026-11-25 20:13:25 +0000|AI-RATE-LIMIT-HARDENING-01: refuse per-process counters in production and staging
+eb0cbac|2026-11-26 05:23:01 +0000|AI-LLM-01: one grounded generation path for every agent
+1ef9c3d|2026-11-26 07:13:51 +0000|WASIT-COPILOT-01: coordinate the specialist agents from one request
+e8c2ac0|2026-11-26 16:14:14 +0000|feat(admin): build centralized GM command center (WASIT-GM-DASHBOARD-01)
+99a5d59|2026-11-26 17:13:26 +0000|docs(ai): design fleet-wide kill switch, hold before the DB change (WASIT-AI-KILLSWITCH-FLEET-01)
+4064a92|2026-11-26 18:08:28 +0000|feat(ai): make the AI kill switch fleet-wide and persistent (WASIT-AI-KILLSWITCH-FLEET-01)
+2181bce|2026-11-26 18:08:31 +0000|test(ai): prove the fleet switch end to end and align the harnesses
+936542b|2026-11-26 20:30:26 +0000|fix(ai): close the fleet-switch review gaps and stabilise the AI harness
+e62b724|2026-11-27 05:04:26 +0000|ci: make the gate runnable again on master
+204912d|2026-11-27 06:21:02 +0100|Merge pull request #6 from Rhimi99/ci-baseline-repair-01
+95b1aec|2026-11-27 05:37:34 +0000|Merge master (204912d) into p1-piper-fix-01: bring the repaired CI gate into the P1 branch
+4014ea1|2026-11-27 05:59:04 +0000|fix(media): install piper with the layout the app expects, and prove it in CI
+6b21027|2026-11-27 07:19:05 +0000|test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
+ca63e9e|2026-11-27 10:03:54 +0100|P1: AI-first completion — agent scope, video studio, provider management, spend control
+e4cc3c8|2026-11-27 11:33:27 +0000|chore(deps): patch reachable hono and @hono/node-server advisories
+74b0bc8|2026-11-27 12:53:16 +0100|P2-01: patch hono and @hono/node-server advisories (#7)
+c184890|2026-11-27 15:56:33 +0000|Merge master into the AI fleet branch (P2-02 conflict resolution)
+a7fa4e7|2026-11-27 18:10:32 +0100|Merge PR #8: PR #4 conflict resolution (wasit-p2-02-pr4-conflicts)
+21a0029|2026-11-27 18:35:39 +0000|fix(voice): make the voiceover toolchain installable and prove it speaks
+b797be3|2026-11-27 19:02:48 +0000|fix(media): one ffprobe path and a gate that refuses to guess
+e924dab|2026-11-27 20:34:59 +0100|Merge pull request #9 from Rhimi99/fix/voice-pack-repair-01
+552821d|2026-11-27 21:43:49 +0000|feat(security): build the GM cyber defence centre (WASIT-WCDC-01)
+6693101|2026-11-28 04:50:09 +0000|feat(security): delegate security-centre reads explicitly (WASIT-WCDC-02)
+38e79e1|2026-11-28 07:41:49 +0100|Merge pull request #10 from Rhimi99/feat/wcdc-01-security-center
+dc9f995|2026-11-28 08:36:56 +0000|fix(security): contain only declared rules, and never lock out the GM
+78fc83d|2026-11-28 08:37:00 +0000|test(security): prove quarantine reaches the storage boundary; de-flake dispute filing
+fd722db|2026-11-28 18:34:29 +0000|fix(security): close the six PR #11 review notes (WASIT-WCDC-06)
+7d52203|2026-11-28 19:44:15 +0000|ci: run the gate on feat/** and fix/** branches (WASIT-WCDC-08)
+4f696a0|2026-11-28 21:04:00 +0000|fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+311ff09|2026-11-29 21:22:27 +0100|Merge pull request #11 from Rhimi99/feat/wcdc-02-security-read-delegation
+5bc5c2c|2026-11-29 21:57:45 +0100|Merge pull request #13 from Rhimi99/fix/wcdc-06-review-followups
+71e0369|2026-11-30 06:16:10 +0100|Merge pull request #15 from Rhimi99/fix/wcdc-10-delegation-cap
+4322088|2026-11-30 08:21:50 +0100|Merge pull request #12 from Rhimi99/fix/wcdc-hardening-01
+cbad9ca|2026-11-30 18:28:41 +0000|fix(security): meter the emergency unblock path (WCDC-HARDEN-01)
+437a729|2026-11-30 20:02:45 +0000|fix(security): make the recovery alert and counter sweep race-proof
+dc4a25d|2026-11-30 21:17:59 +0100|Merge pull request #16 from Rhimi99/fix/wcdc-emergency-unblock-hardening
+7a70a2b|2026-12-01 04:57:22 +0000|fix(ci): scope the concurrency key to one event type
+74594cd|2026-12-01 06:40:37 +0100|Merge pull request #14 from Rhimi99/fix/wcdc-08-ci-branch-filters
+d5aa5c3|2026-12-01 08:22:07 +0000|fix(deps): remediate P0 dependency advisories and adapt to the breaking changes
+d67c951|2026-12-01 08:46:52 +0000|test(e2e): wait for the price cells before reading them
+f93d426|2026-12-01 18:18:56 +0100|Merge pull request #17 from Rhimi99/fix/p0-01-dependency-advisories
+4e8bd25|2026-12-01 18:33:38 +0000|fix(security): refuse placeholder secrets and remove default DB password
+2f9f4cd|2026-12-01 18:55:14 +0000|test(p0-02): pin the compose failure to the missing password
+5d8d969|2026-12-01 19:10:39 +0000|docs(agents): record the P0-02 secret-boot rules and the compose ordering trap
+8be2a31|2026-12-01 21:51:37 +0100|Merge pull request #18 from Rhimi99/fix/p0-02-staging-secrets-defaults
+3779721|2026-12-02 05:11:39 +0000|feat(security): least-privilege database roles and a tamper-evident audit chain
+a636c99|2026-12-02 07:26:02 +0100|Merge pull request #19 from Rhimi99/wcdc-p1-f07-db-least-privilege
+ef391d2|2026-12-02 06:57:23 +0000|feat(security): a recovery desk the GM can actually use while blocked
+81d2871|2026-12-02 07:14:51 +0000|fix(security): read the recovery trail from what the route actually wrote
+ca56e2e|2026-12-02 07:30:43 +0000|test(security): keep the F-08 fixtures off the hardening spec's addresses
+ad2cc00|2026-12-02 09:34:42 +0100|Merge pull request #20 from Rhimi99/wcdc-p1-f08-emergency-recovery-ui
+5040b63|2026-12-02 21:19:18 +0000|fix(edge): resolve the real client address behind a proxy (EDGE-02)
+79ced22|2026-12-02 21:47:06 +0000|fix(edge): parse addresses strictly and stop describing the topology publicly
+f48a976|2026-12-02 21:57:26 +0000|docs(edge): record the review results and the full green suite
+aa573e7|2026-12-03 08:41:14 +0100|Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+d62fe9a|2026-12-06 13:01:17 +0000|Enforce the AI Tool Gateway on every agent run
+dbe4ac8|2026-12-06 16:15:31 +0000|Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)

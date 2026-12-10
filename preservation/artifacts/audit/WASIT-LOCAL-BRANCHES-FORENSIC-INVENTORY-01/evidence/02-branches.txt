@@ -1,0 +1,271 @@
+== branches -vv ==
+  GM-ACCESS-01                                 bbcb638 [origin/GM-ACCESS-01] feat(b2b): prove the RFQ journey end to end and fix what only the whole cycle shows (B2B-01 phase 5)
+  afc-05                                       04a45ff feat(ai): add video and partner operator surfaces, retention purge and scheduler (AFC-05)
+  afc-06                                       ebcd687 chore(demo): operational scripts, per-account credentials, verified public demo
+  afc-08                                       c710956 [origin/afc-08] feat(ai): create the dispute assistant task on reviewer assignment (AFC-08)
+  afc-09                                       efe9b68 feat(ai): manage AI providers securely from the database (AI-04)
+  afc-10                                       bfdce13 docs(agents): record AI-05 spend-control invariants
+  ai-first-completion                          52e1509 [origin/ai-first-completion] feat(ai): run the six remaining agents, scope B2B matching by consent, and serve agent videos (AI-FIRST-COMPLETION-04)
+  ai-llm-01                                    eb0cbac [origin/ai-llm-01] AI-LLM-01: one grounded generation path for every agent
+  ai-rate-limit-01                             39de50b [origin/ai-rate-limit-01] AI-RATE-LIMIT-01: per-class rate limits for every AI surface
+  ai-rate-limit-hardening-01                   d125e39 [origin/ai-rate-limit-hardening-01] AI-RATE-LIMIT-HARDENING-01: refuse per-process counters in production and staging
+  ai-spend-guard-01                            747dc70 [origin/ai-spend-guard-01] feat(ai): refuse paid providers without a global spend cap (AI-SPEND-GUARD-01)
+  ci-baseline-repair-01                        e62b724 [origin/ci-baseline-repair-01] ci: make the gate runnable again on master
+  demo/public-url                              9f2d7d9 feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+  demo/security-03                             85f0d37 feat(demo): give every demo fixture its own credential and cut its sessions (DEMO-SEC-03)
+  docs/wcdc-edge-01-assessment                 ba4d10b [origin/docs/wcdc-edge-01-assessment] docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+* feat/ai-tool-gateway-enforcement-01          d62fe9a Enforce the AI Tool Gateway on every agent run
+  feat/wcdc-01-security-center                 552821d [origin/feat/wcdc-01-security-center] feat(security): build the GM cyber defence centre (WASIT-WCDC-01)
++ feat/wcdc-02-security-read-delegation        6693101 (/workspace/wt/wcdc-01) [origin/feat/wcdc-02-security-read-delegation] feat(security): delegate security-centre reads explicitly (WASIT-WCDC-02)
+  feature/external-launch-readiness-closure-01 4b7e42c feat(pilot): send stable codes beside every server sentence and close the launch-readiness audit
+  feature/global-market-intelligence-01        86a702e feat(markets): complete the market desk, market scope and enforcement tests
+  feature/global-tax-engine-01                 b985f6c feat(tax): add the global tax engine for the 17 WASIT markets
+  feature/intermediary-commission-tax-legal-01 1c663ee feat(tax): study the VAT treatment of the WASIT commission in 17 markets
+  feature/market-db-validation-01              84d6c90 test(market): prove RLS isolation and remove the gate's regressions
+  feature/market-economic-scenarios-01         8fe234d feat(tax): make the economic assumptions editable and show who is liable
+  feature/tax-market-entry-gate-01             83a7d48 feat(tax): add the tax and market entry gate
+  feature/tax-official-sources-verification-01 a17eedf chore(tax): verify the 60 registry rules against official sources
+  feature/tax-remaining-51-verification-01     cf20159 chore(tax): verify 16 more rules against official gazettes and tax administrations
+  feature/tn-commercial-pilot-protocol-01      026acef feat(pilot): Tunisian commercial pilot protocol, rehearsed end to end
+  feature/tn-commercial-pilot-readiness-01     81c32a3 fix(pilot): four holes found by validating the instrument, and closed
+  feature/tn-economic-evidence-closure-01      36f2dd7 fix(tax): read the Tunisian code instead of citing it
+  feature/tn-measured-economic-pilot-01        2d287a2 feat(tax): measure Tunisia instead of assuming it
+  feature/tn-owner-action-pack-01              36c6ad5 docs(owner-pack): turn the launch register into 53 executable owner actions
+  feature/tn-phase-0-owner-actions-01          f499117 docs(phase-0): record the scope conflict instead of guessing seven actions
+  feature/tn-phase-0-owner-actions-02          7b64b3b docs(phase-0): prepare the ten approved owner actions, nothing sent or bought
+  feature/tn-pilot-admin-operations-01         8ee6277 feat(pilot): admin operations centre over the existing engines
+  feature/tn-pilot-admin-ui-verification-01    365e2fc test(pilot-ui): verify the operations centre in a real browser
+  feature/tn-pilot-reliability-closure-01      062e82b fix(pilot): close R1–R4 — idempotency, concurrent writers, roles, cost double-count
+  feature/wasit-a03-launch-scope-decision-01   27be2be docs(a03): put the launch-scope decision on evidence instead of intuition
+  feature/wasit-a03-owner-decision-record-01   b30942e docs(a03): record the owner's decision - S3, B2B and B2C inside Tunisia
+  feature/wasit-complete-platform-profile-01   f5a6aac docs(profile): ship the complete Arabic platform dossier as print-ready PDF and DOCX
+  feature/wasit-institutional-dossier-01       50d4dee docs(dossier): add the institutional, legal and technical reference dossier
+  fix/p0-01-dependency-advisories              d67c951 [origin/fix/p0-01-dependency-advisories] test(e2e): wait for the price cells before reading them
+  fix/p0-02-staging-secrets-defaults           5d8d969 [origin/fix/p0-02-staging-secrets-defaults] docs(agents): record the P0-02 secret-boot rules and the compose ordering trap
++ fix/voice-pack-repair-01                     b797be3 (/workspace/wt/voice-pack-01) [origin/fix/voice-pack-repair-01] fix(media): one ffprobe path and a gate that refuses to guess
++ fix/wcdc-06-review-followups                 fd722db (/workspace/wt/wcdc-06) fix(security): close the six PR #11 review notes (WASIT-WCDC-06)
++ fix/wcdc-08-ci-branch-filters                7a70a2b (/workspace/wt/wcdc-08) fix(ci): scope the concurrency key to one event type
++ fix/wcdc-10-delegation-cap                   4f696a0 (/workspace/wt/wcdc-10) [origin/fix/wcdc-10-delegation-cap] fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+  fix/wcdc-edge-02-trusted-proxy-lab           f48a976 [origin/fix/wcdc-edge-02-trusted-proxy-lab] docs(edge): record the review results and the full green suite
+  fix/wcdc-emergency-unblock-hardening         437a729 [origin/fix/wcdc-emergency-unblock-hardening] fix(security): make the recovery alert and counter sweep race-proof
++ fix/wcdc-hardening-01                        78fc83d (/workspace/wt/wcdc-04) test(security): prove quarantine reaches the storage boundary; de-flake dispute filing
+  master                                       aa573e7 [origin/master] Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+  obs-ops-01-wip                               dd06d0d [origin/obs-ops-01-wip] OBS-OPS-01 hardening: capability-separated actions, reason dialog, SQL-side counting
+  p1-piper-fix-01                              4014ea1 [origin/p1-piper-fix-01] fix(media): install piper with the layout the app expects, and prove it in CI
++ p1-test-isolation-01                         6b21027 (/workspace/wt/p1-iso) [origin/p1-test-isolation-01] test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
+  pr-02-admin-desks                            666aa66 feat(pr-02): add a categories desk that shows the tree as it is stored
+  pr-10-notification-preferences               3d33fdc [origin/pr-10-notification-preferences] docs(pr-10): record the full server suite measured after the concurrency case
+  preservation/persist-02                      54a60c0 [origin/preservation/persist-02] chore(preservation): widen the fetch refspec, write a sidecar per bundle, and make saving mandatory (WASIT-GITHUB-PRESERVATION-02)
+  preview/global-market-activation-01          ae46d85 feat(markets): selectable global markets with per-market currency and language
++ verify/wcdc-11-stack                         6c4e94f (/workspace/wt/wcdc-11-integration) [origin/master: ahead 5, behind 26] integration: WCDC-08 (PR #14) CI filters
++ verify/wcdc-12-on-master                     f39ff49 (/workspace/wt/wcdc-12-verify) [origin/master: ahead 1, behind 24] verify: WCDC-04 (PR #12) on master 71e0369
++ verify/wcdc-13-on-master                     c4ef5e4 (/workspace/wt/wcdc-13-verify) [origin/master: ahead 1, behind 29] verify: WCDC-06 (PR #13) on master 311ff09
++ verify/wcdc-15-on-master                     66bf453 (/workspace/wt/wcdc-15-verify) [origin/master: ahead 1, behind 27] verify: WCDC-10 (PR #15) on master 5bc5c2c
+  wasit-ai-killswitch-fleet-01                 936542b fix(ai): close the fleet-switch review gaps and stabilise the AI harness
+  wasit-copilot-01                             1ef9c3d [origin/wasit-copilot-01] WASIT-COPILOT-01: coordinate the specialist agents from one request
+  wasit-gm-dashboard-01                        e8c2ac0 feat(admin): build centralized GM command center (WASIT-GM-DASHBOARD-01)
+  wasit-master-p1-01                           6b21027 [origin/wasit-master-p1-01] test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
++ wasit-p2-01-hono-security                    e4cc3c8 (/workspace/wt/p2-01-hono) [origin/wasit-p2-01-hono-security] chore(deps): patch reachable hono and @hono/node-server advisories
++ wasit-p2-02-pr4-conflicts                    c184890 (/workspace/wt/p2-02-pr4) [origin/wasit-p2-02-pr4-conflicts] Merge master into the AI fleet branch (P2-02 conflict resolution)
+  wcdc-p1-f07-db-least-privilege               3779721 [origin/wcdc-p1-f07-db-least-privilege] feat(security): least-privilege database roles and a tamper-evident audit chain
+  wcdc-p1-f08-emergency-recovery-ui            ca56e2e [origin/wcdc-p1-f08-emergency-recovery-ui] test(security): keep the F-08 fixtures off the hardening spec's addresses
+
+== branches -a -vv ==
+  GM-ACCESS-01                                          bbcb638 [origin/GM-ACCESS-01] feat(b2b): prove the RFQ journey end to end and fix what only the whole cycle shows (B2B-01 phase 5)
+  afc-05                                                04a45ff feat(ai): add video and partner operator surfaces, retention purge and scheduler (AFC-05)
+  afc-06                                                ebcd687 chore(demo): operational scripts, per-account credentials, verified public demo
+  afc-08                                                c710956 [origin/afc-08] feat(ai): create the dispute assistant task on reviewer assignment (AFC-08)
+  afc-09                                                efe9b68 feat(ai): manage AI providers securely from the database (AI-04)
+  afc-10                                                bfdce13 docs(agents): record AI-05 spend-control invariants
+  ai-first-completion                                   52e1509 [origin/ai-first-completion] feat(ai): run the six remaining agents, scope B2B matching by consent, and serve agent videos (AI-FIRST-COMPLETION-04)
+  ai-llm-01                                             eb0cbac [origin/ai-llm-01] AI-LLM-01: one grounded generation path for every agent
+  ai-rate-limit-01                                      39de50b [origin/ai-rate-limit-01] AI-RATE-LIMIT-01: per-class rate limits for every AI surface
+  ai-rate-limit-hardening-01                            d125e39 [origin/ai-rate-limit-hardening-01] AI-RATE-LIMIT-HARDENING-01: refuse per-process counters in production and staging
+  ai-spend-guard-01                                     747dc70 [origin/ai-spend-guard-01] feat(ai): refuse paid providers without a global spend cap (AI-SPEND-GUARD-01)
+  ci-baseline-repair-01                                 e62b724 [origin/ci-baseline-repair-01] ci: make the gate runnable again on master
+  demo/public-url                                       9f2d7d9 feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+  demo/security-03                                      85f0d37 feat(demo): give every demo fixture its own credential and cut its sessions (DEMO-SEC-03)
+  docs/wcdc-edge-01-assessment                          ba4d10b [origin/docs/wcdc-edge-01-assessment] docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+* feat/ai-tool-gateway-enforcement-01                   d62fe9a Enforce the AI Tool Gateway on every agent run
+  feat/wcdc-01-security-center                          552821d [origin/feat/wcdc-01-security-center] feat(security): build the GM cyber defence centre (WASIT-WCDC-01)
++ feat/wcdc-02-security-read-delegation                 6693101 (/workspace/wt/wcdc-01) [origin/feat/wcdc-02-security-read-delegation] feat(security): delegate security-centre reads explicitly (WASIT-WCDC-02)
+  feature/external-launch-readiness-closure-01          4b7e42c feat(pilot): send stable codes beside every server sentence and close the launch-readiness audit
+  feature/global-market-intelligence-01                 86a702e feat(markets): complete the market desk, market scope and enforcement tests
+  feature/global-tax-engine-01                          b985f6c feat(tax): add the global tax engine for the 17 WASIT markets
+  feature/intermediary-commission-tax-legal-01          1c663ee feat(tax): study the VAT treatment of the WASIT commission in 17 markets
+  feature/market-db-validation-01                       84d6c90 test(market): prove RLS isolation and remove the gate's regressions
+  feature/market-economic-scenarios-01                  8fe234d feat(tax): make the economic assumptions editable and show who is liable
+  feature/tax-market-entry-gate-01                      83a7d48 feat(tax): add the tax and market entry gate
+  feature/tax-official-sources-verification-01          a17eedf chore(tax): verify the 60 registry rules against official sources
+  feature/tax-remaining-51-verification-01              cf20159 chore(tax): verify 16 more rules against official gazettes and tax administrations
+  feature/tn-commercial-pilot-protocol-01               026acef feat(pilot): Tunisian commercial pilot protocol, rehearsed end to end
+  feature/tn-commercial-pilot-readiness-01              81c32a3 fix(pilot): four holes found by validating the instrument, and closed
+  feature/tn-economic-evidence-closure-01               36f2dd7 fix(tax): read the Tunisian code instead of citing it
+  feature/tn-measured-economic-pilot-01                 2d287a2 feat(tax): measure Tunisia instead of assuming it
+  feature/tn-owner-action-pack-01                       36c6ad5 docs(owner-pack): turn the launch register into 53 executable owner actions
+  feature/tn-phase-0-owner-actions-01                   f499117 docs(phase-0): record the scope conflict instead of guessing seven actions
+  feature/tn-phase-0-owner-actions-02                   7b64b3b docs(phase-0): prepare the ten approved owner actions, nothing sent or bought
+  feature/tn-pilot-admin-operations-01                  8ee6277 feat(pilot): admin operations centre over the existing engines
+  feature/tn-pilot-admin-ui-verification-01             365e2fc test(pilot-ui): verify the operations centre in a real browser
+  feature/tn-pilot-reliability-closure-01               062e82b fix(pilot): close R1–R4 — idempotency, concurrent writers, roles, cost double-count
+  feature/wasit-a03-launch-scope-decision-01            27be2be docs(a03): put the launch-scope decision on evidence instead of intuition
+  feature/wasit-a03-owner-decision-record-01            b30942e docs(a03): record the owner's decision - S3, B2B and B2C inside Tunisia
+  feature/wasit-complete-platform-profile-01            f5a6aac docs(profile): ship the complete Arabic platform dossier as print-ready PDF and DOCX
+  feature/wasit-institutional-dossier-01                50d4dee docs(dossier): add the institutional, legal and technical reference dossier
+  fix/p0-01-dependency-advisories                       d67c951 [origin/fix/p0-01-dependency-advisories] test(e2e): wait for the price cells before reading them
+  fix/p0-02-staging-secrets-defaults                    5d8d969 [origin/fix/p0-02-staging-secrets-defaults] docs(agents): record the P0-02 secret-boot rules and the compose ordering trap
++ fix/voice-pack-repair-01                              b797be3 (/workspace/wt/voice-pack-01) [origin/fix/voice-pack-repair-01] fix(media): one ffprobe path and a gate that refuses to guess
++ fix/wcdc-06-review-followups                          fd722db (/workspace/wt/wcdc-06) fix(security): close the six PR #11 review notes (WASIT-WCDC-06)
++ fix/wcdc-08-ci-branch-filters                         7a70a2b (/workspace/wt/wcdc-08) fix(ci): scope the concurrency key to one event type
++ fix/wcdc-10-delegation-cap                            4f696a0 (/workspace/wt/wcdc-10) [origin/fix/wcdc-10-delegation-cap] fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+  fix/wcdc-edge-02-trusted-proxy-lab                    f48a976 [origin/fix/wcdc-edge-02-trusted-proxy-lab] docs(edge): record the review results and the full green suite
+  fix/wcdc-emergency-unblock-hardening                  437a729 [origin/fix/wcdc-emergency-unblock-hardening] fix(security): make the recovery alert and counter sweep race-proof
++ fix/wcdc-hardening-01                                 78fc83d (/workspace/wt/wcdc-04) test(security): prove quarantine reaches the storage boundary; de-flake dispute filing
+  master                                                aa573e7 [origin/master] Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+  obs-ops-01-wip                                        dd06d0d [origin/obs-ops-01-wip] OBS-OPS-01 hardening: capability-separated actions, reason dialog, SQL-side counting
+  p1-piper-fix-01                                       4014ea1 [origin/p1-piper-fix-01] fix(media): install piper with the layout the app expects, and prove it in CI
++ p1-test-isolation-01                                  6b21027 (/workspace/wt/p1-iso) [origin/p1-test-isolation-01] test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
+  pr-02-admin-desks                                     666aa66 feat(pr-02): add a categories desk that shows the tree as it is stored
+  pr-10-notification-preferences                        3d33fdc [origin/pr-10-notification-preferences] docs(pr-10): record the full server suite measured after the concurrency case
+  preservation/persist-02                               54a60c0 [origin/preservation/persist-02] chore(preservation): widen the fetch refspec, write a sidecar per bundle, and make saving mandatory (WASIT-GITHUB-PRESERVATION-02)
+  preview/global-market-activation-01                   ae46d85 feat(markets): selectable global markets with per-market currency and language
++ verify/wcdc-11-stack                                  6c4e94f (/workspace/wt/wcdc-11-integration) [origin/master: ahead 5, behind 26] integration: WCDC-08 (PR #14) CI filters
++ verify/wcdc-12-on-master                              f39ff49 (/workspace/wt/wcdc-12-verify) [origin/master: ahead 1, behind 24] verify: WCDC-04 (PR #12) on master 71e0369
++ verify/wcdc-13-on-master                              c4ef5e4 (/workspace/wt/wcdc-13-verify) [origin/master: ahead 1, behind 29] verify: WCDC-06 (PR #13) on master 311ff09
++ verify/wcdc-15-on-master                              66bf453 (/workspace/wt/wcdc-15-verify) [origin/master: ahead 1, behind 27] verify: WCDC-10 (PR #15) on master 5bc5c2c
+  wasit-ai-killswitch-fleet-01                          936542b fix(ai): close the fleet-switch review gaps and stabilise the AI harness
+  wasit-copilot-01                                      1ef9c3d [origin/wasit-copilot-01] WASIT-COPILOT-01: coordinate the specialist agents from one request
+  wasit-gm-dashboard-01                                 e8c2ac0 feat(admin): build centralized GM command center (WASIT-GM-DASHBOARD-01)
+  wasit-master-p1-01                                    6b21027 [origin/wasit-master-p1-01] test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
++ wasit-p2-01-hono-security                             e4cc3c8 (/workspace/wt/p2-01-hono) [origin/wasit-p2-01-hono-security] chore(deps): patch reachable hono and @hono/node-server advisories
++ wasit-p2-02-pr4-conflicts                             c184890 (/workspace/wt/p2-02-pr4) [origin/wasit-p2-02-pr4-conflicts] Merge master into the AI fleet branch (P2-02 conflict resolution)
+  wcdc-p1-f07-db-least-privilege                        3779721 [origin/wcdc-p1-f07-db-least-privilege] feat(security): least-privilege database roles and a tamper-evident audit chain
+  wcdc-p1-f08-emergency-recovery-ui                     ca56e2e [origin/wcdc-p1-f08-emergency-recovery-ui] test(security): keep the F-08 fixtures off the hardening spec's addresses
+  remotes/origin/GM-ACCESS-01                           bbcb638 feat(b2b): prove the RFQ journey end to end and fix what only the whole cycle shows (B2B-01 phase 5)
+  remotes/origin/HEAD                                   -> origin/master
+  remotes/origin/afc-06                                 ebcd687 chore(demo): operational scripts, per-account credentials, verified public demo
+  remotes/origin/afc-08                                 c710956 feat(ai): create the dispute assistant task on reviewer assignment (AFC-08)
+  remotes/origin/afc-09                                 efe9b68 feat(ai): manage AI providers securely from the database (AI-04)
+  remotes/origin/ai-first-completion                    52e1509 feat(ai): run the six remaining agents, scope B2B matching by consent, and serve agent videos (AI-FIRST-COMPLETION-04)
+  remotes/origin/ai-llm-01                              eb0cbac AI-LLM-01: one grounded generation path for every agent
+  remotes/origin/ai-rate-limit-01                       39de50b AI-RATE-LIMIT-01: per-class rate limits for every AI surface
+  remotes/origin/ai-rate-limit-hardening-01             d125e39 AI-RATE-LIMIT-HARDENING-01: refuse per-process counters in production and staging
+  remotes/origin/ai-spend-guard-01                      747dc70 feat(ai): refuse paid providers without a global spend cap (AI-SPEND-GUARD-01)
+  remotes/origin/ci-baseline-repair-01                  e62b724 ci: make the gate runnable again on master
+  remotes/origin/ci/repair-sandbox-2u-g-20261020-190057 0c3d239 feat(ai): route marketing agent through tool gateway (G5 Phase 2 / A5)
+  remotes/origin/demo/public-url                        9f2d7d9 feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+  remotes/origin/demo/security-03                       85f0d37 feat(demo): give every demo fixture its own credential and cut its sessions (DEMO-SEC-03)
+  remotes/origin/docs/wcdc-edge-01-assessment           ba4d10b docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+  remotes/origin/feat/wcdc-01-security-center           552821d feat(security): build the GM cyber defence centre (WASIT-WCDC-01)
+  remotes/origin/feat/wcdc-02-security-read-delegation  6693101 feat(security): delegate security-centre reads explicitly (WASIT-WCDC-02)
+  remotes/origin/fix/p0-01-dependency-advisories        d67c951 test(e2e): wait for the price cells before reading them
+  remotes/origin/fix/p0-02-staging-secrets-defaults     5d8d969 docs(agents): record the P0-02 secret-boot rules and the compose ordering trap
+  remotes/origin/fix/voice-pack-repair-01               b797be3 fix(media): one ffprobe path and a gate that refuses to guess
+  remotes/origin/fix/wcdc-06-review-followups           fd722db fix(security): close the six PR #11 review notes (WASIT-WCDC-06)
+  remotes/origin/fix/wcdc-08-ci-branch-filters          7a70a2b fix(ci): scope the concurrency key to one event type
+  remotes/origin/fix/wcdc-10-delegation-cap             4f696a0 fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+  remotes/origin/fix/wcdc-edge-02-trusted-proxy-lab     f48a976 docs(edge): record the review results and the full green suite
+  remotes/origin/fix/wcdc-emergency-unblock-hardening   437a729 fix(security): make the recovery alert and counter sweep race-proof
+  remotes/origin/fix/wcdc-hardening-01                  78fc83d test(security): prove quarantine reaches the storage boundary; de-flake dispute filing
+  remotes/origin/master                                 aa573e7 Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+  remotes/origin/obs-ops-01-wip                         dd06d0d OBS-OPS-01 hardening: capability-separated actions, reason dialog, SQL-side counting
+  remotes/origin/p1-piper-fix-01                        4014ea1 fix(media): install piper with the layout the app expects, and prove it in CI
+  remotes/origin/p1-test-isolation-01                   6b21027 test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
+  remotes/origin/pr-02-admin-desks                      666aa66 feat(pr-02): add a categories desk that shows the tree as it is stored
+  remotes/origin/pr-10-notification-preferences         3d33fdc docs(pr-10): record the full server suite measured after the concurrency case
+  remotes/origin/preservation/persist-02                54a60c0 chore(preservation): widen the fetch refspec, write a sidecar per bundle, and make saving mandatory (WASIT-GITHUB-PRESERVATION-02)
+  remotes/origin/refactor/payments-split                b318ae4 fix(payments): P6 dispute financial effects + P7 webhook retry/DLQ
+  remotes/origin/session-selftest-20261120-192915       7009c0e test: push will fail
+  remotes/origin/session-selftest-20261120-192945       1578b02 test: push will fail
+  remotes/origin/session-selftest-20261120-193115       c0aa1a3 test: push will fail
+  remotes/origin/session-selftest-20261120-193410       b2783fd test: push will fail
+  remotes/origin/session-selftest-20261120-193523       3f7e165 test: push will fail
+  remotes/origin/wasit-ai-killswitch-fleet-01           936542b fix(ai): close the fleet-switch review gaps and stabilise the AI harness
+  remotes/origin/wasit-copilot-01                       1ef9c3d WASIT-COPILOT-01: coordinate the specialist agents from one request
+  remotes/origin/wasit-gm-dashboard-01                  e8c2ac0 feat(admin): build centralized GM command center (WASIT-GM-DASHBOARD-01)
+  remotes/origin/wasit-master-p1-01                     6b21027 test(p1): isolate the two count assertions and stop the agent-video spec skipping itself
+  remotes/origin/wasit-p2-01-hono-security              e4cc3c8 chore(deps): patch reachable hono and @hono/node-server advisories
+  remotes/origin/wasit-p2-02-pr4-conflicts              c184890 Merge master into the AI fleet branch (P2-02 conflict resolution)
+  remotes/origin/wcdc-p1-f07-db-least-privilege         3779721 feat(security): least-privilege database roles and a tamper-evident audit chain
+  remotes/origin/wcdc-p1-f08-emergency-recovery-ui      ca56e2e test(security): keep the F-08 fixtures off the hardening spec's addresses
+
+== remote (masked) ==
+origin	https://***@github.com/Rhimi99/wasit-platform999.git (fetch)
+origin	https://***@github.com/Rhimi99/wasit-platform999.git (push)
+
+== merged into origin/master ==
+  GM-ACCESS-01
+  afc-05
+  afc-06
+  afc-08
+  afc-09
+  afc-10
+  ai-first-completion
+  ai-llm-01
+  ai-rate-limit-01
+  ai-rate-limit-hardening-01
+  ai-spend-guard-01
+  ci-baseline-repair-01
+  feat/wcdc-01-security-center
++ feat/wcdc-02-security-read-delegation
+  fix/p0-01-dependency-advisories
+  fix/p0-02-staging-secrets-defaults
++ fix/voice-pack-repair-01
++ fix/wcdc-06-review-followups
++ fix/wcdc-08-ci-branch-filters
++ fix/wcdc-10-delegation-cap
+  fix/wcdc-edge-02-trusted-proxy-lab
+  fix/wcdc-emergency-unblock-hardening
++ fix/wcdc-hardening-01
+  master
+  p1-piper-fix-01
++ p1-test-isolation-01
+  wasit-ai-killswitch-fleet-01
+  wasit-copilot-01
+  wasit-gm-dashboard-01
+  wasit-master-p1-01
++ wasit-p2-01-hono-security
++ wasit-p2-02-pr4-conflicts
+  wcdc-p1-f07-db-least-privilege
+  wcdc-p1-f08-emergency-recovery-ui
+
+== NOT merged into origin/master ==
+  demo/public-url
+  demo/security-03
+  docs/wcdc-edge-01-assessment
+* feat/ai-tool-gateway-enforcement-01
+  feature/external-launch-readiness-closure-01
+  feature/global-market-intelligence-01
+  feature/global-tax-engine-01
+  feature/intermediary-commission-tax-legal-01
+  feature/market-db-validation-01
+  feature/market-economic-scenarios-01
+  feature/tax-market-entry-gate-01
+  feature/tax-official-sources-verification-01
+  feature/tax-remaining-51-verification-01
+  feature/tn-commercial-pilot-protocol-01
+  feature/tn-commercial-pilot-readiness-01
+  feature/tn-economic-evidence-closure-01
+  feature/tn-measured-economic-pilot-01
+  feature/tn-owner-action-pack-01
+  feature/tn-phase-0-owner-actions-01
+  feature/tn-phase-0-owner-actions-02
+  feature/tn-pilot-admin-operations-01
+  feature/tn-pilot-admin-ui-verification-01
+  feature/tn-pilot-reliability-closure-01
+  feature/wasit-a03-launch-scope-decision-01
+  feature/wasit-a03-owner-decision-record-01
+  feature/wasit-complete-platform-profile-01
+  feature/wasit-institutional-dossier-01
+  obs-ops-01-wip
+  pr-02-admin-desks
+  pr-10-notification-preferences
+  preservation/persist-02
+  preview/global-market-activation-01
++ verify/wcdc-11-stack
++ verify/wcdc-12-on-master
++ verify/wcdc-13-on-master
++ verify/wcdc-15-on-master
+
+== tags ==
+backup/a8cdb67

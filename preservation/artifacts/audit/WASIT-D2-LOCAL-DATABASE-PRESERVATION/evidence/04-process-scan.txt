@@ -1,0 +1,16 @@
+# D2 — process scan evidence
+# 2026-12-09T09:46:33Z
+
+## ps -p 4440 (the only pidfile whose PID exists)
+   4440       1 root     ZNs  sudo            [sudo] <defunct>
+
+## all processes with 'postgres' in exe
+count=0
+
+## open fds pointing into /workspace/pgdata*
+count=0
+
+## listening sockets on 54xx
+none
+
+## conclusion: no PostgreSQL server can be running (no binary on disk, no process, no fd, no socket)

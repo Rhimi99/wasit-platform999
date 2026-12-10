@@ -1,0 +1,58 @@
+=== pairwise commit containment (A..B count = commits in B not in A) ===
+feature/external-launch-readiness-closure-01 -> feature/global-market-intelligence-01 : 0
+feature/external-launch-readiness-closure-01 -> demo/security-03 : 2
+feature/external-launch-readiness-closure-01 -> demo/public-url : 1
+feature/external-launch-readiness-closure-01 -> docs/wcdc-edge-01-assessment : 1
+feature/external-launch-readiness-closure-01 -> feat/ai-tool-gateway-enforcement-01 : 1
+feature/global-market-intelligence-01 -> feature/external-launch-readiness-closure-01 : 17
+feature/global-market-intelligence-01 -> demo/security-03 : 2
+feature/global-market-intelligence-01 -> demo/public-url : 1
+feature/global-market-intelligence-01 -> docs/wcdc-edge-01-assessment : 1
+feature/global-market-intelligence-01 -> feat/ai-tool-gateway-enforcement-01 : 1
+demo/security-03 -> feature/external-launch-readiness-closure-01 : 108
+demo/security-03 -> feature/global-market-intelligence-01 : 91
+demo/security-03 -> demo/public-url : 0
+demo/security-03 -> docs/wcdc-edge-01-assessment : 85
+demo/security-03 -> feat/ai-tool-gateway-enforcement-01 : 89
+demo/public-url -> feature/external-launch-readiness-closure-01 : 108
+demo/public-url -> feature/global-market-intelligence-01 : 91
+demo/public-url -> demo/security-03 : 1
+demo/public-url -> docs/wcdc-edge-01-assessment : 85
+demo/public-url -> feat/ai-tool-gateway-enforcement-01 : 89
+docs/wcdc-edge-01-assessment -> feature/external-launch-readiness-closure-01 : 24
+docs/wcdc-edge-01-assessment -> feature/global-market-intelligence-01 : 7
+docs/wcdc-edge-01-assessment -> demo/security-03 : 2
+docs/wcdc-edge-01-assessment -> demo/public-url : 1
+docs/wcdc-edge-01-assessment -> feat/ai-tool-gateway-enforcement-01 : 5
+feat/ai-tool-gateway-enforcement-01 -> feature/external-launch-readiness-closure-01 : 20
+feat/ai-tool-gateway-enforcement-01 -> feature/global-market-intelligence-01 : 3
+feat/ai-tool-gateway-enforcement-01 -> demo/security-03 : 2
+feat/ai-tool-gateway-enforcement-01 -> demo/public-url : 1
+feat/ai-tool-gateway-enforcement-01 -> docs/wcdc-edge-01-assessment : 1
+
+=== files touched by more than one branch ===
+5	AGENTS.md	 feature/external-launch-readiness-closure-01 demo/security-03 demo/public-url docs/wcdc-edge-01-assessment feat/ai-tool-gateway-enforcement-01
+4	packages/web/src/lib/i18n.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01 demo/security-03 demo/public-url
+4	packages/web/src/components/layouts/AppSidebar.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01 demo/security-03 demo/public-url
+2	packages/web/vite.config.ts	 demo/security-03 demo/public-url
+2	packages/web/tests/preview-hosts.test.ts	 demo/security-03 demo/public-url
+2	packages/web/src/pages/MarketplacePage.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/pages/MarketPages.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/pages/AdminMarketsPage.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/main.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/lib/market-context.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/lib/api.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/components/layouts/PublicLayout.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/components/layouts/AppLayout.tsx	 demo/security-03 demo/public-url
+2	packages/web/src/components/ProductCard.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/components/MarketSwitcher.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/web/src/App.tsx	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/shared/src/errors/api-error.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/tests/market-policy.test.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/tests/market-isolation.test.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/tests/market-enforcement.test.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/src/scripts/verify-market-isolation.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/src/scripts/seed-global-markets.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/src/scripts/apply-market-rls.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/src/modules/products/service.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01
+2	packages/server/src/modules/payments/service.ts	 feature/external-launch-readiness-closure-01 feature/global-market-intelligence-01

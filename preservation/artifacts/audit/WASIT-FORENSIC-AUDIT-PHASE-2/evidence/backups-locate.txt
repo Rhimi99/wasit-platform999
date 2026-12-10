@@ -1,0 +1,55 @@
+=== bundle/backup locations ===
+/workspace/backups
+/workspace/backups/wasit-tn-pilot-admin-operations-20261204.bundle
+/workspace/backups/wasit-a03-decision-record-pre-20261205T204330Z.bundle
+/workspace/backups/wcdc-04-20261128T171625Z/wasit-all-refs.bundle
+/workspace/backups/wasit-owner-action-pack-pre-20261205T194507Z.bundle
+/workspace/backups/wasit-tn-pilot-reliability-closure-20261204.bundle
+/workspace/backups/wasit-phase-0-exec02-pre-20261205T202715Z.bundle
+/workspace/backups/wasit-phase-0-owner-actions-pre-20261205T195658Z.bundle
+/workspace/backups/wasit-pre-launch-closure-20261205.bundle
+/workspace/backups/wasit-a03-decision-pre-20261205T203713Z.bundle
+/workspace/backups/wasit-profile-BEFORE-20261205T214759Z.bundle
+/workspace/backups/wcdc-01-20261127T210834Z/wcdc-01-branch.bundle
+/workspace/backups/wasit-tax-engine-20261204T205658Z.bundle
+/workspace/backups/wasit-tn-commercial-pilot-protocol-20261204.bundle
+/workspace/backups/wasit-institutional-dossier-pre-20261205T205757Z.bundle
+
+=== repo root listing (non-hidden) ===
+total 102892
+drwxr-sr-x  18 openhands openhands     4096 2026-12-08 10:06 .
+drwxr-sr-x   3 openhands openhands     4096 2026-11-22 09:15 ..
+drwxr-sr-x   2 openhands openhands     4096 2026-12-03 19:17 .demo-run
+-rw-r--r--   1 openhands openhands      263 2026-11-20 18:35 .dockerignore
+drwxr-sr-x   2 openhands openhands     4096 2026-11-26 19:46 .e2e
+drwxr-sr-x   2 openhands openhands     4096 2026-11-24 10:01 .entity-run
+-rw-------   1 openhands openhands     1636 2026-11-25 19:58 .env.demo
+-rw-------   1 openhands openhands      646 2026-11-22 15:50 .env.demo.secrets
+-rw-r--r--   1 openhands openhands     5794 2026-12-01 20:51 .env.staging.example
+drwxr-sr-x   9 openhands openhands     4096 2026-12-09 08:00 .git
+drwxr-sr-x   3 openhands openhands     4096 2026-11-20 18:35 .github
+-rw-r--r--   1 openhands openhands     1520 2026-12-01 20:51 .gitignore
+drwxr-sr-x   2 openhands openhands     4096 2026-11-20 18:35 .partner-docs
+-rw-r--r--   1 openhands openhands   308939 2026-12-08 18:09 AGENTS.md
+-rw-r--r--   1 openhands openhands   294166 2026-11-20 18:35 CHECKPOINT.md
+-rw-r--r--   1 openhands openhands     3026 2026-11-20 18:35 Dockerfile
+-rw-r--r--   1 openhands openhands     1118 2026-12-03 07:41 Dockerfile.web
+-rw-r--r--   1 openhands openhands      983 2026-11-20 18:35 OFFICIAL_CHECKPOINT_REVENUE.md
+-rw-r--r--   1 openhands openhands     1574 2026-11-20 18:35 README-ARCHIVE.txt
+
+=== ignored entries raw (first 15) ===
+!! .demo-run/
+!! .e2e/
+!! .entity-run/
+!! .env.demo
+!! .env.demo.secrets
+!! backups/
+!! e2e/.auth/
+!! logs/
+!! node_modules/
+!! packages/server/.wasit-media/
+!! packages/server/artifacts/
+!! packages/server/dist-bundle/
+!! packages/server/dist/
+!! packages/server/node_modules/
+!! packages/server/vendor/

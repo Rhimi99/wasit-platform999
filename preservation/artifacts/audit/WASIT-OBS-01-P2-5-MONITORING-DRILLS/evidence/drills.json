@@ -1,0 +1,557 @@
+{
+  "startedAt": "2026-12-08T11:14:22.135Z",
+  "finishedAt": "2026-12-08T11:14:22.230Z",
+  "results": [
+    {
+      "id": "S1",
+      "title": "توقف المنصة بالكامل (كل النسخ)",
+      "criterion": "≤ 120s · CRITICAL",
+      "source": "P2-0 acceptance §1 row 1",
+      "status": "PASS",
+      "expected": "حادث fleet_down من نوع CRITICAL خلال 120s من لحظة التوقف",
+      "actual": "أسوأ حالة 70s · متوسط 50s · الشدّة CRITICAL",
+      "targetMs": 120000,
+      "measurementsMs": [
+        70000,
+        60000,
+        60000,
+        60000,
+        50000,
+        50000,
+        50000,
+        40000,
+        40000,
+        40000
+      ],
+      "steps": [
+        "عالم معزول: نسختان (api-1, api-2) بنبضة كل 30s، تقييم كل 10s (افتراضي createWatchdogServer).",
+        "توقفت النبضات عند T_stop مع إزاحة طور من 0 إلى 27s (10 تكرارات).",
+        "قياس T(openedAt) − T_stop لحادث fleet_down."
+      ],
+      "evidence": {
+        "rulesActive": [
+          "fleet_down",
+          "instance_silent",
+          "instance_silent"
+        ],
+        "intervalMs": 30000,
+        "evaluateEveryMs": 10000
+      },
+      "limitations": [
+        "إزاحة الطور محاكاة (0–27s) وليست قياساً على نشر حقيقي."
+      ],
+      "repetitions": 10,
+      "medianMs": 50000,
+      "worstMs": 70000
+    },
+    {
+      "id": "S5",
+      "title": "توقف نسخة واحدة من عدة",
+      "criterion": "≤ 90s · WARNING · بقية الخدمة سليمة",
+      "source": "P2-0 acceptance §1 row 5",
+      "status": "PASS",
+      "expected": "instance_silent لـapi-2 فقط، WARNING، api-1/api-3 سليمتان، لا fleet_down",
+      "actual": "أسوأ حالة 70s · متوسط 50s · حالة الأسطول WARNING",
+      "targetMs": 90000,
+      "measurementsMs": [
+        70000,
+        60000,
+        60000,
+        60000,
+        50000,
+        50000,
+        50000,
+        40000,
+        40000,
+        40000
+      ],
+      "steps": [
+        "ثلاث نسخ متوقعة؛ توقفت api-2 فقط مع استمرار نبض api-1 وapi-3.",
+        "قياس أول تقييم يفتح instance_silent على api-2.",
+        "التحقق من أن بقية النسخ HEALTHY وأن الحادث WARNING وليس CRITICAL."
+      ],
+      "evidence": {
+        "fleetStatus": "WARNING",
+        "othersHealthy": true
+      },
+      "limitations": [
+        "عتبة WARNING في P2-2 = 2×interval = 60s؛ مع طور النبضة (≤30s) ودورة التقييم (10s) يتجاوز الأسوأ 90s."
+      ],
+      "repetitions": 10,
+      "medianMs": 50000,
+      "worstMs": 70000
+    },
+    {
+      "id": "S6",
+      "title": "توقف جميع النسخ — «الخدمة متعطّلة» لا «نسخة»",
+      "criterion": "≤ 120s · CRITICAL · نطاق FLEET",
+      "source": "P2-0 acceptance §1 row 6",
+      "status": "PASS",
+      "expected": "حادث fleet_down بنطاق FLEET وشدّة CRITICAL + حادثان instance_silent",
+      "actual": "أسوأ حالة 70s · fleet_down=true · instance_silent=2",
+      "targetMs": 120000,
+      "measurementsMs": [
+        70000,
+        60000,
+        60000,
+        60000,
+        50000,
+        50000,
+        50000,
+        40000,
+        40000,
+        40000
+      ],
+      "steps": [
+        "نسختان متوقعتان؛ توقفت النبضتان معاً (10 تكرارات بطور مختلف).",
+        "التحقق من حادث على مستوى الأسطول (FLEET/CRITICAL) لا على مستوى نسخة فقط."
+      ],
+      "evidence": {
+        "fleetIncident": true,
+        "perInstanceSilentIncidents": 2
+      },
+      "limitations": [],
+      "repetitions": 10,
+      "medianMs": 50000,
+      "worstMs": 70000
+    },
+    {
+      "id": "S3",
+      "title": "توقف Scheduler مع بقاء API",
+      "criterion": "≤ 16 دقيقة · CRITICAL · API حيّ",
+      "source": "P2-0 acceptance §1 row 3",
+      "status": "PASS",
+      "expected": "scheduler_stalled خلال 16 دقيقة، مع بقاء النبضة مقبولة (202)",
+      "actual": "أسوأ حالة 15.2 دقيقة · آخر نبضة 202",
+      "targetMs": 960000,
+      "measurementsMs": [
+        910000,
+        910000,
+        910000,
+        910000,
+        910000,
+        910000,
+        910000,
+        910000,
+        910000,
+        910000
+      ],
+      "steps": [
+        "نبضة كل 30s تحمل alertLoopAgeMs متزايداً من T_stall (المهمة توقفت، الواجهة تعمل).",
+        "عتبة P2-2 = 15 دقيقة (schedulerThresholdMs)؛ التقييم كل 10s.",
+        "التحقق أن النبضة تُقبل (202) طوال التدريب ⇒ الكشف مستقل عن Scheduler."
+      ],
+      "evidence": {
+        "schedulerThresholdMs": 900000,
+        "lastIngestStatus": 202
+      },
+      "limitations": [],
+      "repetitions": 10,
+      "medianMs": 910000,
+      "worstMs": 910000
+    },
+    {
+      "id": "S9",
+      "title": "تأخر Heartbeat — WARNING ثم CRITICAL",
+      "criterion": "≤ 60s (WARNING) · ≤ 120s (CRITICAL)",
+      "source": "P2-0 acceptance §1 row 9",
+      "status": "FAIL",
+      "expected": "WARNING عند 60s وCRITICAL عند 120s من آخر نبضة",
+      "actual": "WARNING: أسوأ 70s · CRITICAL: أسوأ 130s",
+      "targetMs": 60000,
+      "measurementsMs": [
+        70000,
+        70000,
+        70000
+      ],
+      "steps": [
+        "نبضتان سليمتان ثم انقطاع تام لـapi-1.",
+        "قياس أول تقييم يجعل health ≠ HEALTHY (WARNING) ثم = CRITICAL.",
+        "المقارنة الصارمة بالهدفين 60s و120s."
+      ],
+      "evidence": {
+        "warningMeasurementsMs": [
+          70000,
+          70000,
+          70000
+        ],
+        "criticalMeasurementsMs": [
+          130000,
+          130000,
+          130000
+        ],
+        "criticalTargetMs": 120000
+      },
+      "limitations": [
+        "العتبات مضبوطة على 60s/120s بالضبط؛ إضافة دورة تقييم (10s) تجعل الكشف المرصود يتجاوز الرقم المستهدف."
+      ],
+      "repetitions": 3,
+      "medianMs": 70000,
+      "worstMs": 70000
+    },
+    {
+      "id": "S8",
+      "title": "فشل قناة التنبيه الأساسية والاحتياطية",
+      "criterion": "3 محاولات + dead-letter + قناة ثانية ≤ 5 دقائق · WARNING (قناة)",
+      "source": "P2-0 acceptance §1 row 8",
+      "status": "PASS",
+      "expected": "3 محاولات على الأساسية (500) ⇒ DLQ ⇒ تسليم عبر الاحتياطية، والحادث يبقى مفتوحاً",
+      "actual": "أسوأ 160s · محاولات فاشلة 3 · DLQ 2 · via=backup",
+      "targetMs": 300000,
+      "measurementsMs": [
+        160000,
+        160000,
+        160000
+      ],
+      "steps": [
+        "مزوّد أساسي يعيد 500 دائماً، مزوّد احتياطي ينجح — كلاهما اصطناعي داخل العملية.",
+        "دورة مراقبة كل 10s: sync ثم tick على محرك P2-3 الحقيقي.",
+        "قياس الزمن من فتح الحادث إلى أول تسليم ناجح عبر الاحتياطية.",
+        "التحقق أن الحادث لم يُغلق بسبب نجاح التنبيه."
+      ],
+      "evidence": {
+        "primaryAttempts": 3,
+        "deadLetters": 2,
+        "deliveredVia": "backup",
+        "incidentStillOpen": true
+      },
+      "limitations": [
+        "القناتان اصطناعيتان: لا webhook ولا SMS حقيقي (ممنوع في هذا التفويض)."
+      ],
+      "repetitions": 3,
+      "medianMs": 160000,
+      "worstMs": 160000
+    },
+    {
+      "id": "S10",
+      "title": "عودة الخدمة بعد العطل — RESOLVED",
+      "criterion": "≤ فحصين · RESOLVED · ACK ليس تعافياً",
+      "source": "P2-0 acceptance §1 row 10",
+      "status": "PASS",
+      "expected": "ACK يبقي الحادث مفتوحاً؛ التعافي الحقيقي يغلق الحادث بعد تقييمين سليمين",
+      "actual": "عدد التقييمات حتى RESOLVED = 2 · ACK≠تعافٍ = true · أسوأ زمن 20s",
+      "targetMs": 20000,
+      "measurementsMs": [
+        20000,
+        20000,
+        20000
+      ],
+      "steps": [
+        "فتح حادث بانقطاع النبضة، ثم ACK من مشغّل اصطناعي.",
+        "خمسة تقييمات بلا نبض: التحقق أن الحادث لم يُغلق بالـACK.",
+        "استئناف النبض كل 30s وقياس عدد التقييمات حتى RESOLVED."
+      ],
+      "evidence": {
+        "resolveAfterEvaluations": 2,
+        "ackIsNotRecovery": true
+      },
+      "limitations": [],
+      "repetitions": 3,
+      "medianMs": 20000,
+      "worstMs": 20000
+    },
+    {
+      "id": "S2",
+      "title": "انقطاع قاعدة بيانات WASIT مع بقاء المراقب قادراً على تسجيل الحادث",
+      "criterion": "≤ 90s · CRITICAL",
+      "source": "P2-0 acceptance §1 row 2 (AD-P2-05)",
+      "status": "BLOCKED",
+      "expected": "حادث database_down من المراقب الخارجي عند dbUp=false",
+      "actual": "10 دقائق من النبضات بـdbUp=false: لا حادث DB. الحالة HEALTHY. api-1:dbUp=false · api-2:dbUp=false",
+      "targetMs": 90000,
+      "repetitions": 1,
+      "steps": [
+        "نبضات سليمة توقيتياً تحمل dbUp=false لمدة 10 دقائق، تقييم كل 10s.",
+        "البحث عن أي حادث قاعدة بيانات في سجل الحوادث.",
+        "فحص اللقطة: dbUp محفوظ في الحالة لكن لا قاعدة اشتقاق تستهلكه."
+      ],
+      "evidence": {
+        "dbUpCarriedInState": [
+          "api-1:dbUp=false",
+          "api-2:dbUp=false"
+        ],
+        "incidentsRaised": [
+          "fleet_down",
+          "instance_silent",
+          "instance_silent",
+          "scheduler_unknown"
+        ],
+        "databaseRulePresent": false,
+        "rulesImplemented": [
+          "fleet_unconfigured",
+          "fleet_down",
+          "instance_silent",
+          "scheduler_stalled",
+          "scheduler_unknown",
+          "configuration_drift",
+          "duplicate_instance",
+          "invalid_heartbeat"
+        ]
+      },
+      "limitations": [
+        "AD-P2-05 غير منفَّذ في المراقب الخارجي: النبضة تحمل dbUp لكن لا قاعدة تفتح حادثاً (فجوة تنفيذ، لا فجوة قياس).",
+        "قاعدة database_down الموجودة في التطبيق (P0-3 alerts.ts) تعتمد على كتابة DB — وهي بالضبط الحالة التي لا تعمل عند الانقطاع (G-1).",
+        "تشغيل انقطاع DB حقيقي ممنوع في هذا التفويض (لا مساس بقواعد البيانات)."
+      ],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "S4",
+      "title": "فشل API — نقطتا رؤية لـ/live",
+      "criterion": "≤ 120s · CRITICAL",
+      "source": "P2-0 acceptance §1 row 4",
+      "status": "BLOCKED",
+      "expected": "فشل /live من نقطتَي رؤية مستقلتين",
+      "actual": "انهيار API يُكتشف كصمت خلال 70s؛ لا فحص /live خارجي في المراقب",
+      "targetMs": 120000,
+      "measurementsMs": [
+        70000
+      ],
+      "steps": [
+        "محاكاة انهيار API (توقف النبض) وقياس زمن الكشف.",
+        "فحص ما إذا كان المراقب يفحص /live من نقطتَي رؤية (لا يوجد فحص خارجي في P2-2)."
+      ],
+      "evidence": {
+        "crashSilenceDetectedMs": 70000,
+        "outboundProbing": "none (P2-2 has no outbound network path by design)",
+        "vantagePoints": 1
+      },
+      "limitations": [
+        "حالة الانهيار مغطاة عبر الصمت (S1/S6)، لكن معيار «/live من نقطتَي رؤية» غير منفَّذ.",
+        "لا يمكن محاكاة فشل حافة/502 دون نشر أو فتح منافذ (ممنوع)."
+      ],
+      "repetitions": 1,
+      "medianMs": 70000,
+      "worstMs": 70000
+    },
+    {
+      "id": "S7",
+      "title": "انقطاع مسار الاتصال بين المراقب والتطبيق",
+      "criterion": "كشف مستقل · WARNING (مسار) / CRITICAL إن اتفقت النقاط",
+      "source": "P2-0 acceptance §1 row 7",
+      "status": "BLOCKED",
+      "expected": "تمييز «المسار معطوب» عن «التطبيق معطوب»",
+      "actual": "غير قابل للتمييز: مسار استقبال واحد، وأي انقطاع يظهر كصمت نسخة",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "مراجعة قواعد المراقب: لا قاعدة reachability/path ولا نقطة رؤية ثانية.",
+        "الاستنتاج: انقطاع المسار = صمت تام = نفس بصمة تعطل التطبيق."
+      ],
+      "evidence": {
+        "rulesImplemented": 8,
+        "pathRulePresent": false,
+        "vantagePoints": 1
+      },
+      "limitations": [
+        "يتطلب نقطة رؤية ثانية أو فحصاً خارجياً (AD-P2-01/04) — غير منشور."
+      ],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D1",
+      "title": "Replay ونبضة قديمة",
+      "criterion": "رفض بلا تغيير في الحالة",
+      "source": "AD-P2-03 / Threat T-2",
+      "status": "PASS",
+      "expected": "seq مكرر ⇒ 409 replay · طابع أقدم من ±5د ⇒ 401 timestamp_expired · الحالة لا تتغير",
+      "actual": "replay=409/replay · expired=401/timestamp_expired · lastSeq=10",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "نبضة سليمة (202) ثم نفس seq (409) ثم طابع قبل 6 دقائق (401).",
+        "مقارنة lastSeq وlastBeatAt قبل/بعد."
+      ],
+      "evidence": {
+        "first": 202,
+        "replay": {
+          "status": 409,
+          "body": {
+            "ok": false,
+            "reason": "replay"
+          }
+        },
+        "expired": {
+          "status": 401,
+          "body": {
+            "ok": false,
+            "reason": "timestamp_expired"
+          }
+        },
+        "lastSeqBefore": 10,
+        "lastSeqAfter": 10
+      },
+      "limitations": [],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D2",
+      "title": "توقيع غير صالح متكرر",
+      "criterion": "رفض 401 + حادث invalid_heartbeat WARNING",
+      "source": "AD-P2-03 / Threat T-1",
+      "status": "PASS",
+      "expected": "كل نبضة بتوقيع خاطئ تُرفض، والحالة لا تتغير، وبعد 3 محاولات يُفتح invalid_heartbeat",
+      "actual": "الرفض=401,401,401 · الحادث=invalid_heartbeat · lastSeq=1",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "نبضة سليمة ثم 3 نبضات بمفتاح خاطئ خلال 60s.",
+        "التحقق من 401 وعدم تغيّر seq ثم من حادث invalid_heartbeat."
+      ],
+      "evidence": {
+        "rejected": [
+          401,
+          401,
+          401
+        ],
+        "incident": "invalid_heartbeat",
+        "lastSeq": 1
+      },
+      "limitations": [],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D3",
+      "title": "نسخة غير معروفة (Configuration Drift)",
+      "criterion": "403 + حادث drift",
+      "source": "AD-P2-02 (R-2)",
+      "status": "PASS",
+      "expected": "رفض النسخة غير المدرجة في البيان + حادث configuration_drift WARNING",
+      "actual": "403/unknown_instance · drift=configuration_drift",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "نبضة من api-9 غير المدرجة في expectedInstances.",
+        "التحقق من الرفض ثم من ظهور الحادث."
+      ],
+      "evidence": {
+        "status": 403,
+        "reason": "unknown_instance",
+        "drift": "configuration_drift"
+      },
+      "limitations": [],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D4",
+      "title": "تكرار الهوية (جيلان يتكلمان في آن)",
+      "criterion": "409 duplicate_instance + CRITICAL",
+      "source": "AD-P2-02 / Threat T-4",
+      "status": "PASS",
+      "expected": "رفض الجيل المسحوب مرتين ⇒ حادث duplicate_instance CRITICAL",
+      "actual": "reasons=duplicate_instance,duplicate_instance · incident=duplicate_instance",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "جيل g1 ثم g2 (إعادة تشغيل مشروعة) ثم نبضتان من g1.",
+        "التحقق من 409 ثم من الحادث CRITICAL."
+      ],
+      "evidence": {
+        "staleReasons": [
+          "duplicate_instance",
+          "duplicate_instance"
+        ],
+        "incident": "duplicate_instance"
+      },
+      "limitations": [],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D5",
+      "title": "إعادة تشغيل المراقب — استمرارية الحوادث والتسلسل",
+      "criterion": "لا فقدان ولا تكرار للحوادث بعد إعادة التشغيل",
+      "source": "AD-P2-06 / P2-2 storage",
+      "status": "PASS",
+      "expected": "الحوادث المفتوحة تُستعاد كما هي، وإعادة التقييم لا تُنشئ نسخاً مكررة، والتسلسل محفوظ",
+      "actual": "قبل=2 · بعد الاستعادة=2 · بعد التقييم=2 · seq=1",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "نبضة ثم صمت 5 دقائق لتوليد حادث، مع FileStore.",
+        "إنشاء Watchdog جديد على نفس الملف.",
+        "مقارنة الحوادث وseq قبل/بعد ثم إعادة التقييم."
+      ],
+      "evidence": {
+        "openBefore": 2,
+        "restored": 2,
+        "afterEvaluation": 2,
+        "seq": 1
+      },
+      "limitations": [
+        "تخزين ملف محلي (قيد P2-2 المعلن)."
+      ],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D6",
+      "title": "تلف ملف الحالة وفشل التخزين",
+      "criterion": "المراقبة تستمر + إعلان التدهور",
+      "source": "AD-P2-05 / P2-2 storage",
+      "status": "PASS",
+      "expected": "ملف تالف ⇒ بدء فارغ + corruptedOnLoad · فشل الكتابة ⇒ degraded مع استمرار الكشف",
+      "actual": "corruptedOnLoad=true · degraded=true · حادث=true",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "ملف JSON تالف ⇒ إنشاء Watchdog.",
+        "مخزن يرمي عند save ⇒ نبضة + تقييم بعد 5 دقائق."
+      ],
+      "evidence": {
+        "corruptedOnLoad": true,
+        "degraded": true,
+        "incidentRaised": true
+      },
+      "limitations": [
+        "لا اختبار لامتلاء قرص حقيقي (يتطلب بيئة نشر)."
+      ],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    },
+    {
+      "id": "D7",
+      "title": "تعطل المراقب نفسه (dead-man’s switch)",
+      "criterion": "كشف مستقل عبر رقيب ثانٍ",
+      "source": "AD-P2-07",
+      "status": "BLOCKED",
+      "expected": "رقيب مستقل يلاحظ صمت المراقب ويصعّد",
+      "actual": "غير منشور: لا رقيب ثانٍ، ولا نبضة مراقب، ولا قناة مستقلة",
+      "targetMs": null,
+      "repetitions": 1,
+      "steps": [
+        "مراجعة P2-2/P2-3: لا كيان خارجي يراقب المراقب.",
+        "التحقق من أن delivery.monitorState يعلن supervisor.deployed=false."
+      ],
+      "evidence": {
+        "supervisorDeployed": false,
+        "monitorOfMonitor": "not deployed (AD-P2-07 design only)"
+      },
+      "limitations": [
+        "يتطلب نشر رقيب ثانٍ على بنية ومزوّد مختلفين — خارج هذا التفويض."
+      ],
+      "measurementsMs": [],
+      "medianMs": null,
+      "worstMs": null
+    }
+  ],
+  "summary": {
+    "pass": 12,
+    "fail": 1,
+    "blocked": 4,
+    "notTested": 0
+  }
+}

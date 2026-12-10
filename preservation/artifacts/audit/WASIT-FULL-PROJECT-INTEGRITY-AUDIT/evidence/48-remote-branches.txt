@@ -1,0 +1,24 @@
+=== origin/pr-02-admin-desks (2 ahead, 94 behind)
+  2026-11-22 08:24:07 +0000 feat(pr-02): add a categories desk that shows the tree as it is stored
+=== origin/pr-10-notification-preferences (4 ahead, 94 behind)
+  2026-11-25 08:09:58 +0000 docs(pr-10): record the full server suite measured after the concurrency case
+=== origin/obs-ops-01-wip (2 ahead, 94 behind)
+  2026-11-22 07:13:14 +0000 OBS-OPS-01 hardening: capability-separated actions, reason dialog, SQL-side counting
+=== origin/demo/security-03 (2 ahead, 90 behind)
+  2026-11-22 11:44:56 +0000 feat(demo): give every demo fixture its own credential and cut its sessions (DEMO-SEC-03)
+=== origin/preservation/persist-02 (1 ahead, 59 behind)
+  2026-11-25 16:55:57 +0000 chore(preservation): widen the fetch refspec, write a sidecar per bundle, and make saving mandatory (WASIT-GITHUB-PRESERVATION-02)
+=== origin/docs/wcdc-edge-01-assessment (1 ahead, 6 behind)
+  2026-12-02 20:30:11 +0000 docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+=== origin/demo/public-url (1 ahead, 90 behind)
+  2026-11-22 10:13:49 +0000 feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+=== notification prefs in master? ===
+master:packages/server/src/db/migrations/0000_cheerful_maddog.sql
+master:packages/server/src/db/migrations/meta/0000_snapshot.json
+master:packages/server/src/db/migrations/meta/0001_snapshot.json
+master:packages/server/src/db/migrations/meta/0002_snapshot.json
+master:packages/server/src/db/migrations/meta/0003_snapshot.json
+(end)
+
+=== categories desk (pr-02) in master? ===
+(end)

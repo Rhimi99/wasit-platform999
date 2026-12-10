@@ -1,0 +1,39 @@
+=== policy engine ===
+17:export interface PolicyScope {
+23:export type PolicySource = 'COUNTRY' | 'GLOBAL';
+25:export interface ResolvedPolicy {
+41:export async function resolvePolicy(db: DB, input: PolicyScope): Promise<ResolvedPolicy> {
+86:export async function resolveMergedPolicy(
+108:export async function upsertCountryPolicy(
+
+=== audit chain ===
+20:export const CHAIN_VERSION = 'v1';
+22:export interface AuditChainEntry {
+42:export interface AuditChainRecord {
+51:export function sha256Hex(value: string): string {
+59:export function canonicalAuditPayload(entry: AuditChainEntry): string {
+79:export function auditEntryHash(entry: AuditChainEntry): string {
+84:export function genesisHash(legacyRowCount: number | string): string {
+88:export const GENESIS_PREV_HASH = '0'.repeat(64);
+
+=== entity access ===
+10:export interface EntityViewer {
+23:export const ENTITY_PRIVATE_READ_PERMISSION: Permission = PERMISSIONS.USER_READ;
+26:export function isEntityStaff(viewer: EntityViewer): boolean {
+
+=== docs count ===
+114
+
+=== docs contradictions scan ===
+docs/AI-05_SPEND_CONTROL.md
+docs/AI-ARCH-ALIGN-01_STRUCTURE_ALIGNMENT.md
+docs/API_SPECIFICATION.md
+docs/ARCHITECTURE.md
+docs/ARCHITECTURE_DECISIONS.md
+docs/B2B-01_RFQ_LIFECYCLE.md
+docs/CHECKPOINT.md
+docs/GAP_REGISTER.md
+docs/LC-01_LEGAL_FRAMEWORK.md
+docs/M1.9.0-A1_MIGRATION_CHAIN.md
+docs/M2.2-T2_SUBORDER_PAYOUT.md
+docs/M2.3-T2_SUBORDER_SETTLEMENT.md

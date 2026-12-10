@@ -1,0 +1,742 @@
+diff --git a/packages/server/src/lib/observability/alerts.ts b/packages/server/src/lib/observability/alerts.ts
+index 7c92bb8..aacfd64 100644
+--- a/packages/server/src/lib/observability/alerts.ts
++++ b/packages/server/src/lib/observability/alerts.ts
+@@ -10,6 +10,7 @@ import { writeAudit } from '../audit';
+ import { alertEvents } from '../../db/schema/observability';
+ import type { AlertNotification, AlertSeverity, AlertStatus } from './alert-port';
+ import { resolveAlertNotifier } from './resolve-notifier';
++import { ALERT_LOOP_HEARTBEAT, heartbeatSnapshot, resetHeartbeats } from './heartbeat';
+ 
+ /**
+  * Alert engine.
+@@ -121,21 +122,37 @@ function rateLimitRule(threshold: number): AlertRule {
+ }
+ 
+ /**
+- * Overdue alert evaluation: if a previous evaluation was expected but the
+- * scheduler has not run, that is itself an incident signal (the background job
+- * died). We compare wall clock against the last successful evaluation.
++ * Overdue alert evaluation: the alert loop must prove it is still running by
++ * writing a heartbeat from its timer. Staleness is measured against that
++ * heartbeat only — never against the time of an evaluation, because an operator
++ * (or the admin route) can trigger an evaluation at any moment and that must not
++ * make a dead loop look alive.
++ *
++ * With no heartbeat yet, the baseline is process start, so a fresh process gets
++ * one full window of grace instead of paging on boot. A process whose loop never
++ * starts still fires once that window passes.
+  */
+-export function schedulerStaleRule(maxStaleMinutes: number): AlertRule {
++export const SCHEDULER_STALE_RULE = 'alert_scheduler_stale';
++
++export function schedulerStaleRule(
++  maxStaleMinutes: number,
++  heartbeat: string = ALERT_LOOP_HEARTBEAT,
++): AlertRule {
+   return {
+-    name: 'alert_scheduler_stale',
++    name: SCHEDULER_STALE_RULE,
+     severity: 'CRITICAL',
+     summary: `Alert scheduler has not run in ${maxStaleMinutes} minutes`,
+-    async evaluate() {
+-      const last = lastEvaluationAt;
+-      if (!last) return null; // first run has nothing to compare against
+-      const staleMinutes = (Date.now() - last.getTime()) / 60000;
++    async evaluate({ now }) {
++      const beat = heartbeatSnapshot(heartbeat, now.getTime());
++      const staleMinutes = beat.ageMs / 60_000;
+       if (staleMinutes <= maxStaleMinutes) return null;
+-      return { staleMinutes: Number(staleMinutes.toFixed(1)), threshold: maxStaleMinutes };
++      return {
++        staleMinutes: Number(staleMinutes.toFixed(1)),
++        threshold: maxStaleMinutes,
++        heartbeat,
++        lastBeatAt: beat.lastBeatAt?.toISOString() ?? null,
++        baselineAt: beat.baselineAt.toISOString(),
++      };
+     },
+   };
+ }
+@@ -178,14 +195,81 @@ export function backupStaleRule(
+   };
+ }
+ 
++/**
++ * How long the alert loop may go without a heartbeat before it is declared dead.
++ * Three missed cycles of OBS_ALERT_INTERVAL_MINUTES, with a 15-minute floor so a
++ * very fast interval does not page on a single scheduling hiccup.
++ */
++function alertSchedulerStaleMinutes(): number {
++  return Math.max(env.OBS_ALERT_INTERVAL_MINUTES * 3, 15);
++}
++
++/**
++ * Scheduler silence is only an incident when the platform actually runs the
++ * in-process scheduler and its alert loop. Both switches are off by default, so
++ * a deployment that does not run them (external cron, tests, one-off commands)
++ * must not be paged for a loop it never asked for. R-1.
++ */
++export function schedulerMonitoringEnabled(): boolean {
++  return env.SCHEDULER_ENABLED && env.OBS_ALERTS_ENABLED;
++}
++
++/**
++ * Disabling scheduler monitoring is not a recovery. An alert opened while
++ * monitoring was on would otherwise stay FIRING forever — the rule is no longer
++ * evaluated, so nothing can ever transition it — and the admin surface would
++ * keep reporting a phantom incident. Close it explicitly instead, recording why
++ * (R-1b). The row is kept: history is not rewritten, only its terminal state.
++ */
++async function closeStaleAlertForDisabledMonitoring(db: DB, now: Date): Promise<void> {
++  const open = await db
++    .select()
++    .from(alertEvents)
++    .where(and(eq(alertEvents.rule, SCHEDULER_STALE_RULE), eq(alertEvents.status, 'FIRING')));
++  states.delete(SCHEDULER_STALE_RULE);
++  if (open.length === 0) return;
++
++  for (const row of open) {
++    const previous = (row.details as Record<string, unknown> | null) ?? {};
++    await db
++      .update(alertEvents)
++      .set({
++        status: 'CLOSED',
++        details: { ...previous, closedReason: 'monitoring_disabled', closedAt: now.toISOString() },
++      })
++      .where(eq(alertEvents.id, row.id));
++    await writeAudit(
++      db,
++      {},
++      {
++        action: 'OBSERVABILITY.ALERT_CLOSED_MONITORING_DISABLED',
++        entityType: 'ALERT',
++        entityId: row.id,
++        before: { status: 'FIRING', details: row.details },
++        after: { status: 'CLOSED', closedReason: 'monitoring_disabled' },
++      },
++    );
++    logger.info(`alert CLOSED (monitoring disabled): ${SCHEDULER_STALE_RULE}`, {
++      rule: SCHEDULER_STALE_RULE,
++      eventId: row.id,
++    });
++  }
++}
++
+ export function defaultRules(): AlertRule[] {
+-  return [
++  const rules: AlertRule[] = [
+     databaseDownRule,
+     errorRatioRule(0.25),
+     p95LatencyRule(2.5),
+     rateLimitRule(200),
+     backupStaleRule(),
+   ];
++  // Only when both are enabled can a heartbeat ever exist; registering the rule
++  // otherwise would guarantee a permanent CRITICAL on the next evaluation.
++  if (schedulerMonitoringEnabled()) {
++    rules.push(schedulerStaleRule(alertSchedulerStaleMinutes()));
++  }
++  return rules;
+ }
+ 
+ let lastEvaluationAt: Date | null = null;
+@@ -243,7 +327,12 @@ export async function evaluateAlerts(
+   const now = new Date();
+   const fired: string[] = [];
+   const resolved: string[] = [];
+-  lastEvaluationAt = now;
++
++  // Monitoring switched off while an alert was open: close it as such rather
++  // than leaving it FIRING or later reporting it as a recovery (R-1b).
++  if (!schedulerMonitoringEnabled() && !rules.some((r) => r.name === SCHEDULER_STALE_RULE)) {
++    await closeStaleAlertForDisabledMonitoring(db, now);
++  }
+ 
+   for (const rule of rules) {
+     let details: Record<string, unknown> | null = null;
+@@ -323,6 +412,10 @@ export async function evaluateAlerts(
+     }
+   }
+ 
++  // Telemetry for the admin surface: the timestamp of the last pass that ran to
++  // completion. It is never read by a rule — a rule that inferred liveness from
++  // this would consider itself alive precisely because it was asked.
++  lastEvaluationAt = now;
+   return { evaluated: rules.length, fired, resolved };
+ }
+ 
+@@ -374,4 +467,5 @@ export function resetAlertState(): void {
+   states.clear();
+   lastEvaluationAt = null;
+   rehydrated = false;
++  resetHeartbeats();
+ }
+\ No newline at end of file
+diff --git a/packages/server/src/lib/scheduler.ts b/packages/server/src/lib/scheduler.ts
+index c202f0f..f18ed23 100644
+--- a/packages/server/src/lib/scheduler.ts
++++ b/packages/server/src/lib/scheduler.ts
+@@ -12,6 +12,7 @@ import { runRfqExpirySweep } from '../modules/rfq/expiry';
+ import { resolveRateLimitStore } from './rate-limit/resolve';
+ import { RATE_LIMIT_PURGE_BATCH } from './rate-limit/port';
+ import { evaluateAlerts } from './observability/alerts';
++import { ALERT_LOOP_HEARTBEAT, recordHeartbeat } from './observability/heartbeat';
+ import { logger } from './observability/logger';
+ import { newId } from './ids';
+ 
+@@ -172,6 +173,10 @@ export function startScheduler(options: {
+   const runAlerts = async (): Promise<void> => {
+     try {
+       await evaluateAlerts(db);
++      // Only a pass that completed counts as a beat. A loop that keeps firing
++      // but keeps failing is silent in exactly the way `alert_scheduler_stale`
++      // exists to catch, so a failed pass must leave the heartbeat old.
++      recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now(), 'scheduler');
+     } catch (err) {
+       logger.error('alert evaluation failed', { error: (err as Error).message });
+     }
+@@ -333,7 +338,8 @@ export function startScheduler(options: {
+   timer.unref();
+ 
+   // Alert evaluation runs on its own cadence: faster than the hourly rollover so
+-  // a database outage is noticed while it is still happening.
++  // a database outage is noticed while it is still happening. Each successful
++  // pass writes the heartbeat that `alert_scheduler_stale` watches.
+   const alertTimer = options.alertsEnabled ? setInterval(runAlerts, alertIntervalMs) : null;
+   alertTimer?.unref();
+ 
+diff --git a/packages/server/src/modules/observability/routes.ts b/packages/server/src/modules/observability/routes.ts
+index 84980ef..e274aad 100644
+--- a/packages/server/src/modules/observability/routes.ts
++++ b/packages/server/src/modules/observability/routes.ts
+@@ -49,7 +49,7 @@ const logsQuerySchema = z.object({
+ });
+ 
+ const alertsQuerySchema = z.object({
+-  status: z.enum(['FIRING', 'RESOLVED']).optional(),
++  status: z.enum(['FIRING', 'RESOLVED', 'CLOSED']).optional(),
+   since: z.string().datetime().optional(),
+   limit: z.coerce.number().int().positive().max(200).optional(),
+ });
+diff --git a/packages/server/tests/observability.test.ts b/packages/server/tests/observability.test.ts
+index 219a15d..e2870a4 100644
+--- a/packages/server/tests/observability.test.ts
++++ b/packages/server/tests/observability.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
++import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+ import { randomUUID } from 'node:crypto';
+ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+@@ -9,6 +9,7 @@ import { createApp } from '../src/app.js';
+ import { db, closeDb } from '../src/db/client.js';
+ import { users, roles, userRoles } from '../src/db/schema/auth.js';
+ import { alertEvents } from '../src/db/schema/observability.js';
++import { auditLogs } from '../src/db/schema/audit.js';
+ import { resetMetrics, metrics } from '../src/lib/observability/metrics.js';
+ import { clearRecentLogs, recentLogs, redact, logger } from '../src/lib/observability/logger.js';
+ import {
+@@ -17,13 +18,22 @@ import {
+   traceFromHeaders,
+ } from '../src/lib/observability/trace.js';
+ import {
++  defaultRules,
+   evaluateAlerts,
+   firingAlerts,
+   resetAlertState,
+   schedulerStaleRule,
++  schedulerMonitoringEnabled,
+   backupStaleRule,
+   type AlertRule,
+ } from '../src/lib/observability/alerts.js';
++import { env } from '../src/lib/env.js';
++import {
++  ALERT_LOOP_HEARTBEAT,
++  heartbeatSnapshot,
++  recordHeartbeat,
++  resetHeartbeats,
++} from '../src/lib/observability/heartbeat.js';
+ import { setAlertNotifier, resolveAlertNotifier, alertStatus } from '../src/lib/observability/resolve-notifier.js';
+ import type { AlertNotification, AlertNotifier } from '../src/lib/observability/alert-port.js';
+ 
+@@ -85,6 +95,7 @@ afterAll(async () => {
+   clearRecentLogs();
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule'));
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule_resolve'));
++  await db.delete(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
+   await closeDb();
+ });
+ 
+@@ -95,6 +106,7 @@ beforeEach(async () => {
+   // interrupted run would make the "fires once" assertions non-deterministic.
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule'));
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule_resolve'));
++  await db.delete(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
+ });
+ 
+ describe('Trace context (W3C traceparent)', () => {
+@@ -316,10 +328,143 @@ describe('Alert engine', () => {
+     expect(result.fired).toHaveLength(0);
+   });
+ 
+-  it('exposes a stale-scheduler rule that is quiet on the first run', async () => {
+-    const ruleStale = schedulerStaleRule(1);
+-    const first = await evaluateAlerts(db, [ruleStale]);
++  // --- OBS-01 / P0-3: scheduler silence detection -------------------------
++  // The rule must watch a heartbeat written by the scheduler loop, never the
++  // time of an evaluation. These cases pin both halves of that contract.
++
++  async function staleRows() {
++    return db.select().from(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
++  }
++
++  it('registers the scheduler-staleness rule in the default rule set when monitoring is on', () => {
++    const original = { scheduler: env.SCHEDULER_ENABLED, alerts: env.OBS_ALERTS_ENABLED };
++    try {
++      env.SCHEDULER_ENABLED = true;
++      env.OBS_ALERTS_ENABLED = true;
++      expect(schedulerMonitoringEnabled()).toBe(true);
++      expect(defaultRules().map((r) => r.name)).toContain('alert_scheduler_stale');
++    } finally {
++      env.SCHEDULER_ENABLED = original.scheduler;
++      env.OBS_ALERTS_ENABLED = original.alerts;
++    }
++  });
++
++  it('stays quiet while the alert loop keeps beating', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const result = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(result.fired).toHaveLength(0);
++    expect(firingAlerts().map((a) => a.rule)).not.toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(0);
++  });
++
++  it('fires once the heartbeat is older than the threshold', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 5 * 60_000);
++    const result = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(result.fired).toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('FIRING');
++    const details = row.details as { staleMinutes: number; threshold: number; heartbeat: string };
++    expect(details.staleMinutes).toBeGreaterThan(1);
++    expect(details.threshold).toBe(1);
++    expect(details.heartbeat).toBe(ALERT_LOOP_HEARTBEAT);
++  });
++
++  it('keeps the alert firing while evaluations continue without a new beat', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 5 * 60_000);
++    await evaluateAlerts(db, [schedulerStaleRule(1)]);
++
++    const second = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    const third = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(second.fired).toHaveLength(0);
++    expect(second.resolved).toHaveLength(0);
++    expect(third.resolved).toHaveLength(0);
++    expect(firingAlerts().map((a) => a.rule)).toContain('alert_scheduler_stale');
++
++    const rows = await staleRows();
++    expect(rows).toHaveLength(1);
++    expect(rows[0].status).toBe('FIRING');
++  });
++
++  it('never lets an evaluation refresh the scheduler heartbeat', async () => {
++    const beatAt = Date.now() - 5 * 60_000;
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, beatAt);
++
++    await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime()).toBe(beatAt);
++
++    // A rule that throws is skipped by the engine; that must not look like a beat.
++    const throwingRule: AlertRule = {
++      name: 'test_rule_throws',
++      severity: 'WARNING',
++      summary: 'throws',
++      async evaluate() {
++        throw new Error('boom');
++      },
++    };
++    await evaluateAlerts(db, [throwingRule]);
++    expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime()).toBe(beatAt);
++  });
++
++  it('does not refresh the heartbeat when the evaluation pass itself fails', async () => {
++    const beatAt = Date.now() - 5 * 60_000;
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, beatAt);
++
++    // Rehydration is best-effort, so the pass fails where a firing rule is
++    // persisted: the write throws and `evaluateAlerts` rejects.
++    const failingDb = {
++      select: () => ({ from: () => ({ where: () => ({ orderBy: async () => [] }) }) }),
++      insert: () => {
++        throw new Error('db write failed');
++      },
++      update: () => ({ set: () => ({ where: async () => undefined }) }),
++    } as unknown as typeof db;
++
++    await expect(evaluateAlerts(failingDb, [rule])).rejects.toThrow('db write failed');
++    expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime()).toBe(beatAt);
++  });
++
++  it('does not produce false alerts when evaluation is re-run', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const first = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    const second = await evaluateAlerts(db, [schedulerStaleRule(1)]);
+     expect(first.fired).toHaveLength(0);
++    expect(second.fired).toHaveLength(0);
++    expect(second.resolved).toHaveLength(0);
++    expect(await staleRows()).toHaveLength(0);
++  });
++
++  it('grants one window of grace when no heartbeat exists yet, then fires', async () => {
++    resetHeartbeats(); // process just started, no beat
++    const fresh = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(fresh.fired).toHaveLength(0);
++
++    // Same "never beat" state, but boot was long enough ago that the grace
++    // window is over: the loop never started and that is an incident.
++    resetAlertState();
++    resetHeartbeats(Date.now() - 5 * 60_000);
++    const stale = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(stale.fired).toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    const details = row.details as { lastBeatAt: string | null; baselineAt: string };
++    expect(details.lastBeatAt).toBeNull();
++    expect(Date.parse(details.baselineAt)).toBeLessThan(Date.now() - 4 * 60_000);
++  });
++
++  it('resolves the staleness alert when the loop beats again', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 5 * 60_000);
++    const fired = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(fired.fired).toContain('alert_scheduler_stale');
++
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const recovered = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(recovered.resolved).toContain('alert_scheduler_stale');
++    expect(firingAlerts().map((a) => a.rule)).not.toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('RESOLVED');
++    expect(row.resolvedAt).not.toBeNull();
+   });
+ 
+   it('fires backup_stale when the heartbeat is missing or old, quiet when fresh', async () => {
+@@ -386,6 +531,218 @@ describe('Alert engine', () => {
+   });
+ });
+ 
++// --- OBS-01 / P0-3 / R-1: the rule follows the runtime configuration --------
++// A platform that does not run the in-process scheduler must not be paged for
++// a loop it never asked for, and one that does run it must still be told when
++// the loop goes silent.
++describe('Scheduler-staleness registration follows runtime config (R-1)', () => {
++  const original = { scheduler: env.SCHEDULER_ENABLED, alerts: env.OBS_ALERTS_ENABLED };
++
++  const setConfig = (scheduler: boolean, alerts: boolean): void => {
++    env.SCHEDULER_ENABLED = scheduler;
++    env.OBS_ALERTS_ENABLED = alerts;
++  };
++  const names = (): string[] => defaultRules().map((r) => r.name);
++  const withoutStale = (list: string[]): string[] => list.filter((n) => n !== 'alert_scheduler_stale');
++
++  async function staleRows() {
++    return db.select().from(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
++  }
++
++  afterEach(() => {
++    env.SCHEDULER_ENABLED = original.scheduler;
++    env.OBS_ALERTS_ENABLED = original.alerts;
++  });
++
++  it('never registers the rule while the scheduler is disabled', () => {
++    for (const alerts of [false, true]) {
++      setConfig(false, alerts);
++      expect(schedulerMonitoringEnabled()).toBe(false);
++      expect(names()).not.toContain('alert_scheduler_stale');
++    }
++  });
++
++  it('never registers the rule while alert monitoring is disabled', () => {
++    setConfig(true, false);
++    expect(schedulerMonitoringEnabled()).toBe(false);
++    expect(names()).not.toContain('alert_scheduler_stale');
++  });
++
++  it('registers the rule when the scheduler and monitoring are both enabled', () => {
++    setConfig(true, true);
++    expect(schedulerMonitoringEnabled()).toBe(true);
++    expect(names()).toContain('alert_scheduler_stale');
++  });
++
++  it('does not raise a false CRITICAL when the scheduler is not required', async () => {
++    setConfig(false, false);
++    // An hour without any beat: with monitoring off this is not an incident.
++    resetHeartbeats(Date.now() - 60 * 60_000);
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.fired).not.toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(0);
++  });
++
++  it('fires once the heartbeat is stale while monitoring is enabled', async () => {
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.fired).toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(1);
++  });
++
++  it('resolves the alert when the heartbeat returns', async () => {
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    await evaluateAlerts(db, defaultRules());
++
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const recovered = await evaluateAlerts(db, defaultRules());
++    expect(recovered.resolved).toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('RESOLVED');
++  });
++
++  it('leaves every other default rule untouched in both modes', () => {
++    setConfig(false, false);
++    const off = names();
++    setConfig(true, true);
++    const on = names();
++
++    expect(withoutStale(on)).toEqual(withoutStale(off));
++    expect(off).toEqual([
++      'database_down',
++      'http_error_ratio',
++      'http_p95_latency',
++      'rate_limit_rejections',
++      'backup_stale',
++    ]);
++  });
++
++  it('returns to the configured behaviour when the flags change back', () => {
++    setConfig(true, true);
++    expect(names()).toContain('alert_scheduler_stale');
++
++    setConfig(original.scheduler, original.alerts);
++    const expected = original.scheduler && original.alerts;
++    expect(schedulerMonitoringEnabled()).toBe(expected);
++    expect(names().includes('alert_scheduler_stale')).toBe(expected);
++  });
++});
++
++// --- OBS-01 / P0-3 / R-1b: closing an alert when monitoring is switched off --
++// Disabling monitoring is not a recovery, and it must not leave a phantom
++// incident behind either.
++describe('Scheduler-staleness lifecycle when monitoring is switched off (R-1b)', () => {
++  const original = { scheduler: env.SCHEDULER_ENABLED, alerts: env.OBS_ALERTS_ENABLED };
++
++  const setConfig = (scheduler: boolean, alerts: boolean): void => {
++    env.SCHEDULER_ENABLED = scheduler;
++    env.OBS_ALERTS_ENABLED = alerts;
++  };
++  const staleRows = async () =>
++    db.select().from(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
++
++  afterEach(() => {
++    env.SCHEDULER_ENABLED = original.scheduler;
++    env.OBS_ALERTS_ENABLED = original.alerts;
++  });
++
++  /** Opens a real FIRING row through the engine, exactly as production would. */
++  async function openAlert(): Promise<void> {
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.fired).toContain('alert_scheduler_stale');
++    const rows = await staleRows();
++    expect(rows).toHaveLength(1);
++    expect(rows[0].status).toBe('FIRING');
++  }
++
++  it('closes the open alert when alert monitoring is turned off', async () => {
++    await openAlert();
++    setConfig(true, false);
++
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.resolved).not.toContain('alert_scheduler_stale');
++    expect(firingAlerts().map((a) => a.rule)).not.toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('CLOSED');
++    expect(row.resolvedAt).toBeNull();
++    expect((row.details as { closedReason?: string }).closedReason).toBe('monitoring_disabled');
++  });
++
++  it('closes the open alert when the scheduler is turned off', async () => {
++    await openAlert();
++    setConfig(false, true);
++
++    await evaluateAlerts(db, defaultRules());
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('CLOSED');
++    expect((row.details as { closedReason?: string }).closedReason).toBe('monitoring_disabled');
++  });
++
++  it('records the closure as a configuration event, not a recovery', async () => {
++    await openAlert();
++    const [opened] = await staleRows();
++    setConfig(false, false);
++
++    await evaluateAlerts(db, defaultRules());
++
++    const audit = await db.select().from(auditLogs).where(eq(auditLogs.entityId, opened.id));
++    const actions = audit.map((a) => a.action);
++    expect(actions).toContain('OBSERVABILITY.ALERT_CLOSED_MONITORING_DISABLED');
++    expect(actions).not.toContain('OBSERVABILITY.ALERT_RESOLVED');
++  });
++
++  it('re-enabling starts a clean cycle without inherited alerts', async () => {
++    await openAlert();
++    setConfig(false, false);
++    await evaluateAlerts(db, defaultRules());
++    expect((await staleRows())[0].status).toBe('CLOSED');
++
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const quiet = await evaluateAlerts(db, defaultRules());
++    expect(quiet.fired).not.toContain('alert_scheduler_stale');
++    expect(quiet.resolved).not.toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(1);
++
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    const firedAgain = await evaluateAlerts(db, defaultRules());
++    expect(firedAgain.fired).toContain('alert_scheduler_stale');
++
++    const rows = await staleRows();
++    expect(rows).toHaveLength(2);
++    expect(rows.filter((r) => r.status === 'FIRING')).toHaveLength(1);
++  });
++
++  it('does not touch open alerts of other rules', async () => {
++    await db.insert(alertEvents).values({
++      id: randomUUID(),
++      rule: 'test_rule_resolve',
++      severity: 'WARNING',
++      status: 'FIRING',
++      summary: 'unrelated incident',
++      details: { reason: 'other' },
++      startedAt: new Date(Date.now() - 60_000),
++    });
++
++    setConfig(false, false);
++    await evaluateAlerts(db, defaultRules());
++
++    const rows = await db
++      .select()
++      .from(alertEvents)
++      .where(eq(alertEvents.rule, 'test_rule_resolve'));
++    expect(rows).toHaveLength(1);
++    expect(rows[0].status).toBe('FIRING');
++  });
++});
++
+ describe('Observability API', () => {
+   it('exposes Prometheus metrics at /metrics', async () => {
+     const res = await app.request('/metrics');
+diff --git a/packages/web/src/lib/types.ts b/packages/web/src/lib/types.ts
+index 3757333..8e08e86 100644
+--- a/packages/web/src/lib/types.ts
++++ b/packages/web/src/lib/types.ts
+@@ -1841,7 +1841,7 @@ export interface AlertEventRow {
+   id: string;
+   rule: string;
+   severity: string;
+-  status: 'FIRING' | 'RESOLVED';
++  status: 'FIRING' | 'RESOLVED' | 'CLOSED';
+   summary: string;
+   details: Record<string, unknown> | null;
+   notifiedChannel: string | null;
+diff --git a/packages/server/src/lib/observability/heartbeat.ts b/packages/server/src/lib/observability/heartbeat.ts
+new file mode 100644
+index 0000000..720621f
+--- /dev/null
++++ b/packages/server/src/lib/observability/heartbeat.ts
+@@ -0,0 +1,79 @@
++/**
++ * Liveness heartbeats for in-process background loops.
++ *
++ * A heartbeat is written by the loop itself (the timer callback), never by the
++ * code that consumes it. That separation is the whole point: an alert rule may
++ * be evaluated by an operator on demand, and doing so must not look like the
++ * loop just ran. Otherwise a dead scheduler reports itself healthy every time
++ * someone asks "is the scheduler healthy?".
++ *
++ * The registry is in-process, so it answers "is the loop that should be beating
++ * still beating in this process". A process that dies takes its heartbeats with
++ * it, and only an out-of-process observer can notice that.
++ */
++
++/**
++ * Heartbeat written by the alert evaluation timer.
++ *
++ * It is deliberately the only heartbeat: the rule that watches it
++ * (`alert_scheduler_stale`) exists because a dead alert loop means total
++ * silence, and this loop is the one whose death produces that silence. Writing
++ * the same name from any other loop would degrade the signal to "some loop is
++ * alive".
++ */
++export const ALERT_LOOP_HEARTBEAT = 'alert_loop';
++
++interface Beat {
++  lastBeatAt: number;
++  /** Optional free-form source, kept for diagnostics only. */
++  source?: string;
++}
++
++const beats = new Map<string, Beat>();
++
++/**
++ * Baseline used when a loop has not beaten yet: the moment this module loaded,
++ * which is effectively process start. Without a baseline an unbounded grace
++ * window would make a scheduler that never starts invisible forever.
++ */
++let processStartedAt = Date.now();
++
++export function recordHeartbeat(name: string, atMs: number = Date.now(), source?: string): void {
++  beats.set(name, { lastBeatAt: atMs, source });
++}
++
++export interface HeartbeatSnapshot {
++  name: string;
++  /** Null when the loop has not beaten since this process started. */
++  lastBeatAt: Date | null;
++  /** The timestamp staleness is measured from (last beat, else process start). */
++  baselineAt: Date;
++  ageMs: number;
++  source?: string;
++}
++
++export function heartbeatSnapshot(name: string, nowMs: number = Date.now()): HeartbeatSnapshot {
++  const beat = beats.get(name);
++  const baselineMs = beat?.lastBeatAt ?? processStartedAt;
++  return {
++    name,
++    lastBeatAt: beat ? new Date(beat.lastBeatAt) : null,
++    baselineAt: new Date(baselineMs),
++    ageMs: Math.max(0, nowMs - baselineMs),
++    source: beat?.source,
++  };
++}
++
++/**
++ * Test seam: forget every heartbeat and optionally backdate the process start so
++ * "no beat since boot" scenarios can be exercised without sleeping.
++ */
++export function resetHeartbeats(atMs: number = Date.now()): void {
++  beats.clear();
++  processStartedAt = atMs;
++}
++
++/** Diagnostic helper used by the report tooling and tests. */
++export function heartbeatNames(): string[] {
++  return [...beats.keys()];
++}

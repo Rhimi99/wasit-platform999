@@ -1,0 +1,12 @@
+# ancestry check of preservation refs
+refs/recovery/t53|f9ebec6|IN_MASTER
+refs/backup/ai-spend-guard-01-final-20261125T181734Z|88a1832|NOT_IN_MASTER(unique=1)
+refs/backup/ai-spend-guard-01-wip-20261125T181622Z|737a674|NOT_IN_MASTER(unique=1)
+refs/tags/backup/a8cdb67|a8cdb67|NOT_IN_MASTER(unique=1)
+
+# f9ebec6 position
+f9ebec6 2026-11-20 17:54:39 +0000 docs(agents): record the real E2E result and two environment traps
+distance to master: 114 behind, 0 ahead
+
+# a8cdb67 vs master tree
+tree_same_as_master=NO

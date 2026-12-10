@@ -1,0 +1,25 @@
+=== HARD_DENY_TABLES ===
+99:export const HARD_DENY_TABLES: ReadonlySet<string> = new Set([
+100-  // credentials / sessions / secrets
+101-  'sessions',
+102-  'password_reset_tokens',
+103-  'email_verification_tokens',
+104-  'phone_verification_tokens',
+105-  'mfa_challenges',
+106-  'authenticator_apps',
+107-  // AI provider credentials (AI-04): agents never read provider configuration.
+108-  'ai_providers',
+109-  // AI usage ledger and spend controls (AI-05). An agent must never read another
+110-  // agent's (or another tenant's) requests, tokens or cost, and must never read
+111-  // or alter a limit. Platform bookkeeping reaches these tables through
+112-  // `platformDb()`, which the agent's own query builder cannot obtain.
+113-  'ai_requests',
+--
+521:  if (HARD_DENY_TABLES.has(table)) {
+522-    throw new AgentScopeError(`Data source "${table}" is prohibited for every agent.`);
+523-  }
+524-  if (PLATFORM_INFRA_TABLES.has(table)) return;
+
+=== finance/payment agent tools ===
+finance-agent -> ['commission.change', 'finance.no_fabricated_figures', 'finance.payout', 'finance.pnl_reports', 'finance.reconcile', 'finance.refund', 'finance.report_pnl']
+payment-settlement-agent -> ['compliance.check', 'compliance.checks', 'compliance.final_ruling', 'finance.payout', 'payment.monitor_settlement', 'payment.settle', 'payment.settlement_monitors', 'payment.webhook_health', 'payments.read_settlements']

@@ -1,0 +1,16 @@
+=== skip/todo tests ===
+13
+packages/server/tests/voice-piper-integration.test.ts:50:describe.skipIf(skipReason !== '')(
+packages/server/tests/ai-video-agent.test.ts:204:describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
+packages/server/tests/agent-video-download.test.ts:163:describe.skipIf(resolveVoice('en').voice === null)('AFC-04 — agent video download and retention', () => {
+packages/server/tests/unit/voice-pack.test.ts:210:  it.skipIf(piperSkipReason !== '')(
+packages/server/tests/unit/voice-pack.test.ts:224:  it.skipIf(piperSkipReason === '')('reports why the synthetic engine is unavailable instead of pretending', () => {
+
+=== TODO/FIXME/HACK ===
+0
+
+=== leftover artifacts ===
+(end)
+
+=== .only in tests ===
+(end)

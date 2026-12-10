@@ -1,0 +1,30 @@
+=== development-agent scope ===
+spute_appeals',
+      'orders',
+    ],
+    readOnly: true,
+    prohibitedDomains: prohibited(['DISPUTE', 'COMMERCE']),
+    canDelegate: false,
+    ownerScoped: true,
+  },
+  'development-agent': {
+    agentKey: 'development-agent',
+    specialization: 'Platform maintenance & repair diagnosis',
+    allowedDomains: ['OPS', 'ANALYTICS', 'COMMERCE', 'ADS'],
+    // The run/task tables are what a real diagnosis reads. Alert events and audit
+    // logs stay hard-denied to every agent, so the diagnosis is built from the
+    // agent layer's own state instead of the operator's audit trail.
+    allowedTables: [
+      'users',
+      'products',
+      'orders',
+      'campaigns',
+      'daily_kpis',
+      'agent_tasks',
+      'agent_runs',
+      'agent_run_steps',
+    ],
+    readOnly: true,
+    prohibitedDomains: prohibited(['OPS', 'ANALYTICS', 'COMMERCE', 'ADS']),
+    canDelegate: false,
+    ownerS

@@ -1,0 +1,60 @@
+=== wallet/balance/escrow in server src ===
+server/src/modules/payments/routes.ts:24:  type: z.enum(['CARD', 'MOBILE_WALLET']),
+server/src/modules/payments/routes.ts:25:  scheme: z.enum(['VISA', 'MASTERCARD', 'CIB', 'D17', 'FLOUCI_WALLET']).optional(),
+server/src/modules/payments/service.ts:177:  // A provider record is kept purely for reconciliation; it is NOT a user wallet.
+server/src/modules/payments/service.ts:2182: * touches a wallet — completion means "paid", not "settled".
+server/src/modules/subscriptions/routes.ts:45:      type: z.enum(['CARD', 'MOBILE_WALLET']),
+server/src/modules/subscriptions/routes.ts:46:      scheme: z.enum(['VISA', 'MASTERCARD', 'CIB', 'D17', 'FLOUCI_WALLET']).optional(),
+server/src/modules/revenue/service.ts:17:// No Wallet / No User Funds: this module only READS the transactional tables
+server/src/lib/payments/flouci.ts:61:      // the Flouci wallet on the same hosted page.
+server/src/lib/payments/flouci.ts:65:      { method: { type: 'MOBILE_WALLET', scheme: 'FLOUCI_WALLET' }, available, reason },
+server/src/lib/payments/flouci.ts:97:    const acceptCard = input.method?.type !== 'MOBILE_WALLET';
+server/src/lib/payments/sandbox-payment.ts:103:      { method: { type: 'MOBILE_WALLET' }, available: true, reason: 'Sandbox scenario harness' },
+server/src/lib/payments/providers.ts:75:      { method: { type: 'MOBILE_WALLET' }, available: true },
+server/src/lib/payments/providers.ts:76:      { method: { type: 'MOBILE_WALLET', scheme: 'D17' }, available: true, reason: 'Settled manually via the offline desk' },
+server/src/lib/payments/providers.ts:77:      { method: { type: 'MOBILE_WALLET', scheme: 'FLOUCI_WALLET' }, available: true, reason: 'Settled manually via the offline desk' },
+server/src/lib/payments/providers.ts:132:      { method: { type: 'MOBILE_WALLET' }, available },
+(end)
+
+=== schema files ===
+ads.ts
+agent_runs.ts
+agent_schedules.ts
+agents.ts
+ai-execution-switch.ts
+ai-spend.ts
+ai.ts
+ai_providers.ts
+analytics.ts
+audit.ts
+auth.ts
+commerce.ts
+commerce_extras.ts
+disputes.ts
+engine.ts
+geo.ts
+gm-access.ts
+index.ts
+media.ts
+messaging.ts
+observability.ts
+outbox.ts
+payments_extras.ts
+payouts.ts
+privacy.ts
+products.ts
+rate_limit.ts
+receipts.ts
+reconciliation.ts
+revenue.ts
+rfq.ts
+risk.ts
+security-delegations.ts
+security.ts
+subscriptions.ts
+tax.ts
+trade.ts
+trust.ts
+
+=== table count ===
+1

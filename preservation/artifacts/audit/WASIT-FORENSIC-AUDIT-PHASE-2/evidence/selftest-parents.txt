@@ -1,0 +1,25 @@
+=== parent commits detail ===
+fa7ad6f 2026-11-20 19:29:21 +0000 openhands test: local-only commit
+ae9d555 2026-11-20 19:29:51 +0000 openhands test: local-only commit
+72aa826 2026-11-20 19:31:22 +0000 openhands test: local-only commit
+9f10884 2026-11-20 19:34:17 +0000 openhands test: local-only commit
+5189ca0 2026-11-20 19:35:30 +0000 openhands test: local-only commit
+
+=== are parents reachable from any ref? ===
+fa7ad6f -> refs/remotes/origin/session-selftest-20261120-192915 
+ae9d555 -> refs/remotes/origin/session-selftest-20261120-192945 
+72aa826 -> refs/remotes/origin/session-selftest-20261120-193115 
+9f10884 -> refs/remotes/origin/session-selftest-20261120-193410 
+5189ca0 -> refs/remotes/origin/session-selftest-20261120-193523 
+
+=== root of branch (no parent?) ===
+7009c0e 2026-11-20 19:29:22 +0000 test: push will fail
+fa7ad6f 2026-11-20 19:29:21 +0000 test: local-only commit
+ed267f3 2026-11-20 19:29:17 +0000 test: session selftest checkpoint
+24e3ad7 2026-11-20 19:28:48 +0000 chore(session): add durable session-continuity tooling
+fc4c928 2026-11-20 19:19:27 +0000 feat(obs-01): bound webhook retries with classification, atomic claims and attempt audit
+
+=== files in checkpoint commit ===
+ed267f3 test: session selftest checkpoint
+ docs/session/selftest-fixture.txt | 3 +++
+ 1 file changed, 3 insertions(+)

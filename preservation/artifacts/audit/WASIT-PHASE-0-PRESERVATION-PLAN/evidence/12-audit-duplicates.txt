@@ -1,0 +1,7 @@
+# duplicate files across /workspace/audit (identical sha256, different paths)
+0f1346c19728f8f7ee4edb561d281640d879e8f03036bde5e5d8a402d7db1c01 :: ./WASIT-EMERGENCY-FORENSIC-AUDIT/evidence/03-observability-test.diff
+   dup :: ./WASIT-FORENSIC-AUDIT-PHASE-2/evidence/observability-test.full.diff
+f782c0692aa1e2576e2254fca41161d3eae229307fe9598f35cb6567239ce610 :: ./WASIT-OBS-01-P2-2-EXTERNAL-WATCHDOG/typecheck.log
+   dup :: ./WASIT-OBS-01-P2-3-ALERT-ESCALATION/typecheck.log
+
+count of duplicate groups above (approx)

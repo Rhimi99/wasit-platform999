@@ -1,0 +1,12 @@
+AGENTS.md
+packages/server/src/lib/ai/tool-gateway.ts
+packages/server/src/lib/ai/tool-registry.ts
+packages/server/src/lib/observability/metrics.ts
+packages/server/src/modules/ai/agents.ts
+packages/server/src/modules/ai/diagnostics.ts
+packages/server/src/modules/ai/routes.ts
+packages/server/tests/ai-gateway-enforcement-01.test.ts
+packages/server/tests/ai-met01-agent-metrics.test.ts
+packages/server/tests/unit/agent-scope-enforcement.test.ts
+packages/server/tests/unit/executor-action-gate.test.ts
+packages/shared/src/errors/api-error.ts

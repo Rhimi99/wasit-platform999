@@ -1,0 +1,14 @@
+=== pg_controldata (raw) ===
+sudo: /usr/lib/postgresql/17/bin/pg_controldata: command not found
+
+=== db names from pg_database heap ===
+postgres
+template0
+template1
+wasit_demo
+wasit_test
+
+=== pgdata total size ===
+138M	/workspace/pgdata
+
+=== per-db sizes (by OID) ===

@@ -1,0 +1,50 @@
+=== MASTER: lib/tax.ts (320 lines) ===
+import { and, eq } from 'drizzle-orm';
+import { ApiError } from '@wasit/shared';
+import type { DB } from '../db/client';
+import { taxJurisdictions, orderTaxDecisions } from '../db/schema/tax';
+import { countryByCode } from './country';
+import { recordCountryPolicyGap } from './country-policy-gaps';
+import { newId } from './ids';
+import { roundMoney, toDecimal } from './money';
+
+/**
+ * Tax Engine (P1) — abstraction only.
+ *
+ * This module answers one question: *what tax obligation applies to this trade,
+ * and has that obligation actually been decided?* It deliberately does not answer
+ * "what is the VAT rate in country X", because that is a legal/fiscal fact WASIT
+ * cannot invent. When no rule is configured for a jurisdiction the engine returns
+ * `DECISION_REQUIRED` and records the gap, so the platform can be honest about
+ * the unknown instead of applying a guessed percentage.
+ *
+ * Layering (mirrors the rest of the money stack):
+ *
+ *   caller (service/route)
+ *     → resolveTaxForOrder   (this file: policy + jurisdiction resolution)
+ *       → TaxRuleProvider    (optional external authority, see port below)
+ *         → tax_jurisdictions / policies (configured data)
+ *
+ * Nothing here reads payment, settlement or payout state, and no rate is ever
+ * defaulted: a NULL rate stays NULL, and `amount` is NULL (not 0) when undecided.
+ */
+
+/** The obligation's decision state, as reported to callers. */
+export type TaxDecisionStatus = 'DECISION_REQUIRED' | 'CONFIGURED' | 'PROVIDER_MANAGED';
+
+/**
+ * A tax rule as supplied by an authority/provider or by configuration.
+ * `rate` is a decimal fraction (0.19 = 19%) supplied by the authority — never
+ * produced by this engine.
+ */
+export interface TaxRule {
+  taxType: string;
+
+=== MASTER: modules/tax/service.ts (223 lines) — exports ===
+32:export async function listCountryTaxRules(db: DB, countryId: string): Promise<TaxTypeDescriptor[]> {
+53:export async function resolveTaxForMarket(
+73:export async function configureTaxRule(
+171:export async function markTaxRuleDecisionRequired(
+
+=== who imports lib/tax in master ===
+master:packages/server/src/modules/tax/service.ts:9:import { resolveTax, listTaxJurisdictions, type TaxResolution } from '../../lib/tax';

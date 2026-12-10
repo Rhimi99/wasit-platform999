@@ -1,0 +1,23 @@
+=== notifications: lib vs module ===
+  22 lib/notifications-service.ts
+  96 modules/notifications/service.ts
+ 118 total
+5:export async function createNotification(
+---
+6:export const COUNT_SQL = sql<number>`count(*)::int`;
+8:export interface NotificationItem {
+18:export async function listNotifications(
+59:export async function getUnreadCount(db: DB, userId: string): Promise<number> {
+67:export async function markNotificationRead(
+81:export async function markAllNotificationsRead(db: DB, userId: string): Promise<void> {
+
+=== ai metrics vs agent-metrics ===
+60:export function metricEventId(parts: { agentKey: string; taskId: string; attempt: number; outcome: string }): string {
+92:export async function recordAgentMetric(db: DB, input: RecordMetricInput): Promise<boolean> {
+121:export async function recordMetricSafely(db: DB, input: RecordMetricInput): Promise<boolean> {
+156:export async function backfillAgentMetrics(
+499:export async function buildMetricsReport(db: DB, options: ReportOptions = {}): Promise<MetricsReport> {
+1043:export async function buildSeries(
+---
+258:export async function buildCompanyMetrics(
+631:export async function buildCompanyMetricsForAdmin(

@@ -1,0 +1,49 @@
+=== AdminMonitoringPage ===
+99 pages/AdminMonitoringPage.tsx
+1:import { useCallback, useEffect, useMemo, useState } from 'react';
+57:  useEffect(() => {
+61:  useEffect(() => {
+67:  useEffect(() => {
+72:  const view = useMemo(() => deriveDashboardView({ snapshot, reason, now }), [snapshot, reason, now]);
+
+=== derive.ts inputs ===
+import type {
+  DashboardView,
+  DeliveryState,
+  IncidentRow,
+  InstanceRow,
+  MonitoringDeliveryJob,
+  MonitoringIncident,
+  MonitoringSnapshot,
+  OverallStatus,
+  ProviderState,
+  UnavailableReason,
+} from './types';
+
+/**
+ * Pure projection of a monitoring snapshot into what the page renders.
+ *
+ * Rules that the UI must never break:
+ * - HEALTHY requires positive evidence (a healthy fleet *and* a live evaluation
+ *   *and* a non-stale snapshot). Missing evidence is UNKNOWN, never HEALTHY.
+ * - ACK is not recovery: an acknowledged incident stays in the open set.
+ * - A delivered alert proves nothing about the incident: incident rows come
+ *   only from the watchdog, never from delivery state.
+ * - Stale data is labelled `cached` and can never produce HEALTHY.
+ */
+
+export const DEFAULT_STALE_AFTER_MS = 5 * 60_000;
+
+export interface DeriveInput {
+  snapshot: MonitoringSnapshot | null;
+  reason?: UnavailableReason | null;
+  now: number;
+  staleAfterMs?: number;
+}
+
+export function deriveDashboardView(input: DeriveInput): DashboardView {
+  const { snapshot, now } = input;
+  const staleAfterMs = input.staleAfterMs ?? DEFAULT_STALE_AFTER_MS;
+
+  if (!snapshot) {
+    return unavailableView(input.reason ?? 'never_loaded');

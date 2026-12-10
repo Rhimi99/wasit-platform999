@@ -1,0 +1,43 @@
+LOCAL=76
+REMOTE=46
+LOCAL_UNMERGED=35
+REMOTE_UNMERGED=13
+MERGED_LOCAL=41
+STALE_90D=0
+
+=== unmerged local branches with unique commit counts ===
+27 feature/wasit-complete-platform-profile-01
+26 feature/wasit-institutional-dossier-01
+25 feature/wasit-a03-owner-decision-record-01
+24 feature/wasit-a03-launch-scope-decision-01
+23 feature/tn-phase-0-owner-actions-02
+22 feature/tn-phase-0-owner-actions-01
+21 feature/tn-owner-action-pack-01
+20 feature/external-launch-readiness-closure-01
+19 feature/tn-pilot-admin-ui-verification-01
+18 feature/tn-pilot-admin-operations-01
+17 feature/tn-commercial-pilot-protocol-01
+16 feature/tn-pilot-reliability-closure-01
+15 feature/tn-commercial-pilot-readiness-01
+13 feature/tn-economic-evidence-closure-01
+12 feature/tn-measured-economic-pilot-01
+11 feature/market-economic-scenarios-01
+9 feature/intermediary-commission-tax-legal-01
+8 feature/tax-market-entry-gate-01
+7 feature/tax-remaining-51-verification-01
+6 feature/tax-official-sources-verification-01
+
+=== remote unmerged ===
+45 origin/ci/repair-sandbox-2u-g-20261020-190057
+4 origin/pr-10-notification-preferences
+3 origin/session-selftest-20261120-193523
+3 origin/session-selftest-20261120-193410
+3 origin/session-selftest-20261120-193115
+3 origin/session-selftest-20261120-192945
+3 origin/session-selftest-20261120-192915
+2 origin/pr-02-admin-desks
+2 origin/obs-ops-01-wip
+2 origin/demo/security-03
+1 origin/preservation/persist-02
+1 origin/docs/wcdc-edge-01-assessment
+1 origin/demo/public-url

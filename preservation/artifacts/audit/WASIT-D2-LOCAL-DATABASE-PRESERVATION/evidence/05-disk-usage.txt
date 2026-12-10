@@ -1,0 +1,9 @@
+# D2 disk usage (1K-block df -> bytes)
+before_used_bytes=10282921984
+before_avail_bytes=15942197248
+after_used_bytes=10555703296
+after_avail_bytes=15669415936
+delta_used_bytes=272781312
+archives_total_bytes=238996377
+discarded_archive_bytes=33403196
+source_clusters_total_bytes=1158573747

@@ -1,0 +1,9 @@
+app.route=52
+server tests=220
+unit tests=42
+web tests=10
+e2e=45
+web routes=91
+admin pages=25
+permissions=119
+audit dirs now=42

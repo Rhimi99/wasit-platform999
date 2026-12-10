@@ -1,0 +1,8 @@
+# commits after the newest bundled master state (aa573e7)
+count=2
+dbe4ac8|2026-12-06 16:15:31 +0000|Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+d62fe9a|2026-12-06 13:01:17 +0000|Enforce the AI Tool Gateway on every agent run
+
+# of the 83: in bundle (aa573e7..) vs after
+in_bundle_range=81
+after_bundle=2

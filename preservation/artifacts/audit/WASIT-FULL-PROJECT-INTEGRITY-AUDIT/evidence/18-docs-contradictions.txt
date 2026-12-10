@@ -1,0 +1,24 @@
+=== PLATFORM_OWNER in docs ===
+docs/SUPER_ADMIN_BOOTSTRAP.md:10:`ROLE_PERMISSIONS.SUPER_ADMIN`. There is no `PLATFORM_OWNER`, `OWNER` or any role
+(end)
+
+=== 3% / 0.03 commission mentions ===
+docs/ARCHITECTURE_DECISIONS.md:230:- **الموقف**: كان النموذج الأساسي 3% من البائع فقط. تقرر تعديل النموذج التجاري إلى عمولة Wasit أساسية **4% من قيمة الصفقة** تُقسَّم **2% على البائع + 2% على المشتري**، بلا أي عمولة أساسية إضافية. رسوم معالجة الدفع (Payment Processing Fees) تبقى **منفصلة وغير معدَّلة**.
+docs/ARCHITECTURE_DECISIONS.md:236:- **العواقب**: توافق رجعي عبر migration بيانات `0021` يحدّث صف `BASE` الشكلي القديم (`rate = 0.03` و`buyer_rate = 0`) دون المساس بأي سياسة مخصّصة أنشأها الأدمن. الواجهة تعرض حصّتي البائع والمشتري، وتقرير الإيراد يتضمّن `buyerCommission`. اختبارات الوحدة والتكامل وE2E مُحدَّثة على الانقسام الجديد، ورسوم المزود لم تُمس.
+docs/CHECKPOINT.md:706:تعديل نموذج Wasit الأساسي من «3% على البائع فقط» إلى **4% من قيمة المعاملة، منقسمة 2% بائع + 2% مشتري**، بلا عمولة Wasit أساسية إضافية. رسوم مزوّد الدفع تبقى **منفصلة وغير متغيرة**.
+docs/CHECKPOINT.md:710:- **Migration `0021_commission_split_data.sql`** (إضافية غير مدمِّرة): تُحوّل صف `BASE` الشكلي القديم (`3%` بائع فقط) إلى `rate=0.04, seller_rate=0.02, buyer_rate=0.02`؛ السياسات المخصّصة من الأدمن لا تُمس؛ الطلبات التاريخية تحتفظ بأرقامها؛ `buyer_commission` افتراضيًا `0` للصفوف القديمة.
+docs/CHECKPOINT.md:1212:**المشكلة:** `orders/service.ts` كان يحسب رسوم الدفع بـ `itemsTotal.mul('0.02')` (Hardcoded 2%) وعمولة احتياطية `'0.03'` في الكود — وهذا ينتهك القاعدة "لا نسب مالية Hardcoded".
+docs/CHECKPOINT.md:1222:- `tests/payment-fee-policy.test.ts` (2 اختبار): إدراج سياسة `1.5%+0.5` → الطلب يحسب `2.0000` ويُرجع policyId؛ إعادة السياسة للافتراضي 2% → الطلب يحسب `2.0000` وتظل العمولة 3% من seed.
+docs/CHECKPOINT.md:1358:- **كان**: نموذج الإيراد الأساسي (عمولة 3% قديمًا) قابل للتجاوز بنقل الصفقة خارج المنصة عبر المحادثات، ولا يوجد أي كشف.
+(end)
+
+=== wallet/escrow product sense ===
+docs/AI-05_SPEND_CONTROL.md:88:- لا يغيّر نموذج الأموال: لا محفظة، لا رصيد، ولا مساس بـ`transaction_ledger`.
+docs/AI-ARCH-ALIGN-01_STRUCTURE_ALIGNMENT.md:73:- **لا تعديل مالي**: لا عمولة، لا محفظة، لا تسوية.
+docs/ARCHITECTURE.md:43:- **Transaction Ledger** — لا Wallet. WASIT ليس بنكاً ولا يحتفظ بأرصدة؛ يسجل الوسطاء والعمولات والرسوم فقط.
+docs/ARCHITECTURE_DECISIONS.md:38:## AD-007: Transaction Ledger بدل Wallet
+docs/ARCHITECTURE_DECISIONS.md:40:- **القرار**: لا Wallet للمستخدمين. نظام `transaction_ledger` يسجل Transactions Movements (قيمة، عمولة، رسوم، صافي، أطراف، مزود دفع، حالة).
+docs/B2B-01_RFQ_LIFECYCLE.md:17:**لا محفظة، لا دفتر قيود، لا دفع.** العرض يُسعَّر ويُقارَن، ولا يصبح طلبًا إلا في المرحلة 3 عبر `createOrder` الموجود.
+docs/CHECKPOINT.md:76:- **لم يُلمس**: `master`، لا Demo/Production DB (استُخدمت قاعدة مؤقتة `wasit_ui` ثم حُذفت)، لا تغيير في النموذج التجاري أو الدفع/Webhooks أو `ROLE_PERMISSIONS`، لا محفظة ولا دفتر قيود.
+docs/CHECKPOINT.md:911:- **لا Wallet ولا حركة مالية** — السياسة تؤثر فقط على القرار/النافذة الزمنية.
+(end)

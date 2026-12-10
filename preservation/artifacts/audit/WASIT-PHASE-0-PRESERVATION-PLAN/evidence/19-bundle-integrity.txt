@@ -1,0 +1,27 @@
+# sidecar verification (read-only, sample + full count)
+MISMATCH: wasit-profile-BEFORE-20261205T214759Z.bundle
+bundles_with_sidecar_ok=14 mismatched=1 without_sidecar=28
+total_bundles=43
+
+# WASIT-GIT-PRESERVATION-01 contents
+total 66232
+drwxr-sr-x  3 openhands openhands     4096 Dec  6 08:47 .
+drwxr-sr-x 15 openhands openhands     4096 Dec  6 08:44 ..
+-rw-r--r--  1 openhands openhands     3815 Dec  6 08:47 MANIFEST-COMMITS-27.tsv
+-rw-r--r--  1 openhands openhands    11320 Dec  6 08:47 MANIFEST-REFS.tsv
+-rw-r--r--  1 openhands openhands     2566 Dec  6 08:49 SHA256SUMS.txt
+-rw-r--r--  1 openhands openhands 42699720 Dec  6 08:45 WASIT-GIT-BACKUP-DANGLING.bundle
+-rw-r--r--  1 openhands openhands 25084709 Dec  6 08:44 WASIT-GIT-BACKUP.bundle
+drwxr-sr-x  2 openhands openhands     4096 Dec  6 08:45 orphan-objects
+
+# recovery tarball sample listing
+docs/AI-SPEND-GUARD-01.md
+packages/server/src/lib/ai/spend-guard.ts
+packages/server/tests/ai-spend-guard.test.ts
+AGENTS.md
+docs/ARCHITECTURE_DECISIONS.md
+packages/server/src/lib/ai/provider-config.ts
+packages/server/src/lib/ai/runtime.ts
+packages/server/src/modules/admin/ai-spend-routes.ts
+packages/server/tests/afc09-ai-providers.test.ts
+packages/server/tests/afc10-ai-spend.test.ts

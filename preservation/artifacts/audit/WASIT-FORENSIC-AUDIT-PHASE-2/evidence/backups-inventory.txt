@@ -1,0 +1,30 @@
+=== repo backups/ ===
+total 79176
+drwxr-sr-x  8 openhands openhands     4096 2026-11-27 05:34 .
+drwxr-sr-x 18 openhands openhands     4096 2026-12-08 10:06 ..
+drwxr-sr-x  2 openhands openhands     4096 2026-11-27 05:02 ci-baseline-01-20261127T050242Z
+drwxr-sr-x  3 openhands openhands     4096 2026-11-26 20:29 fleet-01-2181bce-20261126T202939Z
+drwx--S---  2 openhands openhands     4096 2026-12-03 07:40 git
+drwxr-sr-x  2 openhands openhands     4096 2026-11-27 04:41 master-p1-01-bfdce13-20261127T044101Z
+drwxr-sr-x  2 openhands openhands     4096 2026-11-22 09:02 media
+drwxr-sr-x  2 openhands openhands     4096 2026-11-27 05:34 p1-piper-fix-01-20261127T053456Z
+-rw-r--r--  1 openhands openhands 20388359 2026-11-22 15:19 wasit-afc-06-06983a2-20261122T151922Z.bundle
+-rw-r--r--  1 openhands openhands 20412044 2026-11-22 15:35 wasit-afc-06-1da9a26-20261122T153525Z.bundle
+-rw-r--r--  1 openhands openhands 19797759 2026-11-22 14:33 wasit-afc-06-25e65d3.bundle
+
+=== /workspace/backups newest 12 ===
+total 940324
+drwxr-sr-x 3 openhands openhands     4096 2026-12-06 08:47 WASIT-GIT-PRESERVATION-01
+-rw-r--r-- 1 openhands openhands      129 2026-12-05 21:48 wasit-profile-AFTER-20261205T214826Z.bundle.sha256
+-rw-r--r-- 1 openhands openhands 25173102 2026-12-05 21:48 wasit-profile-AFTER-20261205T214826Z.bundle
+-rw-r--r-- 1 openhands openhands      111 2026-12-05 21:48 wasit-profile-BEFORE-20261205T214759Z.bundle.sha256
+-rw-r--r-- 1 openhands openhands 24063151 2026-12-05 21:48 wasit-profile-BEFORE-20261205T214759Z.bundle
+-rw-r--r-- 1 openhands openhands      136 2026-12-05 21:16 wasit-complete-profile-pre-20261205T211656Z.bundle.sha256
+-rw-r--r-- 1 openhands openhands 24060430 2026-12-05 21:16 wasit-complete-profile-pre-20261205T211656Z.bundle
+-rw-r--r-- 1 openhands openhands      142 2026-12-05 21:12 wasit-institutional-dossier-post-20261205T211249Z.bundle.sha256
+-rw-r--r-- 1 openhands openhands 24016358 2026-12-05 21:12 wasit-institutional-dossier-post-20261205T211249Z.bundle
+-rw-r--r-- 1 openhands openhands      141 2026-12-05 20:57 wasit-institutional-dossier-pre-20261205T205757Z.bundle.sha256
+-rw-r--r-- 1 openhands openhands 22937216 2026-12-05 20:57 wasit-institutional-dossier-pre-20261205T205757Z.bundle
+-rw-r--r-- 1 openhands openhands      140 2026-12-05 20:45 wasit-a03-decision-record-post-20261205T204511Z.bundle.sha256
+
+=== any backup on 12-08? ===

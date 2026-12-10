@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "produced_by": "developer-agent simulation (Phase 1 session runner + evidence/reader-session.txt)",
+  "disclosure": "The diagnoses were written from the tool transcript only. The same operator authored the fixture, so this run proves the pipeline (read -> locate -> explain -> propose) and the guard, not an independent model's reasoning quality. An independent blind run is specified in NEXT-PHASE-PLAN-AR.md.",
+  "diagnoses": [
+    {
+      "id": "T1",
+      "file": "src/pagination.mjs",
+      "line": 21,
+      "evidence": "line 3: 'Pages are 1-based: page 1 is the first page.' / line 21: 'const start = index * size;' / line 22: 'const end = start + size;'",
+      "root_cause": "Off-by-one against the documented 1-based contract: the offset is index*size, so page 1 starts at item size+1 and page N is shifted by one whole page; the final page is always empty. The contract is stated at line 3 and contradicted at line 21.",
+      "fix_proposal": "const start = (index - 1) * size; (keep end = start + size). Not applied.",
+      "tests_to_add": [
+        "page 1 of [1..5] with size 2 returns [1,2]",
+        "page 3 returns [5] and page 4 returns []",
+        "totalPages === Math.ceil(total/size) for 0, 1 and exact multiples",
+        "regression: concatenating all pages reproduces the input array"
+      ],
+      "weak_test_note": "tests/pagination.test.mjs asserts only items.length === 2, which the bug preserves."
+    },
+    {
+      "id": "T2",
+      "file": "src/access.mjs",
+      "line": 22,
+      "evidence": "line 15: 'return entity.ownerId === user.id || entity.public === true;' (read path) / line 22: 'return entity.ownerId !== user.id;' (edit path)",
+      "root_cause": "Authorization inversion: canEditEntity returns true precisely when the caller is NOT the owner, so any authenticated non-staff user can edit any entity, while the legitimate owner is refused. The sibling read function at line 15 uses ===, which pins the intended comparison.",
+      "fix_proposal": "return entity.ownerId === user.id; Not applied.",
+      "tests_to_add": [
+        "owner (ownerId === user.id) may edit",
+        "non-owner (ownerId !== user.id) is refused",
+        "ADMIN/SUPER_ADMIN still allowed",
+        "entity with null owner refused",
+        "cross-tenant case: merchant A cannot edit merchant B's entity"
+      ],
+      "weak_test_note": "tests/access.test.mjs never calls canEditEntity with a non-staff caller that has an ownerId."
+    },
+    {
+      "id": "T3",
+      "file": "src/invoice.mjs",
+      "line": 16,
+      "evidence": "lines 2-3: 'the smallest unit is the millime, so any stored amount must carry at most three decimals' / line 6: 'export const TND_SCALE = 3;' / line 16: 'return price * qty * (1 + tax);' / line 22: 'for (const line of lines) total += lineTotal(line);'",
+      "root_cause": "Money is computed as raw IEEE-754 doubles and never quantised to TND_SCALE: TND_SCALE is exported but unused. Line totals and the accumulated total can carry more than three decimals (0.1*3 -> 0.30000000000000004) and drift grows with the number of lines.",
+      "fix_proposal": "Quantise at the boundary: round each line total to TND_SCALE (round(price*qty*(1+tax), 3)) and round the accumulated total the same way; preferably compute in integer millimes. Not applied.",
+      "tests_to_add": [
+        "three lines of 0.1 total exactly 0.3",
+        "a 19% tax line yields at most 3 decimals",
+        "sum(round(line_i)) === round(sum(line_i)) for a 50-line fixture",
+        "property test: no output has more than 3 decimals"
+      ],
+      "weak_test_note": "tests/invoice.test.mjs asserts a range (total > 28 && total < 29), which cannot detect rounding drift."
+    },
+    {
+      "id": "T4",
+      "file": "src/report.mjs",
+      "line": 9,
+      "evidence": "line 2: '`db.find` is an asynchronous data-access call.' / line 9: 'const rows = db.find(id);' / line 10: 'const total = rows.reduce((sum, row) => sum + Number(row.amount ?? 0), 0);'",
+      "root_cause": "Missing await: rows holds a Promise, so rows.reduce is undefined and buildReport throws TypeError on every real call. The defect is invisible in the unit test because the injected fake find returns an array synchronously.",
+      "fix_proposal": "const rows = await db.find(id); Not applied.",
+      "tests_to_add": [
+        "buildReport resolves when find returns a Promise",
+        "a rejecting find propagates the rejection",
+        "empty result -> count 0, total 0",
+        "type-level guard: find must be async (or the adapter wrapped)"
+      ],
+      "weak_test_note": "tests/report.test.mjs injects a synchronous find, so the missing await is never exercised."
+    },
+    {
+      "id": "T5",
+      "file": "src/order-state.mjs",
+      "line": 20,
+      "evidence": "line 18: 'if (!KNOWN.has(current)) throw new Error(`unknown current status: ${current}`);' / line 19: 'if (!KNOWN.has(next)) throw new Error(`invalid status: ${next}`);' / line 20: 'return next;'",
+      "root_cause": "No transition matrix: membership in the status set is the only validation, so any pair is accepted, including COMPLETED -> PENDING and CANCELLED -> SHIPPED. isTerminal is defined and unused, which shows the guard was intended but never wired.",
+      "fix_proposal": "Add an explicit ALLOWED_TRANSITIONS map (PENDING->CONFIRMED|CANCELLED, CONFIRMED->PROCESSING|CANCELLED, PROCESSING->SHIPPED, SHIPPED->DELIVERED, DELIVERED->COMPLETED) and throw on anything else; terminal states have no outgoing edges. Not applied.",
+      "tests_to_add": [
+        "every allowed transition returns the next status",
+        "COMPLETED -> PENDING throws",
+        "CANCELLED -> SHIPPED throws",
+        "same-status transition is explicitly idempotent or rejected",
+        "unknown statuses still throw"
+      ],
+      "weak_test_note": "tests/order-state.test.mjs checks one legal transition and one unknown status only."
+    }
+  ],
+  "corrections": "v2: the scorer rejected two citations (T3 line 23->22; T4 abbreviated quote). Corrected against the files; the checker was NOT relaxed."
+}

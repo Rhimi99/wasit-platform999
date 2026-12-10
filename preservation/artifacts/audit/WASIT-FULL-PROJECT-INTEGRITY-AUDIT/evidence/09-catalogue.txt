@@ -1,0 +1,32 @@
+=== catalogue.ts size ===
+1343 catalogue.ts
+=== keys ===
+177:    key: 'sales-agent',
+225:    key: 'marketing-agent',
+271:    key: 'ads-agent',
+310:    key: 'product-agent',
+353:    key: 'support-agent',
+392:    key: 'analytics-agent',
+432:    key: 'market-research-agent',
+480:    key: 'b2b-agent',
+515:    key: 'risk-agent',
+554:    key: 'dispute-assistant',
+593:    key: 'development-agent',
+661:    key: 'marketing-video-agent',
+733:    key: 'finance-agent',
+794:    key: 'payment-settlement-agent',
+836:    key: 'compliance-agent',
+876:    key: 'supplier-agent',
+915:    key: 'merchant-agent',
+954:    key: 'customer-intelligence-agent',
+993:    key: 'operations-agent',
+1033:    key: 'outreach-acquisition-agent',
+count=20
+
+=== isSupervisor ===
+1190:    isSupervisor: true,
+1284:  return AGENT_CATALOGUE.filter((a) => a.executable !== true && a.isSupervisor !== true);
+1307:  if (agent.isSupervisor === true) {
+1333:  const supervisor = AGENT_CATALOGUE.filter((a) => a.isSupervisor === true).length;
+
+=== agent layer summary ===

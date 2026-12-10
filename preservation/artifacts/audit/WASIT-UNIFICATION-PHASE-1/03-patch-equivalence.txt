@@ -1,0 +1,40 @@
+=== verify/wcdc-11-stack ===
+  (- = equivalent already in master, + = missing)
+=== verify/wcdc-12-on-master ===
+  (- = equivalent already in master, + = missing)
+=== verify/wcdc-13-on-master ===
+  (- = equivalent already in master, + = missing)
+=== verify/wcdc-15-on-master ===
+  (- = equivalent already in master, + = missing)
+=== pr-10-notification-preferences ===
+  + 3ba5b03254e06b3feb49e4ee21bf101e599dbcc0
+  + 3dbaab53f1c403859ac7658e26fe42cc58f43b0d
+  + 1d567af62b9964477cbb7f94eb27826e75e5e732
+  + 3d33fdc82d0fa6d57762296e2a533742951a7fd3
+  (- = equivalent already in master, + = missing)
+=== pr-02-admin-desks ===
+  + 669e69ee2bb432f097fb1d537c4e28f340076856
+  + 666aa66f5deb5ac414ee5d855aba7d51ec71526e
+  (- = equivalent already in master, + = missing)
+=== obs-ops-01-wip ===
+  + 11a53f0d274faa1c7d9e6d4fd7e1c028cae36165
+  + dd06d0de4719006907df21edb1cde28453eed9b7
+  (- = equivalent already in master, + = missing)
+=== demo/security-03 ===
+  + 9f2d7d995f54cd07ee5775196de9efe8e60ce9fd
+  + 85f0d37c849859991da55500fa16152d56764ee0
+  (- = equivalent already in master, + = missing)
+=== preservation/persist-02 ===
+  + 54a60c0ba35fc304d4995b42c359b4884e5fa3b6
+  (- = equivalent already in master, + = missing)
+=== docs/wcdc-edge-01-assessment ===
+  + ba4d10b260adcd8e7da9b8803851496e502de4ec
+  (- = equivalent already in master, + = missing)
+=== feature/wasit-complete-platform-profile-01 ===
+  + ae46d85070a8c37dd524efde69a438cadd672efb
+  + 9118a9a6c65785072baa13db3a02b7e85b1713a8
+  + 86a702e24b5ee587a2cb89af0a5391f249c21d59
+  + 84d6c906cfa66628e9231da21e42faa4ae29e8e7
+  + b985f6ca707cefdc401e9000b98bf180d8652d84
+  + a17eedf6117412362d5e21fc2a869ffc0eefbf46
+  (- = equivalent already in master, + = missing)

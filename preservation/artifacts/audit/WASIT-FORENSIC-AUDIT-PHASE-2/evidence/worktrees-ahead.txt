@@ -1,0 +1,36 @@
+=== /workspace/wt/wcdc-11-integration
+6c4e94f integration: WCDC-08 (PR #14) CI filters
+44bd3fb integration: WCDC-04 (PR #12) onto the delegation stack
+afadca1 integration: WCDC-10 (PR #15) onto WCDC-06
+fa3e5ba integration: WCDC-06 (PR #13) onto WCDC-02
+178b704 integration: WCDC-02 (PR #11) onto master
+ packages/web/src/lib/i18n.ts                       |  12 +
+ packages/web/src/pages/AdminSecurityPage.tsx       |  18 +-
+ packages/web/tests/wcdc-06-i18n.test.ts            |  59 +++
+ 18 files changed, 1872 insertions(+), 58 deletions(-)
+
+=== /workspace/wt/wcdc-12-verify
+f39ff49 verify: WCDC-04 (PR #12) on master 71e0369
+ packages/server/src/modules/security/service.ts |  49 +++
+ packages/server/tests/media-quarantine.test.ts  | 259 ++++++++++++++
+ packages/server/tests/wcdc-hardening.test.ts    | 430 ++++++++++++++++++++++++
+ 9 files changed, 1049 insertions(+), 29 deletions(-)
+
+=== /workspace/wt/wcdc-13-verify
+c4ef5e4 verify: WCDC-06 (PR #13) on master 311ff09
+ packages/web/src/lib/i18n.ts                       |  12 +
+ packages/web/src/pages/AdminSecurityPage.tsx       |  18 +-
+ packages/web/tests/wcdc-06-i18n.test.ts            |  59 +++
+ 9 files changed, 806 insertions(+), 23 deletions(-)
+
+=== /workspace/wt/wcdc-15-verify
+66bf453 verify: WCDC-10 (PR #15) on master 5bc5c2c
+ packages/server/src/modules/security/routes.ts     |   3 +-
+ .../server/tests/wcdc-10-delegation-cap.test.ts    | 533 +++++++++++++++++++++
+ packages/web/src/pages/AdminSecurityPage.tsx       |   2 +-
+ 6 files changed, 582 insertions(+), 9 deletions(-)
+
+=== p2-05 untracked files ===
+-rw------- 1 openhands openhands 10587 2026-11-27 17:45 /workspace/wt/p2-05-audit/packages/server/tests/_p205-a-admin-ai.test.ts
+-rw------- 1 openhands openhands 16195 2026-11-27 17:49 /workspace/wt/p2-05-audit/packages/server/tests/_p205-b-commerce-b2b.test.ts
+-rw------- 1 openhands openhands  6130 2026-11-27 17:50 /workspace/wt/p2-05-audit/packages/server/tests/_p205-c-security-ops.test.ts

@@ -1,0 +1,44 @@
+# WCDC commits already in master
+aa573e7 Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+ad2cc00 Merge pull request #20 from Rhimi99/wcdc-p1-f08-emergency-recovery-ui
+a636c99 Merge pull request #19 from Rhimi99/wcdc-p1-f07-db-least-privilege
+74594cd Merge pull request #14 from Rhimi99/fix/wcdc-08-ci-branch-filters
+dc4a25d Merge pull request #16 from Rhimi99/fix/wcdc-emergency-unblock-hardening
+cbad9ca fix(security): meter the emergency unblock path (WCDC-HARDEN-01)
+4322088 Merge pull request #12 from Rhimi99/fix/wcdc-hardening-01
+71e0369 Merge pull request #15 from Rhimi99/fix/wcdc-10-delegation-cap
+5bc5c2c Merge pull request #13 from Rhimi99/fix/wcdc-06-review-followups
+311ff09 Merge pull request #11 from Rhimi99/feat/wcdc-02-security-read-delegation
+4f696a0 fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+7d52203 ci: run the gate on feat/** and fix/** branches (WASIT-WCDC-08)
+fd722db fix(security): close the six PR #11 review notes (WASIT-WCDC-06)
+38e79e1 Merge pull request #10 from Rhimi99/feat/wcdc-01-security-center
+6693101 feat(security): delegate security-centre reads explicitly (WASIT-WCDC-02)
+552821d feat(security): build the GM cyber defence centre (WASIT-WCDC-01)
+count=16
+
+# merge commits on master mentioning WCDC
+aa573e7 Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+ad2cc00 Merge pull request #20 from Rhimi99/wcdc-p1-f08-emergency-recovery-ui
+a636c99 Merge pull request #19 from Rhimi99/wcdc-p1-f07-db-least-privilege
+8be2a31 Merge pull request #18 from Rhimi99/fix/p0-02-staging-secrets-defaults
+f93d426 Merge pull request #17 from Rhimi99/fix/p0-01-dependency-advisories
+74594cd Merge pull request #14 from Rhimi99/fix/wcdc-08-ci-branch-filters
+dc4a25d Merge pull request #16 from Rhimi99/fix/wcdc-emergency-unblock-hardening
+4322088 Merge pull request #12 from Rhimi99/fix/wcdc-hardening-01
+71e0369 Merge pull request #15 from Rhimi99/fix/wcdc-10-delegation-cap
+5bc5c2c Merge pull request #13 from Rhimi99/fix/wcdc-06-review-followups
+
+# branch unique commits vs master subjects
+-- verify/wcdc-11-stack
+   6c4e94f integration: WCDC-08 (PR #14) CI filters
+   44bd3fb integration: WCDC-04 (PR #12) onto the delegation stack
+   afadca1 integration: WCDC-10 (PR #15) onto WCDC-06
+   fa3e5ba integration: WCDC-06 (PR #13) onto WCDC-02
+   178b704 integration: WCDC-02 (PR #11) onto master
+-- verify/wcdc-12-on-master
+   f39ff49 verify: WCDC-04 (PR #12) on master 71e0369
+-- verify/wcdc-13-on-master
+   c4ef5e4 verify: WCDC-06 (PR #13) on master 311ff09
+-- verify/wcdc-15-on-master
+   66bf453 verify: WCDC-10 (PR #15) on master 5bc5c2c

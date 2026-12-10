@@ -1,0 +1,11 @@
+=== WCDC base commits in master? ===
+71e0369 IN master
+311ff09 IN master
+5bc5c2c IN master
+
+=== drills.json ===
+type dict
+len 4
+['startedAt', 'finishedAt', 'results']
+
+=== WCDC report claim sample ===

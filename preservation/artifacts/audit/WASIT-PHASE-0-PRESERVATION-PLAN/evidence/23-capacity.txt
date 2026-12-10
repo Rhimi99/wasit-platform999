@@ -1,0 +1,14 @@
+# disk capacity
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n3     25G  9.2G   16G  38% /workspace
+
+# top-level sizes
+1.9G	/workspace/project
+2.9G	/workspace/wt
+4.8M	/workspace/audit
+1.2G	/workspace/backups
+1.3G	/workspace/recovery
+252K	/workspace/backup
+
+# pgdata total
+1.1G	total

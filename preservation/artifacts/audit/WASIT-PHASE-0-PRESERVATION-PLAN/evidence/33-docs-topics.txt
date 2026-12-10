@@ -1,0 +1,28 @@
+# docs/ tracked inventory by topic
+total_md=114
+WCDC: 4
+EDGE: 1
+OBS: 2
+AI-: 31
+MARKETING: 1
+VIDEO: 1
+TAX: 0
+PILOT: 2
+DECISION: 1
+
+# untracked docs (in the 63)
+docs/AD-P2-01-HYBRID-MONITORING.md
+docs/AD-P2-02-INSTANCE-IDENTITY.md
+docs/AD-P2-03-SECURE-HEARTBEAT.md
+docs/AD-P2-04-INDEPENDENT-WATCHDOG.md
+docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md
+docs/AD-P2-06-ALERT-ESCALATION.md
+docs/AD-P2-07-MONITOR-OF-MONITOR.md
+docs/AD-P2-08-MONITORING-DASHBOARD.md
+docs/COMPLETE-PLATFORM-PROFILE/print/brief.html
+docs/COMPLETE-PLATFORM-PROFILE/print/main.html
+docs/P2-0-ACCEPTANCE-CRITERIA.md
+docs/P2-0-THREAT-MODEL.md
+
+# docs tracked in git?
+184

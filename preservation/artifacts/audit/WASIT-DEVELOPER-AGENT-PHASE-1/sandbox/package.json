@@ -1,0 +1,6 @@
+{
+  "name": "wasit-competency-sandbox",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic fixture for the Developer Agent Phase 1 competency test. Not part of the WASIT repository."
+}

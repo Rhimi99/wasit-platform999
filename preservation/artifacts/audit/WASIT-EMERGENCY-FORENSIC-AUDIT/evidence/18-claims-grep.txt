@@ -1,0 +1,41 @@
+=== mentions of wasit_dev (count per dir) ===
+      4 WASIT-AI-HUB-FINAL-OWNER-SIGNOFF
+      2 WASIT-AI-HUB-FINAL-SIGNOFF-VALIDATION
+      1 WASIT-STRATEGIC-INVENTORY-AND-PRIORITY-AUDIT
+      1 WASIT-POST-MERGE-GIT-VERIFICATION-01
+      1 WASIT-OBS-01-P2-1-SECURE-HEARTBEAT
+      1 WASIT-MARKETING-VIDEO-P2
+      1 WASIT-FULL-PLATFORM-DEMO-ACCESS-01
+      1 WASIT-EMERGENCY-FORENSIC-AUDIT
+      1 WASIT-DEVELOPER-AGENT-PHASE-1
+      1 WASIT-DEMO-RESTORATION-01
+      1 WASIT-AI20-SYSTEM-UNDERSTANDING
+      1 WASIT-AI-TOOL-GATEWAY-MERGE-01
+
+=== drop/dropdb mentions ===
+/workspace/audit/WASIT-OBS-01-P0-3-SCHEDULER-SILENCE-FIX/report.md:238:3. بعد التشغيل: `DROP DATABASE wasit_test` ثم `ALTER ROLE wasit NOCREATEDB`.
+/workspace/audit/WASIT-OBS-01-P0-3-CONTROLLED-VITEST/report.md:67:| 43 | `DROP DATABASE IF EXISTS wasit_test` | wasit_test فقط |
+/workspace/audit/WASIT-OBS-01-P0-3-VITEST-VALIDATION/report.md:137:| **B-2** | `tests/setup.ts` (globalSetup) ينفّذ **`DROP DATABASE` + `CREATE DATABASE` + `drizzle-kit migrate` + `seed.ts`** على هدف الاختبار | حتى لو توفّر PostgreSQL، التشغيل يتطلب **إنشاء قاعدة + migrations + seeds** — وكلها **ممنوعة** بنصّ §3/§5 من هذه المهمة |
+/workspace/audit/WASIT-OBS-01-P0-3-VITEST-VALIDATION/report.md:140:tests/setup.ts:43  await client.query(`DROP DATABASE IF EXISTS ${dbName}`);
+
+=== owner-approval claim phrases ===
+WASIT-UNIQUE-WORK-REVIEW-01/DECISION-REGISTER-AR.md:17:| ID | الموضوع | التوصية | السبب (دليل) | المخاطر | موافقة المال
+WASIT-OBS-01-P2-4-MONITORING-DASHBOARD/report.md:257:**متوقف بانتظار موافقة المالك على P2-5.**
+WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md:5:> **موافقة المالك** = هل يلزم قرار/إذن مالك قبل التنفيذ (تغيير قاع
+WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md:18:| ID | المهمة | الطبقة | وصف النقص | الأولوية | الاعتماديات | معايي�
+WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md:32:| ID | المهمة | الطبقة | وصف النقص | الأولوية | الاعتماديات | معايي�
+WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md:49:| ID | المهمة | الطبقة | وصف النقص | الأولوية | الاعتماديات | معايي�
+WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md:66:| ID | المهمة | الطبقة | وصف النقص | الأولوية | الاعتماديات | معايي�
+WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md:109:| تتطلب موافقة المالك | 13 |
+WASIT-OBS-01-P2-1-SECURE-HEARTBEAT/report.md:318:**متوقف بانتظار موافقة المالك على P2-2.**
+WASIT-OBS-01-P2-5-MONITORING-DRILLS/report.md:321:**الحكم: FAIL — P2-5 غير مكتملة.** التسليم تم؛ التوقف إلزامي حتى مو
+WASIT-AI-HUB-P1-PREPARATION/01-DECISIONS-REGISTER-AR.md:14:| **يحتاج موافقة المالك** | **7** | D2 · D4 · D11 · D12 · D14 · D17 · D18 |
+WASIT-AI-HUB-P1-PREPARATION/01-DECISIONS-REGISTER-AR.md:31:### 2.2 يحتاج موافقة المالك
+WASIT-MARKETING-VIDEO-P2-FINAL-REVIEW/00-الملخص-والحكم.md:20:| F2 | `agent-scope.ts`: توسيع فعلي لنطاق قراءة الوكيل (جدو
+WASIT-OBS-01-P2-3-ALERT-ESCALATION/report.md:331:**متوقف بانتظار موافقة المالك على P2-4.**
+WASIT-OBS-01-P2-0-DECISIONS/report.md:297:**التسليم:** الملفات والتقرير فقط. **بانتظار موافقة المالك على P2-1** �
+WASIT-LOCAL-BRANCHES-FORENSIC-INVENTORY-01/WASIT-LOCAL-BRANCHES-FORENSIC-INVENTORY-01.md:367:### 5.5 `docs/wcdc-edge-01-assessment` — **الاحتفاظ + د�
+WASIT-LOCAL-BRANCHES-FORENSIC-INVENTORY-01/WASIT-LOCAL-BRANCHES-FORENSIC-INVENTORY-01.md:411:| 27 | `ba4d10b` | docs/edge | EDGE-01 external edge assessment | �
+WASIT-MARKETING-VIDEO-PHASE-1/EXECUTIVE-SUMMARY-AR.md:112:**لا نبدأ P2 قبل اعتماد المالك للقرارات في الملف 12.**
+WASIT-MARKETING-VIDEO-PHASE-1/IMPLEMENTATION-ROADMAP-AR.md:5:> **لا تبدأ أي مرحلة قبل اعتماد المالك (الملف 12).**
+WASIT-MARKETING-VIDEO-PHASE-1/IMPLEMENTATION-ROADMAP-AR.md:149:| 6.1 | تصميم مكتبة أسطر (40–120 سطراً) | اعتماد المالك |

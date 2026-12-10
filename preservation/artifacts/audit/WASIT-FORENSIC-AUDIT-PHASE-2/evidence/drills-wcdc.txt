@@ -1,0 +1,14 @@
+=== drills count ===
+results 17
+pass 12
+fail 1
+
+=== WCDC reports location ===
+/workspace/audit/WASIT-UNIQUE-WORK-REVIEW-01/11-BRANCHES-DETAILED-REVIEW-AR.md
+/workspace/audit/WASIT-GIT-BRANCHES-35-REPORT-AR.md
+/workspace/audit/WASIT-FORENSIC-AUDIT-PHASE-2/evidence/worktrees-ahead.txt
+/workspace/audit/WASIT-LOCAL-BRANCHES-FORENSIC-INVENTORY-01/evidence/02-branches.txt
+/workspace/audit/WASIT-EMERGENCY-FORENSIC-AUDIT/evidence/22-dangling.txt
+/workspace/audit/WASIT-EMERGENCY-FORENSIC-AUDIT/evidence/04-git-history.txt
+/workspace/project/wasit-platform999/docs/WCDC-01_SECURITY_CENTER.md
+/workspace/project/wasit-platform999/docs/WCDC-02_SECURITY_READ_DELEGATION.md

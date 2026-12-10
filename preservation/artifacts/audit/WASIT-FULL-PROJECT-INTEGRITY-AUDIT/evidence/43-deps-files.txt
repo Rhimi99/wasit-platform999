@@ -1,0 +1,21 @@
+=== root devDeps ===
+1 ['@playwright/test']
+
+=== largest source files ===
+   9687 packages/web/src/lib/i18n.ts
+   3033 packages/server/src/modules/ai/agent-implementations.ts
+   2707 packages/web/src/lib/types.ts
+   2373 packages/server/dist/db/schema/commerce.d.ts
+   2309 packages/server/src/modules/payments/service.ts
+   2070 packages/web/src/lib/api.ts
+   1709 packages/server/dist/db/schema/auth.d.ts
+   1579 packages/server/dist/db/schema/rfq.d.ts
+
+=== ui scripts ===
+20
+=== scripts by kind ===
+11
+23
+
+=== vendor/tts ===
+168

@@ -1,0 +1,18 @@
+=== status codes summary ===
+     26  M
+     23 ??
+
+=== staged (index vs HEAD) ===
+staged_files=0
+
+=== unstaged (worktree vs index) ===
+ packages/web/src/lib/i18n.ts                       | 528 +++++++++++++++++++++
+ packages/web/src/lib/types.ts                      |   2 +-
+ 26 files changed, 1764 insertions(+), 66 deletions(-)
+unstaged_files=26
+
+=== deleted/renamed ===
+(end)
+
+=== untracked ===
+63

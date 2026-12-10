@@ -1,0 +1,40 @@
+--- /workspace/pgdata
+  PG_VERSION=17
+  dbs: wasit_demo wasit_test 
+  mtime: 2026-12-08 16:42:37.718184949 +0000
+--- /workspace/pgdata-demo
+  PG_VERSION=17
+  dbs: wasit_demo wasit_test 
+  mtime: 2026-12-06 19:21:01.735172862 +0000
+--- /workspace/pgdata-obs01
+  PG_VERSION=17
+  dbs: wasit_demo wasit_test 
+  mtime: 2026-11-24 06:28:20.556934303 +0000
+--- /workspace/pgdata-p205
+  PG_VERSION=17
+  dbs: wasit_dev wasit_fresh wasit_test 
+  mtime: 2026-12-01 06:32:38.159168670 +0000
+--- /workspace/pgdata-p03test-20261208T085817Z
+  PG_VERSION=17
+  dbs: wasit_test 
+  mtime: 2026-12-08 08:58:18.324091127 +0000
+--- /workspace/pgdata-rl01
+  PG_VERSION=17
+  dbs: wasit_test 
+  mtime: 2026-11-26 06:45:24.866777131 +0000
+--- /workspace/pgdata-pr10
+  PG_VERSION=17
+  dbs: wasit_pr10_e2e wasit_pr10_test wasit_test 
+  mtime: 2026-11-25 08:11:59.499139131 +0000
+--- /workspace/pgdata-afc10
+  PG_VERSION=17
+  dbs: wasit_test 
+  mtime: 2026-11-24 06:28:01.627934480 +0000
+--- /workspace/pgdata-order01
+  PG_VERSION=17
+  dbs: wasit_dev wasit_test wasit_ui 
+  mtime: 2026-11-24 20:28:10.962070368 +0000
+--- /workspace/pgdata-edge02
+  PG_VERSION=17
+  dbs: wasit_edge02 wasit_test 
+  mtime: 2026-12-02 20:51:01.733250948 +0000

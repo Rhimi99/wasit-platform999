@@ -1,0 +1,13 @@
+=== cluster last-start (from postmaster.pid) ===
+/workspace/pgdata -> 2026-12-08T16:42:37Z
+/workspace/pgdata-demo -> 2026-12-06T19:21:01Z
+/workspace/pgdata-p205 -> 2026-12-01T06:32:38Z
+/workspace/pgdata-order01 -> 2026-11-24T20:28:10Z
+/workspace/pgdata-obs01 -> 2026-11-24T06:28:20Z
+/workspace/pgdata-edge02 -> 2026-12-02T20:51:01Z
+
+=== backups dir ===
+
+=== bundles ===
+
+=== backup scripts ===

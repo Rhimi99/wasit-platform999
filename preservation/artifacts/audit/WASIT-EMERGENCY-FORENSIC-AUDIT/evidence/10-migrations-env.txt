@@ -1,0 +1,15 @@
+=== migration dirs ===
+./packages/server/src/db/migrations
+
+=== sql migration files ===
+56
+2026-11-20 18:45:51.352985901 +0000  ./packages/server/src/db/migrations/0037_tiny_rhodey.sql
+2026-11-20 18:35:53.696458664 +0000  ./packages/server/src/db/migrations/0009_glamorous_luckman.sql
+2026-12-02 06:26:15.429543266 +0000  ./scripts/db/03-f07-verify.sql
+2026-12-02 06:26:15.429543266 +0000  ./scripts/db/02-f07-grants.sql
+2026-12-02 06:26:15.429543266 +0000  ./scripts/db/01-f07-roles.sql
+
+=== journal location ===
+./packages/server/src/db/migrations/meta/_journal.json
+
+=== env files (names/sizes/mtimes only) ===

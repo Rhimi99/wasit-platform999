@@ -1,0 +1,15 @@
+=== total audit files ===
+236
+
+=== P2-1 report: claimed files ===
+packages/server/src/lib/observability/external-heartbeat.ts
+packages/server/tests/p2-1-heartbeat-emitter.test.ts
+
+=== AI HUB dirs created during 12-08 19:26-22:17 ===
+WASIT-AI-HUB-AUTH-DECISIONS-UPDATE -> 2026-12-08 20:49 .. 2026-12-08 22:14
+WASIT-AI-HUB-FINAL-OWNER-SIGNOFF -> 2026-12-08 20:10 .. 2026-12-08 20:12
+WASIT-AI-HUB-FINAL-SIGNOFF-VALIDATION -> 2026-12-08 20:25 .. 2026-12-08 20:26
+WASIT-AI-HUB-OWNER-APPROVAL-GATE -> 2026-12-08 20:03 .. 2026-12-08 20:03
+WASIT-AI-HUB-OWNER-DECISION-BRIEF -> 2026-12-08 22:17 .. 2026-12-08 22:17
+WASIT-AI-HUB-P1-PREPARATION -> 2026-12-08 19:36 .. 2026-12-08 19:40
+WASIT-AI-HUB-PHASE-0 -> 2026-12-08 19:26 .. 2026-12-08 19:36

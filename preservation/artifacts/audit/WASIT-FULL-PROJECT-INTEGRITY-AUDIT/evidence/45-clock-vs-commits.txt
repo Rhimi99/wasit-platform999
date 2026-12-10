@@ -1,0 +1,6 @@
+system: 2026-12-09T08:59:10Z
+last commits:
+2026-12-06 16:15:31 +0000 dbe4ac8 Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+2026-12-06 13:01:17 +0000 d62fe9a Enforce the AI Tool Gateway on every agent run
+2026-12-03 08:41:14 +0100 aa573e7 Merge pull request #21 from Rhimi99/fix/wcdc-edge-02-trusted-proxy-lab
+HEAD file mtime: 2026-12-08 11:14:18.647058474 +0000

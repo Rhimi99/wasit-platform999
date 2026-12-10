@@ -1,0 +1,21 @@
+=== content of fixture in one branch ===
+selftest fixture
+created: 20261120-192915
+second line
+push-failure line
+--- untracked-note:
+scratch
+
+=== parents ancestry in master? ===
+session-selftest-20261120-192915 parent fa7ad6f47a0b7da8b0db3d86575753ea2acca022 NOT ancestor
+session-selftest-20261120-192945 parent ae9d5550f8bebd1c56f39f1103d9cec827f352a3 NOT ancestor
+session-selftest-20261120-193115 parent 72aa82678ee4640326c7ff4bf5d49f20e56d5f63 NOT ancestor
+session-selftest-20261120-193410 parent 9f10884403afbe908929464560952f2162bf076a NOT ancestor
+session-selftest-20261120-193523 parent 5189ca0ab88717fda15d65cea4e3713d8a833e77 NOT ancestor
+
+=== first commit of each branch (checkpoint) ===
+ed267f3 2026-11-20 19:29:17 +0000 test: session selftest checkpoint
+c8cc75f 2026-11-20 19:29:47 +0000 test: session selftest checkpoint
+da71a06 2026-11-20 19:31:18 +0000 test: session selftest checkpoint
+74ab1e7 2026-11-20 19:34:13 +0000 test: session selftest checkpoint
+e3f81f5 2026-11-20 19:35:26 +0000 test: session selftest checkpoint

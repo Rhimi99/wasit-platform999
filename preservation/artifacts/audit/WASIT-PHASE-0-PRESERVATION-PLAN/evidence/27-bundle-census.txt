@@ -1,0 +1,27 @@
+# in-repo backups/ inventory
+12
+822M	backups
+ci-baseline-01-20261127T050242Z
+fleet-01-2181bce-20261126T202939Z
+git
+master-p1-01-bfdce13-20261127T044101Z
+media
+p1-piper-fix-01-20261127T053456Z
+wasit-afc-06-06983a2-20261122T151922Z.bundle
+wasit-afc-06-1da9a26-20261122T153525Z.bundle
+wasit-afc-06-25e65d3.bundle
+wasit-afc-06-25e65d3.bundle.sha256
+
+# ALL bundles on disk
+118
+
+# coverage: which bundles contain master dbe4ac8 as head?
+(end)
+
+# .partner-docs
+total 2028
+drwxr-sr-x  2 openhands openhands   4096 Nov 20 18:35 .
+drwxr-sr-x 18 openhands openhands   4096 Dec  8 10:06 ..
+-rw-r--r--  1 openhands openhands  42585 Nov 20 18:35 WASIT-BUSINESS-GLOBAL-PARTNER-PRESENTATION.docx
+-rw-r--r--  1 openhands openhands  10756 Nov 20 18:35 WASIT-BUSINESS-GLOBAL-PARTNER-PRESENTATION.md
+-rw-r--r--  1 openhands openhands 407343 Nov 20 18:35 WASIT-BUSINESS-GLOBAL-PARTNER-PRESENTATION.pdf

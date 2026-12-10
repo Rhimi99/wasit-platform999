@@ -1,0 +1,88 @@
+=== git status --short --branch ===
+## feat/obs-01-p2-5-monitoring-drills
+ M AGENTS.md
+ M docs/AI_MARKETING_VIDEO_AGENT.md
+ M docs/ARCHITECTURE_DECISIONS.md
+ M packages/server/.env.example
+ M packages/server/src/index.ts
+ M packages/server/src/lib/env.ts
+ M packages/server/src/lib/media/marketing-video.ts
+ M packages/server/src/lib/media/video-provider.ts
+ M packages/server/src/lib/media/video-quality.ts
+ M packages/server/src/lib/media/video-types.ts
+ M packages/server/src/lib/observability/alerts.ts
+ M packages/server/src/lib/scheduler.ts
+ M packages/server/src/modules/ai/agent-implementations.ts
+ M packages/server/src/modules/ai/agent-scope.ts
+ M packages/server/src/modules/health/routes.ts
+ M packages/server/src/modules/media/service.ts
+ M packages/server/src/modules/observability/routes.ts
+ M packages/server/tests/agent-video-download.test.ts
+ M packages/server/tests/ai-video-agent.test.ts
+ M packages/server/tests/marketing-video.test.ts
+ M packages/server/tests/observability.test.ts
+ M packages/shared/src/errors/api-error.ts
+ M packages/web/src/App.tsx
+ M packages/web/src/components/layouts/AppSidebar.tsx
+ M packages/web/src/lib/i18n.ts
+ M packages/web/src/lib/types.ts
+?? docs/AD-P2-01-HYBRID-MONITORING.md
+?? docs/AD-P2-02-INSTANCE-IDENTITY.md
+?? docs/AD-P2-03-SECURE-HEARTBEAT.md
+?? docs/AD-P2-04-INDEPENDENT-WATCHDOG.md
+?? docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md
+?? docs/AD-P2-06-ALERT-ESCALATION.md
+?? docs/AD-P2-07-MONITOR-OF-MONITOR.md
+?? docs/AD-P2-08-MONITORING-DASHBOARD.md
+?? docs/COMPLETE-PLATFORM-PROFILE/
+?? docs/P2-0-ACCEPTANCE-CRITERIA.md
+?? docs/P2-0-THREAT-MODEL.md
+?? packages/server/src/lib/media/product-image-source.ts
+?? packages/server/src/lib/media/render-image.ts
+?? packages/server/src/lib/observability/external-heartbeat.ts
+?? packages/server/src/lib/observability/heartbeat.ts
+?? packages/server/tests/p2-1-heartbeat-emitter.test.ts
+?? packages/server/tests/p2-product-image-source.test.ts
+?? packages/server/tests/p2-video-image-render.test.ts
+?? packages/server/tests/unit/p2-product-image-geometry.test.ts
+?? packages/web/src/features/
+?? packages/web/src/pages/AdminMonitoringPage.tsx
+?? packages/web/tests/monitoring-dashboard.test.ts
+?? watchdog/
+
+=== counts ===
+total=49 staged=0 unstaged=26 untracked=23
+STATUS_MD5=e0164292a5e28d18e542c2ef96e942a1  -
+STATUS_SHA=185fffd91a37a8d2e8d8c0bc777a58348e489b45dca81181d19ea53c2fa548a5  -
+
+=== diff --stat (unstaged) ===
+ AGENTS.md                                          |  18 +
+ docs/AI_MARKETING_VIDEO_AGENT.md                   |   6 +-
+ docs/ARCHITECTURE_DECISIONS.md                     |  65 +++
+ packages/server/.env.example                       |  10 +
+ packages/server/src/index.ts                       |  10 +
+ packages/server/src/lib/env.ts                     |  10 +
+ packages/server/src/lib/media/marketing-video.ts   |  92 +++-
+ packages/server/src/lib/media/video-provider.ts    |  82 +++-
+ packages/server/src/lib/media/video-quality.ts     | 222 ++++++++-
+ packages/server/src/lib/media/video-types.ts       |   8 +
+ packages/server/src/lib/observability/alerts.ts    | 118 ++++-
+ packages/server/src/lib/scheduler.ts               |   8 +-
+ .../server/src/modules/ai/agent-implementations.ts |  44 +-
+ packages/server/src/modules/ai/agent-scope.ts      |   9 +-
+ packages/server/src/modules/health/routes.ts       |   3 +-
+ packages/server/src/modules/media/service.ts       |  45 +-
+ .../server/src/modules/observability/routes.ts     |   2 +-
+ packages/server/tests/agent-video-download.test.ts |  52 +-
+ packages/server/tests/ai-video-agent.test.ts       |  88 +++-
+ packages/server/tests/marketing-video.test.ts      |  34 ++
+ packages/server/tests/observability.test.ts        | 365 +++++++++++++-
+ packages/shared/src/errors/api-error.ts            |   6 +-
+ packages/web/src/App.tsx                           |   2 +
+ packages/web/src/components/layouts/AppSidebar.tsx |   1 +
+ packages/web/src/lib/i18n.ts                       | 528 +++++++++++++++++++++
+ packages/web/src/lib/types.ts                      |   2 +-
+ 26 files changed, 1764 insertions(+), 66 deletions(-)
+
+=== diff --stat (staged) ===
+(staged empty if nothing above)

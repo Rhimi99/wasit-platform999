@@ -1,0 +1,27 @@
+=== 'الحالة الحالية' sections ===
+4
+188:## الحالة الحالية(2026-09-17) — Revenue & Profitability — 139/139 Tests
+218:## الحالة الحالية (2026-09-15) — Backend Verified 106/106 Tests
+232:## الحالة الحالية (2026-09-14) — Checkpoint AI Foundation + Phase 14 Specialized Agents
+570:## الحالة الحالية للاختبارات
+
+=== AD numbers duplicate ===
+AD-013
+AD-038
+AD-049
+AD-050
+AD-054
+AD-055
+AD-058
+AD-059
+AD-060
+AD-062
+AD count=69
+
+=== LOC ===
+packages/server/src 85376
+packages/shared/src 1310
+packages/web/src 38703
+
+=== tables ===
+1

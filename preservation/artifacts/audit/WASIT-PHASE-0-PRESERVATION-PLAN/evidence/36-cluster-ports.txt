@@ -1,0 +1,21 @@
+# cluster ports and last start time
+pgdata|pid=19917|started=2026-12-08T16:42:37Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata" "-c" "con
+pgdata-afc10|pid=|started=1970-01-01T00:00:00Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-afc10" "-p
+pgdata-demo|pid=6377|started=2026-12-06T19:21:01Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-demo"
+pgdata-edge02|pid=5699|started=2026-12-02T20:51:01Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-edge02" "-
+pgdata-obs01|pid=4440|started=2026-11-24T06:28:20Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-obs01" "-p
+pgdata-order01|pid=3612|started=2026-11-24T20:28:10Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-order01" "
+pgdata-p03test-20261208T085817Z|pid=5236|started=2026-12-08T08:58:18Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-p03test-20
+pgdata-p205|pid=4847|started=2026-12-01T06:32:38Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-p205" "-p"
+pgdata-pr10|pid=|started=1970-01-01T00:00:00Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-pr10" "-p"
+pgdata-rl01|pid=4914|started=2026-11-26T06:45:24Z|port=5432|opts=/usr/lib/postgresql/17/bin/postgres "-D" "/workspace/pgdata-rl01" "-p"
+pgdata|port=5432
+pgdata-afc10|port=5435
+pgdata-demo|port=5432
+pgdata-edge02|port=5434
+pgdata-obs01|port=5434
+pgdata-order01|port=5432
+pgdata-p03test-20261208T085817Z|port=5434
+pgdata-p205|port=5434
+pgdata-pr10|port=5434
+pgdata-rl01|port=5434

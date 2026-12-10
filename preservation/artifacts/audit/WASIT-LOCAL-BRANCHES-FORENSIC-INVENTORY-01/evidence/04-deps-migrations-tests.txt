@@ -1,0 +1,67 @@
+######## feature/external-launch-readiness-closure-01
+-- migrations / sql --
+A	packages/server/src/db/rls/market_isolation.sql
+-- package.json / lockfile --
+(none)
+-- scripts/ --
+packages/server/src/scripts/apply-market-rls.ts
+packages/server/src/scripts/pilot-protocol.ts
+packages/server/src/scripts/pilot-validate.ts
+packages/server/src/scripts/seed-global-markets.ts
+packages/server/src/scripts/tax-engine-report.ts
+packages/server/src/scripts/tn-pilot-report.ts
+packages/server/src/scripts/verify-market-isolation.ts
+-- tests added --
+17
+
+######## feature/global-market-intelligence-01
+-- migrations / sql --
+A	packages/server/src/db/rls/market_isolation.sql
+-- package.json / lockfile --
+(none)
+-- scripts/ --
+packages/server/src/scripts/apply-market-rls.ts
+packages/server/src/scripts/seed-global-markets.ts
+packages/server/src/scripts/verify-market-isolation.ts
+-- tests added --
+4
+
+######## demo/security-03
+-- migrations / sql --
+(none)
+-- package.json / lockfile --
+(none)
+-- scripts/ --
+packages/server/src/scripts/rotate-demo-credentials.ts
+packages/server/src/scripts/seed-demo.ts
+-- tests added --
+2
+
+######## demo/public-url
+-- migrations / sql --
+(none)
+-- package.json / lockfile --
+(none)
+-- scripts/ --
+-- tests added --
+1
+
+######## docs/wcdc-edge-01-assessment
+-- migrations / sql --
+(none)
+-- package.json / lockfile --
+(none)
+-- scripts/ --
+scripts/edge/verify-edge.mjs
+-- tests added --
+0
+
+######## feat/ai-tool-gateway-enforcement-01
+-- migrations / sql --
+(none)
+-- package.json / lockfile --
+(none)
+-- scripts/ --
+-- tests added --
+1
+

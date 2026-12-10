@@ -1,0 +1,29 @@
+=== ffmpeg usage ===
+packages/server/src/modules/ai/agent-implementations.ts:247:/** The most useful message out of an unknown throw (ffmpeg puts its reason in stderr). */
+packages/server/src/modules/ai/agent-implementations.ts:569: * executed by the media module — the same local ffmpeg/libass renderer, with
+packages/server/src/modules/ai/agent-implementations.ts:764:      detail: `ffmpeg present, fonts ${env.VIDEO_ARABIC_FONT}/${env.VIDEO_FONT}`,
+packages/server/src/modules/ai/agent-implementations.ts:943:      renderer: 'local ffmpeg + libass + piper TTS',
+packages/server/src/modules/media/images.ts:171:  const provider = derivative ? 'ffmpeg' : 'original';
+packages/server/src/modules/media/service.ts:24: * Flow: product (live DB) → render spec → video provider (ffmpeg/libass by
+packages/server/src/modules/media/service.ts:39: * Bounds concurrent ffmpeg renders in this process (011.4). Lazily constructed
+packages/server/src/modules/media/service.ts:295:    // Bound concurrent renders: acquire a slot before spawning ffmpeg, release
+
+=== env flags for media ===
+336:   * (`MEDIA_VIDEO_MAX_CONCURRENCY`) and the AI budget checks the route already
+339:  RATE_LIMIT_VIDEO_MAX: z.coerce.number().int().positive().default(6),
+340:  RATE_LIMIT_VIDEO_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
+356:  MEDIA_VIDEO_MAX_CONCURRENCY: z.coerce.number().int().positive().default(2),
+358:  MEDIA_VIDEO_QUEUE_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
+584:  MEDIA_STORAGE: z.enum(['local']).default('local'),
+585:  MEDIA_STORAGE_DIR: z.string().default('.wasit-media'),
+589:  VIDEO_PROVIDER: z.enum(['structural', 'noop']).default('structural'),
+591:  VIDEO_FFMPEG_PATH: z.string().optional(),
+592:  VIDEO_WIDTH: z.coerce.number().int().positive().default(720),
+
+=== server deps ===
+deps 12
+['@hono/node-server', '@wasit/shared', 'argon2', 'cookie', 'decimal.js', 'dotenv', 'drizzle-orm', 'ffmpeg-static', 'hono', 'nodemailer', 'pg', 'zod']
+
+=== web deps ===
+deps 4
+['react', 'react-dom', 'react-router-dom', 'recharts']

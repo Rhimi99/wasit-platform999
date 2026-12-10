@@ -1,0 +1,10 @@
+/workspace/wasit-preservation/20261209T092811Z
+/workspace/wasit-preservation/20261209T092811Z/00-MANIFEST
+/workspace/wasit-preservation/20261209T092811Z/10-git
+/workspace/wasit-preservation/20261209T092811Z/20-worktree
+/workspace/wasit-preservation/20261209T092811Z/30-reports
+/workspace/wasit-preservation/20261209T092811Z/40-worktrees
+/workspace/wasit-preservation/20261209T092811Z/50-database
+/workspace/wasit-preservation/20261209T092811Z/60-assets
+/workspace/wasit-preservation/20261209T092811Z/70-secrets
+/workspace/wasit-preservation/20261209T092811Z/90-verify

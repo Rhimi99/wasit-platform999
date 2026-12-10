@@ -1,0 +1,33 @@
+=== /workspace/pgdata/global files by mtime (top 10) ===
+total 740
+-rw-r----- 1 100 102 28724 2026-12-08 19:14 pg_internal.init
+-rw------- 1 100 102  8192 2026-12-08 18:10 pg_control
+-rw------- 1 100 102 16384 2026-12-08 17:52 2672
+-rw------- 1 100 102 16384 2026-12-08 17:52 2671
+-rw------- 1 100 102  8192 2026-12-08 17:52 1262
+-rw------- 1 100 102 16384 2026-12-08 17:51 1233
+-rw------- 1 100 102 24576 2026-12-08 17:51 1232_fsm
+-rw------- 1 100 102 73728 2026-12-08 17:51 1232
+-rw------- 1 100 102  8192 2026-12-08 17:49 1214_vm
+-rw------- 1 100 102 24576 2026-12-08 17:49 1214_fsm
+-rw------- 1 100 102 32768 2026-12-08 17:48 1214
+
+=== hashes of catalog files ===
+1260 d0844dd8278d2358 2026-12-03 19:16:14.026050028 +0000
+1262 7dceffa1e3d96bec 2026-12-08 17:52:01.430733717 +0000
+1261 c1f0b50a63362153 2026-12-03 19:15:58.871061883 +0000
+
+=== cluster configs (port/data dir) ===
+--- /workspace/pgdata
+/workspace/pgdata/postmaster.pid
+  postmaster.pid PRESENT
+--- /workspace/pgdata-demo
+port = 5434
+/workspace/pgdata-demo/postmaster.pid
+  postmaster.pid PRESENT
+--- /workspace/pgdata-p205
+/workspace/pgdata-p205/postmaster.pid
+  postmaster.pid PRESENT
+--- /workspace/pgdata-order01
+/workspace/pgdata-order01/postmaster.pid
+  postmaster.pid PRESENT

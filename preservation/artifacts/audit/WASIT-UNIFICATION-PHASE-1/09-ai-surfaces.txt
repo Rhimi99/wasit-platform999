@@ -1,0 +1,67 @@
+=== branches with 'ai-hub'/'hub' in tree ===
+
+=== master: AI-related files ===
+docs/AI-01_AGENT_SCHEDULING.md
+docs/AI-02.1_AGENT_RUNS_STATE_MACHINE.md
+docs/AI-02.2_PLANNING_DEPENDENCY_RESOLUTION.md
+docs/AI-02.3.1_EXECUTION_RELIABILITY_RECOVERY.md
+docs/AI-02.3.2_FENCING_CONCURRENCY_RECOVERY_SAFETY.md
+docs/AI-02.3_CONTROLLED_EXECUTION.md
+docs/AI-02.4_SUPERVISOR_ORCHESTRATION_CORE.md
+docs/AI-02.S1_SUPERVISOR_RETRY.md
+docs/AI-02P0_PRE_SUPERVISOR_BLOCKERS.md
+docs/AI-04_PROVIDER_MANAGEMENT.md
+docs/AI-05_SPEND_CONTROL.md
+docs/AI-AGENT-MERGE-01.md
+docs/AI-ARCH-ALIGN-01_STRUCTURE_ALIGNMENT.md
+docs/AI-FIRST-COMPLETION-01.md
+docs/AI-FIRST-COMPLETION-02.md
+docs/AI-FIRST-COMPLETION-03.md
+docs/AI-FIRST-COMPLETION-04.md
+docs/AI-FIRST-COMPLETION-05.md
+docs/AI-FIRST-COMPLETION-06.md
+docs/AI-FIRST-COMPLETION-07.md
+docs/AI-INTEG-P2_SECURITY_FOUNDATION.md
+docs/AI-INTEG-P3-T1.1_CORRECTIONS.md
+docs/AI-INTEG-P3-T1.3_ATOMIC_CLAIM.md
+docs/AI-INTEG-P3-T1.6_SAFE_RECOVERY.md
+docs/AI-INTEG-P3-T1_IMPLEMENTATION.md
+docs/AI-INTEG-P3_SECURITY_INTEGRATION_DESIGN.md
+docs/AI-LLM-01.md
+docs/AI-RATE-LIMIT-01.md
+docs/AI-RATE-LIMIT-HARDENING-01.md
+docs/AI-SPEND-GUARD-01.md
+docs/AI_ARCHITECTURE.md
+docs/AI_KILL_SWITCH.md
+docs/AI_MARKETING_VIDEO_AGENT.md
+docs/WASIT-AI-KILLSWITCH-FLEET-01.md
+docs/evidence/ai/marketing-video-2026-11-22T09-02-18-931Z.json
+docs/evidence/ai/marketing-video-2026-11-22T09-02-39-472Z.json
+packages/server/src/db/migrations/0004_ai_core_agents.sql
+packages/server/src/db/migrations/0042_ai_providers.sql
+packages/server/src/db/migrations/0043_ai_spend_control.sql
+packages/server/src/db/schema/ai-execution-switch.ts
+
+=== branch names containing ai/hub/copilot ===
+ai-first-completion
+ai-llm-01
+ai-rate-limit-01
+ai-rate-limit-hardening-01
+ai-spend-guard-01
+feat/ai-tool-gateway-enforcement-01
+wasit-ai-killswitch-fleet-01
+wasit-copilot-01
+origin/ai-first-completion
+origin/ai-llm-01
+origin/ai-rate-limit-01
+origin/ai-rate-limit-hardening-01
+origin/ai-spend-guard-01
+origin/wasit-ai-killswitch-fleet-01
+origin/wasit-copilot-01
+
+=== merged? (ahead count) ===
+feat/ai-tool-gateway-enforcement-01: ahead=0
+wasit-copilot-01: ahead=0
+wasit-ai-killswitch-fleet-01: ahead=0
+ai-spend-guard-01: ahead=0
+GM-ACCESS-01: ahead=0

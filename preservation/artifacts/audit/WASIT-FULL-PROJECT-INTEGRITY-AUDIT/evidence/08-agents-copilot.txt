@@ -1,0 +1,19 @@
+=== agent catalogue ===
+
+=== count in catalogue ===
+0
+
+=== scope contracts count ===
+23
+
+=== copilot/supervisor ===
+./modules/ai/routes.ts:14:  copilotAgent,
+./modules/ai/routes.ts:319:  // `executable` state) plus the Copilot apart — it is a coordinator, not agent
+./modules/ai/routes.ts:324:    data: { agents: result, counts: agentLayerSummary(), copilot: copilotAgent() },
+./modules/ai/planner.ts:211:  //    step for the Copilot, the Supervisor, or a declared-only agent that has no
+./modules/ai/agent-implementations.ts:123:    // These executors never request COPILOT_PLAN, so anything that is not a
+./modules/ai/memory.ts:9:import { COPILOT_KEY, findAgentSpec } from './catalogue.js';
+./modules/ai/memory.ts:230:  if (agentKey === COPILOT_KEY || spec.isSupervisor === true) {
+./modules/ai/memory.ts:231:    throw ApiError.forbidden('The Copilot and the oversight supervisor do not hold memory');
+./modules/ai/memory.ts:971: * supervisor interface is accountable, not unrestricted.
+./modules/ai/agents.ts:30:  COPILOT_CATALOGUE,

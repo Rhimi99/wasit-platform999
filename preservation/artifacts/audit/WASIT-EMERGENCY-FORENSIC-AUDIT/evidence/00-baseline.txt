@@ -1,0 +1,8 @@
+AUDIT_START_UTC=2026-12-09T07:55:49Z
+PWD=/workspace/project/wasit-platform999
+REALPATH=/workspace/project/wasit-platform999
+BRANCH=feat/obs-01-p2-5-monitoring-drills
+HEAD=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+MASTER=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+ORIGIN_MASTER=dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+IS_SHALLOW=false

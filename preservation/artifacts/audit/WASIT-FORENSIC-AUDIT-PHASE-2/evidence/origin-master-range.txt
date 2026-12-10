@@ -1,0 +1,83 @@
+=== commits in aa573e7..dbe4ac8 ===
+COMMIT d62fe9aa06dd11f838ba54d534646c4154db7c47
+ author=openhands <openhands@all-hands.dev> 2026-12-06 13:01:17 +0000
+ committer=openhands <openhands@all-hands.dev> 2026-12-06 13:01:17 +0000
+ subject=Enforce the AI Tool Gateway on every agent run
+ body=An agent run is now a gateway tool invocation (`agent.<key>.run`), so the
+identity, RBAC, A2 table scope, kill switch, cost ceiling and audit checks all
+run before any data access.
+
+- registry: one read-only execution tool per executable agent (non-idempotent,
+  180s deadline), keeping the fine-grained read catalogue untouched
+- handlers: agent tool -> runAgentImplementation over the A2-scoped handle
+- gateway-scope: AsyncLocalStorage flag; direct calls to an implementation are
+  refused outside a gateway execution
+- executors.ts: thin dispatcher (capability gate -> context match -> invokeTool);
+  implementations moved to agent-implementations.ts and no longer trust
+  `input.__userId` (requester comes from the trusted run context)
+- runner: grants the agent's own tool id, never another agent's
+- tests: ai-gateway-enforcement-01 (21 cases) + role/grant updates
+
+Co-authored-by: openhands <openhands@all-hands.dev>
+
+COMMIT dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+ author=openhands <openhands@all-hands.dev> 2026-12-06 16:15:31 +0000
+ committer=openhands <openhands@all-hands.dev> 2026-12-06 16:15:31 +0000
+ subject=Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+ body=- gateway: refuse a run whose requester account is no longer active (step 4b),
+  for the tools that carry a human requester; the system principal is exempt
+- gateway: fail closed on a successful execution whose audit record cannot be
+  written (AUDIT_UNAVAILABLE) instead of returning unlogged data; refusals stay
+  refusals and are counted in wasit_audit_write_failures_total
+- gateway: keep the audit row for tool ids longer than audit_logs.entity_id(36)
+  — `agent.customer-intelligence-agent.run` is 37 chars and its insert was
+  rejected silently, so every run of that agent was unaudited
+- agents/routes: a task persisted as `failed` is never returned as success; the
+  HTTP status follows the cause (403/429/503/504/404/422/502) with
+  AGENT_EXECUTION_FAILED and details.{taskId,agentKey,status,failureCode}
+- tests: gateway suite 21 -> 34 (deactivation, failure contract, audit
+  fail-closed, entity_id regression); fixtures now describe real roles/accounts
+
+Co-authored-by: openhands <openhands@all-hands.dev>
+
+
+=== is any merge? ===
+(none above = no merge commit)
+
+=== per-commit files ===
+--- d62fe9aa06dd11f838ba54d534646c4154db7c47
+d62fe9a Enforce the AI Tool Gateway on every agent run
+
+ AGENTS.md                                          |   11 +
+ packages/server/src/lib/ai/agent-tool-ids.ts       |   21 +
+ packages/server/src/lib/ai/gateway-scope.ts        |   38 +
+ packages/server/src/lib/ai/tool-gateway.ts         |   29 +-
+ packages/server/src/lib/ai/tool-handlers.ts        |   30 +
+ packages/server/src/lib/ai/tool-registry.ts        |   72 +-
+ .../server/src/modules/ai/agent-implementations.ts | 2992 +++++++++++++++++++
+ packages/server/src/modules/ai/agents.ts           |    9 +-
+ packages/server/src/modules/ai/catalogue.ts        |    6 +-
+ packages/server/src/modules/ai/executors.ts        | 3022 +-------------------
+ .../server/tests/ai-gateway-enforcement-01.test.ts |  357 +++
+ packages/server/tests/ai-llm-01.test.ts            |    3 +-
+ packages/server/tests/gm-dashboard-01.test.ts      |    2 +-
+ packages/server/tests/r2-tool-gateway.test.ts      |   12 +-
+ .../tests/unit/agent-scope-enforcement.test.ts     |    4 +
+ .../server/tests/unit/executor-action-gate.test.ts |    3 +
+ 16 files changed, 3613 insertions(+), 2998 deletions(-)
+--- dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+dbe4ac8 Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+
+ AGENTS.md                                          |  17 +
+ packages/server/src/lib/ai/tool-gateway.ts         | 195 +++++++++--
+ packages/server/src/lib/ai/tool-registry.ts        |  52 ++-
+ packages/server/src/lib/observability/metrics.ts   |   4 +
+ packages/server/src/modules/ai/agents.ts           |  56 +++-
+ packages/server/src/modules/ai/diagnostics.ts      |   4 +-
+ packages/server/src/modules/ai/routes.ts           |  28 ++
+ .../server/tests/ai-gateway-enforcement-01.test.ts | 362 ++++++++++++++++++++-
+ .../server/tests/ai-met01-agent-metrics.test.ts    |   5 +-
+ .../tests/unit/agent-scope-enforcement.test.ts     |   5 +-
+ .../server/tests/unit/executor-action-gate.test.ts |  20 +-
+ packages/shared/src/errors/api-error.ts            |  13 +-
+ 12 files changed, 702 insertions(+), 59 deletions(-)

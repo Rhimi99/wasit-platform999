@@ -1,0 +1,16 @@
+M DIFF AGENTS.md
+A ABSENT packages/server/src/lib/ai/agent-tool-ids.ts
+A ABSENT packages/server/src/lib/ai/gateway-scope.ts
+M DIFF packages/server/src/lib/ai/tool-gateway.ts
+M DIFF packages/server/src/lib/ai/tool-handlers.ts
+M DIFF packages/server/src/lib/ai/tool-registry.ts
+A ABSENT packages/server/src/modules/ai/agent-implementations.ts
+M DIFF packages/server/src/modules/ai/agents.ts
+M DIFF packages/server/src/modules/ai/catalogue.ts
+M DIFF packages/server/src/modules/ai/executors.ts
+A ABSENT packages/server/tests/ai-gateway-enforcement-01.test.ts
+M DIFF packages/server/tests/ai-llm-01.test.ts
+M DIFF packages/server/tests/gm-dashboard-01.test.ts
+M DIFF packages/server/tests/r2-tool-gateway.test.ts
+M DIFF packages/server/tests/unit/agent-scope-enforcement.test.ts
+M DIFF packages/server/tests/unit/executor-action-gate.test.ts

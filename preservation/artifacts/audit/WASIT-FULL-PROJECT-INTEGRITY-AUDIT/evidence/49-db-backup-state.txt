@@ -1,0 +1,23 @@
+=== backups ===
+wasit-afc-06-1da9a26-20261122T153525Z.bundle
+wasit-afc-06-25e65d3.bundle
+wasit-afc-06-25e65d3.bundle.sha256
+wasit-afc-06-ebcd687-20261122T163505Z.bundle
+wasit-afc-06-ebcd687-20261122T163505Z.bundle.sha256
+count=12
+
+=== clusters ===
+no pg_lsclusters
+
+=== stale pids ===
+latest bundles:
+Nov 22 16:35 backups/wasit-afc-06-ebcd687-20261122T163505Z.bundle
+Nov 22 15:35 backups/wasit-afc-06-1da9a26-20261122T153525Z.bundle
+Nov 22 15:19 backups/wasit-afc-06-06983a2-20261122T151922Z.bundle
+
+=== does any bundle contain dbe4ac8? ===
+backups/wasit-afc-06-ebcd687-20261122T163505Z.bundle no
+backups/wasit-afc-06-1da9a26-20261122T153525Z.bundle no
+backups/wasit-afc-06-06983a2-20261122T151922Z.bundle no
+backups/wasit-afc-06-25e65d3.bundle no
+commits since last bundle: 83

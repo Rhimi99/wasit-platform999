@@ -1,0 +1,25 @@
+=== tts.ts imports ===
+1:import { execFile, spawn } from 'node:child_process';
+2:import { existsSync, statSync } from 'node:fs';
+3:import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+4:import os from 'node:os';
+5:import path from 'node:path';
+6:import { promisify } from 'node:util';
+7:import { env } from '../env.js';
+8:import { ffmpegBin, ffprobeBin } from './binaries.js';
+9:import { loadVoicePack, lookupVoiceClip, missingVoiceLines } from './voice-pack.js';
+10:import { readWavInfo } from './wav.js';
+
+=== voice-pack.ts imports ===
+1:import { createHash } from 'node:crypto';
+2:import { existsSync, readFileSync, statSync } from 'node:fs';
+3:import path from 'node:path';
+4:import { env } from '../env.js';
+5:import { isVideoLanguage, type VideoLanguage } from './tts.js';
+
+=== usage of each other ===
+voice-pack.ts:71:export function voicePackRoot(): string {
+voice-pack.ts:84:export function voicePackDir(language: VideoLanguage): string {
+voice-pack.ts:85:  return path.join(voicePackRoot(), language);
+voice-pack.ts:94:  const dir = voicePackDir(language);
+voice-pack.ts:178:export function voicePackStatus(language: VideoLanguage): VoicePackStatus {

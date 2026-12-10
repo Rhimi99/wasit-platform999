@@ -1,0 +1,23 @@
+# special files (sockets/fifos/devices) per cluster
+pgdata|special=0
+pgdata-afc10|special=0
+pgdata-demo|special=0
+pgdata-edge02|special=0
+pgdata-obs01|special=0
+pgdata-order01|special=0
+pgdata-p03test-20261208T085817Z|special=0
+pgdata-p205|special=0
+pgdata-pr10|special=0
+pgdata-rl01|special=0
+
+# current process check (immediately before copy)
+postgres_exe=0
+pg_fds=0
+ps_postgres=0
+
+# filesystem
+/dev/nvme0n3   ext4  25626852 10041916  15568552  40% /workspace
+/dev/nvme0n3     25G  9.6G   15G  40% /workspace
+
+# tar version / features
+tar (GNU tar) 1.35

@@ -1,0 +1,58 @@
+=== tool-registry exports ===
+32:export type ToolEffect = 'read';
+34:export interface ToolDefinition {
+79:export const PLATFORM_METRICS = 'platform.metrics';
+80:export const PLATFORM_READ_ORDERS = 'platform.read_orders';
+81:export const OPERATIONS_READ_HEALTH = 'operations.read_health';
+82:export const RISK_READ_OVERVIEW = 'risk.read_overview';
+83:export const DISPUTES_READ_SUMMARY = 'disputes.read_summary';
+84:export const PAYMENTS_READ_SETTLEMENTS = 'payments.read_settlements';
+85:export const FINANCE_READ_LEDGER = 'finance.read_ledger';
+86:export const COMPLIANCE_READ_PLATFORM = 'compliance.read_platform';
+87:export const MARKET_READ_OVERVIEW = 'market.read_overview';
+88:export const MARKET_READ_OWN = 'market.read_own';
+
+=== registered tool ids ===
+'ads.read_campaigns'
+'compliance.read_platform'
+'development.read_platform'
+'disputes.read_summary'
+'finance.read_ledger'
+'market.read_overview'
+'market.read_own'
+'marketing.read_catalogue_owned'
+'marketing.read_catalogue_platform'
+'marketing.read_videos_owned'
+'merchant.read_owned'
+'messaging.draft_outreach'
+'operations.read_health'
+'outreach.classify_fit'
+'outreach.discover_entities'
+'outreach.persist_drafts'
+'outreach.persist_prospects'
+'outreach.record_outcome'
+'outreach.refer'
+'outreach.verify_entity'
+'payments.read_settlements'
+'platform.metrics'
+'platform.read_catalog'
+'platform.read_orders'
+'product.read_owned'
+'product.read_platform'
+'product.read_public'
+'report.generate'
+'risk.read_overview'
+'sales.read_market_totals'
+'sales.read_orders_owned'
+'sales.read_orders_platform'
+'supplier.read_owned'
+
+=== gateway unknown id behavior ===
+37: * Fail-closed by construction: an unknown tool, an unbound tool, a stopped
+79:  readonly data: Record<string, unknown>;
+94:  private readonly entries = new Map<string, { data: Record<string, unknown>; expiresAt: number }>();
+101:  get(key: string): Record<string, unknown> | undefined {
+111:  set(key: string, data: Record<string, unknown>): void {
+169:      error: pg?.message ?? (err instanceof Error ? err.message : 'unknown'),
+201:function redactValue(value: unknown, depth: number, state: RedactState): unknown {
+232:  const entries = Object.entries(value as Record<string, unknown>);

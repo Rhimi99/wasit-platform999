@@ -1,0 +1,24 @@
+=== mounts around 264-282 ===
+  app.route('/api/admin/policies', adminPolicyRoutes);
+  app.route('/api/admin/countries', adminCountryRoutes);
+  // Registered before the broad `/api/admin` mounts: Hono dispatches to the
+  // first mount that matches, so a later one would answer 404 for these paths.
+  app.route('/api/admin/ai/providers', adminAiProviderRoutes);
+  app.route('/api/admin/ai/spend', adminAiSpendRoutes);
+  app.route('/api/admin/staff', staffRoutes);
+  // Mounted before the general `/api/admin` router so the security centre's own
+  // per-endpoint permissions (read vs respond) are the ones that apply.
+  app.route('/api/admin/security', securityRoutes);
+  app.route('/api/admin', adminRoutes);
+  app.route('/api/admin', adminEnginesRoutes);
+  app.route('/api/admin/ai', adminAiRoutes);
+  // GM command center (WASIT-GM-DASHBOARD-01): read-only aggregation, gated by
+  // the same `ai:manage` / `admin:ai` pair the AI oversight desk uses.
+  app.route('/api/admin/gm', gmRoutes);
+  app.route('/api/admin/analytics', adminAnalyticsRoutes);
+  app.route('/api/admin/observability', adminObservabilityRoutes);
+  app.route('/api/admin/tax', taxRoutes);
+  app.route('/api/admin/finance', financeRoutes);
+
+
+=== adminAiRoutes paths colliding with separate mounts ===

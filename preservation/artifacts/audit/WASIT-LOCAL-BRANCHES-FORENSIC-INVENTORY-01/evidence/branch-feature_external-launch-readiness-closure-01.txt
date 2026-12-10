@@ -1,0 +1,324 @@
+################ feature/external-launch-readiness-closure-01
+== tip ==
+4b7e42c75954cea9ad6af5368dd073738f71c773
+== commits ahead of origin/master ==
+20
+== commits behind origin/master ==
+0
+== merge-base ==
+aa573e702b4ccca9f23283e08c21a08c074e13c0
+== log ==
+4b7e42c75954cea9ad6af5368dd073738f71c773|2026-12-05 19:40:45 +0000|openhands|feat(pilot): send stable codes beside every server sentence and close the launch-readiness audit
+365e2fc1c284dd80474a53d65ad6adc036e2e312|2026-12-05 19:16:27 +0000|openhands|test(pilot-ui): verify the operations centre in a real browser
+8ee6277eeb0301433bc3a16cc6facdbaa2642c1f|2026-12-05 19:02:38 +0000|openhands|feat(pilot): admin operations centre over the existing engines
+026acef97a8ef3597c99ee698b435fc11bd27fa8|2026-12-05 18:30:26 +0000|openhands|feat(pilot): Tunisian commercial pilot protocol, rehearsed end to end
+062e82bf51963299f03348a18724fe3ededde889|2026-12-05 17:55:38 +0000|openhands|fix(pilot): close R1–R4 — idempotency, concurrent writers, roles, cost double-count
+81c32a3711ca9d8d8b3186ccb0fa6355174fd80a|2026-12-05 17:40:15 +0000|openhands|fix(pilot): four holes found by validating the instrument, and closed
+39b6ac57bfa21924d8e6a7f17a0cfa824f823574|2026-12-05 17:26:06 +0000|openhands|feat(pilot): an instrument that refuses numbers without evidence
+36f2dd7a9bf00c380151ac9673b5c0ff6a24ebdb|2026-12-05 17:08:28 +0000|openhands|fix(tax): read the Tunisian code instead of citing it
+2d287a26586d8169c91698f9d523dcefb8ff8f69|2026-12-05 16:52:24 +0000|openhands|feat(tax): measure Tunisia instead of assuming it
+8fe234d00814779af1c99bc516c8186e3b605572|2026-12-05 07:58:25 +0000|openhands|feat(tax): make the economic assumptions editable and show who is liable
+763e5e15e9869940bd1e46a80716fd409612f30f|2026-12-05 06:52:29 +0000|openhands|feat(tax): add the market economic scenario engine
+1c663eee401c78dfb9bd413cb9f166fbbf6668f2|2026-12-05 05:45:06 +0000|openhands|feat(tax): study the VAT treatment of the WASIT commission in 17 markets
+83a7d48ff5054503d9105cf6c8b3bf308fabebba|2026-12-05 05:30:53 +0000|openhands|feat(tax): add the tax and market entry gate
+cf20159e3c67896b5a30380099a05e98d7c04d21|2026-12-05 05:14:56 +0000|openhands|chore(tax): verify 16 more rules against official gazettes and tax administrations
+a17eedf6117412362d5e21fc2a869ffc0eefbf46|2026-12-04 21:46:42 +0000|openhands|chore(tax): verify the 60 registry rules against official sources
+b985f6ca707cefdc401e9000b98bf180d8652d84|2026-12-04 21:09:25 +0000|openhands|feat(tax): add the global tax engine for the 17 WASIT markets
+84d6c906cfa66628e9231da21e42faa4ae29e8e7|2026-12-04 20:13:27 +0000|openhands|test(market): prove RLS isolation and remove the gate's regressions
+86a702e24b5ee587a2cb89af0a5391f249c21d59|2026-12-04 18:59:44 +0000|openhands|feat(markets): complete the market desk, market scope and enforcement tests
+9118a9a6c65785072baa13db3a02b7e85b1713a8|2026-12-04 18:13:48 +0000|openhands|feat(markets): enforce per-market trade mode and add the market desk
+ae46d85070a8c37dd524efde69a438cadd672efb|2026-12-03 20:36:08 +0000|openhands|feat(markets): selectable global markets with per-market currency and language
+== cherry (+ = not in master) ==
++ ae46d85070a8c37dd524efde69a438cadd672efb feat(markets): selectable global markets with per-market currency and language
++ 9118a9a6c65785072baa13db3a02b7e85b1713a8 feat(markets): enforce per-market trade mode and add the market desk
++ 86a702e24b5ee587a2cb89af0a5391f249c21d59 feat(markets): complete the market desk, market scope and enforcement tests
++ 84d6c906cfa66628e9231da21e42faa4ae29e8e7 test(market): prove RLS isolation and remove the gate's regressions
++ b985f6ca707cefdc401e9000b98bf180d8652d84 feat(tax): add the global tax engine for the 17 WASIT markets
++ a17eedf6117412362d5e21fc2a869ffc0eefbf46 chore(tax): verify the 60 registry rules against official sources
++ cf20159e3c67896b5a30380099a05e98d7c04d21 chore(tax): verify 16 more rules against official gazettes and tax administrations
++ 83a7d48ff5054503d9105cf6c8b3bf308fabebba feat(tax): add the tax and market entry gate
++ 1c663eee401c78dfb9bd413cb9f166fbbf6668f2 feat(tax): study the VAT treatment of the WASIT commission in 17 markets
++ 763e5e15e9869940bd1e46a80716fd409612f30f feat(tax): add the market economic scenario engine
++ 8fe234d00814779af1c99bc516c8186e3b605572 feat(tax): make the economic assumptions editable and show who is liable
++ 2d287a26586d8169c91698f9d523dcefb8ff8f69 feat(tax): measure Tunisia instead of assuming it
++ 36f2dd7a9bf00c380151ac9673b5c0ff6a24ebdb fix(tax): read the Tunisian code instead of citing it
++ 39b6ac57bfa21924d8e6a7f17a0cfa824f823574 feat(pilot): an instrument that refuses numbers without evidence
++ 81c32a3711ca9d8d8b3186ccb0fa6355174fd80a fix(pilot): four holes found by validating the instrument, and closed
++ 062e82bf51963299f03348a18724fe3ededde889 fix(pilot): close R1–R4 — idempotency, concurrent writers, roles, cost double-count
++ 026acef97a8ef3597c99ee698b435fc11bd27fa8 feat(pilot): Tunisian commercial pilot protocol, rehearsed end to end
++ 8ee6277eeb0301433bc3a16cc6facdbaa2642c1f feat(pilot): admin operations centre over the existing engines
++ 365e2fc1c284dd80474a53d65ad6adc036e2e312 test(pilot-ui): verify the operations centre in a real browser
++ 4b7e42c75954cea9ad6af5368dd073738f71c773 feat(pilot): send stable codes beside every server sentence and close the launch-readiness audit
+== diffstat ==
+ AGENTS.md                                          |  158 +++
+ docs/LAUNCH-READINESS/REGISTER.md                  |  171 +++
+ docs/MASTER_GAP_AUDIT.md                           |    8 +
+ docs/TAX-ENGINE/COUNTRY_MATRIX.md                  |  121 ++
+ docs/TAX-ENGINE/DECISIONS.md                       |  219 ++++
+ docs/TAX-ENGINE/INTERMEDIARY-COMMISSION-TAX.md     |  141 +++
+ docs/TAX-ENGINE/MARKET-ECONOMIC-SCENARIOS.md       |  185 +++
+ docs/TAX-ENGINE/MARKET-ENTRY-GATE.md               |  160 +++
+ docs/TAX-ENGINE/README.md                          |   97 ++
+ docs/TAX-ENGINE/SOURCES.md                         |  103 ++
+ docs/TAX-ENGINE/TN-COMMERCIAL-PILOT.md             |  138 +++
+ docs/TAX-ENGINE/TN-MEASURED-PILOT.md               |  113 ++
+ docs/TAX-ENGINE/TN-PILOT-PROTOCOL.md               |  146 +++
+ docs/TAX-ENGINE/tn-pilot-record.example.json       |  139 +++
+ e2e-ui/fixtures.ts                                 |  366 ++++++
+ e2e-ui/pilot-admin-center.spec.ts                  |  475 +++++++
+ e2e/admin-markets.spec.ts                          |   78 ++
+ packages/server/src/app.ts                         |    7 +
+ packages/server/src/db/rls/market_isolation.sql    |   68 +
+ packages/server/src/lib/commercial-pilot/engine.ts |  169 +++
+ packages/server/src/lib/commercial-pilot/gate.ts   |  173 +++
+ packages/server/src/lib/commercial-pilot/index.ts  |   16 +
+ .../server/src/lib/commercial-pilot/metrics.ts     |  310 +++++
+ .../server/src/lib/commercial-pilot/operations.ts  |  699 +++++++++++
+ .../server/src/lib/commercial-pilot/protocol.ts    | 1005 +++++++++++++++
+ .../server/src/lib/commercial-pilot/scenarios.ts   |  472 +++++++
+ packages/server/src/lib/commercial-pilot/store.ts  |  611 +++++++++
+ packages/server/src/lib/commercial-pilot/types.ts  |  354 ++++++
+ packages/server/src/lib/env.ts                     |    6 +
+ packages/server/src/lib/intermediary-tax/index.ts  |   18 +
+ .../server/src/lib/intermediary-tax/profiles.ts    |  750 +++++++++++
+ .../server/src/lib/intermediary-tax/resolver.ts    |   99 ++
+ packages/server/src/lib/intermediary-tax/types.ts  |  154 +++
+ packages/server/src/lib/market-economics/engine.ts |  288 +++++
+ packages/server/src/lib/market-economics/index.ts  |   16 +
+ packages/server/src/lib/market-economics/inputs.ts |   83 ++
+ packages/server/src/lib/market-economics/types.ts  |  183 +++
+ packages/server/src/lib/market-entry/catalog.ts    |  119 ++
+ packages/server/src/lib/market-entry/engine.ts     |  492 ++++++++
+ packages/server/src/lib/market-entry/governance.ts |   40 +
+ packages/server/src/lib/market-entry/index.ts      |   23 +
+ packages/server/src/lib/market-entry/journal.ts    |  146 +++
+ packages/server/src/lib/market-entry/types.ts      |  275 +++++
+ packages/server/src/lib/market-policy.ts           |  452 +++++++
+ packages/server/src/lib/market-scope.ts            |   96 ++
+ packages/server/src/lib/tax-engine/audit.ts        |  104 ++
+ packages/server/src/lib/tax-engine/calculation.ts  |  165 +++
+ packages/server/src/lib/tax-engine/compliance.ts   |  112 ++
+ packages/server/src/lib/tax-engine/index.ts        |   36 +
+ packages/server/src/lib/tax-engine/integration.ts  |  114 ++
+ packages/server/src/lib/tax-engine/invoice.ts      |   78 ++
+ .../server/src/lib/tax-engine/registry/index.ts    |   78 ++
+ .../src/lib/tax-engine/registry/rules/_helpers.ts  |  132 ++
+ .../server/src/lib/tax-engine/registry/rules/ae.ts |   90 ++
+ .../server/src/lib/tax-engine/registry/rules/ca.ts |   90 ++
+ .../server/src/lib/tax-engine/registry/rules/ci.ts |  105 ++
+ .../server/src/lib/tax-engine/registry/rules/cn.ts |  105 ++
+ .../server/src/lib/tax-engine/registry/rules/de.ts |   90 ++
+ .../server/src/lib/tax-engine/registry/rules/dz.ts |   90 ++
+ .../server/src/lib/tax-engine/registry/rules/eg.ts |   90 ++
+ .../server/src/lib/tax-engine/registry/rules/es.ts |  105 ++
+ .../server/src/lib/tax-engine/registry/rules/fr.ts |  120 ++
+ .../server/src/lib/tax-engine/registry/rules/gb.ts |  105 ++
+ .../server/src/lib/tax-engine/registry/rules/it.ts |  120 ++
+ .../server/src/lib/tax-engine/registry/rules/ma.ts |  106 ++
+ .../server/src/lib/tax-engine/registry/rules/sa.ts |   90 ++
+ .../server/src/lib/tax-engine/registry/rules/sn.ts |   75 ++
+ .../server/src/lib/tax-engine/registry/rules/tn.ts |  105 ++
+ .../server/src/lib/tax-engine/registry/rules/tr.ts |  105 ++
+ .../server/src/lib/tax-engine/registry/rules/us.ts |   75 ++
+ packages/server/src/lib/tax-engine/reporting.ts    |   72 ++
+ .../server/src/lib/tax-engine/responsibility.ts    |   88 ++
+ packages/server/src/lib/tax-engine/rules-engine.ts |  151 +++
+ packages/server/src/lib/tax-engine/types.ts        |  193 +++
+ packages/server/src/lib/tax-engine/versioning.ts   |   68 +
+ packages/server/src/lib/tn-pilot/analysis.ts       |  257 ++++
+ packages/server/src/lib/tn-pilot/conventions.ts    |  170 +++
+ packages/server/src/lib/tn-pilot/evidence.ts       |  713 +++++++++++
+ packages/server/src/lib/tn-pilot/index.ts          |   11 +
+ packages/server/src/lib/tn-pilot/inputs.ts         |   86 ++
+ packages/server/src/middleware/security-headers.ts |    6 +
+ .../server/src/modules/admin/country-routes.ts     |    6 +-
+ packages/server/src/modules/admin/market-routes.ts |  135 ++
+ packages/server/src/modules/admin/pilot-routes.ts  |  580 +++++++++
+ packages/server/src/modules/geo/routes.ts          |   11 +
+ packages/server/src/modules/geo/service.ts         |   83 ++
+ packages/server/src/modules/market-entry/routes.ts |  225 ++++
+ .../server/src/modules/market-entry/service.ts     |  241 ++++
+ packages/server/src/modules/orders/service.ts      |   25 +
+ packages/server/src/modules/payments/service.ts    |   35 +
+ packages/server/src/modules/products/service.ts    |   68 +-
+ packages/server/src/scripts/apply-market-rls.ts    |   63 +
+ packages/server/src/scripts/pilot-protocol.ts      |   51 +
+ packages/server/src/scripts/pilot-validate.ts      |   50 +
+ packages/server/src/scripts/seed-global-markets.ts |  235 ++++
+ packages/server/src/scripts/tax-engine-report.ts   |   32 +
+ packages/server/src/scripts/tn-pilot-report.ts     |  145 +++
+ .../server/src/scripts/verify-market-isolation.ts  |  208 ++++
+ packages/server/tests/commercial-pilot.test.ts     |  393 ++++++
+ packages/server/tests/country-activation.test.ts   |   12 +-
+ packages/server/tests/global-tax-engine.test.ts    |  700 +++++++++++
+ .../tests/intermediary-commission-tax.test.ts      |  252 ++++
+ .../server/tests/market-economic-scenarios.test.ts |  365 ++++++
+ packages/server/tests/market-enforcement.test.ts   |  331 +++++
+ packages/server/tests/market-entry-gate.test.ts    |  487 ++++++++
+ packages/server/tests/market-isolation.test.ts     |  233 ++++
+ packages/server/tests/market-policy.test.ts        |  158 +++
+ .../server/tests/pilot-admin-operations.test.ts    |  650 ++++++++++
+ .../tests/pilot-operational-validation.test.ts     |  461 +++++++
+ packages/server/tests/pilot-protocol.test.ts       |  506 ++++++++
+ .../server/tests/pilot-reliability-closure.test.ts |  460 +++++++
+ packages/server/tests/read-cache.test.ts           |    2 +-
+ packages/server/tests/security-headers.test.ts     |   62 +
+ packages/server/tests/setup.ts                     |   35 +
+ packages/server/tests/tn-evidence-closure.test.ts  |  202 +++
+ packages/server/tests/tn-pilot-evidence.test.ts    |  283 +++++
+ .../tests/unit/order-mixed-seller-guard.test.ts    |   17 +-
+ packages/shared/src/errors/api-error.ts            |   12 +-
+ packages/web/src/App.tsx                           |   10 +
+ packages/web/src/components/MarketSwitcher.tsx     |   64 +
+ packages/web/src/components/ProductCard.tsx        |    5 +-
+ packages/web/src/components/layouts/AppSidebar.tsx |    5 +
+ .../web/src/components/layouts/PublicLayout.tsx    |   12 +-
+ packages/web/src/lib/api.ts                        |  557 ++++++++-
+ packages/web/src/lib/i18n.ts                       | 1300 ++++++++++++++++++++
+ packages/web/src/lib/market-context.tsx            |  128 ++
+ packages/web/src/main.tsx                          |   17 +-
+ .../web/src/pages/AdminMarketEconomicsPage.tsx     |  275 +++++
+ packages/web/src/pages/AdminMarketEntryPage.tsx    |  370 ++++++
+ packages/web/src/pages/AdminMarketsPage.tsx        |  256 ++++
+ packages/web/src/pages/AdminPilotCenterPage.tsx    |  833 +++++++++++++
+ packages/web/src/pages/AdminPilotPage.tsx          |  238 ++++
+ packages/web/src/pages/MarketPages.tsx             |   34 +-
+ packages/web/src/pages/MarketplacePage.tsx         |   72 +-
+ playwright.ui.config.ts                            |   48 +
+ 135 files changed, 26241 insertions(+), 39 deletions(-)
+== name-status ==
+M	AGENTS.md
+A	docs/LAUNCH-READINESS/REGISTER.md
+M	docs/MASTER_GAP_AUDIT.md
+A	docs/TAX-ENGINE/COUNTRY_MATRIX.md
+A	docs/TAX-ENGINE/DECISIONS.md
+A	docs/TAX-ENGINE/INTERMEDIARY-COMMISSION-TAX.md
+A	docs/TAX-ENGINE/MARKET-ECONOMIC-SCENARIOS.md
+A	docs/TAX-ENGINE/MARKET-ENTRY-GATE.md
+A	docs/TAX-ENGINE/README.md
+A	docs/TAX-ENGINE/SOURCES.md
+A	docs/TAX-ENGINE/TN-COMMERCIAL-PILOT.md
+A	docs/TAX-ENGINE/TN-MEASURED-PILOT.md
+A	docs/TAX-ENGINE/TN-PILOT-PROTOCOL.md
+A	docs/TAX-ENGINE/tn-pilot-record.example.json
+A	e2e-ui/fixtures.ts
+A	e2e-ui/pilot-admin-center.spec.ts
+A	e2e/admin-markets.spec.ts
+M	packages/server/src/app.ts
+A	packages/server/src/db/rls/market_isolation.sql
+A	packages/server/src/lib/commercial-pilot/engine.ts
+A	packages/server/src/lib/commercial-pilot/gate.ts
+A	packages/server/src/lib/commercial-pilot/index.ts
+A	packages/server/src/lib/commercial-pilot/metrics.ts
+A	packages/server/src/lib/commercial-pilot/operations.ts
+A	packages/server/src/lib/commercial-pilot/protocol.ts
+A	packages/server/src/lib/commercial-pilot/scenarios.ts
+A	packages/server/src/lib/commercial-pilot/store.ts
+A	packages/server/src/lib/commercial-pilot/types.ts
+M	packages/server/src/lib/env.ts
+A	packages/server/src/lib/intermediary-tax/index.ts
+A	packages/server/src/lib/intermediary-tax/profiles.ts
+A	packages/server/src/lib/intermediary-tax/resolver.ts
+A	packages/server/src/lib/intermediary-tax/types.ts
+A	packages/server/src/lib/market-economics/engine.ts
+A	packages/server/src/lib/market-economics/index.ts
+A	packages/server/src/lib/market-economics/inputs.ts
+A	packages/server/src/lib/market-economics/types.ts
+A	packages/server/src/lib/market-entry/catalog.ts
+A	packages/server/src/lib/market-entry/engine.ts
+A	packages/server/src/lib/market-entry/governance.ts
+A	packages/server/src/lib/market-entry/index.ts
+A	packages/server/src/lib/market-entry/journal.ts
+A	packages/server/src/lib/market-entry/types.ts
+A	packages/server/src/lib/market-policy.ts
+A	packages/server/src/lib/market-scope.ts
+A	packages/server/src/lib/tax-engine/audit.ts
+A	packages/server/src/lib/tax-engine/calculation.ts
+A	packages/server/src/lib/tax-engine/compliance.ts
+A	packages/server/src/lib/tax-engine/index.ts
+A	packages/server/src/lib/tax-engine/integration.ts
+A	packages/server/src/lib/tax-engine/invoice.ts
+A	packages/server/src/lib/tax-engine/registry/index.ts
+A	packages/server/src/lib/tax-engine/registry/rules/_helpers.ts
+A	packages/server/src/lib/tax-engine/registry/rules/ae.ts
+A	packages/server/src/lib/tax-engine/registry/rules/ca.ts
+A	packages/server/src/lib/tax-engine/registry/rules/ci.ts
+A	packages/server/src/lib/tax-engine/registry/rules/cn.ts
+A	packages/server/src/lib/tax-engine/registry/rules/de.ts
+A	packages/server/src/lib/tax-engine/registry/rules/dz.ts
+A	packages/server/src/lib/tax-engine/registry/rules/eg.ts
+A	packages/server/src/lib/tax-engine/registry/rules/es.ts
+A	packages/server/src/lib/tax-engine/registry/rules/fr.ts
+A	packages/server/src/lib/tax-engine/registry/rules/gb.ts
+A	packages/server/src/lib/tax-engine/registry/rules/it.ts
+A	packages/server/src/lib/tax-engine/registry/rules/ma.ts
+A	packages/server/src/lib/tax-engine/registry/rules/sa.ts
+A	packages/server/src/lib/tax-engine/registry/rules/sn.ts
+A	packages/server/src/lib/tax-engine/registry/rules/tn.ts
+A	packages/server/src/lib/tax-engine/registry/rules/tr.ts
+A	packages/server/src/lib/tax-engine/registry/rules/us.ts
+A	packages/server/src/lib/tax-engine/reporting.ts
+A	packages/server/src/lib/tax-engine/responsibility.ts
+A	packages/server/src/lib/tax-engine/rules-engine.ts
+A	packages/server/src/lib/tax-engine/types.ts
+A	packages/server/src/lib/tax-engine/versioning.ts
+A	packages/server/src/lib/tn-pilot/analysis.ts
+A	packages/server/src/lib/tn-pilot/conventions.ts
+A	packages/server/src/lib/tn-pilot/evidence.ts
+A	packages/server/src/lib/tn-pilot/index.ts
+A	packages/server/src/lib/tn-pilot/inputs.ts
+M	packages/server/src/middleware/security-headers.ts
+M	packages/server/src/modules/admin/country-routes.ts
+A	packages/server/src/modules/admin/market-routes.ts
+A	packages/server/src/modules/admin/pilot-routes.ts
+M	packages/server/src/modules/geo/routes.ts
+M	packages/server/src/modules/geo/service.ts
+A	packages/server/src/modules/market-entry/routes.ts
+A	packages/server/src/modules/market-entry/service.ts
+M	packages/server/src/modules/orders/service.ts
+M	packages/server/src/modules/payments/service.ts
+M	packages/server/src/modules/products/service.ts
+A	packages/server/src/scripts/apply-market-rls.ts
+A	packages/server/src/scripts/pilot-protocol.ts
+A	packages/server/src/scripts/pilot-validate.ts
+A	packages/server/src/scripts/seed-global-markets.ts
+A	packages/server/src/scripts/tax-engine-report.ts
+A	packages/server/src/scripts/tn-pilot-report.ts
+A	packages/server/src/scripts/verify-market-isolation.ts
+A	packages/server/tests/commercial-pilot.test.ts
+M	packages/server/tests/country-activation.test.ts
+A	packages/server/tests/global-tax-engine.test.ts
+A	packages/server/tests/intermediary-commission-tax.test.ts
+A	packages/server/tests/market-economic-scenarios.test.ts
+A	packages/server/tests/market-enforcement.test.ts
+A	packages/server/tests/market-entry-gate.test.ts
+A	packages/server/tests/market-isolation.test.ts
+A	packages/server/tests/market-policy.test.ts
+A	packages/server/tests/pilot-admin-operations.test.ts
+A	packages/server/tests/pilot-operational-validation.test.ts
+A	packages/server/tests/pilot-protocol.test.ts
+A	packages/server/tests/pilot-reliability-closure.test.ts
+M	packages/server/tests/read-cache.test.ts
+A	packages/server/tests/security-headers.test.ts
+M	packages/server/tests/setup.ts
+A	packages/server/tests/tn-evidence-closure.test.ts
+A	packages/server/tests/tn-pilot-evidence.test.ts
+M	packages/server/tests/unit/order-mixed-seller-guard.test.ts
+M	packages/shared/src/errors/api-error.ts
+M	packages/web/src/App.tsx
+A	packages/web/src/components/MarketSwitcher.tsx
+M	packages/web/src/components/ProductCard.tsx
+M	packages/web/src/components/layouts/AppSidebar.tsx
+M	packages/web/src/components/layouts/PublicLayout.tsx
+M	packages/web/src/lib/api.ts
+M	packages/web/src/lib/i18n.ts
+A	packages/web/src/lib/market-context.tsx
+M	packages/web/src/main.tsx
+A	packages/web/src/pages/AdminMarketEconomicsPage.tsx
+A	packages/web/src/pages/AdminMarketEntryPage.tsx
+A	packages/web/src/pages/AdminMarketsPage.tsx
+A	packages/web/src/pages/AdminPilotCenterPage.tsx
+A	packages/web/src/pages/AdminPilotPage.tsx
+M	packages/web/src/pages/MarketPages.tsx
+M	packages/web/src/pages/MarketplacePage.tsx
+A	playwright.ui.config.ts

@@ -1,0 +1,60 @@
+--- /workspace/pgdata/postmaster.pid
+19917
+/workspace/pgdata
+1796748157
+5434
+/var/run/postgresql
+127.0.0.1
+     6682         4
+ready   
+   pid_alive=NO
+--- /workspace/pgdata-demo/postmaster.pid
+6377
+/workspace/pgdata-demo
+1796584861
+5434
+/tmp
+127.0.0.1
+  1365044         8
+ready   
+   pid_alive=NO
+--- /workspace/pgdata-p205/postmaster.pid
+4847
+/workspace/pgdata-p205
+1796106758
+5434
+/tmp/pgsock
+127.0.0.1
+  1325666         4
+ready   
+   pid_alive=NO
+--- /workspace/pgdata-order01/postmaster.pid
+3612
+/workspace/pgdata-order01
+1795552090
+5434
+/var/run/postgresql
+localhost
+  1190156         4
+ready   
+   pid_alive=NO
+--- /workspace/pgdata-obs01/postmaster.pid
+4440
+/workspace/pgdata-obs01
+1795501700
+5434
+/tmp
+127.0.0.1
+  1184295         6
+ready   
+   pid_alive=NO
+--- /workspace/pgdata-edge02/postmaster.pid
+5699
+/workspace/pgdata-edge02
+1796244661
+5434
+/tmp
+localhost
+  1340709         9
+ready   
+   pid_alive=NO

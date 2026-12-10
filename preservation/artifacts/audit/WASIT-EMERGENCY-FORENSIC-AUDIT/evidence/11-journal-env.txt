@@ -1,0 +1,15 @@
+=== journal ===
+entries 53
+last 52 0052_wcdc_f07_audit_integrity 1796187845380
+first 0 0000_cheerful_maddog
+sql_files=53
+snapshots=50
+
+=== git status for db/migrations ===
+(end)
+
+=== env files ===
+2026-11-22 15:50:14.610638010 +0000  646 bytes  ./.env.demo.secrets
+2026-11-25 19:58:40.919569228 +0000  1636 bytes  ./.env.demo
+2026-12-01 20:51:54.515805114 +0000  5794 bytes  ./.env.staging.example
+2026-12-08 09:48:44.750241784 +0000  13442 bytes  ./packages/server/.env.example

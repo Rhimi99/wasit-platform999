@@ -1,0 +1,33 @@
+# WASIT-GIT-BACKUP.bundle heads
+88a183283e21176d728032be6f3819658577893c refs/backup/ai-spend-guard-01-final-20261125T181734Z
+737a674d83f273ea526ec9962cfac98f778eaab6 refs/backup/ai-spend-guard-01-wip-20261125T181622Z
+bbcb638bea11daa61b335898ebbfa8845e954682 refs/heads/GM-ACCESS-01
+04a45ff787732b219ccfa846469c555d203c7cdf refs/heads/afc-05
+ebcd6879e29ac9756f1a69b1ee21e0d45949de84 refs/heads/afc-06
+c7109564052fb1c64a461e281ab72aae01739040 refs/heads/afc-08
+efe9b6808b87f2b7723516e719efee30ea3b2049 refs/heads/afc-09
+bfdce13fea0b379ac5bb2daf3fad7122e8017043 refs/heads/afc-10
+heads=135
+contains dbe4ac8 as head? 0
+
+# DANGLING bundle heads
+27897a65a706f2d57dba5305bc3194393fd435a4 refs/preserved/27897a65a706f2d57dba5305bc3194393fd435a4
+324434d9e61f5846ddb97cc2ef2d2ea7bf35c055 refs/preserved/324434d9e61f5846ddb97cc2ef2d2ea7bf35c055
+6ac6214c8156ad86e255f7abb6c58a6ea0b96a1e refs/preserved/6ac6214c8156ad86e255f7abb6c58a6ea0b96a1e
+6b1d8abb753e6c41808fb2552c293e7506f63f0a refs/preserved/6b1d8abb753e6c41808fb2552c293e7506f63f0a
+7e5f3c63ea90f9810a82ef45ccd1bb6e8eba0e1d refs/preserved/7e5f3c63ea90f9810a82ef45ccd1bb6e8eba0e1d
+heads=9
+
+# refs manifest sample
+# ref	objectname	in_local_repo	in_bundle
+HEAD	-	no	yes
+refs/backup/ai-spend-guard-01-final-20261125T181734Z	88a183283e21176d728032be6f3819658577893c	yes	yes
+
+# offsite-staging
+total 11956
+drwxr-sr-x  2 openhands openhands     4096 Nov 21 04:43 .
+drwxr-sr-x 16 openhands openhands     4096 Nov 27 17:57 ..
+-rw-------  1 openhands openhands     2898 Nov 21 04:43 MANIFEST.md
+-rw-r--r--  1 openhands openhands      112 Nov 21 04:43 SHA256SUMS
+-rwx--x--x  1 openhands openhands     3819 Nov 21 04:44 push-to-private-repo.sh
+-rw-r--r--  1 openhands openhands 12219557 Nov 21 04:31 wasit-20261121T043140Z-media-isolation.bundle

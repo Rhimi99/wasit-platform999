@@ -1,0 +1,34 @@
+=== is fc4c928 / 24e3ad7 in master? ===
+fc4c928 IN master
+24e3ad7 IN master
+
+=== which refs contain fc4c928 ===
+refs/backup/ai-spend-guard-01-final-20261125T181734Z
+refs/backup/ai-spend-guard-01-wip-20261125T181622Z
+refs/heads/GM-ACCESS-01
+refs/heads/afc-05
+refs/heads/afc-06
+refs/heads/afc-08
+refs/heads/afc-09
+refs/heads/afc-10
+refs/heads/ai-first-completion
+refs/heads/ai-llm-01
+
+=== fc4c928 detail ===
+fc4c9289a22ef206b355ea999964e11506e95e99
+2026-11-20 19:19:27 +0000 feat(obs-01): bound webhook retries with classification, atomic claims and attempt audit
+parents=f9ebec6c234b29ba8d44d4ccf08eff208d9e0b89
+
+=== chain depth to a commit in master ===
+7009c0e 2026-11-20 19:29:22 +0000 test: push will fail
+fa7ad6f 2026-11-20 19:29:21 +0000 test: local-only commit
+ed267f3 2026-11-20 19:29:17 +0000 test: session selftest checkpoint
+24e3ad7 2026-11-20 19:28:48 +0000 chore(session): add durable session-continuity tooling
+fc4c928 2026-11-20 19:19:27 +0000 feat(obs-01): bound webhook retries with classification, atomic claims and attempt audit
+f9ebec6 2026-11-20 17:54:39 +0000 docs(agents): record the real E2E result and two environment traps
+f54a7db 2026-11-20 05:30:45 +0000 docs: legal documents, management registers and the audit trail
+37a1920 2026-11-20 05:29:59 +0000 test(e2e): cover finance desk, webhook failures, calculator, consent, manual payment
+183ef5a 2026-11-20 05:29:40 +0000 chore(ops): encrypted backup/restore drill and its CI job
+751d384 2026-11-20 05:29:22 +0000 test: the batch's specs — legal, security, MFA, lockout, scheduler, rates
+c2154fb 2026-11-20 05:29:12 +0000 feat(server): mount the new guards, routes and background sweeps
+dbd2806 2026-11-20 05:22:55 +0000 feat(web): wire the new pages, permissions and navigation

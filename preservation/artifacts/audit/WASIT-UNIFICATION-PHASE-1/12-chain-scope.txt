@@ -1,0 +1,45 @@
+=== profile chain: changed paths grouped ===
+     81 packages/server/src
+     69 docs/*
+     19 packages/server/tests
+     16 packages/web/src
+      2 e2e-ui
+      1 playwright.ui.config.ts
+      1 packages/shared/src
+      1 e2e
+      1 AGENTS.md
+
+=== server src files added/changed by chain ===
+M	packages/server/src/app.ts
+A	packages/server/src/db/rls/market_isolation.sql
+A	packages/server/src/lib/commercial-pilot/engine.ts
+A	packages/server/src/lib/commercial-pilot/gate.ts
+A	packages/server/src/lib/commercial-pilot/index.ts
+A	packages/server/src/lib/commercial-pilot/metrics.ts
+A	packages/server/src/lib/commercial-pilot/operations.ts
+A	packages/server/src/lib/commercial-pilot/protocol.ts
+A	packages/server/src/lib/commercial-pilot/scenarios.ts
+A	packages/server/src/lib/commercial-pilot/store.ts
+A	packages/server/src/lib/commercial-pilot/types.ts
+M	packages/server/src/lib/env.ts
+A	packages/server/src/lib/intermediary-tax/index.ts
+A	packages/server/src/lib/intermediary-tax/profiles.ts
+A	packages/server/src/lib/intermediary-tax/resolver.ts
+A	packages/server/src/lib/intermediary-tax/types.ts
+A	packages/server/src/lib/market-economics/engine.ts
+A	packages/server/src/lib/market-economics/index.ts
+A	packages/server/src/lib/market-economics/inputs.ts
+A	packages/server/src/lib/market-economics/types.ts
+A	packages/server/src/lib/market-entry/catalog.ts
+A	packages/server/src/lib/market-entry/engine.ts
+A	packages/server/src/lib/market-entry/governance.ts
+A	packages/server/src/lib/market-entry/index.ts
+A	packages/server/src/lib/market-entry/journal.ts
+A	packages/server/src/lib/market-entry/types.ts
+A	packages/server/src/lib/market-policy.ts
+A	packages/server/src/lib/market-scope.ts
+A	packages/server/src/lib/tax-engine/audit.ts
+A	packages/server/src/lib/tax-engine/calculation.ts
+... total=81
+
+=== migrations added by chain ===

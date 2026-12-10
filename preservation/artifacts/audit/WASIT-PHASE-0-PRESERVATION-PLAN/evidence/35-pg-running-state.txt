@@ -1,0 +1,17 @@
+# postgres processes
+(end ps)
+
+# postmaster.pid contents (first 4 lines each)
+-- pgdata: 19917 /workspace/pgdata 1796748157 
+-- pgdata-afc10: 
+-- pgdata-demo: 6377 /workspace/pgdata-demo 1796584861 
+-- pgdata-edge02: 5699 /workspace/pgdata-edge02 1796244661 
+-- pgdata-obs01: 4440 /workspace/pgdata-obs01 1795501700 
+-- pgdata-order01: 3612 /workspace/pgdata-order01 1795552090 
+-- pgdata-p03test-20261208T085817Z: 5236 /workspace/pgdata-p03test-20261208T085817Z 1796720298 
+-- pgdata-p205: 4847 /workspace/pgdata-p205 1796106758 
+-- pgdata-pr10: 
+-- pgdata-rl01: 4914 /workspace/pgdata-rl01 1795675524 
+
+# listening ports 5432-5439
+(end)

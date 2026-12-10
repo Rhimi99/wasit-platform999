@@ -1,0 +1,37 @@
+=== monitoring route ===
+43:import { AdminMonitoringPage } from './pages/AdminMonitoringPage';
+167:      <Route path="/admin/monitoring" element={<RequireAuth><AdminOnly><AdminMonitoringPage /></AdminOnly></RequireAuth>} />
+
+=== security module exports ===
+58:export function isSecurityReadScope(value: string): value is SecurityReadScope {
+100:export function effectiveSecurityDelegationMaxDays(configured: unknown): number {
+143:export async function findActiveSecurityReadGrant(
+162:export async function listSecurityReadGrants(
+205:export async function expireSecurityReadGrants(
+242:export async function createSecurityReadGrant(db: DB, input: CreateGrantInput): Promise<SecurityReadGrantRow> {
+312:export async function amendSecurityReadGrant(db: DB, input: AmendGrantInput): Promise<SecurityReadGrantRow> {
+352:export async function revokeSecurityReadGrant(
+64:export function effectiveEmergencyUnblockMax(configured: unknown): number {
+71:export function effectiveEmergencyUnblockWindowSeconds(configured: unknown): number {
+78:export function emergencyUnblockLimitNow(): { max: number; windowSeconds: number } {
+142:export function emergencyUnblockLimit(): MiddlewareHandler {
+200:export function setEmergencyAlertSender(sender: typeof notifySuperAdmins | null): void {
+269:export function emergencyAttemptAudit(): MiddlewareHandler {
+293:export async function recordEmergencyOutcome(
+11:export function auditContext(c: Context): AuditContext {
+50:export function resetRefusalAuditWindows(): void {
+54:export function refusalAuditGate(key: string, now = Date.now()): { write: boolean; collapsed: number } {
+83:export function requireSecurityRead(scope: SecurityReadScope) {
+91:export async function securityOverview(db: DB): Promise<SecurityOverview> {
+
+=== security routes paths ===
+109:securityRoutes.get('/rules', requireSecurityRead('rules'), async (c) => {
+134:securityRoutes.get('/overview', requireSecurityRead('overview'), async (c) => {
+161:securityRoutes.get('/incidents/:id', requireSecurityRead('incidents'), async (c) => {
+250:securityRoutes.post('/actions/:id/approve', requirePermission(PERMISSIONS.SECURITY_RESPOND), async (c) => {
+281:securityRoutes.get('/sessions/at-risk', requireSecurityRead('sessions'), async (c) => {
+316:securityRoutes.get('/recovery', requireSecurityRead('blocks'), async (c) => {
+418:securityRoutes.post('/blocks/:id/revoke', requirePermission(PERMISSIONS.SECURITY_RESPOND), async (c) => {
+460:securityRoutes.get('/external', requireSecurityRead('external'), async (c) => {
+572:securityRoutes.get('/delegations/me', async (c) => {
+595:securityRoutes.get('/delegations', requireRole('SUPER_ADMIN'), async (c) => {

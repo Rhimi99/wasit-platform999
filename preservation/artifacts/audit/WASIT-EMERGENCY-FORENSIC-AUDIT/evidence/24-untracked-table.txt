@@ -1,0 +1,24 @@
+ENTRY|FILES|BYTES|NEWEST|AREA
+docs/AD-P2-01-HYBRID-MONITORING.md|1|5273|2026-12-08 09:30|Docs
+docs/AD-P2-02-INSTANCE-IDENTITY.md|1|5113|2026-12-08 09:30|Docs
+docs/AD-P2-03-SECURE-HEARTBEAT.md|1|5488|2026-12-08 09:31|Docs
+docs/AD-P2-04-INDEPENDENT-WATCHDOG.md|1|4655|2026-12-08 09:31|Docs
+docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md|1|7247|2026-12-08 09:31|Docs
+docs/AD-P2-06-ALERT-ESCALATION.md|1|5823|2026-12-08 09:31|Docs
+docs/AD-P2-07-MONITOR-OF-MONITOR.md|1|4359|2026-12-08 09:32|Docs
+docs/AD-P2-08-MONITORING-DASHBOARD.md|1|4592|2026-12-08 09:32|Docs
+docs/COMPLETE-PLATFORM-PROFILE/|2|190107|2026-12-05 21:47|Docs
+docs/P2-0-ACCEPTANCE-CRITERIA.md|1|4955|2026-12-08 09:32|Docs
+docs/P2-0-THREAT-MODEL.md|1|8858|2026-12-08 09:32|Docs
+packages/server/src/lib/media/product-image-source.ts|1|7491|2026-12-08 16:14|Marketing Video
+packages/server/src/lib/media/render-image.ts|1|3569|2026-12-08 16:14|Marketing Video
+packages/server/src/lib/observability/external-heartbeat.ts|1|15401|2026-12-08 09:44|OBS
+packages/server/src/lib/observability/heartbeat.ts|1|2751|2026-12-06 19:49|OBS
+packages/server/tests/p2-1-heartbeat-emitter.test.ts|1|17943|2026-12-08 09:46|Tests
+packages/server/tests/p2-product-image-source.test.ts|1|9457|2026-12-08 17:01|Tests
+packages/server/tests/p2-video-image-render.test.ts|1|9247|2026-12-08 16:37|Tests
+packages/server/tests/unit/p2-product-image-geometry.test.ts|1|5045|2026-12-08 16:32|Tests
+packages/web/src/features/|4|35089|2026-12-08 11:02|Web
+packages/web/src/pages/AdminMonitoringPage.tsx|1|3388|2026-12-08 10:58|Web
+packages/web/tests/monitoring-dashboard.test.ts|1|26632|2026-12-08 11:02|Web
+watchdog/|38|205925|2026-12-08 11:15|Watchdog

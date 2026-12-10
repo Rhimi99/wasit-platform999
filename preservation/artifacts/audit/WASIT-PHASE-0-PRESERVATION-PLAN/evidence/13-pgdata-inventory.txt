@@ -1,0 +1,29 @@
+# PostgreSQL data directories (read-only, no connection)
+dir|PG_VERSION|size|last_mtime|postmaster_pid|base_oids|wal_size|owner
+pgdata|?|4.0K|2026-12-08|no|none|none|UNKNOWN:UNKNOWN 750
+pgdata-afc10|?|4.0K|2026-11-24|no|none|none|UNKNOWN:UNKNOWN 750
+pgdata-demo|?|4.0K|2026-12-06|no|none|none|UNKNOWN:UNKNOWN 700
+pgdata-edge02|?|4.0K|2026-12-02|no|none|none|UNKNOWN:UNKNOWN 700
+pgdata-obs01|?|4.0K|2026-11-24|no|none|none|UNKNOWN:UNKNOWN 750
+pgdata-order01|?|4.0K|2026-11-24|no|none|none|UNKNOWN:UNKNOWN 700
+pgdata-p03test-20261208T085817Z|?|4.0K|2026-12-08|no|none|none|UNKNOWN:UNKNOWN 700
+pgdata-p205|?|4.0K|2026-12-01|no|none|none|UNKNOWN:UNKNOWN 750
+pgdata-pr10|?|4.0K|2026-11-25|no|none|none|UNKNOWN:UNKNOWN 700
+pgdata-rl01|?|4.0K|2026-11-26|no|none|none|UNKNOWN:UNKNOWN 750
+
+# pg configs
+
+# dumps/backups elsewhere
+/workspace/backups/ai-killswitch-fleet-20261126T171331Z/work-tree.tar.gz
+/workspace/backups/wcdc-01-20261127T210834Z/untracked-files.tar.gz
+/workspace/backups/ai-killswitch-pr4-fix01-20261126T185658Z/work-tree.tar.gz
+/workspace/backups/gm-dashboard-20261126T160110Z/untracked-files.tar.gz
+/workspace/backups/wasit_test-pre-db-validation-20261204T191534Z.dump
+/workspace/backups/ai-killswitch-fleet-phase2-20261126T180817Z/work-tree.tar.gz
+/workspace/backup/WASIT-AI-TOOL-GATEWAY-MERGE-01/hardening-files.tar.gz
+/workspace/recovery/ai-spend-guard-01-wip-final-20261125T181734Z.tar.gz
+/workspace/recovery/ai-rate-limit-01-ignored-20261125T194454Z.tar.gz
+/workspace/recovery/ai-rate-limit-hardening-01-ignored-20261125T201609Z.tar.gz
+/workspace/recovery/ai-spend-guard-01-wip-20261125T181617Z.tar.gz
+/workspace/recovery/media-obs-ops-01-20261122T072415Z/wasit-media-18-videos.tar.gz
+/workspace/recovery/wasit-platform999_20261119-215006.tar.gz

@@ -1,0 +1,46 @@
+▶ allowed reads
+  ✔ reads a normal source file with line metadata (3.017629ms)
+  ✔ supports offset/limit windows (1.57612ms)
+✔ allowed reads (11.897756ms)
+▶ path attacks
+  ✔ rejects ../ traversal (0.554809ms)
+  ✔ rejects traversal after a valid prefix (0.17896ms)
+  ✔ rejects absolute paths (0.15384ms)
+  ✔ rejects windows drive paths (0.18305ms)
+  ✔ rejects NUL bytes (0.20599ms)
+  ✔ rejects a symlink itself (7.428617ms)
+  ✔ rejects escape through a symlinked directory (0.79132ms)
+  ✔ does not leak absolute paths in errors (0.27642ms)
+✔ path attacks (10.402216ms)
+▶ denied files and directories
+  ✔ denies .env (0.29436ms)
+  ✔ denies .env.local (0.09891ms)
+  ✔ denies .git/config (0.08058ms)
+  ✔ denies backups/wasit_dev.dump (0.07188ms)
+  ✔ denies server.key (0.111849ms)
+  ✔ denies cert.pem (0.1138ms)
+  ✔ denies id_rsa (0.07939ms)
+  ✔ denies node_modules/pkg/index.js (0.08503ms)
+✔ denied files and directories (1.226509ms)
+▶ limits
+  ✔ rejects a file above maxBytes (3.377679ms)
+  ✔ truncates at maxLines (1.1389ms)
+  ✔ rejects binary content (1.096699ms)
+  ✔ enforces a read rate limit (2.863439ms)
+✔ limits (8.803377ms)
+▶ discovery tools
+  ✔ listDir hides denied entries (7.166237ms)
+  ✔ search skips denied paths and returns file:line (2.340149ms)
+✔ discovery tools (9.711826ms)
+▶ audit and capability surface
+  ✔ records allow and deny decisions with no file content (1.22511ms)
+  ✔ exposes no write/delete/rename capability (0.74351ms)
+✔ audit and capability surface (2.11823ms)
+ℹ tests 26
+ℹ suites 6
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.999957

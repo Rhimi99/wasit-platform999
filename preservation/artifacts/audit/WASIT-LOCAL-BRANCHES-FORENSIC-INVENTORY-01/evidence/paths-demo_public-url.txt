@@ -1,0 +1,7 @@
+M DIFF AGENTS.md
+A ABSENT docs/DEMO-02_PUBLIC_DEMO_RESTART.md
+M DIFF packages/web/src/components/layouts/AppLayout.tsx
+M DIFF packages/web/src/components/layouts/AppSidebar.tsx
+M DIFF packages/web/src/lib/i18n.ts
+A ABSENT packages/web/tests/preview-hosts.test.ts
+M DIFF packages/web/vite.config.ts

@@ -1,0 +1,64 @@
+=== tracked in master? ===
+scripts/session/lib
+scripts/session/secret-allowlist.txt
+scripts/session/session
+scripts/session/session-backup.sh
+scripts/session/session-checkpoint.sh
+scripts/session/session-close.sh
+scripts/session/session-recovery.sh
+scripts/session/session-selftest.sh
+scripts/session/session-start.sh
+scripts/session/session-status.sh
+
+=== cleanup logic ===
+  bad "restored file differs (${FILE_A:0:16}… vs ${FILE_B:0:16}…)"
+fi
+
+# --- 10-13. Detect unsaved work and refuse to close -------------------------
+step "10. untracked files are detected"
+printf 'scratch\n' > "$WORK/repo-b/untracked-note.txt"
+run_in "$WORK/repo-b" 10-status "$WORK/repo-b/scripts/session/session-status.sh" --strict
+if [ $? -eq 1 ] && grep -q "untracked 1" "$LOGS/10-status.log"; then
+  ok "session-status --strict exits 1 and reports 1 untracked file"
+else
+  bad "untracked file not detected"; show_log 10-status
+fi
+
+step "11. ignored-but-important files are detected"
+printf 'DEMO=1\n' > "$WORK/repo-b/.env"
+run_in "$WORK/repo-b" 11-status "$WORK/repo-b/scripts/session/session-status.sh"
+if grep -q "^  - \.env$" "$LOGS/11-status.log"; then
+  ok ".env listed under 'ignored but important'"
+else
+  bad ".env not listed"; show_log 11-status
+fi
+
+step "12. unpushed commits are detected"
+run 12-commit git -C "$WORK/repo-b" commit -qam "test: local-only commit" --allow-empty
+run_in "$WORK/repo-b" 12-status "$WORK/repo-b/scripts/session/session-status.sh" --strict
+if [ $? -eq 1 ] && grep -q "ahead    : 1" "$LOGS/12-status.log"; then
+  ok "session-status reports 1 unpushed commit and exits 1"
+else
+  bad "unpushed commit not detected"; show_log 12-status
+fi
+
+step "13. session-close refuses an unsafe workspace"
+run_in "$WORK/repo-b" 13-close "$WORK/repo-b/scripts/session/session-close.sh"
+if [ $? -eq 1 ] && grep -q "NOT SAFE TO CLOSE" "$LOGS/13-close.log"; then
+  ok "session-close refused (dirty tree + unpushed commit + .env)"
+else
+  bad "session-close did not refuse"; show_log 13-close
+fi
+
+# --- 14. Secret refusal -----------------------------------------------------
+step "14. checkpoint refuses staged secrets"
+HEAD_BEFORE="$(git -C "$WORK/repo-b" rev-parse HEAD)"
+# Deliberately fake: shape of a GitHub token, no real credential.
+printf 'token = "ghp_%s"\n' "$(printf 'A%.0s' {1..36})" > "$WORK/repo-b/secret-fixture.txt"
+run_in "$WORK/repo-b" 14-checkpoint "$WORK/repo-b/scripts/session/session-checkpoint.sh" -m "test: must be refused"
+STATUS=$?
+HEAD_AFTER="$(git -C "$WORK/repo-b" rev-parse HEAD)"
+if [ "$STATUS" -eq 1 ] && grep -q "github-token" "$LOGS/14-checkpoint.log" && [ "$HEAD_BEFORE" = "$HEAD_AFTER" ]; then
+  ok "refused the secret, created no commit, leaked no value"
+else
+  bad "secret was not refused (status=$STATUS)"; show_log 14-checkpoint

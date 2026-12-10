@@ -1,0 +1,71 @@
+=== imports in app.ts (modules) ===
+admin/ai-provider-routes.js';
+admin/ai-routes.js';
+admin/ai-spend-routes.js';
+admin/analytics-routes.js';
+admin/country-routes.js';
+admin/engines-routes.js';
+admin/gm/routes.js';
+admin/policy-routes.js';
+admin/routes.js';
+ads/routes.js';
+ai/routes.js';
+analytics/routes.js';
+auth/routes.js';
+categories/routes.js';
+companies/routes.js';
+comparison/routes.js';
+customer-library/routes.js';
+directory/routes.js';
+disputes/routes.js';
+entities/routes.js';
+finance/routes.js';
+geo/routes.js';
+health/routes.js';
+inventory/routes.js';
+legal/enforcement.js';
+legal/routes.js';
+media/images.js';
+media/routes.js';
+merchants/routes.js';
+messaging/routes.js';
+notifications/routes.js';
+observability/routes.js';
+orders/routes.js';
+payments/routes.js';
+privacy/routes.js';
+products/routes.js';
+revenue/routes.js';
+rfq/routes.js';
+risk/routes.js';
+search/routes.js';
+security/routes.js';
+seo/routes.js';
+staff/routes.js';
+subscriptions/routes.js';
+suppliers/routes.js';
+tax/routes.js';
+trust/routes.js';
+verification/routes.js';
+
+=== unmounted check ===
+payouts -> 0 refs in app.ts
+settlements -> 0 refs in app.ts
+reconciliation -> 0 refs in app.ts
+observability -> 1 refs in app.ts
+finance -> 1 refs in app.ts
+security -> 1 refs in app.ts
+
+=== files of unmounted modules ===
+--- payouts
+engine.ts
+provider-service.ts
+service.ts
+--- settlements
+service.ts
+--- reconciliation
+engine.ts
+provenance.ts
+receipt-service.ts
+receipt.ts
+service.ts

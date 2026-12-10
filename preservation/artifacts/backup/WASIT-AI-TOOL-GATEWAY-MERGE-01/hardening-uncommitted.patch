@@ -1,0 +1,1121 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index a1e0670..a72a799 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1536,3 +1536,20 @@ npx playwright install --with-deps chromium
+ - **الاختبارات**: `tests/ai-gateway-enforcement-01.test.ts` (21) يثبت المرور عبر البوابة، رفض الاستدعاء المباشر، RBAC/العزل بين الوكلاء، النطاق، kill-switch، سقف التكلفة، والتدقيق. اختبارات R2 تستخدم `readTools()`/`readToolIds()` للعقد الدقيق لأن أدوات الوكلاء ليست idempotent.
+ - **تشغيل الاختبارات محلياً**: `TEST_DATABASE_URL=postgresql://<user>@127.0.0.1:5434/wasit_test` (الحارس يرفض أي منفذ آخر). إن غاب العنقود: `initdb -D /tmp/pgtest5434 -A trust` ثم `pg_ctl -D /tmp/pgtest5434 -o "-p 5434 -k /tmp -c listen_addresses=127.0.0.1" start`.
+ - **اختبارات الفيديو** (`ai-video-agent`, `agent-video-download`) تعتمد على `packages/server/vendor/` (git-ignored، ~306MB: piper + أصوات)؛ بغيابه تُتخطّى (skip). عند وجوده تفشل 4 حالات على `master` أيضاً — عطل بيئي سابق وليس انحداراً من هذه المرحلة.
++
++## AI Tool Gateway — Pre-merge hardening (2026-11-20، على `feat/ai-tool-gateway-enforcement-01` فوق `d62fe9a`)
++
++- **صلاحيات الوكيل تُفحص عند التنفيذ لا عند الإنشاء فقط**: `ToolDefinition.requiredPermissions` يُملأ من `AGENT_CATALOGUE[].permissionsRequired` في `tool-registry.ts` ويُفحص في `tool-gateway.ts` خطوة (5b) — بعد RBAC العام وقبل `platformScoped`. الرفض `PERMISSION_REVOKED` مُدقَّق. ADMIN/SUPER_ADMIN يمرّون بحكم `rolesHoldPermission`.
++- **سحب الدور بعد إنشاء المهمة يوقف التنفيذ**: `buildRunContext` يقرأ `rolesOfUser` من DB وقت التنفيذ (إنشاءً واعتماداً)، فصف مهمة قديم لا يحمل صلاحية مسحوبة. اختبار تكاملي عبر `createAgentTask` → حذف الدور → `decideAgentTask` ⇒ المهمة `failed` + تدقيق `PERMISSION_DENIED`.
++- **`redact()` صار تنقيحاً عميقاً**: مفاتيح حساسة (password/secret/token/apiKey/email/phone/iban/…) ⇒ `[REDACTED]`؛ عمق ≤ 4، مفاتيح ≤ 20، عناصر ≤ 8، سلسلة ≤ 128، إجمالي ≤ 1500 حرف، والدورات ⇒ `[circular]`. `AI.TOOL_FAILED.message` مقصوص 300 حرف و`idempotencyKey` 128.
++- **فخ اختبار**: `tests/unit/executor-action-gate.test.ts::fakeDb()` كان يخزّن دور MERCHANT بينما الاختبار ينشئ المهمة بدور ADMIN؛ بعد فحص التنفيذ صار التعارض يُفشل الاختبار. أُصلح بـ `fakeDb('ADMIN')` — الدور المخزَّن يجب أن يطابق دور الإنشاء.
++- **تشغيل الاختبارات بلا migrations/seeds**: `SKIP_DB_SETUP=1 TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/wasit_test npx vitest run <files>`. الفشل الوحيد بهذه الطريقة `ai-core.test.ts` (عدّاد `MARKET_ANALYSIS` عالمي) سببه بقايا صفوف في قاعدة غير مُعاد بناؤها، لا انحدار.
++
++## AI Gateway Release Gate (2026-11-20) — P3-6 / P3-8 / P3-9 مغلقة
++
++- **P3-8 (الحساب المعطَّل)**: `ToolDefinition.requiresActiveRequester` (أدوات الوكلاء فقط) ⇒ خطوة (4b) في البوابة تقرأ `users.isActive` **وقت التنفيذ**؛ `SYSTEM_PRINCIPAL` مستثنى (لا صف مستخدم له). الرفض `REQUESTER_INACTIVE` مُدقَّق.
++- **P3-9 (المهمة الفاشلة)**: لا تُعاد أبداً كنجاح. `agentFailureHttpStatus()` يختار 403/429/503/504/404/422/502، والرد `code='AGENT_EXECUTION_FAILED'` + `details:{taskId,agentKey,status,failureCode}` (أُضيف هذا الرمز وحده إلى قائمة `toBody` المسموح لها بإظهار `details`). المهمة تبقى مقروءة عبر `GET /api/ai/tasks/:id`.
++- **P3-6 (التدقيق)**: **fail-closed على النجاح** في البوابة — إن فشل إدراج سجل التدقيق يُرمى `AUDIT_UNAVAILABLE` (503) بدل إرجاع البيانات بلا سجل. الرفض/الفشل/الإعادة best-effort + عدّاد `wasit_audit_write_failures_total`. مسارات الأعمال (orders…) تكتب التدقيق داخل نفس الـtransaction ⇒ fail-closed أصلاً.
++- 🛠 **فخ حقيقي كشفه fail-closed**: `audit_logs.entity_id` = `varchar(36)` و`agent.customer-intelligence-agent.run` = **37 حرفاً** ⇒ الإدراج كان يُرفض (SQLSTATE 22001) ويُبتلع صامتاً، فكل تشغيل لهذا الوكيل كان **بلا سجل تدقيق**. الحل: `auditEntityId = toolId.length <= 36 ? toolId : null` مع `metadata.toolId` دائماً. قرار مؤجّل للمالك: توسيع العمود إلى `varchar(120)`.
++- **fixtures تأثرت بالفحص التنفيذي**: الـfake DB في `tests/unit/*` تحتاج صف `users` نشط + `requestedBy` في السياق؛ و`ai-met01` كان ينشئ مهمة `ads-agent` بدور ADMIN لمستخدم CUSTOMER (تعارض كشفه إعادة قراءة الدور).
++- **تشغيل كامل معزول**: `TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/wasit_test npx vitest run` (data_directory=`/tmp/pgtest5434`، والقاعدة الوحيدة هناك `wasit_test`). النتيجة 2998/3003؛ الفشل الأربعة = فيديو بلا ffmpeg.
+diff --git a/packages/server/src/lib/ai/tool-gateway.ts b/packages/server/src/lib/ai/tool-gateway.ts
+index 797c310..bb12b1d 100644
+--- a/packages/server/src/lib/ai/tool-gateway.ts
++++ b/packages/server/src/lib/ai/tool-gateway.ts
+@@ -1,6 +1,12 @@
++import { eq } from 'drizzle-orm';
+ import { ROLE_PERMISSIONS, type UserRole } from '@wasit/shared';
+ import type { DB } from '../../db/client';
+-import { writeAudit } from '../audit';
++import { users } from '../../db/schema/auth';
++import { SYSTEM_PRINCIPAL } from '../../modules/ai/scope';
++import { writeAudit, type AuditContext } from '../audit';
++import { logger } from '../observability/logger';
++import { postgresError } from '../postgres-error';
++import { metrics } from '../observability/metrics';
+ import { getAgentRunContext, getAgentRunBudget, requireAction, ActionNotAuthorizedError } from './agent-run-context';
+ import { isAiExecutionEnabled } from './kill-switch';
+ import { runInsideToolGateway } from './gateway-scope';
+@@ -140,19 +146,103 @@ function withTimeout<T>(p: Promise<T>, ms: number, onTimeout: () => Error): Prom
+ }
+ 
+ /**
+- * Best-effort redaction of argument values for the audit trail. Read-tool args
+- * are bounded scalars (no secrets), but the value is length-capped so a hostile
+- * payload cannot bloat the log.
++ * Audit writes on the gateway's non-success paths are best-effort: the call is
++ * already refused or failed, so a second failure must not change the answer.
++ * They are counted and logged so a degraded audit store is still visible.
+  */
+-function redact(args: Record<string, unknown>): Record<string, unknown> {
++async function auditBestEffort(
++  db: DB,
++  ctx: AuditContext,
++  entry: Parameters<typeof writeAudit>[2],
++): Promise<boolean> {
++  try {
++    await writeAudit(db, ctx, entry);
++    return true;
++  } catch (err) {
++    metrics.incCounter('wasit_audit_write_failures_total', { action: entry.action });
++    // The ORM's wrapper only says "Failed query"; the driver's SQLSTATE and
++    // constraint are what make the line actionable. Query text is not logged.
++    const pg = postgresError(err);
++    logger.warn('tool gateway audit write failed', {
++      action: entry.action,
++      entityId: entry.entityId ?? null,
++      error: pg?.message ?? (err instanceof Error ? err.message : 'unknown'),
++      pgCode: pg?.code,
++      pgConstraint: pg?.constraint,
++    });
++    return false;
++  }
++}
++
++/**
++ * Best-effort redaction of argument values for the audit trail.
++ *
++ * Audit metadata must never become a second copy of the caller's payload, and
++ * must never hold a credential. Values are therefore bounded at every level
++ * (depth, keys, array length, string length, total size), keys that name a
++ * secret or a personal identifier are replaced wholesale, and cycles are cut.
++ * The result is always JSON-serialisable.
++ */
++const REDACTED = '[REDACTED]';
++const TRUNCATED = '[truncated]';
++const SENSITIVE_KEY =
++  /(password|passphrase|secret|token|api[-_]?key|authorization|cookie|session|credential|private[-_]?key|iban|card[-_]?number|cvv|cvc|ssn|tax[-_]?id|e[-_]?mail|email|phone)/i;
++const MAX_STRING = 128;
++const MAX_ARRAY = 8;
++const MAX_KEYS = 20;
++const MAX_DEPTH = 4;
++const MAX_TOTAL_CHARS = 1_500;
++
++interface RedactState {
++  chars: number;
++  seen: WeakSet<object>;
++}
++
++function redactValue(value: unknown, depth: number, state: RedactState): unknown {
++  if (state.chars >= MAX_TOTAL_CHARS) return TRUNCATED;
++  if (value === null) return null;
++  switch (typeof value) {
++    case 'number':
++    case 'boolean':
++      return value;
++    case 'bigint':
++      return value.toString();
++    case 'string': {
++      const capped = value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…` : value;
++      state.chars += capped.length;
++      return capped;
++    }
++    case 'undefined':
++    case 'function':
++    case 'symbol':
++      return undefined;
++    default:
++      break;
++  }
++  if (depth >= MAX_DEPTH) return TRUNCATED;
++  if (value instanceof Date) return value.toISOString();
++  const object = value as object;
++  if (state.seen.has(object)) return '[circular]';
++  state.seen.add(object);
++  if (Array.isArray(value)) {
++    const kept = value.slice(0, MAX_ARRAY).map((item) => redactValue(item, depth + 1, state));
++    if (value.length > MAX_ARRAY) kept.push(`…${value.length - MAX_ARRAY} more`);
++    return kept;
++  }
++  const entries = Object.entries(value as Record<string, unknown>);
+   const out: Record<string, unknown> = {};
+-  for (const [k, v] of Object.entries(args)) {
+-    if (typeof v === 'string') out[k] = v.length > 64 ? `${v.slice(0, 64)}…` : v;
+-    else out[k] = v;
++  for (const [key, item] of entries.slice(0, MAX_KEYS)) {
++    state.chars += key.length;
++    out[key] = SENSITIVE_KEY.test(key) ? REDACTED : redactValue(item, depth + 1, state);
+   }
++  if (entries.length > MAX_KEYS) out['…'] = `${entries.length - MAX_KEYS} more keys`;
+   return out;
+ }
+ 
++function redact(args: Record<string, unknown>): Record<string, unknown> {
++  return redactValue(args, 0, { chars: 0, seen: new WeakSet() }) as Record<string, unknown>;
++}
++
+ /**
+  * The single entry point for invoking a registered tool.
+  *
+@@ -163,6 +253,8 @@ function redact(args: Record<string, unknown>): Record<string, unknown> {
+  *  4. the run's server-derived grant list must include the tool id
+  *     (`requireAction` — reuses A1, no parallel system);
+  *  5. the requester's roles must satisfy the tool's permission;
++ *  5b. the requester's roles must still satisfy the tool's own extra
++ *      permissions (re-checked at execution, not only at task creation);
+  *  6. a platform-scoped tool requires an admin requester;
+  *  7. the args must satisfy the tool's Zod schema;
+  *  8. every table the tool declares must be inside the run's A2 data scope;
+@@ -185,14 +277,21 @@ export async function invokeTool(
+   };
+   const auditTaskId = ctx?.taskId ?? opts.taskId ?? null;
+   const auditBase = { toolId, taskId: auditTaskId, agentKey: ctx?.agentKey ?? null };
++  // `audit_logs.entity_id` is varchar(36) and tool ids are longer than that for
++  // the longest agent keys (`agent.customer-intelligence-agent.run` is 37), so
++  // the id would be rejected and the row silently lost. Keep the column for
++  // real entity ids and rely on `metadata.toolId`, which every tool row carries.
++  const auditEntityId = toolId.length <= 36 ? toolId : null;
+ 
+   const refuse = async (code: string, message: string): Promise<never> => {
+-    await writeAudit(db, auditCtx, {
++    // The refusal stands even if the audit store is down; the failure is
++    // counted and logged instead of masking the security decision.
++    await auditBestEffort(db, auditCtx, {
+       action: 'AI.TOOL_REFUSED',
+       entityType: 'TOOL',
+-      entityId: toolId,
++      entityId: auditEntityId,
+       metadata: { ...auditBase, code, message, args: redact(args) },
+-    }).catch(() => undefined);
++    });
+     throw new ToolGatewayError(code, message, toolId);
+   };
+ 
+@@ -232,6 +331,26 @@ export async function invokeTool(
+     throw err;
+   }
+ 
++  // (4b) A deactivated account must not keep running work it queued earlier.
++  // Checked HERE, at execution time, for the tools that carry a human
++  // requester — deactivation after the task row was created is observed.
++  if (tool.requiresActiveRequester) {
++    const requesterId = ctx.requestedBy;
++    if (!requesterId) {
++      return refuse('NO_RUN_CONTEXT', `Tool "${toolId}" requires a requester identity`);
++    }
++    if (requesterId !== SYSTEM_PRINCIPAL) {
++      const requester = await db
++        .select({ isActive: users.isActive })
++        .from(users)
++        .where(eq(users.id, requesterId))
++        .limit(1);
++      if (requester[0]?.isActive !== true) {
++        return refuse('REQUESTER_INACTIVE', `Requester "${requesterId}" is not active for tool "${toolId}"`);
++      }
++    }
++  }
++
+   const roles = (ctx.requesterRoles ?? []) as UserRole[];
+ 
+   // (5) RBAC: the requester must hold the tool's permission.
+@@ -245,6 +364,28 @@ export async function invokeTool(
+     return refuse('PERMISSION_DENIED', `Requester lacks permission "${tool.permission}" for tool "${toolId}"`);
+   }
+ 
++  // (5b) The tool's own extra permissions are re-checked HERE, at execution
++  // time, from the roles read for this run — not only when the task row was
++  // created. A role removed in between therefore stops the run instead of
++  // letting a stale grant finish. Admins bypass, exactly as at creation.
++  const requiredPermissions = tool.requiredPermissions ?? [];
++  if (requiredPermissions.length > 0) {
++    const missing = requiredPermissions.filter(
++      (permission) =>
++        !rolesHoldPermission(
++          roles,
++          permission,
++          ROLE_PERMISSIONS as unknown as Record<string, ReadonlySet<string>>,
++        ),
++    );
++    if (missing.length > 0) {
++      return refuse(
++        'PERMISSION_REVOKED',
++        `Requester no longer holds ${missing.join(', ')} for tool "${toolId}"`,
++      );
++    }
++  }
++
+   // (6) Platform-scoped tools are admin-only. The scheduler principal is not an
+   // admin and is refused for cross-tenant tools.
+   if (tool.platformScoped && !rolesAllowPlatformScope(roles)) {
+@@ -307,12 +448,12 @@ export async function invokeTool(
+   if (cacheKey) {
+     const cached = cache.get(cacheKey);
+     if (cached) {
+-      await writeAudit(db, auditCtx, {
++      await auditBestEffort(db, auditCtx, {
+         action: 'AI.TOOL_REPLAYED',
+         entityType: 'TOOL',
+-        entityId: toolId,
+-        metadata: { ...auditBase, effect: tool.effect, idempotencyKey: opts.idempotencyKey },
+-      }).catch(() => undefined);
++        entityId: auditEntityId,
++        metadata: { ...auditBase, effect: tool.effect, idempotencyKey: opts.idempotencyKey?.slice(0, 128) },
++      });
+       return { toolId, effect: tool.effect, data: cached, latencyMs: 0, replayed: true };
+     }
+   }
+@@ -328,23 +469,26 @@ export async function invokeTool(
+     );
+   } catch (err) {
+     const code = err instanceof ToolGatewayError ? err.code : 'TOOL_EXECUTION_FAILED';
+-    const message = err instanceof Error ? err.message : 'Tool execution failed';
+-    await writeAudit(db, auditCtx, {
++    const message = (err instanceof Error ? err.message : 'Tool execution failed').slice(0, 300);
++    await auditBestEffort(db, auditCtx, {
+       action: 'AI.TOOL_FAILED',
+       entityType: 'TOOL',
+-      entityId: toolId,
++      entityId: auditEntityId,
+       metadata: { ...auditBase, code, message, latencyMs: Date.now() - started },
+-    }).catch(() => undefined);
++    });
+     throw err instanceof ToolGatewayError ? err : new ToolGatewayError(code, message, toolId);
+   }
+   const latencyMs = Date.now() - started;
+ 
+   if (cacheKey) cache.set(cacheKey, data);
+ 
+-  await writeAudit(db, auditCtx, {
++  // Fail closed: a successful, security-relevant execution must never be
++  // returned to the caller without a durable audit record. The data was read,
++  // so the result is withheld rather than silently unlogged.
++  const audited = await auditBestEffort(db, auditCtx, {
+     action: 'AI.TOOL_EXECUTED',
+     entityType: 'TOOL',
+-    entityId: toolId,
++    entityId: auditEntityId,
+     metadata: {
+       ...auditBase,
+       effect: tool.effect,
+@@ -353,7 +497,14 @@ export async function invokeTool(
+       tables: tool.tables,
+       latencyMs,
+     },
+-  }).catch(() => undefined);
++  });
++  if (!audited) {
++    throw new ToolGatewayError(
++      'AUDIT_UNAVAILABLE',
++      `Tool "${toolId}" executed but its audit record could not be written`,
++      toolId,
++    );
++  }
+ 
+   return { toolId, effect: tool.effect, data, latencyMs, replayed: false };
+ }
+diff --git a/packages/server/src/lib/ai/tool-registry.ts b/packages/server/src/lib/ai/tool-registry.ts
+index 568576f..abea6fa 100644
+--- a/packages/server/src/lib/ai/tool-registry.ts
++++ b/packages/server/src/lib/ai/tool-registry.ts
+@@ -3,6 +3,7 @@ import type { UserRole } from '@wasit/shared';
+ import type { AgentDefinition } from './types';
+ import { resolvePlatformScope } from '../../modules/ai/scope';
+ import { AGENT_SCOPE_CONTRACTS, HARD_DENY_TABLES, PLATFORM_INFRA_TABLES } from '../../modules/ai/agent-scope';
++import { AGENT_CATALOGUE } from '../../modules/ai/catalogue';
+ import { AGENT_TOOL_PREFIX, AGENT_TOOL_SUFFIX, agentToolId } from './agent-tool-ids';
+ 
+ /**
+@@ -46,6 +47,18 @@ export interface ToolDefinition {
+   readonly tables: readonly string[];
+   /** Platform permission the requester must hold (admins bypass). */
+   readonly permission: string;
++  /**
++   * Additional permissions the requester must hold AT EXECUTION TIME (admins
++   * bypass). Agent tools declare the agent's own `permissionsRequired`, so a
++   * role removed after the task was created cannot keep the run alive.
++   */
++  readonly requiredPermissions?: readonly string[];
++  /**
++   * True when the tool runs on behalf of a human account, so the gateway must
++   * confirm that account is still active at execution time. The system
++   * principal is exempt (it has no user row).
++   */
++  readonly requiresActiveRequester?: boolean;
+   /** True when the tool returns platform-wide data → admin roles only. */
+   readonly platformScoped: boolean;
+   /**
+@@ -325,20 +338,33 @@ const TOOL_LIST: readonly ToolDefinition[] = [
+  *
+  * They are deliberately NOT idempotent: a run may spend provider budget and its
+  * result is time-dependent, so a replay must never be served from a cache.
++ *
++ * `requiredPermissions` is the agent's own catalogue contract, re-checked by the
++ * gateway on every execution (not only when the task row was created).
+  */
+-const AGENT_TOOL_LIST: readonly ToolDefinition[] = Object.values(AGENT_SCOPE_CONTRACTS).map((contract) => ({
+-  id: agentToolId(contract.agentKey),
+-  description: `Run the ${contract.agentKey} for the trusted requester (read-only, A2-scoped).`,
+-  effect: 'read' as const,
+-  inputSchema: z.object({ input: z.record(z.string(), z.unknown()).optional() }).strict(),
+-  tables: contract.allowedTables,
+-  permission: 'ai:use',
+-  platformScoped: false,
+-  idempotent: false,
+-  // A run may call a provider and render media; the read-tool default (15s)
+-  // would abort a legitimate execution.
+-  timeoutMs: 180_000,
+-}));
++const AGENT_TOOL_LIST: readonly ToolDefinition[] = Object.values(AGENT_SCOPE_CONTRACTS).map((contract) => {
++  const definition = AGENT_CATALOGUE.find((a) => a.key === contract.agentKey);
++  if (!definition) {
++    // Fail closed at load: an agent tool with no catalogue entry would have no
++    // permission contract, so it must never be registered.
++    throw new Error(`Tool Gateway: no catalogue definition for agent "${contract.agentKey}"`);
++  }
++  return {
++    id: agentToolId(contract.agentKey),
++    description: `Run the ${contract.agentKey} for the trusted requester (read-only, A2-scoped).`,
++    effect: 'read' as const,
++    inputSchema: z.object({ input: z.record(z.string(), z.unknown()).optional() }).strict(),
++    tables: contract.allowedTables,
++    permission: 'ai:use',
++    requiredPermissions: definition.permissionsRequired,
++    requiresActiveRequester: true,
++    platformScoped: false,
++    idempotent: false,
++    // A run may call a provider and render media; the read-tool default (15s)
++    // would abort a legitimate execution.
++    timeoutMs: 180_000,
++  };
++});
+ 
+ /** True when `id` names an agent execution tool. */
+ export function isAgentToolId(id: string): boolean {
+diff --git a/packages/server/src/lib/observability/metrics.ts b/packages/server/src/lib/observability/metrics.ts
+index 8b728b9..e034996 100644
+--- a/packages/server/src/lib/observability/metrics.ts
++++ b/packages/server/src/lib/observability/metrics.ts
+@@ -314,6 +314,10 @@ function init(): void {
+   metrics.counter('wasit_cache_invalidations_total', 'Read-cache entries invalidated by a write');
+   metrics.gauge('wasit_cache_entries', 'Live read-cache entries');
+   metrics.counter('wasit_audit_writes_total', 'Audit log rows written');
++  metrics.counter(
++    'wasit_audit_write_failures_total',
++    'Audit writes that failed (best-effort paths) or aborted a gateway execution (fail-closed)',
++  );
+   metrics.counter('wasit_alerts_fired_total', 'Alert transitions to firing', ['rule']);
+   metrics.counter('wasit_alert_notifications_total', 'Alert notifications delivered', ['channel', 'result']);
+   metrics.counter('wasit_ai_spend_limit_hits_total', 'AI calls refused by a spend limit', ['scope', 'result']);
+diff --git a/packages/server/src/modules/ai/agents.ts b/packages/server/src/modules/ai/agents.ts
+index 0781289..b840195 100644
+--- a/packages/server/src/modules/ai/agents.ts
++++ b/packages/server/src/modules/ai/agents.ts
+@@ -246,6 +246,48 @@ function failureCodeOf(err: unknown): string | null {
+   return null;
+ }
+ 
++/**
++ * HTTP mapping for a task whose execution ended in `failed`.
++ *
++ * A failed run must never be returned as a successful API response: the caller
++ * gets the failure's own status (403 revoked permission, 429 budget, 503 kill
++ * switch / audit store, 504 timeout, 404 missing entity, 422 bad input) and the
++ * precise gateway code in `details.failureCode`. The task row is already
++ * persisted as `failed`, so the client can still read it.
++ */
++export function agentFailureHttpStatus(error: unknown): number {
++  const failure =
++    error && typeof error === 'object' && 'code' in error && typeof (error as { code?: unknown }).code === 'string'
++      ? (error as { code: string }).code
++      : null;
++  switch (failure) {
++    case 'PERMISSION_DENIED':
++    case 'PERMISSION_REVOKED':
++    case 'ACTION_NOT_AUTHORIZED':
++    case 'PLATFORM_SCOPE_DENIED':
++    case 'REQUESTER_INACTIVE':
++    case 'AGENT_CAPABILITY_DENIED':
++    case 'FORBIDDEN':
++      return 403;
++    case 'RUN_BUDGET_EXCEEDED':
++    case 'RATE_LIMITED':
++      return 429;
++    case 'AI_EXECUTION_DISABLED':
++    case 'AUDIT_UNAVAILABLE':
++    case 'SERVICE_UNAVAILABLE':
++      return 503;
++    case 'TOOL_TIMEOUT':
++      return 504;
++    case 'NOT_FOUND':
++      return 404;
++    case 'INVALID_INPUT':
++    case 'VALIDATION_ERROR':
++      return 422;
++    default:
++      return 502;
++  }
++}
++
+ /** Records a terminal task outcome as memory; never fails the task it describes. */
+ async function recordOutcomeSafely(
+   db: DB,
+@@ -602,7 +644,7 @@ export async function createAgentTask(
+       );
+       const advice = await withAgentRunContext(context, () =>
+         withAgentRunBudget(budget, () =>
+-          executeAgentTask(db, agent, { ...input.input, __userId: requestedBy }),
++          executeAgentTask(db, agent, { ...input.input }),
+         ),
+       );
+       tokensInput = advice.tokensInput;
+@@ -653,7 +695,10 @@ export async function createAgentTask(
+       });
+     } catch (err) {
+       status = 'failed';
+-      error = { message: err instanceof Error ? err.message : 'Unknown error' };
++      error = {
++        code: failureCodeOf(err),
++        message: err instanceof Error ? err.message : 'Unknown error',
++      };
+       // A cost-recording or over-budget failure happens AFTER the provider call,
+       // so money was spent even though the run is recorded as failed: persist the
+       // measured CALL cost so the retry ceiling carries it (F1/G3) instead of
+@@ -936,7 +981,7 @@ export async function decideAgentTask(
+     );
+     const advice = await withAgentRunContext(context, () =>
+       withAgentRunBudget(budget, () =>
+-        executeAgentTask(db, agent, { ...task.input, __userId: approverId }),
++        executeAgentTask(db, agent, { ...task.input }),
+       ),
+     );
+     const result = { agentKey: agent.key, advice: advice.content, readOnly: true };
+@@ -996,7 +1041,10 @@ export async function decideAgentTask(
+     });
+     return getTask(db, taskId);
+   } catch (err) {
+-    const error = { message: err instanceof Error ? err.message : 'Unknown error' };
++    const error = {
++      code: failureCodeOf(err),
++      message: err instanceof Error ? err.message : 'Unknown error',
++    };
+     // A cost-recording or over-budget failure is post-provider: the spend is
+     // real. Accumulate the measured CALL cost onto the stored value (read under
+     // lock) so it is not lost — and never double-count a prior cost, because the
+diff --git a/packages/server/src/modules/ai/diagnostics.ts b/packages/server/src/modules/ai/diagnostics.ts
+index d9791e1..512cfff 100644
+--- a/packages/server/src/modules/ai/diagnostics.ts
++++ b/packages/server/src/modules/ai/diagnostics.ts
+@@ -195,7 +195,7 @@ const FAMILY_SPECS: FamilySpec[] = [
+     ],
+     patch: {
+       area: 'agent data scope',
+-      likelyFiles: ['src/modules/ai/agent-scope.ts', 'src/modules/ai/executors.ts'],
++      likelyFiles: ['src/modules/ai/agent-scope.ts', 'src/modules/ai/agent-implementations.ts'],
+       changeType: 'behaviour',
+       riskClass: 'high',
+       testsToAdd: ['The executor succeeds with only its contract tables and fails closed on any other table.'],
+@@ -290,7 +290,7 @@ const FAMILY_SPECS: FamilySpec[] = [
+     ],
+     patch: {
+       area: 'entity lookup',
+-      likelyFiles: ['src/modules/ai/executors.ts'],
++      likelyFiles: ['src/modules/ai/agent-implementations.ts'],
+       changeType: 'behaviour',
+       riskClass: 'low',
+       testsToAdd: ['A stale identifier returns a 404-shaped error instead of an unhandled exception.'],
+diff --git a/packages/server/src/modules/ai/routes.ts b/packages/server/src/modules/ai/routes.ts
+index d402013..159b3c1 100644
+--- a/packages/server/src/modules/ai/routes.ts
++++ b/packages/server/src/modules/ai/routes.ts
+@@ -12,6 +12,7 @@ import {
+ import {
+   agentLayerSummary,
+   copilotAgent,
++  agentFailureHttpStatus,
+   createAgentTask,
+   decideAgentTask,
+   getTask,
+@@ -124,6 +125,27 @@ const memoryScopeSchema = z.object({ agentKey: z.string().min(1).max(64) }).stri
+ 
+ export const aiRoutes = new Hono();
+ 
++/**
++ * A task persisted as `failed` is never returned as a success. The HTTP status
++ * follows the cause (403 revoked permission, 429 budget, 503 kill switch or
++ * audit store, 504 timeout, 404 missing entity, 422 bad input, 502 otherwise)
++ * and `details.failureCode` carries the exact gateway code so a client can
++ * react without parsing the message. The task row stays readable via
++ * `GET /api/ai/tasks/:taskId`.
++ */
++function agentTaskFailure(task: { id: string; agentKey: string; status: string; error: unknown }): ApiError {
++  const status = agentFailureHttpStatus(task.error);
++  const failure = task.error as { code?: string | null; message?: string } | null;
++  return new ApiError(status, 'AGENT_EXECUTION_FAILED', failure?.message ?? 'Agent execution failed', {
++    details: {
++      taskId: task.id,
++      agentKey: task.agentKey,
++      status: task.status,
++      failureCode: failure?.code ?? null,
++    },
++  });
++}
++
+ // Every AI endpoint requires an authenticated user.
+ aiRoutes.use('*', requireAuth);
+ 
+@@ -314,6 +336,9 @@ aiRoutes.post('/agents/:agentKey/tasks', requirePermission(PERMISSIONS.AI_USE),
+     { agentKey, requestedBy: ctx.user!.id, input: body.input, requestedModel: body.requestedModel },
+     { actorId: ctx.user!.id, ipAddress: ctx.ipAddress, userAgent: ctx.userAgent },
+   );
++  // A run that failed synchronously is a failure, not a created resource: the
++  // task row is persisted as `failed` and the caller gets the failure's status.
++  if (result.status === 'failed') throw agentTaskFailure(result);
+   return c.json({ success: true, data: result }, 201);
+ });
+ 
+@@ -385,6 +410,9 @@ aiRoutes.post('/tasks/:taskId/approve', requirePermission(PERMISSIONS.AI_MANAGE)
+     body.reason ?? null,
+     { actorId: ctx.user!.id, ipAddress: ctx.ipAddress, userAgent: ctx.userAgent },
+   );
++  // The approval was recorded, but the run it triggered failed. Never report
++  // that as success: the task is `failed` and the response carries its status.
++  if (result.status === 'failed') throw agentTaskFailure(result);
+   return c.json({ success: true, data: result });
+ });
+ 
+diff --git a/packages/server/tests/ai-gateway-enforcement-01.test.ts b/packages/server/tests/ai-gateway-enforcement-01.test.ts
+index 0635045..f4b4e31 100644
+--- a/packages/server/tests/ai-gateway-enforcement-01.test.ts
++++ b/packages/server/tests/ai-gateway-enforcement-01.test.ts
+@@ -2,14 +2,14 @@ import { describe, it, expect, afterAll } from 'vitest';
+ import { readFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { randomUUID } from 'node:crypto';
+-import { and, desc, eq } from 'drizzle-orm';
++import { and, desc, eq, getTableName } from 'drizzle-orm';
+ import argon2 from 'argon2';
+ import Decimal from 'decimal.js';
+ import { createApp } from '../src/app.js';
+ import { db } from '../src/db/client.js';
+ import { users, roles, userRoles } from '../src/db/schema/auth.js';
+ import { auditLogs } from '../src/db/schema/audit.js';
+-import { AGENT_CATALOGUE, createAgentTask } from '../src/modules/ai/agents.js';
++import { AGENT_CATALOGUE, agentFailureHttpStatus, createAgentTask, decideAgentTask } from '../src/modules/ai/agents.js';
+ import { executeAgentTask, EXECUTABLE_AGENT_KEYS, EXECUTOR_ACTION } from '../src/modules/ai/executors.js';
+ import { runAgentImplementation } from '../src/modules/ai/agent-implementations.js';
+ import {
+@@ -49,7 +49,7 @@ const createdUserIds: string[] = [];
+ const createdTaskIds: string[] = [];
+ const HERE = fileURLToPath(new URL('.', import.meta.url));
+ 
+-async function insertUser(roleName: 'SUPER_ADMIN' | 'CUSTOMER' | 'MERCHANT') {
++async function insertUser(roleName: 'SUPER_ADMIN' | 'CUSTOMER' | 'MERCHANT' | 'SUPPORT') {
+   const id = randomUUID();
+   createdUserIds.push(id);
+   const email = `gw1-${roleName.toLowerCase()}-${randomUUID()}@wasit.tn`;
+@@ -85,13 +85,63 @@ function ctxFor(
+   };
+ }
+ 
+-async function auditRows(action: string, toolId: string) {
+-  return db
+-    .select()
+-    .from(auditLogs)
+-    .where(and(eq(auditLogs.action, action), eq(auditLogs.entityId, toolId)))
+-    .orderBy(desc(auditLogs.createdAt))
+-    .limit(5);
++/**
++ * Fault injection, not a business mock: every read and write still goes to the
++ * real database, except that an `audit_logs` insert throws — the exact failure
++ * mode the gateway must survive (or refuse on).
++ */
++function dbWithoutAuditWrites() {
++  return new Proxy(db, {
++    get(target, prop, receiver) {
++      if (prop === 'insert') {
++        return (table: unknown) => {
++          if (getTableName(table as never) === getTableName(auditLogs)) {
++            throw new Error('audit store unavailable');
++          }
++          return (target as unknown as { insert: (t: unknown) => unknown }).insert(table);
++        };
++      }
++      const value = Reflect.get(target, prop, receiver);
++      return typeof value === 'function' ? value.bind(target) : value;
++    },
++  }) as typeof db;
++}
++
++/** Session-aware HTTP client (the same pattern the other AI suites use). */
++function makeClient() {
++  let cookie = '';
++  return {
++    async req(path: string, options: { method?: string; body?: unknown } = {}) {
++      const headers: Record<string, string> = {};
++      if (options.body !== undefined) headers['Content-Type'] = 'application/json';
++      if (cookie) headers.Cookie = cookie;
++      const res = await app.request(path, {
++        method: options.method ?? 'GET',
++        headers,
++        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
++      });
++      const setCookie = res.headers.get('set-cookie');
++      if (setCookie) cookie = setCookie;
++      let data: unknown = null;
++      try {
++        data = await res.json();
++      } catch {
++        data = null;
++      }
++      // eslint-disable-next-line @typescript-eslint/no-explicit-any
++      return { res, data: data as any, status: res.status };
++    },
++  };
++}
++
++async function auditRows(action: string, toolId: string | null = null) {
++  // Long tool ids are stored in `metadata.toolId` (entity_id is varchar(36)),
++  // so a null tool id means "any row with this action".
++  const where =
++    toolId === null
++      ? eq(auditLogs.action, action)
++      : and(eq(auditLogs.action, action), eq(auditLogs.entityId, toolId));
++  return db.select().from(auditLogs).where(where).orderBy(desc(auditLogs.createdAt)).limit(5);
+ }
+ 
+ afterAll(async () => {
+@@ -342,6 +392,298 @@ describe('Phase 1 — money agents hold no custody or transfer power', () => {
+   });
+ });
+ 
++describe('Phase 2 — permissions are re-checked at execution, not only at creation', () => {
++  it('refuses a pending task when the requester lost their roles after creation', async () => {
++    const requester = await insertUser('SUPER_ADMIN');
++    const approver = await insertUser('SUPER_ADMIN');
++
++    const task = await createAgentTask(
++      db,
++      ['SUPER_ADMIN'],
++      requester.id,
++      { agentKey: 'sales-agent', requestedBy: requester.id, input: {} },
++      { actorId: requester.id },
++    );
++    createdTaskIds.push(task.id);
++    expect(task.status).toBe('awaiting_approval');
++
++    // The role is revoked AFTER the task row exists: the execution context is
++    // built from the database at approval time, so it must observe the loss.
++    await db.delete(userRoles).where(eq(userRoles.userId, requester.id));
++
++    const decided = await decideAgentTask(db, task.id, approver.id, 'APPROVE', null, {
++      actorId: approver.id,
++    });
++    expect(decided.status).toBe('failed');
++    expect(JSON.stringify(decided.error)).toMatch(/permission/i);
++
++    const refused = await auditRows('AI.TOOL_REFUSED', agentToolId('sales-agent'));
++    expect(refused.some((r) => (r.metadata as { code?: string }).code === 'PERMISSION_DENIED')).toBe(true);
++    const executed = await auditRows('AI.TOOL_EXECUTED', agentToolId('sales-agent'));
++    expect(executed.some((r) => (r.metadata as { taskId?: string }).taskId === task.id)).toBe(false);
++  });
++
++  it("refuses the agent's own permission at execution, before the handler runs", async () => {
++    const user = await insertUser('SUPPORT');
++    // SUPPORT holds `ai:use` but not `revenue:read`, which finance-agent requires.
++    await withAgentRunContext(ctxFor('finance-agent', user.id, { requesterRoles: ['SUPPORT'] }), async () => {
++      await expect(invokeTool(db, agentToolId('finance-agent'), {})).rejects.toMatchObject({
++        code: 'PERMISSION_REVOKED',
++      });
++    });
++    const rows = await auditRows('AI.TOOL_REFUSED', agentToolId('finance-agent'));
++    expect(rows.some((r) => (r.metadata as { code?: string }).code === 'PERMISSION_REVOKED')).toBe(true);
++  });
++
++  it('refuses the same way through the executor entry point (no alternate path)', async () => {
++    const user = await insertUser('SUPPORT');
++    await withAgentRunContext(ctxFor('finance-agent', user.id, { requesterRoles: ['SUPPORT'] }), async () => {
++      await expect(executeAgentTask(db, def('finance-agent'), {})).rejects.toMatchObject({
++        code: 'PERMISSION_REVOKED',
++      });
++    });
++  });
++
++  it('still runs for an admin, who holds every permission by design', async () => {
++    const admin = await insertUser('SUPER_ADMIN');
++    const advice = await withAgentRunContext(ctxFor('finance-agent', admin.id), () =>
++      executeAgentTask(db, def('finance-agent'), {}),
++    );
++    expect(advice.content.length).toBeGreaterThan(0);
++  });
++});
++
++describe('Phase 2 — audit redaction', () => {
++  it('never writes the full payload or a secret into the audit trail', async () => {
++    const user = await insertUser('CUSTOMER');
++    const secret = 'sk-live-0123456789abcdef0123456789abcdef';
++    const huge = 'A'.repeat(5_000);
++    const taskId = randomUUID();
++    const args = {
++      input: {
++        apiKey: secret,
++        contact: { email: 'owner@example.tn', phone: '+21600000000' },
++        note: huge,
++        items: Array.from({ length: 40 }, () => 'x'.repeat(300)),
++      },
++    };
++
++    // The grant list is empty, so the call is refused AFTER args are known: the
++    // refusal audit is the place the payload would leak from.
++    await withAgentRunContext(
++      ctxFor('marketing-agent', user.id, { taskId, allowedTools: [] }),
++      async () => {
++        await expect(invokeTool(db, agentToolId('marketing-agent'), args)).rejects.toMatchObject({
++          code: 'ACTION_NOT_AUTHORIZED',
++        });
++      },
++    );
++
++    const rows = await auditRows('AI.TOOL_REFUSED', agentToolId('marketing-agent'));
++    const row = rows.find((r) => (r.metadata as { taskId?: string }).taskId === taskId);
++    expect(row).toBeTruthy();
++    const metadata = row!.metadata as { args?: Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
++    const recorded = metadata.args as any; // eslint-disable-line @typescript-eslint/no-explicit-any
++
++    const serialised = JSON.stringify(metadata);
++    expect(serialised).not.toContain(secret);
++    expect(serialised).not.toContain('owner@example.tn');
++    expect(serialised).not.toContain('+21600000000');
++    expect(serialised.length).toBeLessThan(4_000);
++
++    expect(recorded.input.apiKey).toBe('[REDACTED]');
++    expect(recorded.input.contact.email).toBe('[REDACTED]');
++    expect(recorded.input.contact.phone).toBe('[REDACTED]');
++    expect(recorded.input.note.length).toBeLessThanOrEqual(129);
++    expect(recorded.input.items.length).toBeLessThanOrEqual(9);
++  });
++
++  it('bounds deep nesting, long arrays and cycles without throwing', async () => {
++    const user = await insertUser('CUSTOMER');
++    const taskId = randomUUID();
++    const circular: Record<string, unknown> = { a: 1 };
++    circular.self = circular;
++
++    await withAgentRunContext(
++      ctxFor('marketing-agent', user.id, { taskId, allowedTools: [] }),
++      async () => {
++        await expect(
++          invokeTool(db, agentToolId('marketing-agent'), {
++            input: { a: { b: { c: { d: { e: 'deep' } } } }, circular },
++          }),
++        ).rejects.toMatchObject({ code: 'ACTION_NOT_AUTHORIZED' });
++      },
++    );
++
++    const rows = await auditRows('AI.TOOL_REFUSED', agentToolId('marketing-agent'));
++    const row = rows.find((r) => (r.metadata as { taskId?: string }).taskId === taskId);
++    expect(row).toBeTruthy();
++    const recorded = (row!.metadata as { args?: any }).args; // eslint-disable-line @typescript-eslint/no-explicit-any
++    expect(recorded.input.a.b.c).toBe('[truncated]');
++    expect(recorded.input.circular.self).toBe('[circular]');
++    expect(() => JSON.stringify(row!.metadata)).not.toThrow();
++  });
++});
++
++describe('Phase 3 — deactivation, failure reporting and audit availability', () => {
++  it('refuses a pending task when the requester was deactivated after creation', async () => {
++    const requester = await insertUser('SUPER_ADMIN');
++    const approver = await insertUser('SUPER_ADMIN');
++
++    const task = await createAgentTask(
++      db,
++      ['SUPER_ADMIN'],
++      requester.id,
++      { agentKey: 'sales-agent', requestedBy: requester.id, input: {} },
++      { actorId: requester.id },
++    );
++    createdTaskIds.push(task.id);
++    expect(task.status).toBe('awaiting_approval');
++
++    // Deactivated AFTER the task row exists: execution must observe it.
++    await db.update(users).set({ isActive: false }).where(eq(users.id, requester.id));
++
++    const decided = await decideAgentTask(db, task.id, approver.id, 'APPROVE', null, {
++      actorId: approver.id,
++    });
++    expect(decided.status).toBe('failed');
++    expect(JSON.stringify(decided.error)).toMatch(/not active/i);
++
++    const refused = await auditRows('AI.TOOL_REFUSED', agentToolId('sales-agent'));
++    expect(
++      refused.some(
++        (r) =>
++          (r.metadata as { code?: string }).code === 'REQUESTER_INACTIVE' &&
++          (r.metadata as { taskId?: string }).taskId === task.id,
++      ),
++    ).toBe(true);
++    const executed = await auditRows('AI.TOOL_EXECUTED', agentToolId('sales-agent'));
++    expect(executed.some((r) => (r.metadata as { taskId?: string }).taskId === task.id)).toBe(false);
++  });
++
++  it('maps a failed run to a non-success HTTP status', async () => {
++    const requester = await insertUser('SUPER_ADMIN');
++    const approver = await insertUser('SUPER_ADMIN');
++    const requesterClient = makeClient();
++    const approverClient = makeClient();
++
++    const requesterLogin = await requesterClient.req('/api/auth/login', {
++      method: 'POST',
++      body: { email: requester.email, password: 'GatewayPhase1Pass!', allowUnverifiedEmail: true },
++    });
++    expect(requesterLogin.status).toBe(200);
++    const approverLogin = await approverClient.req('/api/auth/login', {
++      method: 'POST',
++      body: { email: approver.email, password: 'GatewayPhase1Pass!', allowUnverifiedEmail: true },
++    });
++    expect(approverLogin.status).toBe(200);
++
++    const created = await requesterClient.req('/api/ai/agents/sales-agent/tasks', {
++      method: 'POST',
++      body: { input: {} },
++    });
++    expect(created.status).toBe(201);
++    expect(created.data.data.status).toBe('awaiting_approval');
++    const taskId = created.data.data.id as string;
++    createdTaskIds.push(taskId);
++
++    await db.update(users).set({ isActive: false }).where(eq(users.id, requester.id));
++
++    const approved = await approverClient.req(`/api/ai/tasks/${taskId}/approve`, {
++      method: 'POST',
++      body: { decision: 'APPROVE' },
++    });
++    // Never 200 with a failed task: the approval is recorded, the run failed.
++    expect(approved.status).toBe(403);
++    expect(approved.data.error.code).toBe('AGENT_EXECUTION_FAILED');
++    expect(approved.data.error.details.failureCode).toBe('REQUESTER_INACTIVE');
++    expect(approved.data.error.details.status).toBe('failed');
++    expect(approved.data.error.details.taskId).toBe(taskId);
++
++    const reread = await approverClient.req(`/api/ai/tasks/${taskId}`);
++    expect(reread.status).toBe(200);
++    expect(reread.data.data.status).toBe('failed');
++  });
++
++  it('persists a synchronous run failure as `failed` (the create route reports it as an error)', async () => {
++    // Non-gated agent + deactivated requester: creation succeeds, the run is
++    // refused at execution, and the task must land as `failed` — the route then
++    // maps it with the same helper the approval route uses.
++    const merchant = await insertUser('MERCHANT');
++    await db.update(users).set({ isActive: false }).where(eq(users.id, merchant.id));
++
++    const task = await createAgentTask(
++      db,
++      ['MERCHANT'],
++      merchant.id,
++      { agentKey: 'support-agent', requestedBy: merchant.id, input: {} },
++      { actorId: merchant.id },
++    );
++    createdTaskIds.push(task.id);
++    expect(task.status).toBe('failed');
++    expect((task.error as { code?: string }).code).toBe('REQUESTER_INACTIVE');
++    expect(agentFailureHttpStatus(task.error)).toBe(403);
++  });
++
++  it('maps gateway failure codes to the status a client can act on', () => {
++    expect(agentFailureHttpStatus({ code: 'PERMISSION_REVOKED' })).toBe(403);
++    expect(agentFailureHttpStatus({ code: 'REQUESTER_INACTIVE' })).toBe(403);
++    expect(agentFailureHttpStatus({ code: 'RUN_BUDGET_EXCEEDED' })).toBe(429);
++    expect(agentFailureHttpStatus({ code: 'AI_EXECUTION_DISABLED' })).toBe(503);
++    expect(agentFailureHttpStatus({ code: 'AUDIT_UNAVAILABLE' })).toBe(503);
++    expect(agentFailureHttpStatus({ code: 'TOOL_TIMEOUT' })).toBe(504);
++    expect(agentFailureHttpStatus({ code: 'NOT_FOUND' })).toBe(404);
++    expect(agentFailureHttpStatus({ code: 'INVALID_INPUT' })).toBe(422);
++    expect(agentFailureHttpStatus({ message: 'boom' })).toBe(502);
++    expect(agentFailureHttpStatus(null)).toBe(502);
++  });
++
++  it('audits the longest agent tool id instead of losing the row to entity_id(36)', async () => {
++    // `agent.customer-intelligence-agent.run` is 37 characters. When the gateway
++    // wrote it into `audit_logs.entity_id` (varchar(36)) the insert was rejected
++    // and, before fail-closed, the run was reported as successful with NO audit
++    // record at all.
++    const admin = await insertUser('SUPER_ADMIN');
++    const task = await createAgentTask(
++      db,
++      ['SUPER_ADMIN'],
++      admin.id,
++      { agentKey: 'customer-intelligence-agent', requestedBy: admin.id, input: {} },
++      { actorId: admin.id },
++    );
++    createdTaskIds.push(task.id);
++    expect(task.error).toBeNull();
++    expect(task.status).toBe('succeeded');
++
++    const executed = await auditRows('AI.TOOL_EXECUTED', null);
++    expect(
++      executed.some(
++        (r) =>
++          (r.metadata as { toolId?: string }).toolId === 'agent.customer-intelligence-agent.run' &&
++          (r.metadata as { taskId?: string }).taskId === task.id,
++      ),
++    ).toBe(true);
++  });
++
++  it('withholds a successful run when its audit record cannot be written', async () => {
++    const admin = await insertUser('SUPER_ADMIN');
++    await withAgentRunContext(ctxFor('support-agent', admin.id), async () => {
++      await expect(invokeTool(dbWithoutAuditWrites(), agentToolId('support-agent'), {})).rejects.toMatchObject({
++        code: 'AUDIT_UNAVAILABLE',
++      });
++    });
++  });
++
++  it('still refuses when the audit store is down (the refusal is the answer)', async () => {
++    const user = await insertUser('CUSTOMER');
++    await withAgentRunContext(ctxFor('marketing-agent', user.id, { allowedTools: [] }), async () => {
++      await expect(
++        invokeTool(dbWithoutAuditWrites(), agentToolId('marketing-agent'), {}),
++      ).rejects.toMatchObject({ code: 'ACTION_NOT_AUTHORIZED' });
++    });
++  });
++});
++
+ describe('Phase 1 — the rest of the platform is unaffected', () => {
+   it('serves the public health route and the notification read path', async () => {
+     const health = await app.request('/api/health/live');
+diff --git a/packages/server/tests/ai-met01-agent-metrics.test.ts b/packages/server/tests/ai-met01-agent-metrics.test.ts
+index bd5a141..8f0a0d3 100644
+--- a/packages/server/tests/ai-met01-agent-metrics.test.ts
++++ b/packages/server/tests/ai-met01-agent-metrics.test.ts
+@@ -162,7 +162,10 @@ describe('AI-MET-01 — recording is tied to the real task lifecycle', () => {
+   });
+ 
+   it('records a human rejection as `rejected`, and an approval as `succeeded`', async () => {
+-    const requester = await customer();
++    // `ads-agent` is gated on a staff permission, and the execution boundary
++    // re-reads the requester's real roles, so the requester must actually hold
++    // the role the task is created with — a customer cannot request it.
++    const requester = await staff();
+     const admin = await staff();
+ 
+     const rejectedTask = await createAgentTask(
+diff --git a/packages/server/tests/unit/agent-scope-enforcement.test.ts b/packages/server/tests/unit/agent-scope-enforcement.test.ts
+index cb0231f..b3255ce 100644
+--- a/packages/server/tests/unit/agent-scope-enforcement.test.ts
++++ b/packages/server/tests/unit/agent-scope-enforcement.test.ts
+@@ -8,7 +8,7 @@ import { executeAgentTask } from '../../src/modules/ai/executors.js';
+ import { withAgentRunContext, type AgentRunContext } from '../../src/lib/ai/agent-run-context.js';
+ import { createAgentTask, AGENT_CATALOGUE } from '../../src/modules/ai/agents.js';
+ import { agentRegistry, agentTasks } from '../../src/db/schema/agents.js';
+-import { roles, userRoles } from '../../src/db/schema/auth.js';
++import { roles, userRoles, users } from '../../src/db/schema/auth.js';
+ import { auditLogs } from '../../src/db/schema/audit.js';
+ import { notifications } from '../../src/db/schema/messaging.js';
+ import { aiBudgets, aiModels, aiRequests, aiUsage } from '../../src/db/schema/ai.js';
+@@ -34,6 +34,7 @@ function fakeDb() {
+     agentTasks: getTableName(agentTasks),
+     roles: getTableName(roles),
+     userRoles: getTableName(userRoles),
++    users: getTableName(users),
+     auditLogs: getTableName(auditLogs),
+     notifications: getTableName(notifications),
+     aiRequests: getTableName(aiRequests),
+@@ -49,6 +50,8 @@ function fakeDb() {
+     [TN.agentTasks]: [],
+     [TN.roles]: [{ id: 'r-merchant', name: 'MERCHANT' }],
+     [TN.userRoles]: [{ userId: 'owner-1', roleId: 'r-merchant' }],
++    // P3-8: the run also re-reads whether the account is still active.
++    [TN.users]: [{ id: 'owner-1', isActive: true }],
+     [TN.auditLogs]: [],
+     [TN.notifications]: [],
+     [TN.aiRequests]: [],
+diff --git a/packages/server/tests/unit/executor-action-gate.test.ts b/packages/server/tests/unit/executor-action-gate.test.ts
+index aa6cd7a..6bb0dfd 100644
+--- a/packages/server/tests/unit/executor-action-gate.test.ts
++++ b/packages/server/tests/unit/executor-action-gate.test.ts
+@@ -9,7 +9,7 @@ import {
+ } from '../../src/lib/ai/agent-run-context.js';
+ import { createAgentTask, decideAgentTask, AGENT_CATALOGUE } from '../../src/modules/ai/agents.js';
+ import { agentRegistry, agentTasks } from '../../src/db/schema/agents.js';
+-import { roles, userRoles } from '../../src/db/schema/auth.js';
++import { roles, userRoles, users } from '../../src/db/schema/auth.js';
+ import { auditLogs } from '../../src/db/schema/audit.js';
+ import { notifications } from '../../src/db/schema/messaging.js';
+ import { aiBudgets, aiModels, aiRequests, aiUsage } from '../../src/db/schema/ai.js';
+@@ -81,12 +81,13 @@ function matches(cond: unknown, row: Row): boolean {
+  * and the executors. Store keys are the REAL Drizzle table names, so a table the
+  * test does not seed simply resolves to an empty array.
+  */
+-function fakeDb() {
++function fakeDb(roleName: 'MERCHANT' | 'ADMIN' = 'MERCHANT') {
+   const TN = {
+     agentRegistry: getTableName(agentRegistry),
+     agentTasks: getTableName(agentTasks),
+     roles: getTableName(roles),
+     userRoles: getTableName(userRoles),
++    users: getTableName(users),
+     auditLogs: getTableName(auditLogs),
+     notifications: getTableName(notifications),
+     aiRequests: getTableName(aiRequests),
+@@ -98,8 +99,14 @@ function fakeDb() {
+   const store: Record<string, Row[]> = {
+     [TN.agentRegistry]: [],
+     [TN.agentTasks]: [],
+-    [TN.roles]: [{ id: 'r-merchant', name: 'MERCHANT' }],
+-    [TN.userRoles]: [{ userId: 'owner-1', roleId: 'r-merchant' }],
++    // The stored role must match the role the task was created with: the
++    // execution boundary re-reads it (Phase 2) instead of trusting the
++    // caller-supplied list.
++    [TN.roles]: [{ id: 'r-role', name: roleName }],
++    [TN.userRoles]: [{ userId: 'owner-1', roleId: 'r-role' }],
++    // The execution boundary re-reads the account's activity (P3-8) as well as
++    // its roles, so the fixture must describe an active account.
++    [TN.users]: [{ id: 'owner-1', isActive: true }],
+     [TN.auditLogs]: [],
+     [TN.notifications]: [],
+     [TN.aiRequests]: [],
+@@ -194,6 +201,9 @@ const def = (key: string) => AGENT_CATALOGUE.find((a) => a.key === key)!;
+ const ctx = (agentKey: string, actions: readonly string[]): AgentRunContext => ({
+   taskId: `t-${agentKey}`,
+   agentKey,
++  // A real run always carries the account it runs for; the gateway re-checks
++  // that account's activity at execution time (P3-8).
++  requestedBy: 'owner-1',
+   requesterRoles: ['SUPER_ADMIN'],
+   authorizedActions: actions,
+   // Phase 1: the run must also hold its own execution tool for the gateway.
+@@ -298,7 +308,7 @@ describe('T2 — end-to-end: grant comes from the trusted context, never the cal
+   });
+ 
+   it('the post-approval path (decideAgentTask) is gated too', async () => {
+-    const db = fakeDb();
++    const db = fakeDb('ADMIN');
+     const created = await createAgentTask(
+       db,
+       ['ADMIN'],
+diff --git a/packages/shared/src/errors/api-error.ts b/packages/shared/src/errors/api-error.ts
+index 8d2c4ea..2931fb8 100644
+--- a/packages/shared/src/errors/api-error.ts
++++ b/packages/shared/src/errors/api-error.ts
+@@ -30,6 +30,10 @@ export type ErrorCode =
+   | 'INTERNAL_ERROR'
+   | 'SERVICE_UNAVAILABLE'
+   | 'UNPROCESSABLE_ENTITY'
++  // AI Tool Gateway — the approval was recorded but the downstream agent run
++  // failed. Distinct from INTERNAL_ERROR so a client can retry the run (502)
++  // without assuming the platform itself is broken.
++  | 'AGENT_EXECUTION_FAILED'
+   | 'COMMISSION_POLICY_MISSING'
+   | 'PROHIBITED_GOODS'
+   | 'RESTRICTED_GOODS_REVIEW_REQUIRED'
+@@ -175,7 +179,14 @@ export class ApiError extends Error {
+     // code on purpose, so no other error can start leaking `details` as a side
+     // effect. The payload is built by `enforcement.ts` from the catalogue
+     // (code/version/title only) — never a stack, secret or internal record.
+-    if (this.code === 'LEGAL_ACCEPTANCE_REQUIRED' && this.details !== undefined) {
++    // AGENT_EXECUTION_FAILED carries the failed task's own identifiers and the
++    // precise gateway failure code (e.g. REQUESTER_INACTIVE) so the client can
++    // act without reading the task or parsing the message. Nothing else can set
++    // `details` on it: only the AI agent routes construct this code.
++    if (
++      (this.code === 'LEGAL_ACCEPTANCE_REQUIRED' || this.code === 'AGENT_EXECUTION_FAILED') &&
++      this.details !== undefined
++    ) {
+       body.error.details = this.details;
+     }
+     if (this.traceId) body.error.traceId = this.traceId;

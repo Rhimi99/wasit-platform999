@@ -1,0 +1,8 @@
+# remotes (masked)
+origin	https://***@github.com/Rhimi99/wasit-platform999.git (fetch)
+origin	https://***@github.com/Rhimi99/wasit-platform999.git (push)
+
+# remote HEAD (read-only ls-remote)
+dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	refs/heads/master
+
+# local master: dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9

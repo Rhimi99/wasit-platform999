@@ -1,0 +1,18 @@
+# worktrees (14) — detail
+path|branch|tip|ahead_master|behind_master|dirty|size|remote_copy
+/workspace/wt/p1-iso|p1-test-isolation-01|6b21027|0|74|2|44M|remote_refs=19
+/workspace/wt/p2-01-hono|wasit-p2-01-hono-security|e4cc3c8|0|72|0|258M|remote_refs=17
+/workspace/wt/p2-02-pr4|wasit-p2-02-pr4-conflicts|c184890|0|40|0|264M|remote_refs=16
+/workspace/wt/p2-05-audit|HEAD|a7fa4e7|0|39|3|334M|remote_refs=1
+/workspace/wt/voice-pack-01|fix/voice-pack-repair-01|b797be3|0|37|0|646M|remote_refs=15
+/workspace/wt/wcdc-01|feat/wcdc-02-security-read-delegation|6693101|0|34|0|269M|remote_refs=11
+/workspace/wt/wcdc-04|fix/wcdc-hardening-01|78fc83d|0|32|0|353M|remote_refs=9
+/workspace/wt/wcdc-06|fix/wcdc-06-review-followups|fd722db|0|33|0|350M|remote_refs=9
+/workspace/wt/wcdc-08|fix/wcdc-08-ci-branch-filters|7a70a2b|0|32|0|333M|remote_refs=8
+/workspace/wt/wcdc-10|fix/wcdc-10-delegation-cap|4f696a0|0|33|0|325M|remote_refs=9
+/workspace/wt/wcdc-11-integration|verify/wcdc-11-stack|6c4e94f|5|28|0|325M|remote_refs=0
+/workspace/wt/wcdc-12-verify|verify/wcdc-12-on-master|f39ff49|1|26|0|325M|remote_refs=0
+/workspace/wt/wcdc-13-verify|verify/wcdc-13-on-master|c4ef5e4|1|31|0|325M|remote_refs=0
+/workspace/wt/wcdc-15-verify|verify/wcdc-15-on-master|66bf453|1|29|0|325M|remote_refs=0
+
+total_wt_size=3.1G

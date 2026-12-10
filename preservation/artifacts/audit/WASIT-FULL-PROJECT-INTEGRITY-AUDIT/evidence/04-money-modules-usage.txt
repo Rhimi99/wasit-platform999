@@ -1,0 +1,51 @@
+=== who imports payouts/settlements/reconciliation ===
+src/modules/payments/service.ts:40:import { confirmSettlement } from '../settlements/service.js';
+src/modules/orders/service.ts:26:import { settleSellerSuborder } from '../settlements/service.js';
+src/modules/finance/routes.ts:7:import { confirmSettlement, reconcileSellerSettlements } from '../settlements/service';
+src/modules/finance/routes.ts:8:import { createPayout, getPayout } from '../payouts/service';
+src/modules/finance/routes.ts:9:import { dispatchPayoutToProvider, syncPayoutFromProvider } from '../payouts/provider-service';
+src/modules/finance/routes.ts:11:import { importReconciliationFeed } from '../reconciliation/service';
+src/modules/finance/routes.ts:12:import { recordReceipt } from '../reconciliation/receipt-service';
+src/modules/finance/routes.ts:132:  '/settlements/confirm',
+src/modules/finance/routes.ts:173:  '/settlements/suborders/reconcile',
+src/modules/finance/routes.ts:209:  '/payouts/:id',
+src/modules/finance/routes.ts:220:  '/payouts/:id/dispatch',
+src/modules/finance/routes.ts:242:  '/payouts/:id/sync',
+src/modules/finance/routes.ts:257:  '/reconciliation/import',
+src/lib/payments/payout-providers.ts:89: * `GET /payouts/:ref`, `POST /payouts/:ref/cancel`) authenticated with a bearer
+src/lib/payments/payout-providers.ts:152:    const res = await fetch(`${this.baseUrl}/payouts/${encodeURIComponent(providerRef)}`, {
+src/lib/payments/payout-providers.ts:180:    const res = await fetch(`${this.baseUrl}/payouts/${encodeURIComponent(providerRef)}/cancel`, {
+tests/m22-t2-suborder-payout.test.ts:9:import { createPayout } from '../src/modules/payouts/service.js';
+tests/m22-t2-suborder-payout.test.ts:10:import { applyPayoutEventToDb } from '../src/modules/payouts/service.js';
+tests/m22-t2-suborder-payout.test.ts:11:import { settleSellerSuborder } from '../src/modules/settlements/service.js';
+tests/m22-t2-suborder-payout.test.ts:13:import { syncPayoutFromProvider } from '../src/modules/payouts/provider-service.js';
+(end)
+
+=== exports ===
+--- payouts
+22:export type PayoutStatus = 'CREATED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'HELD';
+24:export interface PayoutRecord {
+46:export type PayoutEvent =
+59:export interface PayoutTransition {
+83:export function computeSellerPayable(order: {
+94:export function assertPayoutCapable(providerId: string, capabilities?: { payout?: boolean }): void {
+111:export function applyPayoutEvent(record: PayoutRecord, event: PayoutEvent): PayoutTransition {
+73:export async function dispatchPayoutToProvider(
+--- settlements
+30:export interface SettlementEvidence {
+48:export interface SettlementResult {
+75:export async function confirmSettlement(db: DB, evidence: SettlementEvidence): Promise<SettlementResult> {
+224:export interface SuborderSettlementResult {
+235:export type SuborderSettlementReason =
+248:export async function evaluateSuborderSettlement(
+327:export async function settleSellerSuborder(
+454:export async function reconcileSellerSettlements(
+--- reconciliation
+20:export interface ProviderFeedLine {
+33:export interface BankFeedLine {
+43:export interface LedgerFeedLine {
+54:export type ReconciliationStatus = 'MATCHED' | 'MISMATCH';
+56:export type MismatchKind =
+67:export type FeedSource = 'PROVIDER' | 'BANK' | 'LEDGER';
+69:export interface ReconciliationDecision {
+79:export interface ReconciliationReport {

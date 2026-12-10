@@ -1,0 +1,24 @@
+sha|date|branches|in_master_by_patch|subject
+026acef|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(pilot): Tunisian commercial pilot protocol, rehearsed end to end
+062e82b|2026-12-05|feature/external-launch-readiness-closure-01|+|fix(pilot): close R1–R4 — idempotency, concurrent writers, roles, cost double-count
+1c663ee|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(tax): study the VAT treatment of the WASIT commission in 17 markets
+2d287a2|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(tax): measure Tunisia instead of assuming it
+365e2fc|2026-12-05|feature/external-launch-readiness-closure-01|+|test(pilot-ui): verify the operations centre in a real browser
+36f2dd7|2026-12-05|feature/external-launch-readiness-closure-01|+|fix(tax): read the Tunisian code instead of citing it
+39b6ac5|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(pilot): an instrument that refuses numbers without evidence
+4b7e42c|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(pilot): send stable codes beside every server sentence and close the launch-readiness audit
+763e5e1|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(tax): add the market economic scenario engine
+81c32a3|2026-12-05|feature/external-launch-readiness-closure-01|+|fix(pilot): four holes found by validating the instrument, and closed
+83a7d48|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(tax): add the tax and market entry gate
+84d6c90|2026-12-04|feature/external-launch-readiness-closure-01|+|test(market): prove RLS isolation and remove the gate's regressions
+85f0d37|2026-11-22|demo/security-03|+|feat(demo): give every demo fixture its own credential and cut its sessions (DEMO-SEC-03)
+86a702e|2026-12-04|feature/external-launch-readiness-closure-01,feature/global-market-intelligence-01|+|feat(markets): complete the market desk, market scope and enforcement tests
+8ee6277|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(pilot): admin operations centre over the existing engines
+8fe234d|2026-12-05|feature/external-launch-readiness-closure-01|+|feat(tax): make the economic assumptions editable and show who is liable
+9118a9a|2026-12-04|feature/external-launch-readiness-closure-01,feature/global-market-intelligence-01|+|feat(markets): enforce per-market trade mode and add the market desk
+9f2d7d9|2026-11-22|demo/security-03,demo/public-url|+|feat(web): derive preview hosts from the demo origin and make the nav a phone drawer (DEMO-02)
+a17eedf|2026-12-04|feature/external-launch-readiness-closure-01|+|chore(tax): verify the 60 registry rules against official sources
+ae46d85|2026-12-03|feature/external-launch-readiness-closure-01,feature/global-market-intelligence-01|+|feat(markets): selectable global markets with per-market currency and language
+b985f6c|2026-12-04|feature/external-launch-readiness-closure-01|+|feat(tax): add the global tax engine for the 17 WASIT markets
+ba4d10b|2026-12-02|docs/wcdc-edge-01-assessment|+|docs(edge): assess the external edge and design the Cloudflare protection plan (EDGE-01)
+cf20159|2026-12-05|feature/external-launch-readiness-closure-01|+|chore(tax): verify 16 more rules against official gazettes and tax administrations

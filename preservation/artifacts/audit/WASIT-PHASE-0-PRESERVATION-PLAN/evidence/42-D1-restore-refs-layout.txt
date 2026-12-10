@@ -1,0 +1,18 @@
+# refs after clone from bundle
+      2 refs/heads
+      1 wcdc-p1-f08-emergency-recovery-ui
+      1 wcdc-p1-f07-db-least-privilege
+      1 wasit-p2-02-pr4-conflicts
+      1 wasit-p2-01-hono-security
+      1 wasit-master-p1-01
+      1 wasit-gm-dashboard-01
+      1 wasit-copilot-01
+      1 wasit-ai-killswitch-fleet-01
+      1 verify/wcdc-15-on-master
+
+sample backup/recovery refs:
+refs/remotes/origin/wcdc-p1-f08-emergency-recovery-ui ca56e2e
+refs/tags/backup/a8cdb67 a8cdb67
+
+total_refs=80
+origin_heads=76

@@ -1,0 +1,13 @@
+=== base dirs (db OIDs) ===
+1
+16385
+4
+5
+89411
+
+=== control data ===
+
+=== server logs ===
+
+=== logging settings ===
+config not readable at that path

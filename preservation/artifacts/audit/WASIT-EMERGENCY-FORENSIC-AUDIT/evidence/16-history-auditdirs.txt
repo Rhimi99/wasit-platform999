@@ -1,0 +1,54 @@
+=== shell history: db-related commands (no secrets printed) ===
+(end)
+
+=== audit dirs ===
+total 296
+drwxr-sr-x 42 openhands openhands  4096 2026-12-09 07:55 .
+drwxr-sr-x 24 openhands openhands  4096 2026-12-08 08:58 ..
+-rw-------  1 openhands openhands 10883 2026-12-06 08:20 MASTER-INVENTORY-AUDIT-01-AR.md
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 15:20 WASIT-AI-GATEWAY-FINAL-RELEASE-GATE-01
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 20:51 WASIT-AI-HUB-AUTH-DECISIONS-UPDATE
+drwxr-sr-x  3 openhands openhands  4096 2026-12-08 20:12 WASIT-AI-HUB-FINAL-OWNER-SIGNOFF
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 20:26 WASIT-AI-HUB-FINAL-SIGNOFF-VALIDATION
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 20:03 WASIT-AI-HUB-OWNER-APPROVAL-GATE
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 22:17 WASIT-AI-HUB-OWNER-DECISION-BRIEF
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 19:40 WASIT-AI-HUB-P1-PREPARATION
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 19:36 WASIT-AI-HUB-PHASE-0
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 14:19 WASIT-AI-TOOL-GATEWAY-FINAL-INTEGRATION-REVIEW-01
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 16:30 WASIT-AI-TOOL-GATEWAY-MERGE-01
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 14:41 WASIT-AI-TOOL-GATEWAY-PRE-MERGE-HARDENING-01
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 12:13 WASIT-AI20-SYSTEM-UNDERSTANDING
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 19:38 WASIT-DEMO-RESTORATION-01
+drwxr-sr-x  5 openhands openhands  4096 2026-12-08 11:44 WASIT-DEVELOPER-AGENT-PHASE-1
+drwxr-sr-x  3 openhands openhands  4096 2026-12-09 07:55 WASIT-EMERGENCY-FORENSIC-AUDIT
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 19:15 WASIT-FULL-PLATFORM-DEMO-ACCESS-01
+-rw-r--r--  1 openhands openhands 17792 2026-12-06 08:48 WASIT-GIT-BRANCHES-35-REPORT-AR.md
+-rw-------  1 openhands openhands 16949 2026-12-06 08:48 WASIT-GIT-COMMITS-27-REPORT-AR.md
+-rw-r--r--  1 openhands openhands 14287 2026-12-06 08:49 WASIT-GIT-PRESERVATION-FINAL-REPORT-AR.md
+drwxr-sr-x  3 openhands openhands  4096 2026-12-06 13:46 WASIT-LOCAL-BRANCHES-FORENSIC-INVENTORY-01
+drwxr-sr-x  3 openhands openhands  4096 2026-12-08 17:43 WASIT-MARKETING-VIDEO-P2
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 18:37 WASIT-MARKETING-VIDEO-P2-FINAL-REVIEW
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 15:59 WASIT-MARKETING-VIDEO-PHASE-1
+-rw-------  1 openhands openhands 34533 2026-12-06 08:36 WASIT-MASTER-ARCHITECTURE-COMPARISON-AR.md
+-rw-------  1 openhands openhands  4853 2026-12-06 08:35 WASIT-MASTER-ARCHITECTURE-EXECUTIVE-SUMMARY-AR.md
+-rw-------  1 openhands openhands 13363 2026-12-06 08:35 WASIT-MASTER-ARCHITECTURE-GAP-REGISTER-AR.md
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 18:55 WASIT-MASTER-SYNC-01
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 19:09 WASIT-OBS-01-INITIAL-AUDIT
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 09:21 WASIT-OBS-01-P0-2-ARCHITECTURE
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 09:00 WASIT-OBS-01-P0-3-CONTROLLED-VITEST
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 09:12 WASIT-OBS-01-P0-3-FINAL-47-47
+drwxr-sr-x  2 openhands openhands  4096 2026-12-07 11:41 WASIT-OBS-01-P0-3-FINAL-CLOSURE
+drwxr-sr-x  3 openhands openhands  4096 2026-12-08 08:41 WASIT-OBS-01-P0-3-FINAL-PRESERVATION
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 08:31 WASIT-OBS-01-P0-3-FINAL-VALIDATION
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 08:18 WASIT-OBS-01-P0-3-R1-FIX
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 20:16 WASIT-OBS-01-P0-3-SCHEDULER-SILENCE-FIX
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 08:48 WASIT-OBS-01-P0-3-VITEST-VALIDATION
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 09:34 WASIT-OBS-01-P2-0-DECISIONS
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 09:49 WASIT-OBS-01-P2-1-SECURE-HEARTBEAT
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 10:14 WASIT-OBS-01-P2-2-EXTERNAL-WATCHDOG
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 10:24 WASIT-OBS-01-P2-3-ALERT-ESCALATION
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 11:04 WASIT-OBS-01-P2-4-MONITORING-DASHBOARD
+drwxr-sr-x  3 openhands openhands  4096 2026-12-08 11:15 WASIT-OBS-01-P2-5-MONITORING-DRILLS
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 18:50 WASIT-POST-MERGE-GIT-VERIFICATION-01
+drwxr-sr-x  2 openhands openhands  4096 2026-12-08 11:27 WASIT-STRATEGIC-INVENTORY-AND-PRIORITY-AUDIT
+drwxr-sr-x  2 openhands openhands  4096 2026-12-06 11:42 WASIT-UNIQUE-WORK-REVIEW-01

@@ -1,0 +1,14 @@
+nohup: ignoring input
+# D2 FINAL SOURCE CHECK — 2026-12-09T09:46:13Z
+# compares each source cluster against its pre-copy manifest
+pgdata|files=3188|meta=SAME|content=SAME|bytes=143985302
+pgdata-afc10|files=2302|meta=SAME|content=SAME|bytes=109898688
+pgdata-demo|files=2046|meta=SAME|content=SAME|bytes=107598863
+pgdata-edge02|files=3181|meta=SAME|content=SAME|bytes=124938865
+pgdata-obs01|files=2915|meta=SAME|content=SAME|bytes=117956961
+pgdata-order01|files=3036|meta=SAME|content=SAME|bytes=121792963
+pgdata-p03test-20261208T085817Z|files=2042|meta=SAME|content=SAME|bytes=73282336
+pgdata-p205|files=3181|meta=SAME|content=SAME|bytes=144799225
+pgdata-pr10|files=3202|meta=SAME|content=SAME|bytes=124348042
+pgdata-rl01|files=1997|meta=SAME|content=SAME|bytes=89972502
+OVERALL=ALL_SOURCES_UNCHANGED

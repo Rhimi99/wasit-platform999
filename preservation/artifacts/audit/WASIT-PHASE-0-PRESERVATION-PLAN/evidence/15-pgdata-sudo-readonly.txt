@@ -1,0 +1,37 @@
+=== sudo availability ===
+sudo=NOPASSWD_OK
+
+=== pgdata (sudo ls, read-only) ===
+-- pgdata:
+total 136
+drwxr-x--- 19       100       102  4096 Dec  8 16:42 .
+drwxr-sr-x 24 openhands openhands  4096 Dec  8 08:58 ..
+-rw-------  1       100       102     3 Dec  3 19:15 PG_VERSION
+drwx------  7       100       102  4096 Dec  8 17:43 base
+drwx------  2       100       102  4096 Dec  8 19:14 global
+-- pgdata-demo:
+total 136
+drwx------ 19       100       102  4096 Dec  6 19:21 .
+drwxr-sr-x 24 openhands openhands  4096 Dec  8 08:58 ..
+-rw-------  1       100       102     3 Dec  6 19:20 PG_VERSION
+drwx------  6       100       102  4096 Dec  6 20:14 base
+drwx------  2       100       102  4096 Dec  6 20:13 global
+-- pgdata-p205:
+total 136
+drwxr-x--- 19       100       102  4096 Dec  1 06:32 .
+drwxr-sr-x 24 openhands openhands  4096 Dec  8 08:58 ..
+-rw-------  1       100       102     3 Nov 27 17:34 PG_VERSION
+drwx------  7       100       102  4096 Dec  1 09:03 base
+drwx------  2       100       102  4096 Dec  1 08:45 global
+
+=== sizes via sudo du ===
+/workspace/pgdata 138M
+/workspace/pgdata-afc10 106M
+/workspace/pgdata-demo 103M
+/workspace/pgdata-edge02 120M
+/workspace/pgdata-obs01 113M
+/workspace/pgdata-order01 117M
+/workspace/pgdata-p03test-20261208T085817Z 71M
+/workspace/pgdata-p205 139M
+/workspace/pgdata-pr10 119M
+/workspace/pgdata-rl01 87M
