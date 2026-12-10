@@ -21,8 +21,10 @@ import { postgresError } from '../src/lib/postgres-error.js';
  * test database (name ending in `_test`) supplied via `TEST_DATABASE_URL`.
  */
 
-const CONNECTION_STRING =
-  process.env.DATABASE_URL ?? 'postgresql://wasit:wasit_dev_password@localhost:5432/wasit_test';
+const CONNECTION_STRING = process.env.DATABASE_URL;
+if (!CONNECTION_STRING) {
+  throw new Error('DATABASE_URL is required for these specs; point it at 127.0.0.1:5434/wasit_test');
+}
 
 /** A second, independent connection pool — the same shape used by AI-02.3.2. */
 const poolB = new pg.Pool({ connectionString: CONNECTION_STRING, max: 5 });

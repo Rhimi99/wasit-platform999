@@ -72,15 +72,19 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     await client.end();
 
     const serverRoot = path.resolve(process.cwd(), 'src');
-    execSync(`DATABASE_URL="${TEST_DB_URL}" npx drizzle-kit migrate`, {
+    // `drizzle.config.ts` prefers `MIGRATION_DATABASE_URL` over `DATABASE_URL`,
+    // so an inherited deployment value would send the migrations to another
+    // database. Both are pinned to the authorised target here.
+    const childEnv = { ...process.env, DATABASE_URL: TEST_DB_URL, MIGRATION_DATABASE_URL: TEST_DB_URL };
+    execSync(`npx drizzle-kit migrate`, {
       cwd: path.resolve(serverRoot, '..'),
       stdio: 'inherit',
-      env: process.env,
+      env: childEnv,
     });
-    execSync(`DATABASE_URL="${TEST_DB_URL}" npx tsx src/scripts/seed.ts`, {
+    execSync(`npx tsx src/scripts/seed.ts`, {
       cwd: path.resolve(serverRoot, '..'),
       stdio: 'inherit',
-      env: process.env,
+      env: childEnv,
     });
 
     // The seeded reference market carries no `market` block, and the policy

@@ -17,8 +17,10 @@ import pg from 'pg';
  * supplied via `TEST_DATABASE_URL`.
  */
 
-const CONNECTION_STRING =
-  process.env.DATABASE_URL ?? 'postgresql://wasit:wasit_dev_password@localhost:5432/wasit_test';
+const CONNECTION_STRING = process.env.DATABASE_URL;
+if (!CONNECTION_STRING) {
+  throw new Error('DATABASE_URL is required for these specs; point it at 127.0.0.1:5434/wasit_test');
+}
 
 const pool = new pg.Pool({ connectionString: CONNECTION_STRING });
 
