@@ -49,7 +49,7 @@ const logsQuerySchema = z.object({
 });
 
 const alertsQuerySchema = z.object({
-  status: z.enum(['FIRING', 'RESOLVED']).optional(),
+  status: z.enum(['FIRING', 'RESOLVED', 'CLOSED']).optional(),
   since: z.string().datetime().optional(),
   limit: z.coerce.number().int().positive().max(200).optional(),
 });

@@ -143,6 +143,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: '/admin/security/recovery', key: 'admin.emergencyRecovery', icon: '🚨' },
   { to: '/admin/ai', key: 'admin.aiGovernance', icon: '🤖' },
   { to: '/admin/observability', key: 'admin.observability', icon: '📈' },
+  { to: '/admin/monitoring', key: 'admin.monitoring', icon: '🛰️' },
   { to: '/admin/privacy', key: 'admin.privacy', icon: '🔒' },
   { to: '/admin/audit', key: 'admin.audit', icon: '🔎' },
 ];

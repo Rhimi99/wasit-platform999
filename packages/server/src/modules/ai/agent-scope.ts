@@ -207,10 +207,11 @@ export const AGENT_SCOPE_CONTRACTS: Record<string, AgentScopeContract> = {
     agentKey: 'marketing-video-agent',
     specialization: 'Marketing video planning',
     allowedDomains: ['MARKETPLACE', 'MEDIA', 'B2B'],
-    // Reads the product it is planning for, its seller's display name and the
-    // videos already produced for it. It cannot write any of them: a render is
-    // an audited business write and stays in the media module (A2).
-    allowedTables: ['products', 'media_assets', 'suppliers', 'merchants', 'companies'],
+    // Reads the product it is planning for, its seller's display name, the
+    // product's own photographs and the videos already produced for it. It
+    // cannot write any of them: a render is an audited business write and stays
+    // in the media module (A2).
+    allowedTables: ['products', 'product_images', 'media_assets', 'suppliers', 'merchants', 'companies'],
     readOnly: true,
     prohibitedDomains: prohibited(['MARKETPLACE', 'MEDIA', 'B2B']),
     canDelegate: false,

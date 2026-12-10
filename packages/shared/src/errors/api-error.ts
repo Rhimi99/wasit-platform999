@@ -50,7 +50,11 @@ export type ErrorCode =
   // AI-SPEND-GUARD-01 — a paid provider is not callable because the deployment
   // has no active GLOBAL daily+monthly cost cap. Distinct from a spent limit
   // (429): this is a missing configuration, fixed by setting the caps.
-  | 'SPEND_GUARD_REQUIRED';
+  | 'SPEND_GUARD_REQUIRED'
+  // P2 — a product advert was requested for a product with no usable
+  // photograph. Distinct from VALIDATION_ERROR so the client can send the user
+  // straight to the upload step.
+  | 'PRODUCT_IMAGE_REQUIRED';
 
 export interface ApiErrorBody {
   error: {

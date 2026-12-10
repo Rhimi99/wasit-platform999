@@ -711,6 +711,24 @@ npx playwright install --with-deps chromium
 - **Retention of the counters**: a bucket expires with its window (≤ 300 s here) and is swept by the scheduler every `RATE_LIMIT_PURGE_INTERVAL_MINUTES` (15) in **bounded batches** (`RATE_LIMIT_PURGE_BATCH = 5_000`, up to 5 passes per run, `rate_limit_expires_idx`); a sweep only deletes rows whose `expires_at_ms <= now`, so it can never remove an active bucket or hand a budget back early, and it is idempotent across instances. The alert slot uses the same table (`…:alert:user:<id>`), so "one alert per account per window" is decided atomically by the shared store; a failed delivery is logged/counted and never costs the audit row, the 429, or the limit.
 - Tests: `tests/wcdc-emergency-unblock-hardening.test.ts` (27) — limit, IP rotation, per-account isolation, 401/403/404, client-supplied address ignored, fail-closed store, atomic concurrency on the Postgres store, audit/WCDC/alert coverage, one-alert-per-window under concurrency, failed delivery, bounded sweep (active bucket kept, no early budget, batched), ceiling clamps, no auto-containment.
 
+## P2 — صورة المنتج الحقيقية داخل فيديو التسويق (2026-12-08)
+
+- **قاعدة ملزمة**: لا فيديو تسويقي بلا صورة المنتج. المصدر الوحيد هو `loadProductImages(db, productId)`
+  في `src/lib/media/product-image-source.ts` (يقرأ `product_images` + `media_assets` لنفس المنتج فقط).
+- **الرفض**: `PRODUCT_IMAGE_REQUIRED` (422) من `modules/media/service.ts` ومن وكيل الفيديو. لا يوجد
+  مسار «تدهور صامت» إلى فيديو نصي — أُزيل حقل `degraded`.
+- **الهندسة**: `src/lib/media/render-image.ts` (`productBoxFor`, `imagePlateFilter`): شريط 0.30H–0.66H،
+  عرض ≤ 0.88W، `scale = min(boxW/srcW, boxH/srcH, 1)` — لا تكبير ولا قص.
+- **البوابة**: 7 فحوص صورة (`present/decoded/min_resolution/aspect_preserved/no_upscale/hash_match/frame_presence`).
+  `frame_presence` يقارن إطاراً حقيقياً من MP4 بالصورة؛ للصور أحادية اللون يُستخدم `meanAbsDiff` بدل الارتباط.
+- **نطاق الوكيل**: `product_images` أُضيفت إلى `allowedTables` في `modules/ai/agent-scope.ts` — بدونه يفشل
+  الوكيل بـ `TOOL_EXECUTION_FAILED` (حرس الجداول).
+- **تهيئة الاختبارات**: أي اختبار يشغّل الوكيل أو `POST /api/media/marketing-videos` **يجب** أن يزرع
+  صورة `READY` (‏≥600px) + صف `product_images`، وإلا 422/409. أمثلة: `tests/ai-video-agent.test.ts`,
+  `tests/marketing-video.test.ts` (رفع multipart حقيقي)، `tests/agent-video-download.test.ts`.
+- **التكلفة**: العرض بصورة ≈ 1.4× زمن الفيديو النصي (خلفية مموّهة لكل مشهد).
+- **غير منفَّذ**: image-to-video، إزالة خلفية، قص ذكي — قرارات لمرحلة لاحقة.
+
 ## Landing page (public marketing surface)
 
 - The homepage is the **dark navy premium** theme (`bg-ink-950`, i.e. `#050c24`). All other public routes keep the light/white header.

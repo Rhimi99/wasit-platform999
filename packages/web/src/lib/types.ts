@@ -1841,7 +1841,7 @@ export interface AlertEventRow {
   id: string;
   rule: string;
   severity: string;
-  status: 'FIRING' | 'RESOLVED';
+  status: 'FIRING' | 'RESOLVED' | 'CLOSED';
   summary: string;
   details: Record<string, unknown> | null;
   notifiedChannel: string | null;

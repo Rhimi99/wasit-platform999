@@ -7,6 +7,10 @@ import { assertRateLimitConfigOrExit } from './lib/rate-limit/boot.js';
 import { checkRateLimitStoreReadiness } from './lib/rate-limit/readiness.js';
 import { logger } from './lib/observability/logger.js';
 import { metrics } from './lib/observability/metrics.js';
+import {
+  startExternalHeartbeatFromEnv,
+  stopExternalHeartbeat,
+} from './lib/observability/external-heartbeat.js';
 
 const app = createApp();
 const port = env.PORT;
@@ -36,6 +40,12 @@ async function main(): Promise<void> {
       alertsEnabled: env.OBS_ALERTS_ENABLED,
     });
   });
+
+  // Outbound liveness signal for the external watchdog (P2-1). Best-effort:
+  // an unreachable monitor never affects serving. No inbound path is opened.
+  startExternalHeartbeatFromEnv();
+  process.on('SIGTERM', stopExternalHeartbeat);
+  process.on('SIGINT', stopExternalHeartbeat);
 
   if (env.SCHEDULER_ENABLED) {
     const handle = startScheduler({

@@ -1,0 +1,11 @@
+{
+  "name": "@wasit/watchdog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone external watchdog for WASIT heartbeats (OBS-01 / P2-2). No dependency on the application code.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -26,6 +26,7 @@ import { listRecentMarketingVideos } from '../media/service';
 import { ApiError, MARKETING_VIDEO_DURATION } from '@wasit/shared';
 import { env } from '../../lib/env';
 import { planTimeline, produceMarketingVideo, type ProducedVideo } from '../../lib/media/marketing-video';
+import { loadProductImages } from '../../lib/media/product-image-source';
 import { evaluateMarketingVideo, type QualityReport } from '../../lib/media/video-quality';
 import { VOICE_CATALOGUE, VIDEO_LANGUAGES, isVideoLanguage, resolveVoice, type VideoLanguage } from '../../lib/media/tts';
 import { MARKETING_OBJECTIVES, buildVideoScript, isMarketingObjective, type MarketingObjective } from '../../lib/media/video-script';
@@ -607,6 +608,7 @@ async function execMarketingVideoAgent(
     writesPlatformRows: false,
     publishes: false,
     durationWindow: { min: MARKETING_VIDEO_DURATION.min, max: MARKETING_VIDEO_DURATION.max },
+    requiresProductImage: true,
     supportedLanguages: VIDEO_LANGUAGES,
     objectives: MARKETING_OBJECTIVES,
     generatedAt: new Date().toISOString(),
@@ -714,6 +716,27 @@ async function execMarketingVideoAgent(
   };
 
   const wantsRender = input.render !== false;
+
+  // A marketing video of a product must show that product. The photographs are
+  // read from the product's own `media_assets` rows — the agent cannot pass a
+  // path, and nothing is fetched from the network.
+  const loadedImages = await loadProductImages(db, product.id, { limit: 8, readBytes: wantsRender });
+  if (wantsRender && loadedImages.images.length === 0) {
+    return refuse(
+      'PRODUCT_IMAGE_REQUIRED',
+      'This product has no usable photograph, so a product video cannot be produced. Add at least one image (600px+ long edge) and try again.',
+      {
+        images: {
+          required: true,
+          policy: 'GEOMETRIC_ONLY',
+          used: 0,
+          assets: [],
+          rejected: loadedImages.rejected,
+        },
+      },
+    );
+  }
+
   const voiceStatus = resolveVoice(language);
   let video: Record<string, unknown> | null = null;
   let quality: QualityReport | null = null;
@@ -752,6 +775,7 @@ async function execMarketingVideoAgent(
       produced = await timed('produce', () =>
         produceMarketingVideo({
           facts,
+          images: loadedImages.images,
           language,
           objective,
           audience,
@@ -766,7 +790,13 @@ async function execMarketingVideoAgent(
         evaluateMarketingVideo({
           file: produced!.file,
           produced: produced!,
-          expected: { language, width: env.VIDEO_WIDTH, height: env.VIDEO_HEIGHT, fps: env.VIDEO_FPS },
+          expected: {
+            language,
+            width: env.VIDEO_WIDTH,
+            height: env.VIDEO_HEIGHT,
+            fps: env.VIDEO_FPS,
+            images: loadedImages.images,
+          },
           productSource: [facts.name, facts.brand, facts.description, facts.price, facts.currencyCode, facts.sellerName]
             .filter(Boolean)
             .join(' '),
@@ -881,6 +911,18 @@ async function execMarketingVideoAgent(
         fps: env.VIDEO_FPS,
         maxBytes: env.MEDIA_MAX_VIDEO_BYTES,
       },
+    },
+    images: {
+      required: true,
+      policy: 'GEOMETRIC_ONLY',
+      used: produced?.images.length ?? loadedImages.images.length,
+      assets: (produced?.images ?? loadedImages.images).map((image) => ({
+        assetId: image.assetId,
+        width: image.width,
+        height: image.height,
+        sha256: image.sha256,
+      })),
+      rejected: loadedImages.rejected,
     },
     render,
     qualityGate: quality
