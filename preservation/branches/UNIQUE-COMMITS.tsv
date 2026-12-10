@@ -1,0 +1,9 @@
+branch	commit	subject
+verify/wcdc-11-stack	6c4e94fa8b5f3ee0de4b7ce9c37e2d8a72c77cef	integration: WCDC-08 (PR #14) CI filters
+verify/wcdc-11-stack	44bd3fb5449ea12d0df2208286befbb97bc82e82	integration: WCDC-04 (PR #12) onto the delegation stack
+verify/wcdc-11-stack	afadca13f538ab495d0acef9d8820f8c8a0a8d78	integration: WCDC-10 (PR #15) onto WCDC-06
+verify/wcdc-11-stack	fa3e5ba411782b361b090ce70d58f7480c85b88c	integration: WCDC-06 (PR #13) onto WCDC-02
+verify/wcdc-11-stack	178b704f388456bc9b9301925f64a3e793bbe490	integration: WCDC-02 (PR #11) onto master
+verify/wcdc-12-on-master	f39ff49ac26cd635b5f4a26ad33d0b31772ed8b4	verify: WCDC-04 (PR #12) on master 71e0369
+verify/wcdc-13-on-master	c4ef5e4a11e3c1460ac672e620bcca4550b63d81	verify: WCDC-06 (PR #13) on master 311ff09
+verify/wcdc-15-on-master	66bf453560a3ab07ee4782b1a1c6920b864381d0	verify: WCDC-10 (PR #15) on master 5bc5c2c

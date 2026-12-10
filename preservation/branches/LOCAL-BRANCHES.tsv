@@ -1,0 +1,81 @@
+branch	head	has_remote	unique_commits	last_date	subject
+GM-ACCESS-01	bbcb638bea11daa61b335898ebbfa8845e954682	yes	0	2026-11-25	feat(b2b): prove the RFQ journey end to end and fix what only the whole cycle sh
+afc-05	04a45ff787732b219ccfa846469c555d203c7cdf	no	0	2026-11-22	feat(ai): add video and partner operator surfaces, retention purge and scheduler
+afc-06	ebcd6879e29ac9756f1a69b1ee21e0d45949de84	yes	0	2026-11-22	chore(demo): operational scripts, per-account credentials, verified public demo
+afc-08	c7109564052fb1c64a461e281ab72aae01739040	yes	0	2026-11-22	feat(ai): create the dispute assistant task on reviewer assignment (AFC-08)
+afc-09	efe9b6808b87f2b7723516e719efee30ea3b2049	yes	0	2026-11-22	feat(ai): manage AI providers securely from the database (AI-04)
+afc-10	bfdce13fea0b379ac5bb2daf3fad7122e8017043	no	0	2026-11-22	docs(agents): record AI-05 spend-control invariants
+ai-first-completion	52e15099b979a8c2359ba36525b436feba5c4514	yes	0	2026-11-22	feat(ai): run the six remaining agents, scope B2B matching by consent, and serve
+ai-llm-01	eb0cbac52db0229c95cae9438ec60aad1f5d67b3	yes	0	2026-11-26	AI-LLM-01: one grounded generation path for every agent
+ai-rate-limit-01	39de50bc597fcb6da1b9f11d7816e577479bcb49	yes	0	2026-11-25	AI-RATE-LIMIT-01: per-class rate limits for every AI surface
+ai-rate-limit-hardening-01	d125e39f87da6d08e8b263bbe7223c4a6a3e4e94	yes	0	2026-11-25	AI-RATE-LIMIT-HARDENING-01: refuse per-process counters in production and stagin
+ai-spend-guard-01	747dc70eda6c6df4b8633aaad0b664aae026766e	yes	0	2026-11-25	feat(ai): refuse paid providers without a global spend cap (AI-SPEND-GUARD-01)
+ci-baseline-repair-01	e62b7249ffb2be4170837f6135584f836e26a3eb	yes	0	2026-11-27	ci: make the gate runnable again on master
+demo/public-url	9f2d7d995f54cd07ee5775196de9efe8e60ce9fd	yes	0	2026-11-22	feat(web): derive preview hosts from the demo origin and make the nav a phone dr
+demo/security-03	85f0d37c849859991da55500fa16152d56764ee0	yes	0	2026-11-22	feat(demo): give every demo fixture its own credential and cut its sessions (DEM
+docs/wcdc-edge-01-assessment	ba4d10b260adcd8e7da9b8803851496e502de4ec	yes	0	2026-12-02	docs(edge): assess the external edge and design the Cloudflare protection plan (
+feat/ai-tool-gateway-enforcement-01	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+feat/obs-01-p2-1-secure-heartbeat	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+feat/obs-01-p2-2-external-watchdog	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+feat/obs-01-p2-3-alert-delivery	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+feat/obs-01-p2-4-monitoring-dashboard	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+feat/obs-01-p2-5-monitoring-drills	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+feat/wcdc-01-security-center	552821d6a128c790a30ba103b96620a9b123f48f	yes	0	2026-11-27	feat(security): build the GM cyber defence centre (WASIT-WCDC-01)
+feat/wcdc-02-security-read-delegation	66931015c43f81a539425538f70e2a1459d9bb7d	yes	0	2026-11-28	feat(security): delegate security-centre reads explicitly (WASIT-WCDC-02)
+feature/external-launch-readiness-closure-01	4b7e42c75954cea9ad6af5368dd073738f71c773	no	0	2026-12-05	feat(pilot): send stable codes beside every server sentence and close the launch
+feature/global-market-intelligence-01	86a702e24b5ee587a2cb89af0a5391f249c21d59	no	0	2026-12-04	feat(markets): complete the market desk, market scope and enforcement tests
+feature/global-tax-engine-01	b985f6ca707cefdc401e9000b98bf180d8652d84	no	0	2026-12-04	feat(tax): add the global tax engine for the 17 WASIT markets
+feature/intermediary-commission-tax-legal-01	1c663eee401c78dfb9bd413cb9f166fbbf6668f2	no	0	2026-12-05	feat(tax): study the VAT treatment of the WASIT commission in 17 markets
+feature/market-db-validation-01	84d6c906cfa66628e9231da21e42faa4ae29e8e7	no	0	2026-12-04	test(market): prove RLS isolation and remove the gate's regressions
+feature/market-economic-scenarios-01	8fe234d00814779af1c99bc516c8186e3b605572	no	0	2026-12-05	feat(tax): make the economic assumptions editable and show who is liable
+feature/tax-market-entry-gate-01	83a7d48ff5054503d9105cf6c8b3bf308fabebba	no	0	2026-12-05	feat(tax): add the tax and market entry gate
+feature/tax-official-sources-verification-01	a17eedf6117412362d5e21fc2a869ffc0eefbf46	no	0	2026-12-04	chore(tax): verify the 60 registry rules against official sources
+feature/tax-remaining-51-verification-01	cf20159e3c67896b5a30380099a05e98d7c04d21	no	0	2026-12-05	chore(tax): verify 16 more rules against official gazettes and tax administratio
+feature/tn-commercial-pilot-protocol-01	026acef97a8ef3597c99ee698b435fc11bd27fa8	no	0	2026-12-05	feat(pilot): Tunisian commercial pilot protocol, rehearsed end to end
+feature/tn-commercial-pilot-readiness-01	81c32a3711ca9d8d8b3186ccb0fa6355174fd80a	no	0	2026-12-05	fix(pilot): four holes found by validating the instrument, and closed
+feature/tn-economic-evidence-closure-01	36f2dd7a9bf00c380151ac9673b5c0ff6a24ebdb	no	0	2026-12-05	fix(tax): read the Tunisian code instead of citing it
+feature/tn-measured-economic-pilot-01	2d287a26586d8169c91698f9d523dcefb8ff8f69	no	0	2026-12-05	feat(tax): measure Tunisia instead of assuming it
+feature/tn-owner-action-pack-01	36c6ad53bdf58be67fec0c32c5613554e9ea8a68	no	0	2026-12-05	docs(owner-pack): turn the launch register into 53 executable owner actions
+feature/tn-phase-0-owner-actions-01	f499117b4b7e8522aa899bce2803ba0cde6a7aa2	no	0	2026-12-05	docs(phase-0): record the scope conflict instead of guessing seven actions
+feature/tn-phase-0-owner-actions-02	7b64b3b006e08bcbaef5236c739d9f9549767a4e	no	0	2026-12-05	docs(phase-0): prepare the ten approved owner actions, nothing sent or bought
+feature/tn-pilot-admin-operations-01	8ee6277eeb0301433bc3a16cc6facdbaa2642c1f	no	0	2026-12-05	feat(pilot): admin operations centre over the existing engines
+feature/tn-pilot-admin-ui-verification-01	365e2fc1c284dd80474a53d65ad6adc036e2e312	no	0	2026-12-05	test(pilot-ui): verify the operations centre in a real browser
+feature/tn-pilot-reliability-closure-01	062e82bf51963299f03348a18724fe3ededde889	no	0	2026-12-05	fix(pilot): close R1–R4 — idempotency, concurrent writers, roles, cost doubl
+feature/wasit-a03-launch-scope-decision-01	27be2be165ed8af78495b605f2d46aff0a2276ad	no	0	2026-12-05	docs(a03): put the launch-scope decision on evidence instead of intuition
+feature/wasit-a03-owner-decision-record-01	b30942e66f2f4d0c048f41ef06b14a09387597bf	no	0	2026-12-05	docs(a03): record the owner's decision - S3, B2B and B2C inside Tunisia
+feature/wasit-complete-platform-profile-01	f5a6aac0d2ebb4ec90d36b03fe1a436c812d842b	no	0	2026-12-05	docs(profile): ship the complete Arabic platform dossier as print-ready PDF and 
+feature/wasit-institutional-dossier-01	50d4dee3b58933e4128ff522e83d76822f4d8fd7	no	0	2026-12-05	docs(dossier): add the institutional, legal and technical reference dossier
+fix/obs-01-p0-3-scheduler-silence	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	no	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+fix/p0-01-dependency-advisories	d67c95153a98e1a596109caeb091ea45f51756e5	yes	0	2026-12-01	test(e2e): wait for the price cells before reading them
+fix/p0-02-staging-secrets-defaults	5d8d9694cf1fae9f69a9e609dc0a61847ea3faf4	yes	0	2026-12-01	docs(agents): record the P0-02 secret-boot rules and the compose ordering trap
+fix/voice-pack-repair-01	b797be388eae707fcb994f46993b8e54a1c76f3c	yes	0	2026-11-27	fix(media): one ffprobe path and a gate that refuses to guess
+fix/wcdc-06-review-followups	fd722db26adba6b12b18103653f2ca217f9445a6	yes	0	2026-11-28	fix(security): close the six PR #11 review notes (WASIT-WCDC-06)
+fix/wcdc-08-ci-branch-filters	7a70a2bec6bbc5d2e4df4e062e88c01f6bdc4606	yes	0	2026-12-01	fix(ci): scope the concurrency key to one event type
+fix/wcdc-10-delegation-cap	4f696a069a76914e2a3715f70dab204256a092c2	yes	0	2026-11-28	fix(security): make the 30-day delegated-read ceiling absolute (WASIT-WCDC-10)
+fix/wcdc-edge-02-trusted-proxy-lab	f48a97667502e0771c957b38b494c489bd9deaa0	yes	0	2026-12-02	docs(edge): record the review results and the full green suite
+fix/wcdc-emergency-unblock-hardening	437a7290546d848fba330d3bd08c912420743081	yes	0	2026-11-30	fix(security): make the recovery alert and counter sweep race-proof
+fix/wcdc-hardening-01	78fc83d63b438eac82eb677be4dd31329fa08c5f	yes	0	2026-11-28	test(security): prove quarantine reaches the storage boundary; de-flake dispute 
+integration/unification-01	08a04234a3fdb94d1071c833235c19aeee47326a	yes	0	2026-12-10	test(db): pin the test database target and drop development fallbacks
+master	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	yes	0	2026-12-06	Close the AI Tool Gateway release gate (P3-6 / P3-8 / P3-9)
+obs-ops-01-wip	dd06d0de4719006907df21edb1cde28453eed9b7	yes	0	2026-11-22	OBS-OPS-01 hardening: capability-separated actions, reason dialog, SQL-side coun
+p1-piper-fix-01	4014ea102558835728302d2349600364a218168b	yes	0	2026-11-27	fix(media): install piper with the layout the app expects, and prove it in CI
+p1-test-isolation-01	6b21027a746a5e9759f1b690e2624f5fde80785c	yes	0	2026-11-27	test(p1): isolate the two count assertions and stop the agent-video spec skippin
+pr-02-admin-desks	666aa66f5deb5ac414ee5d855aba7d51ec71526e	yes	0	2026-11-22	feat(pr-02): add a categories desk that shows the tree as it is stored
+pr-10-notification-preferences	3d33fdc82d0fa6d57762296e2a533742951a7fd3	yes	0	2026-11-25	docs(pr-10): record the full server suite measured after the concurrency case
+preservation/complete-2026-12	08a04234a3fdb94d1071c833235c19aeee47326a	no	0	2026-12-10	test(db): pin the test database target and drop development fallbacks
+preservation/original-dirty-2026-12	b9e77cfaa73e09f9e16d6edcd7a1a6cf13c2e5da	no	1	2026-12-10	preserve: uncommitted state of the original worktree (feat/obs-01-p2-5-monitorin
+preservation/persist-02	54a60c0ba35fc304d4995b42c359b4884e5fa3b6	yes	0	2026-11-25	chore(preservation): widen the fetch refspec, write a sidecar per bundle, and ma
+preservation/wt-p2-05-audit-2026-12	dd2825ad667fbd83db2be2c4725547961a3557c0	no	1	2026-12-10	preserve: P2-05 audit test drafts from /workspace/wt/p2-05-audit
+preview/global-market-activation-01	ae46d85070a8c37dd524efde69a438cadd672efb	no	0	2026-12-03	feat(markets): selectable global markets with per-market currency and language
+verify/wcdc-11-stack	6c4e94fa8b5f3ee0de4b7ce9c37e2d8a72c77cef	no	5	2026-11-29	integration: WCDC-08 (PR #14) CI filters
+verify/wcdc-12-on-master	f39ff49ac26cd635b5f4a26ad33d0b31772ed8b4	no	1	2026-11-30	verify: WCDC-04 (PR #12) on master 71e0369
+verify/wcdc-13-on-master	c4ef5e4a11e3c1460ac672e620bcca4550b63d81	no	1	2026-11-29	verify: WCDC-06 (PR #13) on master 311ff09
+verify/wcdc-15-on-master	66bf453560a3ab07ee4782b1a1c6920b864381d0	no	1	2026-11-30	verify: WCDC-10 (PR #15) on master 5bc5c2c
+wasit-ai-killswitch-fleet-01	936542b72c74fb63c199381c2f40da03d36b8e47	yes	0	2026-11-26	fix(ai): close the fleet-switch review gaps and stabilise the AI harness
+wasit-copilot-01	1ef9c3d588e91bfb82793ba213cdfe32beb80486	yes	0	2026-11-26	WASIT-COPILOT-01: coordinate the specialist agents from one request
+wasit-gm-dashboard-01	e8c2ac0ba9a88e45395c9f4cb34360913cffa0cc	yes	0	2026-11-26	feat(admin): build centralized GM command center (WASIT-GM-DASHBOARD-01)
+wasit-master-p1-01	6b21027a746a5e9759f1b690e2624f5fde80785c	yes	0	2026-11-27	test(p1): isolate the two count assertions and stop the agent-video spec skippin
+wasit-p2-01-hono-security	e4cc3c8cd44b17da6e2ca4ec5ebbea5965f1ab0f	yes	0	2026-11-27	chore(deps): patch reachable hono and @hono/node-server advisories
+wasit-p2-02-pr4-conflicts	c18489014a32ddbb3012113b9700dfc166b674d7	yes	0	2026-11-27	Merge master into the AI fleet branch (P2-02 conflict resolution)
+wcdc-p1-f07-db-least-privilege	3779721c366716207cefc9669dca253c652c2352	yes	0	2026-12-02	feat(security): least-privilege database roles and a tamper-evident audit chain
+wcdc-p1-f08-emergency-recovery-ui	ca56e2eaeb63031a08dabd1e8798983817b3ec90	yes	0	2026-12-02	test(security): keep the F-08 fixtures off the hardening spec's addresses

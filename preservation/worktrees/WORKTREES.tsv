@@ -1,0 +1,20 @@
+path	branch	head	dirty_files	preservation	0	no local changes (clean)
+/workspace/project/wasit-platform999	refs/heads/feat/obs-01-p2-5-monitoring-drills	dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	49	preservation/original-dirty-2026-12 (b9e77cf)
+/workspace/integration	refs/heads/integration/unification-01	08a04234a3fdb94d1071c833235c19aeee47326a	0	pushed (integration/unification-01)
+/workspace/preserve/complete	refs/heads/preservation/complete-2026-12	08a04234a3fdb94d1071c833235c19aeee47326a	1	preservation workspace
+/workspace/preserve/original	refs/heads/preservation/original-dirty-2026-12	b9e77cfaa73e09f9e16d6edcd7a1a6cf13c2e5da	0	preservation workspace
+/workspace/preserve/p205	refs/heads/preservation/wt-p2-05-audit-2026-12	dd2825ad667fbd83db2be2c4725547961a3557c0	0	preservation workspace
+/workspace/wt/p1-iso	refs/heads/p1-test-isolation-01	6b21027a746a5e9759f1b690e2624f5fde80785c	2	documented only (node_modules untracked)
+/workspace/wt/p2-01-hono	refs/heads/wasit-p2-01-hono-security	e4cc3c8cd44b17da6e2ca4ec5ebbea5965f1ab0f	0	no local changes (clean)
+/workspace/wt/p2-02-pr4	refs/heads/wasit-p2-02-pr4-conflicts	c18489014a32ddbb3012113b9700dfc166b674d7	0	no local changes (clean)
+/workspace/wt/p2-05-audit	detached	a7fa4e78281d35e4272f7434e56558aceda1a7ee	3	preservation/wt-p2-05-audit-2026-12 (dd2825a)
+/workspace/wt/voice-pack-01	refs/heads/fix/voice-pack-repair-01	b797be388eae707fcb994f46993b8e54a1c76f3c	0	no local changes (clean)
+/workspace/wt/wcdc-01	refs/heads/feat/wcdc-02-security-read-delegation	66931015c43f81a539425538f70e2a1459d9bb7d	0	no local changes (clean)
+/workspace/wt/wcdc-04	refs/heads/fix/wcdc-hardening-01	78fc83d63b438eac82eb677be4dd31329fa08c5f	0	no local changes (clean)
+/workspace/wt/wcdc-06	refs/heads/fix/wcdc-06-review-followups	fd722db26adba6b12b18103653f2ca217f9445a6	0	no local changes (clean)
+/workspace/wt/wcdc-08	refs/heads/fix/wcdc-08-ci-branch-filters	7a70a2bec6bbc5d2e4df4e062e88c01f6bdc4606	0	no local changes (clean)
+/workspace/wt/wcdc-10	refs/heads/fix/wcdc-10-delegation-cap	4f696a069a76914e2a3715f70dab204256a092c2	0	no local changes (clean)
+/workspace/wt/wcdc-11-integration	refs/heads/verify/wcdc-11-stack	6c4e94fa8b5f3ee0de4b7ce9c37e2d8a72c77cef	0	no local changes (clean)
+/workspace/wt/wcdc-12-verify	refs/heads/verify/wcdc-12-on-master	f39ff49ac26cd635b5f4a26ad33d0b31772ed8b4	0	no local changes (clean)
+/workspace/wt/wcdc-13-verify	refs/heads/verify/wcdc-13-on-master	c4ef5e4a11e3c1460ac672e620bcca4550b63d81	0	no local changes (clean)
+/workspace/wt/wcdc-15-verify	refs/heads/verify/wcdc-15-on-master	66bf453560a3ab07ee4782b1a1c6920b864381d0	0	no local changes (clean)
