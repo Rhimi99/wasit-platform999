@@ -1,0 +1,2642 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index a72a799..d755a34 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -711,6 +711,24 @@ npx playwright install --with-deps chromium
+ - **Retention of the counters**: a bucket expires with its window (≤ 300 s here) and is swept by the scheduler every `RATE_LIMIT_PURGE_INTERVAL_MINUTES` (15) in **bounded batches** (`RATE_LIMIT_PURGE_BATCH = 5_000`, up to 5 passes per run, `rate_limit_expires_idx`); a sweep only deletes rows whose `expires_at_ms <= now`, so it can never remove an active bucket or hand a budget back early, and it is idempotent across instances. The alert slot uses the same table (`…:alert:user:<id>`), so "one alert per account per window" is decided atomically by the shared store; a failed delivery is logged/counted and never costs the audit row, the 429, or the limit.
+ - Tests: `tests/wcdc-emergency-unblock-hardening.test.ts` (27) — limit, IP rotation, per-account isolation, 401/403/404, client-supplied address ignored, fail-closed store, atomic concurrency on the Postgres store, audit/WCDC/alert coverage, one-alert-per-window under concurrency, failed delivery, bounded sweep (active bucket kept, no early budget, batched), ceiling clamps, no auto-containment.
+ 
++## P2 — صورة المنتج الحقيقية داخل فيديو التسويق (2026-12-08)
++
++- **قاعدة ملزمة**: لا فيديو تسويقي بلا صورة المنتج. المصدر الوحيد هو `loadProductImages(db, productId)`
++  في `src/lib/media/product-image-source.ts` (يقرأ `product_images` + `media_assets` لنفس المنتج فقط).
++- **الرفض**: `PRODUCT_IMAGE_REQUIRED` (422) من `modules/media/service.ts` ومن وكيل الفيديو. لا يوجد
++  مسار «تدهور صامت» إلى فيديو نصي — أُزيل حقل `degraded`.
++- **الهندسة**: `src/lib/media/render-image.ts` (`productBoxFor`, `imagePlateFilter`): شريط 0.30H–0.66H،
++  عرض ≤ 0.88W، `scale = min(boxW/srcW, boxH/srcH, 1)` — لا تكبير ولا قص.
++- **البوابة**: 7 فحوص صورة (`present/decoded/min_resolution/aspect_preserved/no_upscale/hash_match/frame_presence`).
++  `frame_presence` يقارن إطاراً حقيقياً من MP4 بالصورة؛ للصور أحادية اللون يُستخدم `meanAbsDiff` بدل الارتباط.
++- **نطاق الوكيل**: `product_images` أُضيفت إلى `allowedTables` في `modules/ai/agent-scope.ts` — بدونه يفشل
++  الوكيل بـ `TOOL_EXECUTION_FAILED` (حرس الجداول).
++- **تهيئة الاختبارات**: أي اختبار يشغّل الوكيل أو `POST /api/media/marketing-videos` **يجب** أن يزرع
++  صورة `READY` (‏≥600px) + صف `product_images`، وإلا 422/409. أمثلة: `tests/ai-video-agent.test.ts`,
++  `tests/marketing-video.test.ts` (رفع multipart حقيقي)، `tests/agent-video-download.test.ts`.
++- **التكلفة**: العرض بصورة ≈ 1.4× زمن الفيديو النصي (خلفية مموّهة لكل مشهد).
++- **غير منفَّذ**: image-to-video، إزالة خلفية، قص ذكي — قرارات لمرحلة لاحقة.
++
+ ## Landing page (public marketing surface)
+ 
+ - The homepage is the **dark navy premium** theme (`bg-ink-950`, i.e. `#050c24`). All other public routes keep the light/white header.
+diff --git a/docs/AI_MARKETING_VIDEO_AGENT.md b/docs/AI_MARKETING_VIDEO_AGENT.md
+index 3ac79e3..4eb12f5 100644
+--- a/docs/AI_MARKETING_VIDEO_AGENT.md
++++ b/docs/AI_MARKETING_VIDEO_AGENT.md
+@@ -39,6 +39,7 @@
+ | عدد المشاهد | `maxScenesPerVideo: 12` |
+ | المدة | `maxDurationSeconds: 120` (وسياسة المنصة 35–120ث) |
+ | الصلاحيات | `ai:use` فقط — لا صلاحية جديدة |
++| صورة المنتج | **إلزامية**: بلا صورة `READY` بحجم ≥ 600px يُرفض الطلب `PRODUCT_IMAGE_REQUIRED` (422) |
+ 
+ ## 5. لماذا لا يوجد منفّذ؟
+ 
+@@ -95,7 +96,10 @@
+ 
+ 1. المالك يختار منتجاً يملكه ويطلب فيديو (`POST /api/media/videos`).
+ 2. الخادم يبني `RenderSpec` من بيانات المنتج الحقيقية (اسم/وصف/سعر/عملة/بائع).
+-3. `StructuralVideoProvider` يرندر MP4 (حجم/معدل إطارات/مدة من الإعداد).
++2.أ **P2**: يقرأ صورة المنتج من `product_images` + `media_assets` (ملك المنتج نفسه فقط)،
++   ويعيد التحقق من البايتات (magic bytes + أبعاد + SHA-256). لا صورة ⇒ رفض صريح.
++3. `StructuralVideoProvider` يرندر MP4 (حجم/معدل إطارات/مدة من الإعداد) ويدمج الصورة
++   في شريط وسط الإطار فوق خلفية مموّهة من الصورة نفسها.
+ 4. `mp4.ts` يقيس المدة الفعلية؛ تجاوز السياسة = رفض (لا أصل `READY` كاذب).
+ 5. التخزين الخاص يحفظ الأصل؛ يُسجَّل الأصل والملكية والتكلفة.
+ 6. المعاينة/التنزيل عبر توكن موقّع قصير العمر فقط.
+diff --git a/docs/ARCHITECTURE_DECISIONS.md b/docs/ARCHITECTURE_DECISIONS.md
+index 9ccc09a..75721df 100644
+--- a/docs/ARCHITECTURE_DECISIONS.md
++++ b/docs/ARCHITECTURE_DECISIONS.md
+@@ -607,3 +607,68 @@
+ - **الحدود (معلنة)**: الشاشة لا تعمل إذا انتهت الجلسة أثناء الحظر (الدخول مرفوض أيضاً) — الحل عنوان غير محظور أو انتظار الانتهاء، وهو مذكور في الدليل. و`preview` يستهلك محاولة من الميزانية (5/60 افتراضاً) — مقصود لمنع قناة قراءة مجانية.
+ - **العواقب**: لا تغيير في RBAC ولا في الحدود ولا في الـkill switch ولا في أي سياسة؛ لا migration ولا seed؛ اختبارات الخادم `tests/wcdc-f08-recovery-ui.test.ts` (قاعدة حقيقية في CI) واختبارات الويب `tests/wcdc-f08-recovery-i18n.test.ts` (بلا قاعدة) وE2E `e2e/admin-security-recovery.spec.ts` (لا تنفيذ استرداد حقيقي).
+ - **`DECISION REQUIRED`**: (1) هل يُسمح لتفويض `blocks` برؤية محاولات كل الحسابات أم محاولات صاحب الطلب فقط؛ (2) هل تُضاف موافقة ثانية (عيون أربع) لرفع حظر نتج عن حادث `CRITICAL`؛ (3) هل يُزاد الافتراضي 5/60 في التشغيل الفعلي (السقف المجمَّد 20/300).
++
++## AD-P2-01 — مراقبة خارجية هجينة (Hybrid External Monitoring)
++
++- **السياق**: تدقيق P0-2 أثبت 12 ثغرة لا تستطيع الطبقة الداخلية كشفها، أخطرها G-1 (انقطاع DB يمنع إيصال تنبيهه لأن `db.insert(alertEvents)` يسبق `notify()` بلا حارس)، وG-3 (قاعدة `alert_scheduler_stale` تُقيَّم بواسطة الـscheduler الذي تراقبه)، وG-2/G-4 (موت العملية/الخادم/الحافة).
++- **الخيارات**: (أ) SaaS مُدار فقط؛ (ب) خادم مراقبة مستقل؛ (ج) self-hosted على نفس خادم WASIT؛ (د) هجين. (ج) مرفوض: يسقط مع ما يراقبه. (أ) و(ب) يقيّدان التخصيص أو يرفعان الجهد.
++- **القرار**: (د) **هجين من أربع طبقات**: فحص توفر مُدار خارج WASIT + Watchdog مستقل للنبضات + قناتان للتنبيه (أساسية واحتياطية) + لوحة قراءة فقط. **يُمنع** اعتبار أي مراقب على نفس خادم/شبكة/حاوية WASIT «مراقباً خارجياً مستقلاً»، ويُمنع أن تعتمد المراقبة الخارجية على قاعدة WASIT أو على `alert_events`.
++- **العواقب**: استقلال حقيقي وتكلفة 5–50$/شهر تقديرياً؛ اعتمادية خارجية جديدة وأسرار تحتاج إدارة. لا مساس بـP0-3 (47/47) ولا بأي ملف من ملفاته الستة.
++- **التفصيل**: `docs/AD-P2-01-HYBRID-MONITORING.md`.
++
++## AD-P2-02 — هوية نسخة مستقلة لكل نسخة تطبيق (حل R-2)
++
++- **السياق**: `heartbeat.ts` يحفظ النبضة داخل ذاكرة كل عملية؛ في نشر متعدّد النسخ تعطي نبضة نسخة واحدة انطباعاً كاذباً عن سلامة الأسطول، ونسخة ميتة لا تُرى، وكل النسخ ميتة = صمت تام.
++- **القرار**: `INSTANCE_ID` فريد وثابت + **بيان أسطول صريح** في المراقب (`expectedInstances`, `schedulerOwner`) + تقييم **لكل نسخة**: نسخة صامتة = WARNING · جميع النسخ صامتة = CRITICAL · نسخة غير معروفة = Configuration Drift · `schedulerOwner` صامت = CRITICAL. **يُمنع** استنتاج سلامة الأسطول من نبضة نسخة واحدة، ويُمنع إسقاط CRITICAL إلى WARNING لأن نسخة أخرى تنبض.
++- **السبب**: تقييم حتمي وقابل للتدقيق بلا انتخاب قائد ولا حالة موزّعة — الأبسط بين البدائل.
++- **العواقب**: متغيّر بيئة جديد لكل نسخة، وتحديث البيان يدوياً عند التوسّع (مقصود). لا تعديل على كود P0-3.
++- **التفصيل**: `docs/AD-P2-02-INSTANCE-IDENTITY.md`.
++
++## AD-P2-03 — نبضة موقّعة ومحصّنة (Secure Heartbeat)
++
++- **السياق**: النبضة إشارة أمنية: تزويرها يخفي عطلاً، وإعادة إرسالها تُوهم بحياة نسخة ميتة.
++- **القرار**: HMAC-SHA256 على `timestamp + "." + rawBody` بترويسات `X-Wasit-Signature/Timestamp/Key-Id` ومقارنة constant-time · نافذة **±5 دقائق** · `seq` تصاعدي لكل نسخة + `generation` لكشف إعادة التشغيل · **عمر النبضة يُحسب بساعة المراقب حصراً** (لا `sentAt`) · مفتاح لكل بيئة، مفتاحان نشطان للتدوير، إلغاء فوري · **يُمنع** تسجيل المفتاح أو التوقيع أو عرضهما في أي لوحة · حد حجم 2KB وحد معدل لكل نسخة.
++- **العواقب**: رفض مسجَّل وعدّاد لكل محاولة ⇒ يمكن التنبيه على معدل رفض مرتفع. لا مساس بأي مسار مستخدم.
++- **`DECISION REQUIRED`**: نطاق المفتاح (بيئة/نسخة)، إلزامية IP allowlist، الفاصل النهائي.
++- **التفصيل**: `docs/AD-P2-03-SECURE-HEARTBEAT.md`.
++
++## AD-P2-04 — كشف توقف Scheduler باستقلال عن Scheduler
++
++- **السياق**: في P0-3 تُقيَّم `alert_scheduler_stale` بواسطة الـscheduler نفسه؛ إن مات المؤقّت فلا تقييم ⇒ لا تنبيه (G-3).
++- **القرار**: يرسل التطبيق `schedulerEnabled` و`alertLoopAgeMs` (من `heartbeatSnapshot` القائم) مع كل نبضة؛ ويحسب المراقب العمر **بساعته** (آخر قيمة + الزمن المنقضي) بعتبة `max(3 × OBS_ALERT_INTERVAL_MINUTES, 15د)` **المطابقة لعتبة P0-3**. تمييز إلزامي بين: «التطبيق متاح وScheduler يعمل» / «التطبيق متاح وScheduler متوقف» (CRITICAL) / «التطبيق متوقف بالكامل» (CRITICAL مختلف) + حالة رابعة «معطّل إدارياً» (معلومة لا عطل).
++- **العواقب**: صفر تعديل على ملفات P0-3 (قراءة snapshot فقط)، ومنع تنبيهين متضاربين لنفس الحالة.
++- **التفصيل**: `docs/AD-P2-04-INDEPENDENT-WATCHDOG.md`.
++
++## AD-P2-05 — تنبيه انقطاع قاعدة البيانات مستقل عن الكتابة المحلية (G-1)
++
++- **السياق**: عند انقطاع DB يفشل `db.insert(alertEvents)` قبل `notify()` ⇒ لا صف ولا إشعار ولا تدقيق: التنبيه الوحيد الذي يعني «المنتج متوقف» لا يمكن إيصاله وقت الحاجة.
++- **القرار**: فصل مسار الكشف (فحص `/api/health/ready` + `dbUp` + غياب النبضات) ومسار القرار والإيصال (كلها في المراقب) عن السجل المحلي. **يُمنع** أن يكون إيصال تنبيه DB مشروطاً بأي كتابة في DB. عند تعذّر الكتابة المحلية: لا تُسقط الدورة، طابور إعادة محاولة محدود في الذاكرة + عدّاد إسقاط صريح `wasit_alert_events_dropped_total`. **إزالة تكرار** بمفتاح `sha256(env|target|instance|rule|transition|generation)` فريد لدى المراقب.
++- **ضمانات معلنة (لا ادّعاء)**: الإيصال الخارجي **at-least-once** (لا exactly-once) · السجل المحلي **best-effort/at-most-once** أثناء الانقطاع · الحادث نفسه **لا يُفقد** لأن سجله لدى المراقب لا لدى التطبيق.
++- **`DECISION REQUIRED`**: سعة الطابور، مدة الاحتفاظ، هل يبقى `alert_events` best-effort.
++- **التفصيل**: `docs/AD-P2-05-DATABASE-FAILURE-ALERTING.md`.
++
++## AD-P2-06 — دورة حياة التنبيه والتصعيد (OPEN → ACK → RESOLVED)
++
++- **السياق**: الإشعار الحالي يُرسل مرة واحدة بلا إقرار ولا إعادة محاولة ولا تصعيد؛ `notifiedResult='failed'` يُسجَّل ولا يُنتج إجراء.
++- **القرار**: آلة حالة `OPEN → ACK → RESOLVED` (+ `SUPPRESSED` محدود ومُدقَّق) · إشعارات على **الانتقالات فقط** + تذكير كل 15د بحد أقصى · **3 محاولات** بتراجع أسّي ثم **dead-letter** · **L1 عند T0، L2 عند T0+10د، L3 عند T0+30د** حيث T0 = لحظة `OPEN` **بغضّ النظر عن نجاح الإيصال** · قناة ثانية عند فشل الأساسية · تسجيل `openedAt/ackedAt/resolvedAt/MTTA/MTTR/deliveryAttempts/escalationHistory`. **`ACK` ≠ تعافٍ**: لا تُغلق الحادث ولا تُسجّل RESOLVED؛ RESOLVED فقط عند عودة الإشارة أو إغلاق يدوي مُدقَّق.
++- **العواقب**: تخزين حالة + سجل محاولات + dead-letter لدى المراقب؛ تعريف جهات L1/L2/L3.
++- **`DECISION REQUIRED`**: هوية L1/L2/L3، قناة الاحتياط ومزوّدها، سياسة التذكير، مَن يملك الإغلاق اليدوي.
++- **التفصيل**: `docs/AD-P2-06-ALERT-ESCALATION.md`.
++
++## AD-P2-07 — مراقبة المراقب (Dead-Man's Switch)
++
++- **السياق**: مراقب واحد بلا رقيب = صمت مزدوج: تتوقف المنصة ويتوقف من كان سيتكلم.
++- **القرار**: **يُمنع** أن تكون الخدمة مراقباً مستقلاً لنفسها، ويُمنع أن يعمل الرقيب على نفس المضيف/المزوّد/الحساب أو أن يشترك في القناة الوحيدة. يرسل المراقب نبضة دورية (60s مقترح) إلى **طرف ثانٍ مستقل**؛ صمت > 3 فواصل ⇒ تنبيه عبر **قناة مستقلة** برسالة صريحة: «المراقب لا يستجيب — لا تثق بصمت التنبيهات».
++- **العواقب**: طبقة ثانية بتكلفة بسيطة (غالباً ضمن الخطة المجانية)، وتمنع أسوأ سيناريو «لا شيء يعمل ولا أحد يعلم».
++- **`DECISION REQUIRED`**: هوية الطرف الثاني، الفاصل والعتبة.
++- **التفصيل**: `docs/AD-P2-07-MONITOR-OF-MONITOR.md`.
++
++## AD-P2-08 — لوحة مراقبة للقراءة فقط
++
++- **السياق**: `AdminObservabilityPage` تعرض الطبقة الداخلية فقط، ولا تعرف حالة كل نسخة ولا الحوادث الخارجية ولا MTTA/MTTR.
++- **القرار**: لوحة تعرض حالة كل نسخة، API، Scheduler، DB، آخر Heartbeat، التوفر وزمن الاستجابة، الحوادث المفتوحة/المغلقة، MTTA/MTTR، وتاريخ التصعيد. **للقراءة والمراقبة فقط**: يُمنع أي زر تشغيل/إيقاف أو أي صلاحية تشغيلية أو مالية، ويُمنع عرض الأسرار أو بيانات العملاء. `ACK` (إن مُنح) إجراء على سجل الحادث لدى المراقب لا على المنصة. المراقب الخارجي **لا يصل** إلى اللوحة.
++- **العواقب**: صفحة/قسم جديد في P2-4 يقرأ من المراقب؛ لا تغيير في الصفحة القائمة ولا في ملفات P0-3.
++- **`DECISION REQUIRED`**: صفحة عامة أم داخلية، مصدر بيانات اللوحة، مصدر `ACK`.
++- **التفصيل**: `docs/AD-P2-08-MONITORING-DASHBOARD.md`.
++
++> **ملاحظة**: قرارات P2 هي امتداد لسلسلة AD القائمة (آخرها AD-069) ولا تستبدل أي قرار سابق. نموذج التهديد ومعايير القبول في `docs/P2-0-THREAT-MODEL.md` و`docs/P2-0-ACCEPTANCE-CRITERIA.md`.
+diff --git a/packages/server/.env.example b/packages/server/.env.example
+index fb1a982..02b8a4d 100644
+--- a/packages/server/.env.example
++++ b/packages/server/.env.example
+@@ -182,6 +182,16 @@ OBS_ALERT_INTERVAL_MINUTES=5
+ OBS_ALERT_NOTIFY=log
+ OBS_ALERT_WEBHOOK_URL=
+ OBS_ALERT_WEBHOOK_TOKEN=
++# External heartbeat (P2-1). All three of URL + SECRET + INSTANCE_ID must be set,
++# or the emitter stays off. The secret signs the payload with HMAC-SHA256 and is
++# never sent; generate one with `openssl rand -hex 32`. INSTANCE_ID must be
++# unique per replica — there is no shared default.
++EXTERNAL_HEARTBEAT_URL=
++EXTERNAL_HEARTBEAT_SECRET=
++EXTERNAL_HEARTBEAT_KEY_ID=k1
++EXTERNAL_HEARTBEAT_INTERVAL_SECONDS=30
++EXTERNAL_HEARTBEAT_TIMEOUT_MS=3000
++INSTANCE_ID=
+ # Prometheus scrape endpoint at /metrics. Set METRICS_TOKEN to require a bearer
+ # token; otherwise restrict the endpoint to the scraping network.
+ METRICS_ENABLED=true
+diff --git a/packages/server/src/index.ts b/packages/server/src/index.ts
+index f79b4f1..2d6d13f 100644
+--- a/packages/server/src/index.ts
++++ b/packages/server/src/index.ts
+@@ -7,6 +7,10 @@ import { assertRateLimitConfigOrExit } from './lib/rate-limit/boot.js';
+ import { checkRateLimitStoreReadiness } from './lib/rate-limit/readiness.js';
+ import { logger } from './lib/observability/logger.js';
+ import { metrics } from './lib/observability/metrics.js';
++import {
++  startExternalHeartbeatFromEnv,
++  stopExternalHeartbeat,
++} from './lib/observability/external-heartbeat.js';
+ 
+ const app = createApp();
+ const port = env.PORT;
+@@ -37,6 +41,12 @@ async function main(): Promise<void> {
+     });
+   });
+ 
++  // Outbound liveness signal for the external watchdog (P2-1). Best-effort:
++  // an unreachable monitor never affects serving. No inbound path is opened.
++  startExternalHeartbeatFromEnv();
++  process.on('SIGTERM', stopExternalHeartbeat);
++  process.on('SIGINT', stopExternalHeartbeat);
++
+   if (env.SCHEDULER_ENABLED) {
+     const handle = startScheduler({
+       rolloverIntervalMinutes: env.SUBSCRIPTION_ROLLOVER_INTERVAL_MINUTES,
+diff --git a/packages/server/src/lib/env.ts b/packages/server/src/lib/env.ts
+index c24c2ef..bc7b4ff 100644
+--- a/packages/server/src/lib/env.ts
++++ b/packages/server/src/lib/env.ts
+@@ -556,6 +556,15 @@ const envSchema = z.object({
+     .default('true')
+     .transform((v) => v === 'true'),
+   METRICS_TOKEN: z.string().optional(),
++  // External heartbeat (P2-1). Off unless URL + signing secret + instance id are
++  // all present: an emitter that cannot be authenticated or identified must not
++  // run, and it must never invent a shared identity (AD-P2-02/AD-P2-03).
++  EXTERNAL_HEARTBEAT_URL: z.string().default(''),
++  EXTERNAL_HEARTBEAT_SECRET: z.string().optional(),
++  EXTERNAL_HEARTBEAT_KEY_ID: z.string().default('k1'),
++  EXTERNAL_HEARTBEAT_INTERVAL_SECONDS: z.coerce.number().int().positive().default(30),
++  EXTERNAL_HEARTBEAT_TIMEOUT_MS: z.coerce.number().int().positive().default(3000),
++  INSTANCE_ID: z.string().default(''),
+   // Read cache for hot, rarely-changing reference reads (geo catalogue,
+   // categories, SEO sitemap). Disabled by default so tests and one-off commands
+   // always see the source; each deployment enables it with a TTL it is happy to
+@@ -770,6 +779,7 @@ if (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') {
+       SMS_HTTP_PASSWORD: env.SMS_HTTP_PASSWORD,
+       METRICS_TOKEN: env.METRICS_TOKEN,
+       OBS_ALERT_WEBHOOK_TOKEN: env.OBS_ALERT_WEBHOOK_TOKEN,
++      EXTERNAL_HEARTBEAT_SECRET: env.EXTERNAL_HEARTBEAT_SECRET,
+     }),
+   ];
+   if (violations.length > 0) {
+diff --git a/packages/server/src/lib/media/marketing-video.ts b/packages/server/src/lib/media/marketing-video.ts
+index 3bb42bc..822c4c2 100644
+--- a/packages/server/src/lib/media/marketing-video.ts
++++ b/packages/server/src/lib/media/marketing-video.ts
+@@ -6,6 +6,7 @@ import { env } from '../env.js';
+ import { mixVoiceoverTrack } from './audio-mix.js';
+ import { ffmpegBin } from './binaries.js';
+ import { MUSIC_PROVENANCE, renderMusicBed } from './music.js';
++import { imagePlateFilter, productBoxFor, type RenderImageInput } from './render-image.js';
+ import { resolveVoice, synthesizeSpeech, type VideoLanguage, type VoiceDefinition } from './tts.js';
+ import {
+   buildVideoScript,
+@@ -103,6 +104,8 @@ export function wrapForSubtitle(text: string, maxChars: number, language: VideoL
+ }
+ 
+ export interface SceneTimeline extends ScriptScene {
++  /** Set when this scene is composed on one of the merchant's photographs. */
++  imageAssetId?: string;
+   startSeconds: number;
+   endSeconds: number;
+   durationSeconds: number;
+@@ -179,6 +182,8 @@ export function planTimeline(
+   return { scenes, totalSeconds: total };
+ }
+ 
++export type CopyLayout = 'TEXT_ONLY' | 'PRODUCT';
++
+ export function buildMarketingAss(
+   timeline: PlannedTimeline,
+   language: VideoLanguage,
+@@ -186,13 +191,14 @@ export function buildMarketingAss(
+   width: number,
+   height: number,
+   facts?: { brand?: string | null; price?: string | null; currencyCode?: string | null },
++  layout: CopyLayout = 'TEXT_ONLY',
+ ): { ass: string; cues: number } {
+   const palette = paletteFor(style);
+   const font = fontFor(language);
+   const subtitleChars = language === 'zh' ? 16 : 34;
+   const margin = Math.round(width * 0.07);
+ 
+-  const titleBase = Math.round(height / 13);
++  const titleBase = Math.round(height / (layout === 'PRODUCT' ? 16 : 13));
+   const bulletSize = Math.round(height / 30);
+   const subtitleSize = Math.round(height / 32);
+   const ctaSize = Math.round(height / 21);
+@@ -210,7 +216,7 @@ export function buildMarketingAss(
+     '[V4+ Styles]',
+     'Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+     `Style: Brand,${font},${brandSize},${assColour(palette.accent)},&H64000000,&H00000000,1,0,0,0,100,100,3,0,1,2,0,7,${margin},${margin},${Math.round(height * 0.055)},1`,
+-    `Style: Title,${font},${titleBase},${assColour(palette.fg)},&H70000000,&H00000000,1,0,0,0,100,100,0,0,1,3,1,8,${margin},${margin},${Math.round(height * 0.15)},1`,
++    `Style: Title,${font},${titleBase},${assColour(palette.fg)},&H70000000,&H00000000,1,0,0,0,100,100,0,0,1,3,1,8,${margin},${margin},${Math.round(height * (layout === 'PRODUCT' ? 0.10 : 0.15))},1`,
+     `Style: Bullet,${font},${bulletSize},${assColour(palette.fg)},&H60000000,&H00000000,0,0,0,0,100,100,0,0,1,2,1,5,${margin},${margin},0,1`,
+     `Style: Quote,${font},${bulletSize},${assColour(palette.accent)},&H60000000,&H00000000,0,1,0,0,100,100,0,0,1,2,1,5,${margin},${margin},0,1`,
+     `Style: Price,${font},${priceSize},${assColour(palette.to)},${assColour(palette.accent)},&H00000000,1,0,0,0,100,100,0,0,3,${Math.round(height / 90)},0,5,${margin},${margin},0,1`,
+@@ -224,6 +230,14 @@ export function buildMarketingAss(
+ 
+   let cues = 0;
+   const total = timeline.totalSeconds;
++  // With a photograph the product owns the 30–66% band: copy moves above and
++  // below it instead of being drawn across the product itself.
++  const productLayout = layout === 'PRODUCT';
++  const priceY = Math.round(height * (productLayout ? 0.21 : 0.45));
++  const captionY = Math.round(height * (productLayout ? 0.265 : 0.525));
++  const bulletTop = Math.round(height * (productLayout ? 0.7 : 0.52));
++  const bulletStep = Math.round(height * (productLayout ? 0.055 : 0.06));
++  const ctaY = Math.round(height * (productLayout ? 0.73 : 0.5));
+ 
+   // Wordmark and progress rail are drawn once and stay for the whole cut.
+   lines.push(
+@@ -250,7 +264,7 @@ export function buildMarketingAss(
+       const fittedCta = fitTitle(scene.headline, ctaSize, width - margin * 3, language, height);
+       lines.push(
+         `Dialogue: 0,${assTime(headlineStart)},${assTime(headlineEnd)},Cta,,0,0,0,,` +
+-          `{\\fad(220,220)\\an5\\pos(${Math.round(width / 2)},${Math.round(height * 0.5)})\\fs${fittedCta}}${assEscape(scene.headline)}`,
++          `{\\fad(220,220)\\an5\\pos(${Math.round(width / 2)},${ctaY})\\fs${fittedCta}}${assEscape(scene.headline)}`,
+       );
+       cues += 1;
+     } else {
+@@ -271,21 +285,20 @@ export function buildMarketingAss(
+       const fittedPrice = fitTitle(priceText, priceSize, width - margin * 4, language, height);
+       lines.push(
+         `Dialogue: 0,${assTime(headlineStart)},${assTime(headlineEnd)},Price,,0,0,0,,` +
+-          `{\\fad(260,260)\\fs${fittedPrice}\\pos(${Math.round(width / 2)},${Math.round(height * 0.45)})}${assEscape(priceText)}`,
++          `{\\fad(260,260)\\fs${fittedPrice}\\pos(${Math.round(width / 2)},${priceY})}${assEscape(priceText)}`,
+       );
+       cues += 1;
+       const caption = [facts.currencyCode, facts.brand].filter(Boolean).join('  ·  ');
+       if (caption) {
+         lines.push(
+           `Dialogue: 0,${assTime(headlineStart + 0.5)},${assTime(headlineEnd)},Quote,,0,0,0,,` +
+-            `{\\fad(260,260)\\an5\\pos(${Math.round(width / 2)},${Math.round(height * 0.525)})}${assEscape(caption)}`,
++            `{\\fad(260,260)\\an5\\pos(${Math.round(width / 2)},${captionY})}${assEscape(caption)}`,
+         );
+         cues += 1;
+       }
+     }
+ 
+     const bullets = scene.bullets.filter(Boolean);
+-    const bulletTop = Math.round(height * 0.52);
+     bullets.forEach((bullet, bulletIndex) => {
+       const start = headlineStart + 0.35 + bulletIndex * 0.55;
+       if (start >= headlineEnd) return;
+@@ -294,7 +307,7 @@ export function buildMarketingAss(
+       // stacked layout already separates the items.
+       const rtl = language === 'ar' || language === 'ar-TN';
+       const prefix = scene.kind === 'detail' || rtl ? '' : '•  ';
+-      const y = bulletTop + bulletIndex * Math.round(height * 0.06);
++      const y = bulletTop + bulletIndex * bulletStep;
+       lines.push(
+         `Dialogue: 0,${assTime(start)},${assTime(headlineEnd)},${styleName},,0,0,0,,` +
+           `{\\fad(220,220)\\an5\\pos(${Math.round(width / 2)},${y})}${assEscape(prefix + bullet)}`,
+@@ -333,6 +346,8 @@ export function fitTitle(text: string, baseSize: number, maxWidth: number, langu
+ 
+ export interface ProduceInput {
+   facts: ProductFacts;
++  /** The merchant's photographs. Empty means a text-only cut. */
++  images?: RenderImageInput[];
+   language: VideoLanguage;
+   objective: MarketingObjective;
+   audience: 'B2B' | 'B2C';
+@@ -350,6 +365,8 @@ export interface ProducedVideo {
+   /** Set when the language has no usable voice — the render still happens. */
+   voiceGap: string | null;
+   music: typeof MUSIC_PROVENANCE;
++  /** Images that were actually composited, in scene order. */
++  images: RenderImageInput[];
+   subtitleCues: number;
+   frames: { width: number; height: number; fps: number };
+ }
+@@ -362,8 +379,25 @@ async function renderSceneClip(
+   height: number,
+   fps: number,
+   reverse: boolean,
++  image?: { path: string; width: number; height: number },
+ ): Promise<void> {
+   const duration = scene.durationSeconds;
++
++  if (image) {
++    const box = productBoxFor(image.width, image.height, width, height);
++    await run(ffmpegBin(), [
++      '-hide_banner', '-loglevel', 'error',
++      '-loop', '1', '-framerate', String(fps), '-t', duration.toFixed(3), '-i', image.path,
++      '-filter_complex', imagePlateFilter(box, width, height, fps, duration),
++      '-map', '[v]',
++      '-t', duration.toFixed(3),
++      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
++      '-r', String(fps),
++      '-y', outFile,
++    ], { timeout: 180_000, maxBuffer: 8 * 1024 * 1024 });
++    return;
++  }
++
+   const x1 = reverse ? 0 : width;
+   const y1 = reverse ? 0 : height;
+   const source =
+@@ -417,11 +451,31 @@ export async function produceMarketingVideo(input: ProduceInput): Promise<Produc
+   }
+ 
+   const timeline = planTimeline(script, voiceSeconds, input.targetSeconds);
+-  const { ass, cues } = buildMarketingAss(timeline, input.language, input.style, width, height, {
+-    brand: input.facts.brand,
+-    price: input.facts.price,
+-    currencyCode: input.facts.currencyCode,
+-  });
++  const images = (input.images ?? []).filter((image) => image.bytes.length > 0);
++
++  // One file per distinct asset; a 5-image cut writes 5 files, not 25.
++  const imageFiles = new Map<string, string>();
++  for (const image of images) {
++    if (imageFiles.has(image.assetId)) continue;
++    const extension = image.mimeType === 'image/png' ? 'png' : image.mimeType === 'image/webp' ? 'webp' : 'jpg';
++    const file = path.join(input.workDir, `image-${image.assetId}.${extension}`);
++    await writeFile(file, image.bytes);
++    imageFiles.set(image.assetId, file);
++  }
++
++  const { ass, cues } = buildMarketingAss(
++    timeline,
++    input.language,
++    input.style,
++    width,
++    height,
++    {
++      brand: input.facts.brand,
++      price: input.facts.price,
++      currencyCode: input.facts.currencyCode,
++    },
++    images.length > 0 ? 'PRODUCT' : 'TEXT_ONLY',
++  );
+   const assPath = path.join(input.workDir, 'overlay.ass');
+   await writeFile(assPath, ass, 'utf8');
+ 
+@@ -429,7 +483,18 @@ export async function produceMarketingVideo(input: ProduceInput): Promise<Produc
+   for (let i = 0; i < timeline.scenes.length; i += 1) {
+     const scene = timeline.scenes[i];
+     const clipPath = path.join(input.workDir, `scene-${scene.index}.mp4`);
+-    await renderSceneClip(scene, palette, clipPath, width, height, fps, i % 2 === 1);
++    const image = images.length > 0 ? images[i % images.length] : null;
++    if (image) scene.imageAssetId = image.assetId;
++    await renderSceneClip(
++      scene,
++      palette,
++      clipPath,
++      width,
++      height,
++      fps,
++      i % 2 === 1,
++      image ? { path: imageFiles.get(image.assetId) as string, width: image.width, height: image.height } : undefined,
++    );
+     clipPaths.push(clipPath);
+   }
+ 
+@@ -510,6 +575,7 @@ export async function produceMarketingVideo(input: ProduceInput): Promise<Produc
+     voice: resolved.voice,
+     voiceGap: resolved.reason,
+     music: MUSIC_PROVENANCE,
++    images,
+     subtitleCues: cues,
+     frames: { width, height, fps },
+   };
+diff --git a/packages/server/src/lib/media/video-provider.ts b/packages/server/src/lib/media/video-provider.ts
+index 665d9b0..d0c3f66 100644
+--- a/packages/server/src/lib/media/video-provider.ts
++++ b/packages/server/src/lib/media/video-provider.ts
+@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { env } from '../env.js';
++import { imagePlateFilter, productBoxFor } from './render-image.js';
+ import type { RenderSpec, RenderedVideo, VideoGenerationProvider } from './video-types.js';
+ 
+ /**
+@@ -126,7 +127,11 @@ export interface RenderSlide {
+   lines: string[];
+ }
+ 
+-export function planRenderSlides(spec: RenderSpec, slideSeconds: number): RenderSlide[] {
++export function planRenderSlides(
++  spec: RenderSpec,
++  slideSeconds: number,
++  layout: 'TEXT_ONLY' | 'PRODUCT' = 'TEXT_ONLY',
++): RenderSlide[] {
+   const copy = COPY[spec.language];
+   const priceLine = spec.price ? `${spec.price} ${spec.currencyCode}` : '';
+   const sellerLine = spec.sellerName ?? '';
+@@ -135,7 +140,9 @@ export function planRenderSlides(spec: RenderSpec, slideSeconds: number): Render
+ 
+   const slides: Array<{ style: 'Title' | 'Body'; lines: string[] }> = [
+     { style: 'Title', lines: [copy.intro, spec.productName] },
+-    { style: 'Body', lines: [spec.description.slice(0, 240)] },
++    // With a photograph the copy must stay below the product band, so the
++    // description is shortened instead of growing up into the image.
++    { style: 'Body', lines: [spec.description.slice(0, layout === 'PRODUCT' ? 110 : 240)] },
+     { style: 'Title', lines: priceAndSeller.length > 0 ? priceAndSeller : [spec.productName] },
+     { style: 'Title', lines: [audienceLine, copy.cta] },
+   ];
+@@ -149,7 +156,13 @@ export function planRenderSlides(spec: RenderSpec, slideSeconds: number): Render
+   }));
+ }
+ 
+-export function buildAss(spec: RenderSpec, width: number, height: number, slideSeconds: number): string {
++export function buildAss(
++  spec: RenderSpec,
++  width: number,
++  height: number,
++  slideSeconds: number,
++  layout: 'TEXT_ONLY' | 'PRODUCT' = 'TEXT_ONLY',
++): string {
+   const palette = STYLE_PALETTE[spec.style];
+   const copy = COPY[spec.language];
+   const font = fontFor(spec);
+@@ -166,7 +179,9 @@ export function buildAss(spec: RenderSpec, width: number, height: number, slideS
+     '',
+     '[V4+ Styles]',
+     'Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+-    `Style: Title,${font},${titleSize},${assColor(palette.fg)},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,1,5,40,40,40,1`,
++    layout === 'PRODUCT'
++      ? `Style: Title,${font},${titleSize},${assColor(palette.fg)},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,1,8,40,40,${Math.round(height * 0.10)},1`
++      : `Style: Title,${font},${titleSize},${assColor(palette.fg)},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,1,5,40,40,40,1`,
+     `Style: Body,${font},${bodySize},${assColor(palette.fg)},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,1,2,40,40,60,1`,
+     '',
+     '[Events]',
+@@ -176,7 +191,7 @@ export function buildAss(spec: RenderSpec, width: number, height: number, slideS
+   // Escape each line, then join with a real ASS line break. Joining *before*
+   // escaping would have produced `\\N`, which libass renders as the literal
+   // characters rather than a newline (the price/seller slide used to do that).
+-  planRenderSlides(spec, slideSeconds).forEach((slide) => {
++  planRenderSlides(spec, slideSeconds, layout).forEach((slide) => {
+     const text = slide.lines.map(assEscape).join('\\N');
+     lines.push(
+       `Dialogue: 0,${fmtTime(slide.startSeconds)},${fmtTime(slide.endSeconds)},${slide.style},,0,0,0,,${text}`,
+@@ -220,26 +235,57 @@ export class StructuralVideoProvider implements VideoGenerationProvider {
+     const palette = STYLE_PALETTE[spec.style];
+     const fontsDir = resolveFontsDir();
+ 
++    // A reference without bytes is refused rather than dereferenced: the
++    // renderer never fetches a URL, so a crafted `imageUrl` cannot reach the
++    // network or the filesystem.
++    if (spec.imageUrl && (!spec.images || spec.images.length === 0)) {
++      throw new Error(`image reference ${spec.imageUrl} was supplied without bytes; the renderer does not fetch URLs`);
++    }
++    const image = spec.images?.[0] ?? null;
++    const layout = image ? 'PRODUCT' : 'TEXT_ONLY';
++
+     const dir = await mkdtemp(path.join(os.tmpdir(), 'wasit-video-'));
+     const assPath = path.join(dir, 'slides.ass');
+     const outPath = path.join(dir, 'out.mp4');
+-    await writeFile(assPath, buildAss(spec, width, height, slideSeconds), 'utf8');
++    await writeFile(assPath, buildAss(spec, width, height, slideSeconds, layout), 'utf8');
+ 
+     const assFilter = `ass=${assPath}${fontsDir ? `:fontsdir=${fontsDir}` : ''}`;
+ 
+     try {
+-      await run(ffmpeg, [
+-        '-hide_banner',
+-        '-loglevel', 'error',
+-        '-f', 'lavfi',
+-        '-i', `color=c=${rgbHex(palette.accent)}:s=${width}x${height}:r=${fps}:d=${duration}`,
+-        '-vf', assFilter,
+-        '-c:v', 'libx264',
+-        '-pix_fmt', 'yuv420p',
+-        '-movflags', '+faststart',
+-        '-t', String(duration),
+-        '-y', outPath,
+-      ]);
++      if (image) {
++        const extension = image.mimeType === 'image/png' ? 'png' : image.mimeType === 'image/webp' ? 'webp' : 'jpg';
++        const imagePath = path.join(dir, `product.${extension}`);
++        await writeFile(imagePath, image.bytes);
++        const box = productBoxFor(image.width, image.height, width, height);
++        await run(ffmpeg, [
++          '-hide_banner',
++          '-loglevel', 'error',
++          '-loop', '1',
++          '-framerate', String(fps),
++          '-t', String(duration),
++          '-i', imagePath,
++          '-filter_complex', `${imagePlateFilter(box, width, height, fps, duration, '[0:v]')};[v]${assFilter}[vout]`,
++          '-map', '[vout]',
++          '-c:v', 'libx264',
++          '-pix_fmt', 'yuv420p',
++          '-movflags', '+faststart',
++          '-t', String(duration),
++          '-y', outPath,
++        ]);
++      } else {
++        await run(ffmpeg, [
++          '-hide_banner',
++          '-loglevel', 'error',
++          '-f', 'lavfi',
++          '-i', `color=c=${rgbHex(palette.accent)}:s=${width}x${height}:r=${fps}:d=${duration}`,
++          '-vf', assFilter,
++          '-c:v', 'libx264',
++          '-pix_fmt', 'yuv420p',
++          '-movflags', '+faststart',
++          '-t', String(duration),
++          '-y', outPath,
++        ]);
++      }
+       const bytes = await readFile(outPath);
+       return {
+         bytes,
+diff --git a/packages/server/src/lib/media/video-quality.ts b/packages/server/src/lib/media/video-quality.ts
+index 916d726..ffca4ad 100644
+--- a/packages/server/src/lib/media/video-quality.ts
++++ b/packages/server/src/lib/media/video-quality.ts
+@@ -1,9 +1,14 @@
+ import { execFile } from 'node:child_process';
++import { mkdtemp, rm, writeFile } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import path from 'node:path';
+ import { promisify } from 'node:util';
+ import { env } from '../env.js';
+ import { ffmpegBin, ffprobeBin, ffprobeProblem } from './binaries.js';
+ import { MARKETING_VIDEO_DURATION } from '@wasit/shared';
+ import type { ProducedVideo, SceneTimeline } from './marketing-video.js';
++import { productBoxFor, sha256Of, type RenderImageInput } from './render-image.js';
++import { resolveMediaStorage } from './resolve.js';
+ import type { VideoLanguage } from './tts.js';
+ 
+ const run = promisify(execFile);
+@@ -264,10 +269,21 @@ function untraceableNumbers(copy: string, allowed: Set<string>): string[] {
+   });
+ }
+ 
++export interface EvaluateImage extends RenderImageInput {
++  storageKey?: string;
++}
++
+ export interface EvaluateInput {
+   file: string;
+   produced: ProducedVideo;
+-  expected: { language: VideoLanguage; width: number; height: number; fps: number };
++  expected: {
++    language: VideoLanguage;
++    width: number;
++    height: number;
++    fps: number;
++    /** When present, the product-photograph checks run and are required. */
++    images?: EvaluateImage[];
++  };
+   /** Product text the copy may quote; used to trace every number it states. */
+   productSource: string;
+ }
+@@ -439,6 +455,118 @@ export async function evaluateMarketingVideo(input: EvaluateInput): Promise<Qual
+   const subtitleIssue = subtitleSyncIssue(produced.timeline.scenes, produced.subtitleCues);
+   add('text.subtitles', 'ترجمة نصية متزامنة', subtitleIssue === null, subtitleIssue ?? `${produced.subtitleCues} cues inside their scene windows`);
+ 
++  // Product-photograph checks. They only run when the caller declares the
++  // images it composed, so a text-only cut keeps its previous contract.
++  const images = expected.images ?? [];
++  if (images.length > 0) {
++    add('image.present', 'صورة منتج حقيقية في الفيديو', true, `${images.length} product image(s) supplied to the renderer`);
++
++    const undecodable = images.filter((i) => !(i.width > 0 && i.height > 0 && i.bytes.length > 0));
++    add(
++      'image.decoded',
++      'الصور قابلة للفك',
++      undecodable.length === 0,
++      undecodable.length === 0 ? 'every image decoded to positive dimensions' : `${undecodable.length} image(s) failed to decode`,
++    );
++
++    const small = images.filter((i) => Math.max(i.width, i.height) < 600);
++    add(
++      'image.min_resolution',
++      'دقة الصورة كافية',
++      small.length === 0,
++      small.length === 0 ? 'all images have a long edge ≥ 600px' : small.map((i) => `${i.width}x${i.height}`).join(', '),
++    );
++
++    const geometry = images.map((image) => ({
++      image,
++      box: productBoxFor(image.width, image.height, expected.width, expected.height),
++    }));
++    const distorted = geometry.filter(({ image, box }) => {
++      const source = image.width / image.height;
++      const rendered = box.w / box.h;
++      return Math.abs(rendered - source) / source > 0.01;
++    });
++    add(
++      'image.aspect_preserved',
++      'نسبة أبعاد المنتج محفوظة',
++      distorted.length === 0,
++      distorted.length === 0
++        ? geometry.map(({ image, box }) => `${image.width}x${image.height}→${box.w}x${box.h}`).join(' · ')
++        : `${distorted.length} image(s) would be stretched`,
++    );
++
++    const upscaled = geometry.filter(({ box }) => box.scale > 1.0001);
++    add(
++      'image.no_upscale',
++      'لا تكبير يتجاوز دقة المصدر',
++      upscaled.length === 0,
++      upscaled.length === 0
++        ? `max scale ${Math.max(...geometry.map((g) => g.box.scale)).toFixed(3)}`
++        : upscaled.map((g) => g.box.scale.toFixed(2)).join(', '),
++    );
++
++    let hashIssue: string | null = null;
++    for (const image of images) {
++      if (!image.storageKey) {
++        hashIssue = `asset ${image.assetId} has no storage key to re-read`;
++        break;
++      }
++      try {
++        const stored = await resolveMediaStorage().get(image.storageKey);
++        const after = sha256Of(stored);
++        if (after !== image.sha256) {
++          hashIssue = `asset ${image.assetId} changed after the render (${image.sha256.slice(0, 8)}→${after.slice(0, 8)})`;
++          break;
++        }
++      } catch (error) {
++        hashIssue = `asset ${image.assetId} could not be re-read: ${(error as Error).message.slice(0, 120)}`;
++        break;
++      }
++    }
++    add(
++      'image.hash_match',
++      'بصمة الصورة مطابقة قبل وبعد',
++      hashIssue === null,
++      hashIssue ?? 'stored bytes still hash to the value recorded before the render',
++    );
++
++    const heroScene = produced.timeline.scenes.find((scene) => scene.imageAssetId);
++    const heroImage = heroScene ? images.find((i) => i.assetId === heroScene.imageAssetId) : undefined;
++    let presence: { ok: boolean; detail: string };
++    if (!heroScene || !heroImage) {
++      presence = { ok: false, detail: 'no scene reports a product image, so the frame cannot be checked' };
++    } else {
++      try {
++        const box = productBoxFor(heroImage.width, heroImage.height, expected.width, expected.height);
++        const midpoint = (heroScene.startSeconds + heroScene.endSeconds) / 2;
++        const [frameGray, sourceGray] = await Promise.all([
++          grayFromFrame(input.file, midpoint, box),
++          grayFromImage(heroImage.bytes),
++        ]);
++        // A flat-colour photograph has no variance, so a correlation is
++        // undefined (it reported -0.34 for a solid magenta image). Compare the
++        // pixels directly in that case instead of pretending the score means
++        // something.
++        if (variance(sourceGray) < 4 || variance(frameGray) < 4) {
++          const difference = meanAbsDiff(frameGray, sourceGray);
++          presence = {
++            ok: difference <= 14,
++            detail: `flat-colour frame, mean absolute difference ${difference.toFixed(1)}/255 at ${midpoint.toFixed(2)}s (threshold 14)`,
++          };
++        } else {
++          const score = pearson(frameGray, sourceGray);
++          presence = {
++            ok: score >= 0.5,
++            detail: `frame/source correlation ${score.toFixed(3)} at ${midpoint.toFixed(2)}s (threshold 0.50)`,
++          };
++        }
++      } catch (error) {
++        presence = { ok: false, detail: `frame extraction failed: ${(error as Error).message.slice(0, 200)}` };
++      }
++    }
++    add('image.frame_presence', 'الصورة ظاهرة فعلاً في الإطار النهائي', presence.ok, presence.detail);
++  }
++
+   const failed = checks.filter((c) => c.required && !c.passed);
+   return {
+     passed: failed.length === 0,
+@@ -492,6 +620,98 @@ function subtitleSyncIssue(scenes: readonly SceneTimeline[], cues: number): stri
+   return null;
+ }
+ 
++/** 64×64 grayscale samples, as floats in 0–255. */
++function toGray(buffer: Buffer): Float32Array {
++  const out = new Float32Array(buffer.length);
++  for (let i = 0; i < buffer.length; i += 1) out[i] = buffer[i];
++  return out;
++}
++
++function variance(a: Float32Array): number {
++  const n = a.length;
++  if (n === 0) return 0;
++  let mean = 0;
++  for (let i = 0; i < n; i += 1) mean += a[i];
++  mean /= n;
++  let sum = 0;
++  for (let i = 0; i < n; i += 1) sum += (a[i] - mean) ** 2;
++  return sum / n;
++}
++
++function meanAbsDiff(a: Float32Array, b: Float32Array): number {
++  const n = Math.min(a.length, b.length);
++  if (n === 0) return 255;
++  let sum = 0;
++  for (let i = 0; i < n; i += 1) sum += Math.abs(a[i] - b[i]);
++  return sum / n;
++}
++
++function pearson(a: Float32Array, b: Float32Array): number {
++  const n = Math.min(a.length, b.length);
++  if (n === 0) return 0;
++  let sa = 0;
++  let sb = 0;
++  for (let i = 0; i < n; i += 1) {
++    sa += a[i];
++    sb += b[i];
++  }
++  const ma = sa / n;
++  const mb = sb / n;
++  let num = 0;
++  let da = 0;
++  let db = 0;
++  for (let i = 0; i < n; i += 1) {
++    const x = a[i] - ma;
++    const y = b[i] - mb;
++    num += x * y;
++    da += x * x;
++    db += y * y;
++  }
++  const den = Math.sqrt(da * db);
++  return den < 1e-6 ? 0 : num / den;
++}
++
++const GRAY_SIZE = 64;
++
++async function grayFromImage(bytes: Buffer): Promise<Float32Array> {
++  const dir = await mkdtemp(path.join(tmpdir(), 'wasit-qimg-'));
++  try {
++    const file = path.join(dir, 'source.img');
++    await writeFile(file, bytes);
++    const { stdout } = await run(
++      ffmpegBin(),
++      ['-v', 'error', '-i', file, '-frames:v', '1', '-vf', `scale=${GRAY_SIZE}:${GRAY_SIZE},format=gray`, '-f', 'rawvideo', '-'],
++      { encoding: 'buffer', maxBuffer: 4 * 1024 * 1024 },
++    );
++    return toGray(stdout as unknown as Buffer);
++  } finally {
++    await rm(dir, { recursive: true, force: true }).catch(() => undefined);
++  }
++}
++
++async function grayFromFrame(
++  file: string,
++  atSeconds: number,
++  box: { x: number; y: number; w: number; h: number },
++): Promise<Float32Array> {
++  // Even dimensions keep the raw frame aligned; a 1px trim is invisible at 64².
++  const w = Math.max(2, box.w - (box.w % 2));
++  const h = Math.max(2, box.h - (box.h % 2));
++  const { stdout } = await run(
++    ffmpegBin(),
++    [
++      '-v', 'error',
++      '-ss', Math.max(0, atSeconds).toFixed(3),
++      '-i', file,
++      '-frames:v', '1',
++      '-vf', `crop=${w}:${h}:${box.x}:${box.y},scale=${GRAY_SIZE}:${GRAY_SIZE},format=gray`,
++      '-f', 'rawvideo', '-',
++    ],
++    { encoding: 'buffer', maxBuffer: 4 * 1024 * 1024 },
++  );
++  return toGray(stdout as unknown as Buffer);
++}
++
+ /** Human-readable one-liner for logs and the UI. */
+ export function summarizeQuality(report: QualityReport): string {
+   const failed = report.checks.filter((c) => c.required && !c.passed);
+diff --git a/packages/server/src/lib/media/video-types.ts b/packages/server/src/lib/media/video-types.ts
+index 145f4c8..e6f0e78 100644
+--- a/packages/server/src/lib/media/video-types.ts
++++ b/packages/server/src/lib/media/video-types.ts
+@@ -8,6 +8,8 @@
+  * provider is registered in `resolve.ts`, exactly like the payments/AI ports.
+  */
+ 
++import type { RenderImageInput } from './render-image.js';
++
+ /** Everything the renderer needs, derived from live WASIT product data. */
+ export interface RenderSpec {
+   productId: string;
+@@ -18,7 +20,13 @@ export interface RenderSpec {
+   price?: string | null;
+   currencyCode: string;
+   sellerName?: string | null;
++  /**
++   * Opaque reference (`media-asset:<id>`) for traceability. Renderers must
++   * never fetch it: the bytes travel in `images`, and a URL is not a file.
++   */
+   imageUrl?: string | null;
++  /** The merchant's own photographs, already validated and hashed. */
++  images?: RenderImageInput[];
+   language: 'ar' | 'fr' | 'en' | 'zh';
+   audience: 'B2B' | 'B2C';
+   style: 'MODERN' | 'MINIMAL' | 'BOLD' | 'ELEGANT';
+diff --git a/packages/server/src/lib/observability/alerts.ts b/packages/server/src/lib/observability/alerts.ts
+index 7c92bb8..aacfd64 100644
+--- a/packages/server/src/lib/observability/alerts.ts
++++ b/packages/server/src/lib/observability/alerts.ts
+@@ -10,6 +10,7 @@ import { writeAudit } from '../audit';
+ import { alertEvents } from '../../db/schema/observability';
+ import type { AlertNotification, AlertSeverity, AlertStatus } from './alert-port';
+ import { resolveAlertNotifier } from './resolve-notifier';
++import { ALERT_LOOP_HEARTBEAT, heartbeatSnapshot, resetHeartbeats } from './heartbeat';
+ 
+ /**
+  * Alert engine.
+@@ -121,21 +122,37 @@ function rateLimitRule(threshold: number): AlertRule {
+ }
+ 
+ /**
+- * Overdue alert evaluation: if a previous evaluation was expected but the
+- * scheduler has not run, that is itself an incident signal (the background job
+- * died). We compare wall clock against the last successful evaluation.
++ * Overdue alert evaluation: the alert loop must prove it is still running by
++ * writing a heartbeat from its timer. Staleness is measured against that
++ * heartbeat only — never against the time of an evaluation, because an operator
++ * (or the admin route) can trigger an evaluation at any moment and that must not
++ * make a dead loop look alive.
++ *
++ * With no heartbeat yet, the baseline is process start, so a fresh process gets
++ * one full window of grace instead of paging on boot. A process whose loop never
++ * starts still fires once that window passes.
+  */
+-export function schedulerStaleRule(maxStaleMinutes: number): AlertRule {
++export const SCHEDULER_STALE_RULE = 'alert_scheduler_stale';
++
++export function schedulerStaleRule(
++  maxStaleMinutes: number,
++  heartbeat: string = ALERT_LOOP_HEARTBEAT,
++): AlertRule {
+   return {
+-    name: 'alert_scheduler_stale',
++    name: SCHEDULER_STALE_RULE,
+     severity: 'CRITICAL',
+     summary: `Alert scheduler has not run in ${maxStaleMinutes} minutes`,
+-    async evaluate() {
+-      const last = lastEvaluationAt;
+-      if (!last) return null; // first run has nothing to compare against
+-      const staleMinutes = (Date.now() - last.getTime()) / 60000;
++    async evaluate({ now }) {
++      const beat = heartbeatSnapshot(heartbeat, now.getTime());
++      const staleMinutes = beat.ageMs / 60_000;
+       if (staleMinutes <= maxStaleMinutes) return null;
+-      return { staleMinutes: Number(staleMinutes.toFixed(1)), threshold: maxStaleMinutes };
++      return {
++        staleMinutes: Number(staleMinutes.toFixed(1)),
++        threshold: maxStaleMinutes,
++        heartbeat,
++        lastBeatAt: beat.lastBeatAt?.toISOString() ?? null,
++        baselineAt: beat.baselineAt.toISOString(),
++      };
+     },
+   };
+ }
+@@ -178,14 +195,81 @@ export function backupStaleRule(
+   };
+ }
+ 
++/**
++ * How long the alert loop may go without a heartbeat before it is declared dead.
++ * Three missed cycles of OBS_ALERT_INTERVAL_MINUTES, with a 15-minute floor so a
++ * very fast interval does not page on a single scheduling hiccup.
++ */
++function alertSchedulerStaleMinutes(): number {
++  return Math.max(env.OBS_ALERT_INTERVAL_MINUTES * 3, 15);
++}
++
++/**
++ * Scheduler silence is only an incident when the platform actually runs the
++ * in-process scheduler and its alert loop. Both switches are off by default, so
++ * a deployment that does not run them (external cron, tests, one-off commands)
++ * must not be paged for a loop it never asked for. R-1.
++ */
++export function schedulerMonitoringEnabled(): boolean {
++  return env.SCHEDULER_ENABLED && env.OBS_ALERTS_ENABLED;
++}
++
++/**
++ * Disabling scheduler monitoring is not a recovery. An alert opened while
++ * monitoring was on would otherwise stay FIRING forever — the rule is no longer
++ * evaluated, so nothing can ever transition it — and the admin surface would
++ * keep reporting a phantom incident. Close it explicitly instead, recording why
++ * (R-1b). The row is kept: history is not rewritten, only its terminal state.
++ */
++async function closeStaleAlertForDisabledMonitoring(db: DB, now: Date): Promise<void> {
++  const open = await db
++    .select()
++    .from(alertEvents)
++    .where(and(eq(alertEvents.rule, SCHEDULER_STALE_RULE), eq(alertEvents.status, 'FIRING')));
++  states.delete(SCHEDULER_STALE_RULE);
++  if (open.length === 0) return;
++
++  for (const row of open) {
++    const previous = (row.details as Record<string, unknown> | null) ?? {};
++    await db
++      .update(alertEvents)
++      .set({
++        status: 'CLOSED',
++        details: { ...previous, closedReason: 'monitoring_disabled', closedAt: now.toISOString() },
++      })
++      .where(eq(alertEvents.id, row.id));
++    await writeAudit(
++      db,
++      {},
++      {
++        action: 'OBSERVABILITY.ALERT_CLOSED_MONITORING_DISABLED',
++        entityType: 'ALERT',
++        entityId: row.id,
++        before: { status: 'FIRING', details: row.details },
++        after: { status: 'CLOSED', closedReason: 'monitoring_disabled' },
++      },
++    );
++    logger.info(`alert CLOSED (monitoring disabled): ${SCHEDULER_STALE_RULE}`, {
++      rule: SCHEDULER_STALE_RULE,
++      eventId: row.id,
++    });
++  }
++}
++
+ export function defaultRules(): AlertRule[] {
+-  return [
++  const rules: AlertRule[] = [
+     databaseDownRule,
+     errorRatioRule(0.25),
+     p95LatencyRule(2.5),
+     rateLimitRule(200),
+     backupStaleRule(),
+   ];
++  // Only when both are enabled can a heartbeat ever exist; registering the rule
++  // otherwise would guarantee a permanent CRITICAL on the next evaluation.
++  if (schedulerMonitoringEnabled()) {
++    rules.push(schedulerStaleRule(alertSchedulerStaleMinutes()));
++  }
++  return rules;
+ }
+ 
+ let lastEvaluationAt: Date | null = null;
+@@ -243,7 +327,12 @@ export async function evaluateAlerts(
+   const now = new Date();
+   const fired: string[] = [];
+   const resolved: string[] = [];
+-  lastEvaluationAt = now;
++
++  // Monitoring switched off while an alert was open: close it as such rather
++  // than leaving it FIRING or later reporting it as a recovery (R-1b).
++  if (!schedulerMonitoringEnabled() && !rules.some((r) => r.name === SCHEDULER_STALE_RULE)) {
++    await closeStaleAlertForDisabledMonitoring(db, now);
++  }
+ 
+   for (const rule of rules) {
+     let details: Record<string, unknown> | null = null;
+@@ -323,6 +412,10 @@ export async function evaluateAlerts(
+     }
+   }
+ 
++  // Telemetry for the admin surface: the timestamp of the last pass that ran to
++  // completion. It is never read by a rule — a rule that inferred liveness from
++  // this would consider itself alive precisely because it was asked.
++  lastEvaluationAt = now;
+   return { evaluated: rules.length, fired, resolved };
+ }
+ 
+@@ -374,4 +467,5 @@ export function resetAlertState(): void {
+   states.clear();
+   lastEvaluationAt = null;
+   rehydrated = false;
++  resetHeartbeats();
+ }
+\ No newline at end of file
+diff --git a/packages/server/src/lib/scheduler.ts b/packages/server/src/lib/scheduler.ts
+index c202f0f..f18ed23 100644
+--- a/packages/server/src/lib/scheduler.ts
++++ b/packages/server/src/lib/scheduler.ts
+@@ -12,6 +12,7 @@ import { runRfqExpirySweep } from '../modules/rfq/expiry';
+ import { resolveRateLimitStore } from './rate-limit/resolve';
+ import { RATE_LIMIT_PURGE_BATCH } from './rate-limit/port';
+ import { evaluateAlerts } from './observability/alerts';
++import { ALERT_LOOP_HEARTBEAT, recordHeartbeat } from './observability/heartbeat';
+ import { logger } from './observability/logger';
+ import { newId } from './ids';
+ 
+@@ -172,6 +173,10 @@ export function startScheduler(options: {
+   const runAlerts = async (): Promise<void> => {
+     try {
+       await evaluateAlerts(db);
++      // Only a pass that completed counts as a beat. A loop that keeps firing
++      // but keeps failing is silent in exactly the way `alert_scheduler_stale`
++      // exists to catch, so a failed pass must leave the heartbeat old.
++      recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now(), 'scheduler');
+     } catch (err) {
+       logger.error('alert evaluation failed', { error: (err as Error).message });
+     }
+@@ -333,7 +338,8 @@ export function startScheduler(options: {
+   timer.unref();
+ 
+   // Alert evaluation runs on its own cadence: faster than the hourly rollover so
+-  // a database outage is noticed while it is still happening.
++  // a database outage is noticed while it is still happening. Each successful
++  // pass writes the heartbeat that `alert_scheduler_stale` watches.
+   const alertTimer = options.alertsEnabled ? setInterval(runAlerts, alertIntervalMs) : null;
+   alertTimer?.unref();
+ 
+diff --git a/packages/server/src/modules/ai/agent-implementations.ts b/packages/server/src/modules/ai/agent-implementations.ts
+index 552f5c6..19e9749 100644
+--- a/packages/server/src/modules/ai/agent-implementations.ts
++++ b/packages/server/src/modules/ai/agent-implementations.ts
+@@ -26,6 +26,7 @@ import { listRecentMarketingVideos } from '../media/service';
+ import { ApiError, MARKETING_VIDEO_DURATION } from '@wasit/shared';
+ import { env } from '../../lib/env';
+ import { planTimeline, produceMarketingVideo, type ProducedVideo } from '../../lib/media/marketing-video';
++import { loadProductImages } from '../../lib/media/product-image-source';
+ import { evaluateMarketingVideo, type QualityReport } from '../../lib/media/video-quality';
+ import { VOICE_CATALOGUE, VIDEO_LANGUAGES, isVideoLanguage, resolveVoice, type VideoLanguage } from '../../lib/media/tts';
+ import { MARKETING_OBJECTIVES, buildVideoScript, isMarketingObjective, type MarketingObjective } from '../../lib/media/video-script';
+@@ -607,6 +608,7 @@ async function execMarketingVideoAgent(
+     writesPlatformRows: false,
+     publishes: false,
+     durationWindow: { min: MARKETING_VIDEO_DURATION.min, max: MARKETING_VIDEO_DURATION.max },
++    requiresProductImage: true,
+     supportedLanguages: VIDEO_LANGUAGES,
+     objectives: MARKETING_OBJECTIVES,
+     generatedAt: new Date().toISOString(),
+@@ -714,6 +716,27 @@ async function execMarketingVideoAgent(
+   };
+ 
+   const wantsRender = input.render !== false;
++
++  // A marketing video of a product must show that product. The photographs are
++  // read from the product's own `media_assets` rows — the agent cannot pass a
++  // path, and nothing is fetched from the network.
++  const loadedImages = await loadProductImages(db, product.id, { limit: 8, readBytes: wantsRender });
++  if (wantsRender && loadedImages.images.length === 0) {
++    return refuse(
++      'PRODUCT_IMAGE_REQUIRED',
++      'This product has no usable photograph, so a product video cannot be produced. Add at least one image (600px+ long edge) and try again.',
++      {
++        images: {
++          required: true,
++          policy: 'GEOMETRIC_ONLY',
++          used: 0,
++          assets: [],
++          rejected: loadedImages.rejected,
++        },
++      },
++    );
++  }
++
+   const voiceStatus = resolveVoice(language);
+   let video: Record<string, unknown> | null = null;
+   let quality: QualityReport | null = null;
+@@ -752,6 +775,7 @@ async function execMarketingVideoAgent(
+       produced = await timed('produce', () =>
+         produceMarketingVideo({
+           facts,
++          images: loadedImages.images,
+           language,
+           objective,
+           audience,
+@@ -766,7 +790,13 @@ async function execMarketingVideoAgent(
+         evaluateMarketingVideo({
+           file: produced!.file,
+           produced: produced!,
+-          expected: { language, width: env.VIDEO_WIDTH, height: env.VIDEO_HEIGHT, fps: env.VIDEO_FPS },
++          expected: {
++            language,
++            width: env.VIDEO_WIDTH,
++            height: env.VIDEO_HEIGHT,
++            fps: env.VIDEO_FPS,
++            images: loadedImages.images,
++          },
+           productSource: [facts.name, facts.brand, facts.description, facts.price, facts.currencyCode, facts.sellerName]
+             .filter(Boolean)
+             .join(' '),
+@@ -882,6 +912,18 @@ async function execMarketingVideoAgent(
+         maxBytes: env.MEDIA_MAX_VIDEO_BYTES,
+       },
+     },
++    images: {
++      required: true,
++      policy: 'GEOMETRIC_ONLY',
++      used: produced?.images.length ?? loadedImages.images.length,
++      assets: (produced?.images ?? loadedImages.images).map((image) => ({
++        assetId: image.assetId,
++        width: image.width,
++        height: image.height,
++        sha256: image.sha256,
++      })),
++      rejected: loadedImages.rejected,
++    },
+     render,
+     qualityGate: quality
+       ? {
+diff --git a/packages/server/src/modules/ai/agent-scope.ts b/packages/server/src/modules/ai/agent-scope.ts
+index 62d46eb..a96bdca 100644
+--- a/packages/server/src/modules/ai/agent-scope.ts
++++ b/packages/server/src/modules/ai/agent-scope.ts
+@@ -207,10 +207,11 @@ export const AGENT_SCOPE_CONTRACTS: Record<string, AgentScopeContract> = {
+     agentKey: 'marketing-video-agent',
+     specialization: 'Marketing video planning',
+     allowedDomains: ['MARKETPLACE', 'MEDIA', 'B2B'],
+-    // Reads the product it is planning for, its seller's display name and the
+-    // videos already produced for it. It cannot write any of them: a render is
+-    // an audited business write and stays in the media module (A2).
+-    allowedTables: ['products', 'media_assets', 'suppliers', 'merchants', 'companies'],
++    // Reads the product it is planning for, its seller's display name, the
++    // product's own photographs and the videos already produced for it. It
++    // cannot write any of them: a render is an audited business write and stays
++    // in the media module (A2).
++    allowedTables: ['products', 'product_images', 'media_assets', 'suppliers', 'merchants', 'companies'],
+     readOnly: true,
+     prohibitedDomains: prohibited(['MARKETPLACE', 'MEDIA', 'B2B']),
+     canDelegate: false,
+diff --git a/packages/server/src/modules/health/routes.ts b/packages/server/src/modules/health/routes.ts
+index 95a54bb..de033c0 100644
+--- a/packages/server/src/modules/health/routes.ts
++++ b/packages/server/src/modules/health/routes.ts
+@@ -8,6 +8,7 @@ import { smsStatus } from '../../lib/sms/resolve.js';
+ import { rateLimitStoreStatus } from '../../lib/rate-limit/resolve.js';
+ import { checkRateLimitStoreReadiness } from '../../lib/rate-limit/readiness.js';
+ import { alertStatus } from '../../lib/observability/resolve-notifier.js';
++import { externalHeartbeatStatus } from '../../lib/observability/external-heartbeat.js';
+ import { describeMediaProviders } from '../../lib/media/resolve.js';
+ import { readCacheStatus } from '../../lib/cache/resolve.js';
+ import { publicClientIpDiagnostics } from '../../lib/net/client-ip.js';
+@@ -73,7 +74,7 @@ healthRoutes.get('/channels', async (c) =>
+     rateLimit: { ...rateLimitStoreStatus(getDb(c)), ...(await checkRateLimitStoreReadiness(getDb(c))) },
+     clientIp: publicClientIpDiagnostics(),
+     cache: await readCacheStatus(),
+-    observability: { alerts: alertStatus() },
++    observability: { alerts: alertStatus(), externalHeartbeat: externalHeartbeatStatus() },
+     media: await describeMediaProviders(),
+     backup: backupStatus(),
+     timestamp: new Date().toISOString(),
+diff --git a/packages/server/src/modules/media/service.ts b/packages/server/src/modules/media/service.ts
+index d24f33a..00fde41 100644
+--- a/packages/server/src/modules/media/service.ts
++++ b/packages/server/src/modules/media/service.ts
+@@ -14,6 +14,7 @@ import { env } from '../../lib/env.js';
+ import { Semaphore } from '../../lib/concurrency/semaphore.js';
+ import { resolveMediaStorage, resolveVideoProvider } from '../../lib/media/resolve.js';
+ import { measureMp4DurationSeconds } from '../../lib/media/mp4.js';
++import { loadProductImages } from '../../lib/media/product-image-source.js';
+ import { downloadTtlSeconds, signDownloadToken, verifyDownloadToken } from '../../lib/media/tokens.js';
+ import type { RenderSpec } from '../../lib/media/video-types.js';
+ 
+@@ -222,6 +223,24 @@ export async function generateMarketingVideo(
+   const storage = resolveMediaStorage();
+   const sellerName = (await sellerDisplayName(db, product.sellerId, product.sellerType)) ?? null;
+ 
++  // The merchant's own photograph, read from `media_assets` under this product.
++  // No caller-supplied path or URL is accepted anywhere in this path.
++  const loadedImages = await loadProductImages(db, product.id, { limit: 1 });
++  const productImage = loadedImages.images[0] ?? null;
++  if (!productImage) {
++    // A product advert without the product is not a product advert. The caller
++    // is told what to fix instead of receiving a text-only video that pretends
++    // to show the item.
++    const detail = loadedImages.rejected.length > 0
++      ? ` (${loadedImages.rejected.length} image(s) were rejected: ${loadedImages.rejected.map((r) => r.reason).join(', ')})`
++      : '';
++    throw new ApiError(
++      422,
++      'PRODUCT_IMAGE_REQUIRED',
++      `This product has no usable photograph, so a marketing video cannot be generated${detail}.`,
++    );
++  }
++
+   const spec: RenderSpec = {
+     productId: product.id,
+     productName: localizedName(product, language),
+@@ -230,7 +249,8 @@ export async function generateMarketingVideo(
+     price: product.basePrice,
+     currencyCode: product.currencyCode,
+     sellerName,
+-    imageUrl: null,
++    imageUrl: productImage ? `media-asset:${productImage.assetId}` : null,
++    images: productImage ? [productImage] : [],
+     language,
+     audience,
+     style,
+@@ -256,7 +276,17 @@ export async function generateMarketingVideo(
+     extension: 'mp4',
+     provider: provider.id,
+     language,
+-    generationSpec: { audience, style, durationSeconds, requestedBy: actor.userId },
++    generationSpec: {
++      audience,
++      style,
++      durationSeconds,
++      requestedBy: actor.userId,
++      imagesUsed: 1,
++      imageAssetId: productImage.assetId,
++      imageSha256: productImage.sha256,
++      imagePolicy: 'GEOMETRIC_ONLY',
++      rejectedImages: loadedImages.rejected,
++    },
+   });
+ 
+   const startedAt = Date.now();
+@@ -331,7 +361,16 @@ export async function generateMarketingVideo(
+       action: 'MEDIA.MARKETING_VIDEO_GENERATED',
+       entityType: 'MEDIA_ASSET',
+       entityId: assetId,
+-      after: { productId: product.id, provider: rendered.provider, language, style, audience, sizeBytes: stored.size },
++      after: {
++        productId: product.id,
++        provider: rendered.provider,
++        language,
++        style,
++        audience,
++        sizeBytes: stored.size,
++        imagesUsed: 1,
++        imageAssetId: productImage.assetId,
++      },
+     });
+ 
+     return { ...toView(updated, publicOrigin()), requestId };
+diff --git a/packages/server/src/modules/observability/routes.ts b/packages/server/src/modules/observability/routes.ts
+index 84980ef..e274aad 100644
+--- a/packages/server/src/modules/observability/routes.ts
++++ b/packages/server/src/modules/observability/routes.ts
+@@ -49,7 +49,7 @@ const logsQuerySchema = z.object({
+ });
+ 
+ const alertsQuerySchema = z.object({
+-  status: z.enum(['FIRING', 'RESOLVED']).optional(),
++  status: z.enum(['FIRING', 'RESOLVED', 'CLOSED']).optional(),
+   since: z.string().datetime().optional(),
+   limit: z.coerce.number().int().positive().max(200).optional(),
+ });
+diff --git a/packages/server/tests/agent-video-download.test.ts b/packages/server/tests/agent-video-download.test.ts
+index 9c863c1..b801191 100644
+--- a/packages/server/tests/agent-video-download.test.ts
++++ b/packages/server/tests/agent-video-download.test.ts
+@@ -1,6 +1,9 @@
+ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+ import { randomUUID } from 'node:crypto';
+-import { mkdir, stat, utimes, writeFile } from 'node:fs/promises';
++import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
++import { execFile } from 'node:child_process';
++import { tmpdir } from 'node:os';
++import { promisify } from 'node:util';
+ import path from 'node:path';
+ import argon2 from 'argon2';
+ import { eq } from 'drizzle-orm';
+@@ -12,10 +15,15 @@ import { users, roles, userRoles } from '../src/db/schema/auth.js';
+ import { agentTasks } from '../src/db/schema/agents.js';
+ import { auditLogs } from '../src/db/schema/audit.js';
+ import { suppliers } from '../src/db/schema/trade.js';
+-import { products, categories } from '../src/db/schema/products.js';
++import { products, categories, productImages } from '../src/db/schema/products.js';
++import { mediaAssets } from '../src/db/schema/media.js';
+ import { env } from '../src/lib/env.js';
+ import { cleanupOwnedRows } from './support/ownership-cleanup.js';
+ import { resolveVoice } from '../src/lib/media/tts.js';
++import { ffmpegBin } from '../src/lib/media/binaries.js';
++import { probeImage } from '../src/lib/media/image-probe.js';
++import { resolveMediaStorage } from '../src/lib/media/resolve.js';
++import { productImageUrl } from '../src/modules/media/images.js';
+ 
+ /**
+  * AI-FIRST-COMPLETION-04 — agent video delivery + retention.
+@@ -32,6 +40,45 @@ const createdTaskIds: string[] = [];
+ 
+ const app = createApp();
+ const AUDIT = { actorId: 'afc04-video' };
++const execFileAsync = promisify(execFile);
++
++/**
++ * P2: the agent only renders a product advert when the product has a real
++ * photograph, so this fixture stores one the same way an upload does.
++ */
++async function attachProductImage(productId: string, ownerUserId: string): Promise<void> {
++  const dir = await mkdtemp(path.join(tmpdir(), 'afc04-img-'));
++  const file = path.join(dir, 'photo.png');
++  await execFileAsync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1200x1500', '-frames:v', '1', '-y', file]);
++  const bytes = await readFile(file);
++  await rm(dir, { recursive: true, force: true });
++  const probe = probeImage(bytes);
++  if (!probe) throw new Error('fixture is not a decodable image');
++  const assetId = randomUUID();
++  const storageKey = `products/${productId}/${assetId}.png`;
++  await resolveMediaStorage().put({ key: storageKey, body: bytes, contentType: probe.mimeType });
++  await db.insert(mediaAssets).values({
++    id: assetId,
++    ownerUserId,
++    kind: 'IMAGE',
++    status: 'READY',
++    title: 'AFC04 product photo',
++    productId,
++    storageKey,
++    mimeType: probe.mimeType,
++    extension: 'png',
++    sizeBytes: bytes.length,
++    width: String(probe.width),
++    height: String(probe.height),
++  });
++  await db.insert(productImages).values({
++    id: randomUUID(),
++    productId,
++    url: productImageUrl(productId, assetId),
++    sortOrder: 0,
++    isPrimary: true,
++  });
++}
+ 
+ function makeClient() {
+   let cookie = '';
+@@ -125,6 +172,7 @@ describe.skipIf(resolveVoice('en').voice === null)('AFC-04 — agent video downl
+     staff = await insertUser('SUPER_ADMIN');
+     const sellerId = await insertSupplier(owner.id, 'AFC04 Video Supplier');
+     const productId = await insertProduct(sellerId, 'AFC04 Video Product');
++    await attachProductImage(productId, owner.id);
+ 
+     const created = await createAgentTask(
+       db,
+diff --git a/packages/server/tests/ai-video-agent.test.ts b/packages/server/tests/ai-video-agent.test.ts
+index ffc2c44..03075e9 100644
+--- a/packages/server/tests/ai-video-agent.test.ts
++++ b/packages/server/tests/ai-video-agent.test.ts
+@@ -1,10 +1,15 @@
+ import { describe, it, expect, afterAll } from 'vitest';
+ import { randomUUID } from 'node:crypto';
++import { execFile } from 'node:child_process';
++import { mkdtemp, readFile, rm } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import path from 'node:path';
++import { promisify } from 'node:util';
+ import { eq, inArray, sql } from 'drizzle-orm';
+ import { db, closeDb } from '../src/db/client.js';
+ import { users, roles, userRoles } from '../src/db/schema/auth.js';
+ import { agentTasks } from '../src/db/schema/agents.js';
+-import { products, categories } from '../src/db/schema/products.js';
++import { products, categories, productImages } from '../src/db/schema/products.js';
+ import { suppliers } from '../src/db/schema/trade.js';
+ import { mediaAssets } from '../src/db/schema/media.js';
+ import { createAgentTask, decideAgentTask } from '../src/modules/ai/agents.js';
+@@ -12,6 +17,10 @@ import { generateMarketingVideo } from '../src/modules/media/service.js';
+ import { measureMp4DurationSeconds } from '../src/lib/media/mp4.js';
+ import { cleanupOwnedRows } from './support/ownership-cleanup.js';
+ import { resolveVoice } from '../src/lib/media/tts.js';
++import { ffmpegBin } from '../src/lib/media/binaries.js';
++import { probeImage } from '../src/lib/media/image-probe.js';
++import { resolveMediaStorage } from '../src/lib/media/resolve.js';
++import { productImageUrl } from '../src/modules/media/images.js';
+ 
+ // Rendering a real advert needs the local voice engine. Without it the gate
+ // fails by design, so the render-dependent cases are skipped rather than
+@@ -87,6 +96,52 @@ async function createProduct(sellerId: string, status: 'ACTIVE' | 'DRAFT' = 'ACT
+   return id;
+ }
+ 
++const execFileAsync = promisify(execFile);
++const storedKeys: string[] = [];
++
++/**
++ * Gives a product a real photograph the way the upload route does: a READY
++ * media asset in the private store plus the product_images link that points at
++ * it. The video pipeline reads exactly these two rows.
++ */
++async function attachProductImage(productId: string, ownerUserId: string): Promise<string> {
++  const dir = await mkdtemp(path.join(tmpdir(), 'it-video-img-'));
++  const file = path.join(dir, 'photo.png');
++  await execFileAsync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1200x1500', '-frames:v', '1', '-y', file]);
++  const bytes = await readFile(file);
++  const probe = probeImage(bytes);
++  if (!probe) throw new Error('fixture is not a decodable image');
++  await rm(dir, { recursive: true, force: true });
++
++  const assetId = randomUUID();
++  const storageKey = `products/${productId}/${assetId}.png`;
++  await resolveMediaStorage().put({ key: storageKey, body: bytes, contentType: probe.mimeType });
++  storedKeys.push(storageKey);
++  await db.insert(mediaAssets).values({
++    id: assetId,
++    ownerUserId,
++    kind: 'IMAGE',
++    status: 'READY',
++    title: 'IT product photo',
++    productId,
++    storageKey,
++    mimeType: probe.mimeType,
++    extension: 'png',
++    sizeBytes: bytes.length,
++    width: String(probe.width),
++    height: String(probe.height),
++  });
++  await db.insert(productImages).values({
++    id: randomUUID(),
++    productId,
++    url: productImageUrl(productId, assetId),
++    altText: 'IT product photo',
++    sortOrder: 0,
++    isPrimary: true,
++  });
++  return assetId;
++}
++
+ /** Runs a gated task to completion, approving it as a separate SUPER_ADMIN. */
+ async function runVideoTask(requestedBy: string, input: Record<string, unknown>) {
+   const created = await createAgentTask(
+@@ -102,7 +157,7 @@ async function runVideoTask(requestedBy: string, input: Record<string, unknown>)
+   const done = await decideAgentTask(db, created.id, approver, 'APPROVE', 'it approval', AUDIT);
+   // Approval executes inline and returns the completed task (status may still
+   // read `approved` when the executor finished within the same call).
+-  expect(['succeeded', 'approved']).toContain(done.status);
++  expect(['succeeded', 'approved'], JSON.stringify(done.error)).toContain(done.status);
+   expect(done.error).toBeNull();
+   const advice = JSON.parse((done.result as { advice: string }).advice);
+   return { task: done, advice };
+@@ -126,6 +181,11 @@ async function mediaAssetCountForProduct(productId: string): Promise<number> {
+ }
+ 
+ afterAll(async () => {
++  if (createdProductIds.length > 0) {
++    await db.delete(productImages).where(inArray(productImages.productId, createdProductIds));
++    await db.delete(mediaAssets).where(inArray(mediaAssets.productId, createdProductIds));
++  }
++  for (const key of storedKeys) await resolveMediaStorage().delete(key).catch(() => undefined);
+   if (createdAssetIds.length > 0) {
+     await db.delete(mediaAssets).where(inArray(mediaAssets.id, createdAssetIds));
+   }
+@@ -146,6 +206,7 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
+     const supplierUser = await createUser('SUPPLIER');
+     const supplierId = await createSupplier(supplierUser);
+     const productId = await createProduct(supplierId);
++    await attachProductImage(productId, supplierUser);
+     const before = await mediaAssetCountForProduct(productId);
+ 
+     const { advice } = await runVideoTask(supplierUser, { productId, durationSeconds: 60 });
+@@ -177,6 +238,9 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
+     // plus a full decode — not by its extension.
+     expect(advice.render.status).toBe('READY');
+     expect(advice.qualityGate.passed).toBe(true);
++    expect(advice.images).toMatchObject({ required: true, used: 1 });
++    expect(advice.images.assets[0].width).toBe(1200);
++    expect(advice.qualityGate.checks.some((c: { id: string }) => c.id === 'image.frame_presence')).toBe(true);
+     expect(advice.qualityGate.checks.every((c: { passed: boolean }) => c.passed)).toBe(true);
+     expect(advice.qualityGate.metrics.audio.present).toBe(true);
+     expect(advice.qualityGate.metrics.audio.loudnessLufs).toBeLessThan(-9);
+@@ -271,6 +335,7 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
+     const owner = await createUser('SUPPLIER');
+     const ownerSupplier = await createSupplier(owner);
+     const productId = await createProduct(ownerSupplier);
++    await attachProductImage(productId, owner);
+ 
+     const admin = await createUser('SUPER_ADMIN');
+     const { advice } = await runVideoTask(admin, { productId, durationSeconds: 35, language: 'ar' });
+@@ -294,4 +359,23 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
+     expect(asset.downloadable).toBe(true);
+     expect(await mediaAssetCountForProduct(productId)).toBe(before + 1);
+   }, 300_000);
++
++  it('refuses to render a product without a photograph instead of inventing one', async () => {
++    const supplierUser = await createUser('SUPPLIER');
++    const supplierId = await createSupplier(supplierUser);
++    const productId = await createProduct(supplierId);
++
++    const { advice } = await runVideoTask(supplierUser, { productId });
++    expect(advice.refused).toBe(true);
++    expect(advice.error.code).toBe('PRODUCT_IMAGE_REQUIRED');
++    expect(advice.images).toMatchObject({ required: true, used: 0 });
++    expect(advice.render).toBeUndefined();
++
++    // The public endpoint applies the same rule, so neither path can ship a
++    // "product video" that never shows the product.
++    await expect(
++      generateMarketingVideo(db, { userId: supplierUser, roles: ['SUPPLIER'] }, { productId }, AUDIT),
++    ).rejects.toMatchObject({ code: 'PRODUCT_IMAGE_REQUIRED' });
++    expect(await mediaAssetCountForProduct(productId)).toBe(0);
++  }, 120_000);
+ });
+diff --git a/packages/server/tests/marketing-video.test.ts b/packages/server/tests/marketing-video.test.ts
+index 56eed84..350d0ab 100644
+--- a/packages/server/tests/marketing-video.test.ts
++++ b/packages/server/tests/marketing-video.test.ts
+@@ -1,6 +1,10 @@
+ import { describe, it, expect, beforeAll } from 'vitest';
+ import { existsSync } from 'node:fs';
++import { execFile } from 'node:child_process';
++import { mkdtemp, readFile, rm } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
+ import path from 'node:path';
++import { promisify } from 'node:util';
+ import { createApp } from '../src/app.js';
+ import { db } from '../src/db/client.js';
+ import { mediaAssets } from '../src/db/schema/media.js';
+@@ -8,6 +12,19 @@ import { eq } from 'drizzle-orm';
+ import { resolveMediaStorage, resolveVideoProvider } from '../src/lib/media/resolve.js';
+ import { StructuralVideoProvider } from '../src/lib/media/video-provider.js';
+ import { measureMp4DurationSeconds } from '../src/lib/media/mp4.js';
++import { ffmpegBin } from '../src/lib/media/binaries.js';
++
++const execFileAsync = promisify(execFile);
++
++/** A real 1200×1500 PNG, produced by ffmpeg, for the upload path. */
++async function productPhoto(): Promise<Buffer> {
++  const dir = await mkdtemp(path.join(tmpdir(), 'it-media-photo-'));
++  const file = path.join(dir, 'photo.png');
++  await execFileAsync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1200x1500', '-frames:v', '1', '-y', file]);
++  const bytes = await readFile(file);
++  await rm(dir, { recursive: true, force: true });
++  return bytes;
++}
+ 
+ const app = createApp();
+ 
+@@ -45,6 +62,14 @@ function makeClient() {
+       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       return { res, data: data as any, status: res.status, contentType };
+     },
++    async reqForm(url: string, form: FormData) {
++      const headers: Record<string, string> = { 'x-forwarded-for': ip };
++      if (cookie) headers.Cookie = cookie;
++      const res = await app.request(url, { method: 'POST', headers, body: form });
++      // eslint-disable-next-line @typescript-eslint/no-explicit-any
++      const data = (await res.json().catch(() => null)) as any;
++      return { res, data, status: res.status };
++    },
+   };
+ }
+ 
+@@ -103,6 +128,15 @@ async function setupSellerWithProduct() {
+   });
+   expect(activated.status).toBe(200);
+ 
++  // P2: a product video must show the product, so the fixture uploads a real
++  // photograph through the same multipart endpoint a merchant uses.
++  const form = new FormData();
++  form.append('file', new Blob([await productPhoto()], { type: 'image/png' }), 'photo.png');
++  form.append('productId', productId);
++  form.append('isPrimary', 'true');
++  const uploaded = await client.reqForm('/api/media/product-images', form);
++  expect(uploaded.status).toBe(201);
++
+   return { client, supplierId, productId };
+ }
+ 
+diff --git a/packages/server/tests/observability.test.ts b/packages/server/tests/observability.test.ts
+index 219a15d..c87c1a2 100644
+--- a/packages/server/tests/observability.test.ts
++++ b/packages/server/tests/observability.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
++import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+ import { randomUUID } from 'node:crypto';
+ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+@@ -9,6 +9,7 @@ import { createApp } from '../src/app.js';
+ import { db, closeDb } from '../src/db/client.js';
+ import { users, roles, userRoles } from '../src/db/schema/auth.js';
+ import { alertEvents } from '../src/db/schema/observability.js';
++import { auditLogs } from '../src/db/schema/audit.js';
+ import { resetMetrics, metrics } from '../src/lib/observability/metrics.js';
+ import { clearRecentLogs, recentLogs, redact, logger } from '../src/lib/observability/logger.js';
+ import {
+@@ -17,13 +18,22 @@ import {
+   traceFromHeaders,
+ } from '../src/lib/observability/trace.js';
+ import {
++  defaultRules,
+   evaluateAlerts,
+   firingAlerts,
+   resetAlertState,
+   schedulerStaleRule,
++  schedulerMonitoringEnabled,
+   backupStaleRule,
+   type AlertRule,
+ } from '../src/lib/observability/alerts.js';
++import { env } from '../src/lib/env.js';
++import {
++  ALERT_LOOP_HEARTBEAT,
++  heartbeatSnapshot,
++  recordHeartbeat,
++  resetHeartbeats,
++} from '../src/lib/observability/heartbeat.js';
+ import { setAlertNotifier, resolveAlertNotifier, alertStatus } from '../src/lib/observability/resolve-notifier.js';
+ import type { AlertNotification, AlertNotifier } from '../src/lib/observability/alert-port.js';
+ 
+@@ -85,6 +95,7 @@ afterAll(async () => {
+   clearRecentLogs();
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule'));
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule_resolve'));
++  await db.delete(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
+   await closeDb();
+ });
+ 
+@@ -95,6 +106,7 @@ beforeEach(async () => {
+   // interrupted run would make the "fires once" assertions non-deterministic.
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule'));
+   await db.delete(alertEvents).where(eq(alertEvents.rule, 'test_rule_resolve'));
++  await db.delete(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
+ });
+ 
+ describe('Trace context (W3C traceparent)', () => {
+@@ -316,10 +328,143 @@ describe('Alert engine', () => {
+     expect(result.fired).toHaveLength(0);
+   });
+ 
+-  it('exposes a stale-scheduler rule that is quiet on the first run', async () => {
+-    const ruleStale = schedulerStaleRule(1);
+-    const first = await evaluateAlerts(db, [ruleStale]);
++  // --- OBS-01 / P0-3: scheduler silence detection -------------------------
++  // The rule must watch a heartbeat written by the scheduler loop, never the
++  // time of an evaluation. These cases pin both halves of that contract.
++
++  async function staleRows() {
++    return db.select().from(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
++  }
++
++  it('registers the scheduler-staleness rule in the default rule set when monitoring is on', () => {
++    const original = { scheduler: env.SCHEDULER_ENABLED, alerts: env.OBS_ALERTS_ENABLED };
++    try {
++      env.SCHEDULER_ENABLED = true;
++      env.OBS_ALERTS_ENABLED = true;
++      expect(schedulerMonitoringEnabled()).toBe(true);
++      expect(defaultRules().map((r) => r.name)).toContain('alert_scheduler_stale');
++    } finally {
++      env.SCHEDULER_ENABLED = original.scheduler;
++      env.OBS_ALERTS_ENABLED = original.alerts;
++    }
++  });
++
++  it('stays quiet while the alert loop keeps beating', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const result = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(result.fired).toHaveLength(0);
++    expect(firingAlerts().map((a) => a.rule)).not.toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(0);
++  });
++
++  it('fires once the heartbeat is older than the threshold', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 5 * 60_000);
++    const result = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(result.fired).toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('FIRING');
++    const details = row.details as { staleMinutes: number; threshold: number; heartbeat: string };
++    expect(details.staleMinutes).toBeGreaterThan(1);
++    expect(details.threshold).toBe(1);
++    expect(details.heartbeat).toBe(ALERT_LOOP_HEARTBEAT);
++  });
++
++  it('keeps the alert firing while evaluations continue without a new beat', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 5 * 60_000);
++    await evaluateAlerts(db, [schedulerStaleRule(1)]);
++
++    const second = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    const third = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(second.fired).toHaveLength(0);
++    expect(second.resolved).toHaveLength(0);
++    expect(third.resolved).toHaveLength(0);
++    expect(firingAlerts().map((a) => a.rule)).toContain('alert_scheduler_stale');
++
++    const rows = await staleRows();
++    expect(rows).toHaveLength(1);
++    expect(rows[0].status).toBe('FIRING');
++  });
++
++  it('never lets an evaluation refresh the scheduler heartbeat', async () => {
++    const beatAt = Date.now() - 5 * 60_000;
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, beatAt);
++
++    await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime()).toBe(beatAt);
++
++    // A rule that throws is skipped by the engine; that must not look like a beat.
++    const throwingRule: AlertRule = {
++      name: 'test_rule_throws',
++      severity: 'WARNING',
++      summary: 'throws',
++      async evaluate() {
++        throw new Error('boom');
++      },
++    };
++    await evaluateAlerts(db, [throwingRule]);
++    expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime()).toBe(beatAt);
++  });
++
++  it('does not refresh the heartbeat when the evaluation pass itself fails', async () => {
++    const beatAt = Date.now() - 5 * 60_000;
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, beatAt);
++
++    // Rehydration is best-effort, so the pass fails where a firing rule is
++    // persisted: the write throws and `evaluateAlerts` rejects.
++    const failingDb = {
++      select: () => ({ from: () => ({ where: () => ({ orderBy: async () => [], then: (r: (v: unknown) => unknown) => Promise.resolve([]).then(r) }) }) }),
++      insert: () => {
++        throw new Error('db write failed');
++      },
++      update: () => ({ set: () => ({ where: async () => undefined }) }),
++    } as unknown as typeof db;
++
++    await expect(evaluateAlerts(failingDb, [rule])).rejects.toThrow('db write failed');
++    expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime()).toBe(beatAt);
++  });
++
++  it('does not produce false alerts when evaluation is re-run', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const first = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    const second = await evaluateAlerts(db, [schedulerStaleRule(1)]);
+     expect(first.fired).toHaveLength(0);
++    expect(second.fired).toHaveLength(0);
++    expect(second.resolved).toHaveLength(0);
++    expect(await staleRows()).toHaveLength(0);
++  });
++
++  it('grants one window of grace when no heartbeat exists yet, then fires', async () => {
++    resetHeartbeats(); // process just started, no beat
++    const fresh = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(fresh.fired).toHaveLength(0);
++
++    // Same "never beat" state, but boot was long enough ago that the grace
++    // window is over: the loop never started and that is an incident.
++    resetAlertState();
++    resetHeartbeats(Date.now() - 5 * 60_000);
++    const stale = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(stale.fired).toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    const details = row.details as { lastBeatAt: string | null; baselineAt: string };
++    expect(details.lastBeatAt).toBeNull();
++    expect(Date.parse(details.baselineAt)).toBeLessThan(Date.now() - 4 * 60_000);
++  });
++
++  it('resolves the staleness alert when the loop beats again', async () => {
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 5 * 60_000);
++    const fired = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(fired.fired).toContain('alert_scheduler_stale');
++
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const recovered = await evaluateAlerts(db, [schedulerStaleRule(1)]);
++    expect(recovered.resolved).toContain('alert_scheduler_stale');
++    expect(firingAlerts().map((a) => a.rule)).not.toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('RESOLVED');
++    expect(row.resolvedAt).not.toBeNull();
+   });
+ 
+   it('fires backup_stale when the heartbeat is missing or old, quiet when fresh', async () => {
+@@ -386,6 +531,218 @@ describe('Alert engine', () => {
+   });
+ });
+ 
++// --- OBS-01 / P0-3 / R-1: the rule follows the runtime configuration --------
++// A platform that does not run the in-process scheduler must not be paged for
++// a loop it never asked for, and one that does run it must still be told when
++// the loop goes silent.
++describe('Scheduler-staleness registration follows runtime config (R-1)', () => {
++  const original = { scheduler: env.SCHEDULER_ENABLED, alerts: env.OBS_ALERTS_ENABLED };
++
++  const setConfig = (scheduler: boolean, alerts: boolean): void => {
++    env.SCHEDULER_ENABLED = scheduler;
++    env.OBS_ALERTS_ENABLED = alerts;
++  };
++  const names = (): string[] => defaultRules().map((r) => r.name);
++  const withoutStale = (list: string[]): string[] => list.filter((n) => n !== 'alert_scheduler_stale');
++
++  async function staleRows() {
++    return db.select().from(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
++  }
++
++  afterEach(() => {
++    env.SCHEDULER_ENABLED = original.scheduler;
++    env.OBS_ALERTS_ENABLED = original.alerts;
++  });
++
++  it('never registers the rule while the scheduler is disabled', () => {
++    for (const alerts of [false, true]) {
++      setConfig(false, alerts);
++      expect(schedulerMonitoringEnabled()).toBe(false);
++      expect(names()).not.toContain('alert_scheduler_stale');
++    }
++  });
++
++  it('never registers the rule while alert monitoring is disabled', () => {
++    setConfig(true, false);
++    expect(schedulerMonitoringEnabled()).toBe(false);
++    expect(names()).not.toContain('alert_scheduler_stale');
++  });
++
++  it('registers the rule when the scheduler and monitoring are both enabled', () => {
++    setConfig(true, true);
++    expect(schedulerMonitoringEnabled()).toBe(true);
++    expect(names()).toContain('alert_scheduler_stale');
++  });
++
++  it('does not raise a false CRITICAL when the scheduler is not required', async () => {
++    setConfig(false, false);
++    // An hour without any beat: with monitoring off this is not an incident.
++    resetHeartbeats(Date.now() - 60 * 60_000);
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.fired).not.toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(0);
++  });
++
++  it('fires once the heartbeat is stale while monitoring is enabled', async () => {
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.fired).toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(1);
++  });
++
++  it('resolves the alert when the heartbeat returns', async () => {
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    await evaluateAlerts(db, defaultRules());
++
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const recovered = await evaluateAlerts(db, defaultRules());
++    expect(recovered.resolved).toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('RESOLVED');
++  });
++
++  it('leaves every other default rule untouched in both modes', () => {
++    setConfig(false, false);
++    const off = names();
++    setConfig(true, true);
++    const on = names();
++
++    expect(withoutStale(on)).toEqual(withoutStale(off));
++    expect(off).toEqual([
++      'database_down',
++      'http_error_ratio',
++      'http_p95_latency',
++      'rate_limit_rejections',
++      'backup_stale',
++    ]);
++  });
++
++  it('returns to the configured behaviour when the flags change back', () => {
++    setConfig(true, true);
++    expect(names()).toContain('alert_scheduler_stale');
++
++    setConfig(original.scheduler, original.alerts);
++    const expected = original.scheduler && original.alerts;
++    expect(schedulerMonitoringEnabled()).toBe(expected);
++    expect(names().includes('alert_scheduler_stale')).toBe(expected);
++  });
++});
++
++// --- OBS-01 / P0-3 / R-1b: closing an alert when monitoring is switched off --
++// Disabling monitoring is not a recovery, and it must not leave a phantom
++// incident behind either.
++describe('Scheduler-staleness lifecycle when monitoring is switched off (R-1b)', () => {
++  const original = { scheduler: env.SCHEDULER_ENABLED, alerts: env.OBS_ALERTS_ENABLED };
++
++  const setConfig = (scheduler: boolean, alerts: boolean): void => {
++    env.SCHEDULER_ENABLED = scheduler;
++    env.OBS_ALERTS_ENABLED = alerts;
++  };
++  const staleRows = async () =>
++    db.select().from(alertEvents).where(eq(alertEvents.rule, 'alert_scheduler_stale'));
++
++  afterEach(() => {
++    env.SCHEDULER_ENABLED = original.scheduler;
++    env.OBS_ALERTS_ENABLED = original.alerts;
++  });
++
++  /** Opens a real FIRING row through the engine, exactly as production would. */
++  async function openAlert(): Promise<void> {
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.fired).toContain('alert_scheduler_stale');
++    const rows = await staleRows();
++    expect(rows).toHaveLength(1);
++    expect(rows[0].status).toBe('FIRING');
++  }
++
++  it('closes the open alert when alert monitoring is turned off', async () => {
++    await openAlert();
++    setConfig(true, false);
++
++    const result = await evaluateAlerts(db, defaultRules());
++    expect(result.resolved).not.toContain('alert_scheduler_stale');
++    expect(firingAlerts().map((a) => a.rule)).not.toContain('alert_scheduler_stale');
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('CLOSED');
++    expect(row.resolvedAt).toBeNull();
++    expect((row.details as { closedReason?: string }).closedReason).toBe('monitoring_disabled');
++  });
++
++  it('closes the open alert when the scheduler is turned off', async () => {
++    await openAlert();
++    setConfig(false, true);
++
++    await evaluateAlerts(db, defaultRules());
++
++    const [row] = await staleRows();
++    expect(row.status).toBe('CLOSED');
++    expect((row.details as { closedReason?: string }).closedReason).toBe('monitoring_disabled');
++  });
++
++  it('records the closure as a configuration event, not a recovery', async () => {
++    await openAlert();
++    const [opened] = await staleRows();
++    setConfig(false, false);
++
++    await evaluateAlerts(db, defaultRules());
++
++    const audit = await db.select().from(auditLogs).where(eq(auditLogs.entityId, opened.id));
++    const actions = audit.map((a) => a.action);
++    expect(actions).toContain('OBSERVABILITY.ALERT_CLOSED_MONITORING_DISABLED');
++    expect(actions).not.toContain('OBSERVABILITY.ALERT_RESOLVED');
++  });
++
++  it('re-enabling starts a clean cycle without inherited alerts', async () => {
++    await openAlert();
++    setConfig(false, false);
++    await evaluateAlerts(db, defaultRules());
++    expect((await staleRows())[0].status).toBe('CLOSED');
++
++    setConfig(true, true);
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT);
++    const quiet = await evaluateAlerts(db, defaultRules());
++    expect(quiet.fired).not.toContain('alert_scheduler_stale');
++    expect(quiet.resolved).not.toContain('alert_scheduler_stale');
++    expect(await staleRows()).toHaveLength(1);
++
++    recordHeartbeat(ALERT_LOOP_HEARTBEAT, Date.now() - 30 * 60_000);
++    const firedAgain = await evaluateAlerts(db, defaultRules());
++    expect(firedAgain.fired).toContain('alert_scheduler_stale');
++
++    const rows = await staleRows();
++    expect(rows).toHaveLength(2);
++    expect(rows.filter((r) => r.status === 'FIRING')).toHaveLength(1);
++  });
++
++  it('does not touch open alerts of other rules', async () => {
++    await db.insert(alertEvents).values({
++      id: randomUUID(),
++      rule: 'test_rule_resolve',
++      severity: 'WARNING',
++      status: 'FIRING',
++      summary: 'unrelated incident',
++      details: { reason: 'other' },
++      startedAt: new Date(Date.now() - 60_000),
++    });
++
++    setConfig(false, false);
++    await evaluateAlerts(db, defaultRules());
++
++    const rows = await db
++      .select()
++      .from(alertEvents)
++      .where(eq(alertEvents.rule, 'test_rule_resolve'));
++    expect(rows).toHaveLength(1);
++    expect(rows[0].status).toBe('FIRING');
++  });
++});
++
+ describe('Observability API', () => {
+   it('exposes Prometheus metrics at /metrics', async () => {
+     const res = await app.request('/metrics');
+diff --git a/packages/shared/src/errors/api-error.ts b/packages/shared/src/errors/api-error.ts
+index 2931fb8..3145fd7 100644
+--- a/packages/shared/src/errors/api-error.ts
++++ b/packages/shared/src/errors/api-error.ts
+@@ -50,7 +50,11 @@ export type ErrorCode =
+   // AI-SPEND-GUARD-01 — a paid provider is not callable because the deployment
+   // has no active GLOBAL daily+monthly cost cap. Distinct from a spent limit
+   // (429): this is a missing configuration, fixed by setting the caps.
+-  | 'SPEND_GUARD_REQUIRED';
++  | 'SPEND_GUARD_REQUIRED'
++  // P2 — a product advert was requested for a product with no usable
++  // photograph. Distinct from VALIDATION_ERROR so the client can send the user
++  // straight to the upload step.
++  | 'PRODUCT_IMAGE_REQUIRED';
+ 
+ export interface ApiErrorBody {
+   error: {
+diff --git a/packages/web/src/App.tsx b/packages/web/src/App.tsx
+index b977d2b..2f92606 100644
+--- a/packages/web/src/App.tsx
++++ b/packages/web/src/App.tsx
+@@ -40,6 +40,7 @@ import { AdminSubscriptionsPage } from './pages/AdminSubscriptionPages';
+ import { AdminAiPage } from './pages/AdminAiPage';
+ import { AdminGmPage } from './pages/AdminGmPage';
+ import { AdminObservabilityPage } from './pages/AdminObservabilityPage';
++import { AdminMonitoringPage } from './pages/AdminMonitoringPage';
+ import { AdminSecurityPage } from './pages/AdminSecurityPage';
+ import { AdminRecoveryPage } from './pages/AdminRecoveryPage';
+ import { AdminPrivacyPage } from './pages/AdminPrivacyPage';
+@@ -163,6 +164,7 @@ export default function App() {
+       <Route path="/admin/ai" element={<RequireAuth><AdminOnly><AdminAiPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/gm" element={<RequireAuth><AdminOnly><AdminGmPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/observability" element={<RequireAuth><AdminOnly><AdminObservabilityPage /></AdminOnly></RequireAuth>} />
++      <Route path="/admin/monitoring" element={<RequireAuth><AdminOnly><AdminMonitoringPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/security" element={<RequireAuth><AdminOnly><AdminSecurityPage /></AdminOnly></RequireAuth>} />
+       <Route path="/admin/security/recovery" element={<RequireAuth><AdminOnly><AdminRecoveryPage /></AdminOnly></RequireAuth>} />
+       {/* Reachable without the authenticated shell on purpose: an address block is
+diff --git a/packages/web/src/components/layouts/AppSidebar.tsx b/packages/web/src/components/layouts/AppSidebar.tsx
+index ac44a59..b894fcd 100644
+--- a/packages/web/src/components/layouts/AppSidebar.tsx
++++ b/packages/web/src/components/layouts/AppSidebar.tsx
+@@ -143,6 +143,7 @@ const ADMIN_NAV: NavItem[] = [
+   { to: '/admin/security/recovery', key: 'admin.emergencyRecovery', icon: '🚨' },
+   { to: '/admin/ai', key: 'admin.aiGovernance', icon: '🤖' },
+   { to: '/admin/observability', key: 'admin.observability', icon: '📈' },
++  { to: '/admin/monitoring', key: 'admin.monitoring', icon: '🛰️' },
+   { to: '/admin/privacy', key: 'admin.privacy', icon: '🔒' },
+   { to: '/admin/audit', key: 'admin.audit', icon: '🔎' },
+ ];
+diff --git a/packages/web/src/lib/i18n.ts b/packages/web/src/lib/i18n.ts
+index 0f6ffb4..f3ff7cd 100644
+--- a/packages/web/src/lib/i18n.ts
++++ b/packages/web/src/lib/i18n.ts
+@@ -1210,6 +1210,138 @@ const ar: Dict = {
+   'adminAi.company.health.no_data': 'لا بيانات',
+   'adminAi.company.generatedAt': 'وُلّد في',
+   'admin.observability': 'المراقبة التشغيلية',
++  'monitoring.title': 'لوحة مراقبة المنصة',
++  'monitoring.error.title': 'تعذّر تحميل بيانات المراقبة.',
++  'admin.monitoring': 'المراقبة الخارجية',
++  'monitoring.subtitle': 'حالة المراقبة الخارجية: الأسطول، الجدولة، الحوادث، وتسليم التنبيهات — قراءة فقط.',
++  'monitoring.refresh': 'تحديث',
++  'monitoring.lastUpdate': 'آخر تحديث',
++  'monitoring.loading': 'جارٍ تحميل حالة المراقبة…',
++  'monitoring.never': 'لا يوجد',
++  'monitoring.staleNotice': 'البيانات المعروضة محفوظة وليست آنية. لا تُقرأ الحالة العامة من هذه اللقطة.',
++  'monitoring.availability.live': 'بيانات حية',
++  'monitoring.availability.cached': 'بيانات محفوظة',
++  'monitoring.availability.unavailable': 'غير متاحة',
++  'monitoring.unavailable.title': 'مصدر بيانات المراقبة غير مهيأ',
++  'monitoring.reason.no_source': 'لا توجد واجهة قراءة مُصادَق عليها لحالة المراقب الخارجي بعد. لن تُستخدم واجهة /state غير المحمية.',
++  'monitoring.reason.source_error': 'تعذّر الوصول إلى مصدر بيانات المراقبة.',
++  'monitoring.reason.never_loaded': 'لم تُحمَّل أي بيانات مراقبة بعد.',
++  'monitoring.reason.stale': 'آخر لقطة أقدم من الحد المسموح.',
++  'monitoring.reason.no_evidence': 'لا توجد أدلة كافية لإصدار حكم.',
++  'monitoring.reason.fleet_unconfigured': 'قائمة النسخ المتوقعة فارغة.',
++  'monitoring.reason.fleet_critical': 'كل النسخ المتوقعة صامتة.',
++  'monitoring.reason.fleet_warning': 'نسخة واحدة أو أكثر صامتة.',
++  'monitoring.reason.scheduler_stalled': 'الجدولة متوقفة رغم استمرار الواجهة.',
++  'monitoring.reason.scheduler_unknown': 'لا يوجد دليل موثوق على آخر دورة جدولة ناجحة.',
++  'monitoring.reason.incidents_active': 'توجد حوادث مفتوحة أو مؤكدة.',
++  'monitoring.reason.delivery_backlog': 'توجد عناصر في قائمة التسليم الفاشل.',
++  'monitoring.reason.storage_degraded': 'تخزين المراقبة في حالة تدهور.',
++  'monitoring.reason.delivery_stalled': 'دورة تسليم التنبيهات متوقفة.',
++  'monitoring.status.HEALTHY': 'سليم',
++  'monitoring.status.WARNING': 'تحذير',
++  'monitoring.status.CRITICAL': 'حرج',
++  'monitoring.status.UNKNOWN': 'غير معروف',
++  'monitoring.overall.title': 'الحالة العامة',
++  'monitoring.overall.subtitle': 'لا تُعلن الحالة سليمة إلا بدليل كامل.',
++  'monitoring.overall.evidence': 'مبني على آخر لقطة مراقبة.',
++  'monitoring.overall.noIssues': 'لا توجد ملاحظات.',
++  'monitoring.fleet.title': 'مراقبة النسخ',
++  'monitoring.fleet.expected': 'النسخ المتوقعة',
++  'monitoring.fleet.healthy': 'سليمة',
++  'monitoring.fleet.silent': 'صامتة',
++  'monitoring.fleet.unknown': 'غير معروفة',
++  'monitoring.fleet.duplicates': 'هوية مكررة',
++  'monitoring.fleet.instance': 'النسخة',
++  'monitoring.fleet.health': 'الحالة',
++  'monitoring.fleet.lastBeat': 'آخر نبضة',
++  'monitoring.fleet.age': 'العمر',
++  'monitoring.fleet.notInManifest': 'خارج القائمة',
++  'monitoring.fleet.duplicate': 'مكرر',
++  'monitoring.fleet.empty': 'لا توجد نسخ لعرضها.',
++  'monitoring.fleet.status.HEALTHY': 'الأسطول سليم',
++  'monitoring.fleet.status.WARNING': 'تحذير',
++  'monitoring.fleet.status.CRITICAL': 'حرج',
++  'monitoring.fleet.status.UNCONFIGURED': 'غير مهيأ',
++  'monitoring.instance.HEALTHY': 'سليمة',
++  'monitoring.instance.WARNING': 'متأخرة',
++  'monitoring.instance.CRITICAL': 'صامتة',
++  'monitoring.instance.NEVER_SEEN': 'لم تُرَ',
++  'monitoring.scheduler.title': 'مراقبة الجدولة',
++  'monitoring.scheduler.age': 'عمر آخر دورة ناجحة',
++  'monitoring.scheduler.threshold': 'الحد المسموح',
++  'monitoring.scheduler.evidence': 'حالة الدليل',
++  'monitoring.scheduler.evidencePresent': 'دليل متاح',
++  'monitoring.scheduler.evidenceMissing': 'لا دليل موثوق — لا تُعرض الحالة سليمة',
++  'monitoring.scheduler.health.RUNNING': 'تعمل',
++  'monitoring.scheduler.health.STALLED': 'متوقفة',
++  'monitoring.scheduler.health.DISABLED': 'معطّلة وفق السياسة',
++  'monitoring.scheduler.health.UNKNOWN': 'غير معروفة',
++  'monitoring.incidents.title': 'مركز الحوادث',
++  'monitoring.incidents.subtitle': 'التأكيد (ACK) لا يعني التعافي، ونجاح التنبيه لا يعني حل الحادث.',
++  'monitoring.incidents.open': 'مفتوحة',
++  'monitoring.incidents.acked': 'مؤكدة',
++  'monitoring.incidents.resolved': 'مغلقة',
++  'monitoring.incidents.empty': 'لا توجد حوادث.',
++  'monitoring.incidents.escalation': 'التصعيد',
++  'monitoring.incidents.openedAt': 'وقت الفتح',
++  'monitoring.incidents.updatedAt': 'آخر تحديث',
++  'monitoring.incidents.ackedAt': 'وقت التأكيد',
++  'monitoring.incidents.notAcked': 'لم يُؤكَّد',
++  'monitoring.incidents.closedReason': 'سبب الإغلاق',
++  'monitoring.incidents.recovered': 'تعافٍ فعلي',
++  'monitoring.incidents.stillOpen': 'لم يُحل بعد',
++  'monitoring.incidentStatus.OPEN': 'مفتوح',
++  'monitoring.incidentStatus.ACK': 'مؤكد',
++  'monitoring.incidentStatus.RESOLVED': 'مغلق',
++  'monitoring.severity.WARNING': 'تحذير',
++  'monitoring.severity.CRITICAL': 'حرج',
++  'monitoring.delivery.title': 'تسليم التنبيهات',
++  'monitoring.delivery.subtitle': 'حالة الإشعارات فقط — لا تعكس حالة الحادث.',
++  'monitoring.delivery.attempts': 'المحاولات',
++  'monitoring.delivery.delivered': 'ناجحة',
++  'monitoring.delivery.retrying': 'قيد الإعادة',
++  'monitoring.delivery.deadLetters': 'Dead-letter',
++  'monitoring.delivery.primary': 'القناة الأساسية',
++  'monitoring.delivery.backup': 'القناة الاحتياطية',
++  'monitoring.delivery.unconfigured': 'غير مهيأة',
++  'monitoring.delivery.failures': 'فشل الإشعارات',
++  'monitoring.delivery.unprocessed': 'عناصر غير معالجة',
++  'monitoring.delivery.lastDelivered': 'آخر تسليم ناجح',
++  'monitoring.delivery.state': 'حالة التسليم',
++  'monitoring.deliveryState.DELIVERED': 'سُلِّم',
++  'monitoring.deliveryState.PENDING': 'قيد الانتظار',
++  'monitoring.deliveryState.RETRYING': 'قيد الإعادة',
++  'monitoring.deliveryState.DEAD_LETTER': 'فشل نهائي',
++  'monitoring.deliveryState.NONE': 'لا سجل',
++  'monitoring.provider.ok': 'تعمل',
++  'monitoring.provider.failing': 'تفشل',
++  'monitoring.provider.unconfigured': 'غير مهيأة',
++  'monitoring.provider.unknown': 'غير معروفة',
++  'monitoring.health.title': 'صحة المراقبة نفسها',
++  'monitoring.health.subtitle': 'مؤشرات توقف المراقبة — لا تُغني عن رقيب مستقل.',
++  'monitoring.health.lastEvaluation': 'آخر تقييم',
++  'monitoring.health.evaluationAge': 'عمر التقييم',
++  'monitoring.health.tickAge': 'عمر دورة التسليم',
++  'monitoring.health.stalled': 'توقف الدورة',
++  'monitoring.health.stalledYes': 'متوقفة',
++  'monitoring.health.stalledNo': 'تعمل',
++  'monitoring.health.storage': 'تخزين المراقبة',
++  'monitoring.health.degraded': 'متدهور',
++  'monitoring.health.healthyStorage': 'سليم',
++  'monitoring.health.supervisor': 'الرقيب المستقل',
++  'monitoring.health.supervisorDeployed': 'منشور',
++  'monitoring.health.supervisorNotDeployed': 'غير منشور',
++  'monitoring.limits.title': 'قيود تشغيلية',
++  'monitoring.limits.subtitle': 'حدود معروفة يجب قراءتها مع الحالة أعلاه.',
++  'monitoring.limits.readOnly': 'اللوحة للقراءة فقط: لا إيقاف، لا إعادة تشغيل، لا ACK، لا إعادة إرسال.',
++  'monitoring.limits.noSource': 'مصدر البيانات الآمن غير مهيأ بعد؛ تُعرض الحالة كغير متاحة بدل استخدام واجهة غير محمية.',
++  'monitoring.limits.supervisor': 'الرقيب المستقل (AD-P2-07) لم يُنشر؛ المراقب لا يراقب نفسه كدليل كافٍ.',
++  'monitoring.limits.storage': 'تخزين المراقبة ملف محلي؛ انهيار بين كتابتين قد يفقد آخر انتقال.',
++  'monitoring.unit.now': 'الآن',
++  'monitoring.unit.second': 'ثانية',
++  'monitoring.unit.minute': 'دقيقة',
++  'monitoring.unit.hour': 'ساعة',
++  'monitoring.unit.day': 'يوم',
+   'adminObs.title': 'المراقبة التشغيلية',
+   'adminObs.subtitle': 'مؤشرات حية، لوج مركزي، وتنبيهات — بيانات حقيقية من الخادم.',
+   'adminObs.tab.overview': 'نظرة عامة',
+@@ -3603,6 +3735,138 @@ const en: Dict = {
+   'adminAi.taskApproved': 'Task approved',
+   'adminAi.taskRejected': 'Task rejected',
+   'admin.observability': 'Observability',
++  'monitoring.title': 'Platform monitoring',
++  'monitoring.error.title': 'Monitoring data could not be loaded.',
++  'admin.monitoring': 'External monitoring',
++  'monitoring.subtitle': 'External monitoring state: fleet, scheduler, incidents and alert delivery — read-only.',
++  'monitoring.refresh': 'Refresh',
++  'monitoring.lastUpdate': 'Last update',
++  'monitoring.loading': 'Loading monitoring state…',
++  'monitoring.never': 'none',
++  'monitoring.staleNotice': 'The data shown is a stored snapshot, not live. The overall status is not derived from it.',
++  'monitoring.availability.live': 'Live data',
++  'monitoring.availability.cached': 'Stored snapshot',
++  'monitoring.availability.unavailable': 'Unavailable',
++  'monitoring.unavailable.title': 'Monitoring data source is not configured',
++  'monitoring.reason.no_source': 'No authenticated read interface for watchdog state exists yet. The unauthenticated /state endpoint is deliberately not used.',
++  'monitoring.reason.source_error': 'The monitoring data source could not be reached.',
++  'monitoring.reason.never_loaded': 'No monitoring data has been loaded yet.',
++  'monitoring.reason.stale': 'The last snapshot is older than the allowed window.',
++  'monitoring.reason.no_evidence': 'Not enough evidence to reach a verdict.',
++  'monitoring.reason.fleet_unconfigured': 'The expected-instance manifest is empty.',
++  'monitoring.reason.fleet_critical': 'Every expected instance is silent.',
++  'monitoring.reason.fleet_warning': 'One or more instances are silent.',
++  'monitoring.reason.scheduler_stalled': 'The scheduler is stalled while the API keeps serving.',
++  'monitoring.reason.scheduler_unknown': 'No reliable evidence of a successful scheduler pass.',
++  'monitoring.reason.incidents_active': 'Open or acknowledged incidents exist.',
++  'monitoring.reason.delivery_backlog': 'Dead-letter items are waiting.',
++  'monitoring.reason.storage_degraded': 'Monitoring storage is degraded.',
++  'monitoring.reason.delivery_stalled': 'The alert delivery loop is stalled.',
++  'monitoring.status.HEALTHY': 'Healthy',
++  'monitoring.status.WARNING': 'Warning',
++  'monitoring.status.CRITICAL': 'Critical',
++  'monitoring.status.UNKNOWN': 'Unknown',
++  'monitoring.overall.title': 'Overall status',
++  'monitoring.overall.subtitle': 'Healthy is only claimed with complete evidence.',
++  'monitoring.overall.evidence': 'Based on the latest monitoring snapshot.',
++  'monitoring.overall.noIssues': 'No findings.',
++  'monitoring.fleet.title': 'Fleet monitoring',
++  'monitoring.fleet.expected': 'Expected instances',
++  'monitoring.fleet.healthy': 'Healthy',
++  'monitoring.fleet.silent': 'Silent',
++  'monitoring.fleet.unknown': 'Unknown',
++  'monitoring.fleet.duplicates': 'Duplicate ids',
++  'monitoring.fleet.instance': 'Instance',
++  'monitoring.fleet.health': 'Health',
++  'monitoring.fleet.lastBeat': 'Last heartbeat',
++  'monitoring.fleet.age': 'Age',
++  'monitoring.fleet.notInManifest': 'not in manifest',
++  'monitoring.fleet.duplicate': 'duplicate',
++  'monitoring.fleet.empty': 'No instances to display.',
++  'monitoring.fleet.status.HEALTHY': 'Fleet healthy',
++  'monitoring.fleet.status.WARNING': 'Warning',
++  'monitoring.fleet.status.CRITICAL': 'Critical',
++  'monitoring.fleet.status.UNCONFIGURED': 'Unconfigured',
++  'monitoring.instance.HEALTHY': 'Healthy',
++  'monitoring.instance.WARNING': 'Lagging',
++  'monitoring.instance.CRITICAL': 'Silent',
++  'monitoring.instance.NEVER_SEEN': 'Never seen',
++  'monitoring.scheduler.title': 'Scheduler monitoring',
++  'monitoring.scheduler.age': 'Age of last successful pass',
++  'monitoring.scheduler.threshold': 'Threshold',
++  'monitoring.scheduler.evidence': 'Evidence',
++  'monitoring.scheduler.evidencePresent': 'Evidence available',
++  'monitoring.scheduler.evidenceMissing': 'No reliable evidence — not reported as healthy',
++  'monitoring.scheduler.health.RUNNING': 'Running',
++  'monitoring.scheduler.health.STALLED': 'Stalled',
++  'monitoring.scheduler.health.DISABLED': 'Disabled by policy',
++  'monitoring.scheduler.health.UNKNOWN': 'Unknown',
++  'monitoring.incidents.title': 'Incident center',
++  'monitoring.incidents.subtitle': 'ACK is not recovery, and a delivered alert does not close an incident.',
++  'monitoring.incidents.open': 'Open',
++  'monitoring.incidents.acked': 'Acknowledged',
++  'monitoring.incidents.resolved': 'Resolved',
++  'monitoring.incidents.empty': 'No incidents.',
++  'monitoring.incidents.escalation': 'Escalation',
++  'monitoring.incidents.openedAt': 'Opened',
++  'monitoring.incidents.updatedAt': 'Updated',
++  'monitoring.incidents.ackedAt': 'Acknowledged at',
++  'monitoring.incidents.notAcked': 'not acknowledged',
++  'monitoring.incidents.closedReason': 'Close reason',
++  'monitoring.incidents.recovered': 'actual recovery',
++  'monitoring.incidents.stillOpen': 'not resolved yet',
++  'monitoring.incidentStatus.OPEN': 'Open',
++  'monitoring.incidentStatus.ACK': 'Acknowledged',
++  'monitoring.incidentStatus.RESOLVED': 'Resolved',
++  'monitoring.severity.WARNING': 'Warning',
++  'monitoring.severity.CRITICAL': 'Critical',
++  'monitoring.delivery.title': 'Alert delivery',
++  'monitoring.delivery.subtitle': 'Notification state only — it does not reflect incident state.',
++  'monitoring.delivery.attempts': 'Attempts',
++  'monitoring.delivery.delivered': 'Delivered',
++  'monitoring.delivery.retrying': 'Retrying',
++  'monitoring.delivery.deadLetters': 'Dead letters',
++  'monitoring.delivery.primary': 'Primary channel',
++  'monitoring.delivery.backup': 'Backup channel',
++  'monitoring.delivery.unconfigured': 'Unconfigured',
++  'monitoring.delivery.failures': 'Notification failures',
++  'monitoring.delivery.unprocessed': 'Unprocessed items',
++  'monitoring.delivery.lastDelivered': 'Last successful delivery',
++  'monitoring.delivery.state': 'Delivery state',
++  'monitoring.deliveryState.DELIVERED': 'Delivered',
++  'monitoring.deliveryState.PENDING': 'Pending',
++  'monitoring.deliveryState.RETRYING': 'Retrying',
++  'monitoring.deliveryState.DEAD_LETTER': 'Dead letter',
++  'monitoring.deliveryState.NONE': 'No record',
++  'monitoring.provider.ok': 'Working',
++  'monitoring.provider.failing': 'Failing',
++  'monitoring.provider.unconfigured': 'Not configured',
++  'monitoring.provider.unknown': 'Unknown',
++  'monitoring.health.title': 'Monitoring health',
++  'monitoring.health.subtitle': 'Signals of a stalled monitor — not a substitute for an independent supervisor.',
++  'monitoring.health.lastEvaluation': 'Last evaluation',
++  'monitoring.health.evaluationAge': 'Evaluation age',
++  'monitoring.health.tickAge': 'Delivery loop age',
++  'monitoring.health.stalled': 'Loop stalled',
++  'monitoring.health.stalledYes': 'Stalled',
++  'monitoring.health.stalledNo': 'Running',
++  'monitoring.health.storage': 'Monitoring storage',
++  'monitoring.health.degraded': 'Degraded',
++  'monitoring.health.healthyStorage': 'Healthy',
++  'monitoring.health.supervisor': 'Independent supervisor',
++  'monitoring.health.supervisorDeployed': 'Deployed',
++  'monitoring.health.supervisorNotDeployed': 'Not deployed',
++  'monitoring.limits.title': 'Operational limits',
++  'monitoring.limits.subtitle': 'Known limits to read alongside the status above.',
++  'monitoring.limits.readOnly': 'Read-only: no stop, restart, ACK or re-send action exists here.',
++  'monitoring.limits.noSource': 'No secure data source is wired yet; the page shows “unavailable” instead of using an unprotected endpoint.',
++  'monitoring.limits.supervisor': 'The independent supervisor (AD-P2-07) is not deployed; the monitor is not its own proof of health.',
++  'monitoring.limits.storage': 'Monitoring storage is a local file; a crash between writes can lose the last transition.',
++  'monitoring.unit.now': 'now',
++  'monitoring.unit.second': 's',
++  'monitoring.unit.minute': 'min',
++  'monitoring.unit.hour': 'h',
++  'monitoring.unit.day': 'd',
+   'adminObs.title': 'Observability',
+   'adminObs.subtitle': 'Live metrics, centralized logs and alerting — real server data.',
+   'adminObs.tab.overview': 'Overview',
+@@ -5684,6 +5948,138 @@ const fr: Dict = {
+   'adminAi.taskApproved': 'Tâche approuvée',
+   'adminAi.taskRejected': 'Tâche rejetée',
+   'admin.observability': 'Observabilité',
++  'monitoring.title': 'Supervision de la plateforme',
++  'monitoring.error.title': 'Les données de supervision n’ont pas pu être chargées.',
++  'admin.monitoring': 'Supervision externe',
++  'monitoring.subtitle': 'État de la supervision externe : flotte, planificateur, incidents et livraison des alertes — lecture seule.',
++  'monitoring.refresh': 'Actualiser',
++  'monitoring.lastUpdate': 'Dernière mise à jour',
++  'monitoring.loading': 'Chargement de l’état de supervision…',
++  'monitoring.never': 'aucun',
++  'monitoring.staleNotice': 'Les données affichées sont un instantané stocké, pas en direct. Le statut global n’en est pas déduit.',
++  'monitoring.availability.live': 'Données en direct',
++  'monitoring.availability.cached': 'Instantané stocké',
++  'monitoring.availability.unavailable': 'Indisponible',
++  'monitoring.unavailable.title': 'La source de supervision n’est pas configurée',
++  'monitoring.reason.no_source': 'Aucune interface de lecture authentifiée n’existe encore. L’endpoint /state non protégé n’est pas utilisé.',
++  'monitoring.reason.source_error': 'La source de supervision est injoignable.',
++  'monitoring.reason.never_loaded': 'Aucune donnée de supervision n’a encore été chargée.',
++  'monitoring.reason.stale': 'Le dernier instantané dépasse la fenêtre autorisée.',
++  'monitoring.reason.no_evidence': 'Preuves insuffisantes pour conclure.',
++  'monitoring.reason.fleet_unconfigured': 'La liste des instances attendues est vide.',
++  'monitoring.reason.fleet_critical': 'Toutes les instances attendues sont silencieuses.',
++  'monitoring.reason.fleet_warning': 'Une ou plusieurs instances sont silencieuses.',
++  'monitoring.reason.scheduler_stalled': 'Le planificateur est bloqué alors que l’API répond.',
++  'monitoring.reason.scheduler_unknown': 'Aucune preuve fiable d’un passage réussi du planificateur.',
++  'monitoring.reason.incidents_active': 'Des incidents ouverts ou acquittés existent.',
++  'monitoring.reason.delivery_backlog': 'Des éléments sont en liste morte.',
++  'monitoring.reason.storage_degraded': 'Le stockage de supervision est dégradé.',
++  'monitoring.reason.delivery_stalled': 'La boucle de livraison est bloquée.',
++  'monitoring.status.HEALTHY': 'Sain',
++  'monitoring.status.WARNING': 'Avertissement',
++  'monitoring.status.CRITICAL': 'Critique',
++  'monitoring.status.UNKNOWN': 'Inconnu',
++  'monitoring.overall.title': 'Statut global',
++  'monitoring.overall.subtitle': '« Sain » n’est déclaré qu’avec des preuves complètes.',
++  'monitoring.overall.evidence': 'Basé sur le dernier instantané.',
++  'monitoring.overall.noIssues': 'Aucune remarque.',
++  'monitoring.fleet.title': 'Supervision de la flotte',
++  'monitoring.fleet.expected': 'Instances attendues',
++  'monitoring.fleet.healthy': 'Saines',
++  'monitoring.fleet.silent': 'Silencieuses',
++  'monitoring.fleet.unknown': 'Inconnues',
++  'monitoring.fleet.duplicates': 'Identifiants en double',
++  'monitoring.fleet.instance': 'Instance',
++  'monitoring.fleet.health': 'État',
++  'monitoring.fleet.lastBeat': 'Dernier battement',
++  'monitoring.fleet.age': 'Âge',
++  'monitoring.fleet.notInManifest': 'hors liste',
++  'monitoring.fleet.duplicate': 'doublon',
++  'monitoring.fleet.empty': 'Aucune instance à afficher.',
++  'monitoring.fleet.status.HEALTHY': 'Flotte saine',
++  'monitoring.fleet.status.WARNING': 'Avertissement',
++  'monitoring.fleet.status.CRITICAL': 'Critique',
++  'monitoring.fleet.status.UNCONFIGURED': 'Non configuré',
++  'monitoring.instance.HEALTHY': 'Saine',
++  'monitoring.instance.WARNING': 'En retard',
++  'monitoring.instance.CRITICAL': 'Silencieuse',
++  'monitoring.instance.NEVER_SEEN': 'Jamais vue',
++  'monitoring.scheduler.title': 'Supervision du planificateur',
++  'monitoring.scheduler.age': 'Âge du dernier passage réussi',
++  'monitoring.scheduler.threshold': 'Seuil',
++  'monitoring.scheduler.evidence': 'Preuve',
++  'monitoring.scheduler.evidencePresent': 'Preuve disponible',
++  'monitoring.scheduler.evidenceMissing': 'Aucune preuve fiable — non déclaré sain',
++  'monitoring.scheduler.health.RUNNING': 'En marche',
++  'monitoring.scheduler.health.STALLED': 'Bloquée',
++  'monitoring.scheduler.health.DISABLED': 'Désactivée par politique',
++  'monitoring.scheduler.health.UNKNOWN': 'Inconnue',
++  'monitoring.incidents.title': 'Centre des incidents',
++  'monitoring.incidents.subtitle': 'L’acquittement n’est pas un rétablissement, et une alerte livrée ne clôt pas l’incident.',
++  'monitoring.incidents.open': 'Ouverts',
++  'monitoring.incidents.acked': 'Acquittés',
++  'monitoring.incidents.resolved': 'Résolus',
++  'monitoring.incidents.empty': 'Aucun incident.',
++  'monitoring.incidents.escalation': 'Escalade',
++  'monitoring.incidents.openedAt': 'Ouvert',
++  'monitoring.incidents.updatedAt': 'Mis à jour',
++  'monitoring.incidents.ackedAt': 'Acquitté le',
++  'monitoring.incidents.notAcked': 'non acquitté',
++  'monitoring.incidents.closedReason': 'Motif de clôture',
++  'monitoring.incidents.recovered': 'rétablissement réel',
++  'monitoring.incidents.stillOpen': 'pas encore résolu',
++  'monitoring.incidentStatus.OPEN': 'Ouvert',
++  'monitoring.incidentStatus.ACK': 'Acquitté',
++  'monitoring.incidentStatus.RESOLVED': 'Résolu',
++  'monitoring.severity.WARNING': 'Avertissement',
++  'monitoring.severity.CRITICAL': 'Critique',
++  'monitoring.delivery.title': 'Livraison des alertes',
++  'monitoring.delivery.subtitle': 'État des notifications uniquement — sans lien avec l’état de l’incident.',
++  'monitoring.delivery.attempts': 'Tentatives',
++  'monitoring.delivery.delivered': 'Livrées',
++  'monitoring.delivery.retrying': 'En réessai',
++  'monitoring.delivery.deadLetters': 'Lettres mortes',
++  'monitoring.delivery.primary': 'Canal principal',
++  'monitoring.delivery.backup': 'Canal de secours',
++  'monitoring.delivery.unconfigured': 'Non configurée',
++  'monitoring.delivery.failures': 'Échecs de notification',
++  'monitoring.delivery.unprocessed': 'Éléments non traités',
++  'monitoring.delivery.lastDelivered': 'Dernière livraison réussie',
++  'monitoring.delivery.state': 'État de livraison',
++  'monitoring.deliveryState.DELIVERED': 'Livrée',
++  'monitoring.deliveryState.PENDING': 'En attente',
++  'monitoring.deliveryState.RETRYING': 'En réessai',
++  'monitoring.deliveryState.DEAD_LETTER': 'Lettre morte',
++  'monitoring.deliveryState.NONE': 'Aucun enregistrement',
++  'monitoring.provider.ok': 'Fonctionnel',
++  'monitoring.provider.failing': 'En échec',
++  'monitoring.provider.unconfigured': 'Non configurée',
++  'monitoring.provider.unknown': 'Inconnue',
++  'monitoring.health.title': 'Santé de la supervision',
++  'monitoring.health.subtitle': 'Signaux d’un superviseur bloqué — ne remplace pas un superviseur indépendant.',
++  'monitoring.health.lastEvaluation': 'Dernière évaluation',
++  'monitoring.health.evaluationAge': 'Âge de l’évaluation',
++  'monitoring.health.tickAge': 'Âge de la boucle',
++  'monitoring.health.stalled': 'Boucle bloquée',
++  'monitoring.health.stalledYes': 'Bloquée',
++  'monitoring.health.stalledNo': 'En marche',
++  'monitoring.health.storage': 'Stockage de supervision',
++  'monitoring.health.degraded': 'Dégradé',
++  'monitoring.health.healthyStorage': 'Sain',
++  'monitoring.health.supervisor': 'Superviseur indépendant',
++  'monitoring.health.supervisorDeployed': 'Déployé',
++  'monitoring.health.supervisorNotDeployed': 'Non déployé',
++  'monitoring.limits.title': 'Limites opérationnelles',
++  'monitoring.limits.subtitle': 'Limites connues à lire avec le statut ci-dessus.',
++  'monitoring.limits.readOnly': 'Lecture seule : aucune action d’arrêt, de redémarrage, d’acquittement ou de renvoi.',
++  'monitoring.limits.noSource': 'Aucune source sécurisée n’est branchée ; la page affiche « indisponible » plutôt qu’un endpoint non protégé.',
++  'monitoring.limits.supervisor': 'Le superviseur indépendant (AD-P2-07) n’est pas déployé ; le moniteur n’est pas sa propre preuve.',
++  'monitoring.limits.storage': 'Le stockage est un fichier local ; un crash entre deux écritures peut perdre la dernière transition.',
++  'monitoring.unit.now': 'maintenant',
++  'monitoring.unit.second': 's',
++  'monitoring.unit.minute': 'min',
++  'monitoring.unit.hour': 'h',
++  'monitoring.unit.day': 'd',
+   'adminObs.title': 'Observabilité',
+   'adminObs.subtitle': 'Métriques live, journaux centralisés et alertes — données réelles du serveur.',
+   'adminObs.tab.overview': 'Aperçu',
+@@ -7874,6 +8270,138 @@ const zh: Dict = {
+   'adminAi.taskApproved': '任务已批准',
+   'adminAi.taskRejected': '任务已拒绝',
+   'admin.observability': '可观测性',
++  'monitoring.title': '平台监控',
++  'monitoring.error.title': '无法加载监控数据。',
++  'admin.monitoring': '外部监控',
++  'monitoring.subtitle': '外部监控状态：实例、调度器、事件与告警投递 — 只读。',
++  'monitoring.refresh': '刷新',
++  'monitoring.lastUpdate': '最后更新',
++  'monitoring.loading': '正在加载监控状态…',
++  'monitoring.never': '无',
++  'monitoring.staleNotice': '当前显示的是已保存的快照，并非实时数据。总体状态不由其推断。',
++  'monitoring.availability.live': '实时数据',
++  'monitoring.availability.cached': '已保存快照',
++  'monitoring.availability.unavailable': '不可用',
++  'monitoring.unavailable.title': '监控数据源未配置',
++  'monitoring.reason.no_source': '尚无经过身份验证的读取接口。未受保护的 /state 端点不会被使用。',
++  'monitoring.reason.source_error': '无法访问监控数据源。',
++  'monitoring.reason.never_loaded': '尚未加载任何监控数据。',
++  'monitoring.reason.stale': '最后快照超出允许的时间窗口。',
++  'monitoring.reason.no_evidence': '证据不足，无法判定。',
++  'monitoring.reason.fleet_unconfigured': '预期实例清单为空。',
++  'monitoring.reason.fleet_critical': '所有预期实例均无心跳。',
++  'monitoring.reason.fleet_warning': '一个或多个实例无心跳。',
++  'monitoring.reason.scheduler_stalled': '调度器已停滞，但 API 仍在运行。',
++  'monitoring.reason.scheduler_unknown': '没有可靠的调度成功证据。',
++  'monitoring.reason.incidents_active': '存在未关闭或已确认的事件。',
++  'monitoring.reason.delivery_backlog': '存在死信积压。',
++  'monitoring.reason.storage_degraded': '监控存储处于降级状态。',
++  'monitoring.reason.delivery_stalled': '告警投递循环已停滞。',
++  'monitoring.status.HEALTHY': '健康',
++  'monitoring.status.WARNING': '警告',
++  'monitoring.status.CRITICAL': '严重',
++  'monitoring.status.UNKNOWN': '未知',
++  'monitoring.overall.title': '总体状态',
++  'monitoring.overall.subtitle': '仅在证据充分时才判定为健康。',
++  'monitoring.overall.evidence': '基于最新监控快照。',
++  'monitoring.overall.noIssues': '无异常。',
++  'monitoring.fleet.title': '实例监控',
++  'monitoring.fleet.expected': '预期实例',
++  'monitoring.fleet.healthy': '健康',
++  'monitoring.fleet.silent': '无心跳',
++  'monitoring.fleet.unknown': '未知',
++  'monitoring.fleet.duplicates': '重复标识',
++  'monitoring.fleet.instance': '实例',
++  'monitoring.fleet.health': '状态',
++  'monitoring.fleet.lastBeat': '最后心跳',
++  'monitoring.fleet.age': '时长',
++  'monitoring.fleet.notInManifest': '不在清单',
++  'monitoring.fleet.duplicate': '重复',
++  'monitoring.fleet.empty': '暂无实例。',
++  'monitoring.fleet.status.HEALTHY': '实例健康',
++  'monitoring.fleet.status.WARNING': '警告',
++  'monitoring.fleet.status.CRITICAL': '严重',
++  'monitoring.fleet.status.UNCONFIGURED': '未配置',
++  'monitoring.instance.HEALTHY': '健康',
++  'monitoring.instance.WARNING': '延迟',
++  'monitoring.instance.CRITICAL': '无心跳',
++  'monitoring.instance.NEVER_SEEN': '从未出现',
++  'monitoring.scheduler.title': '调度器监控',
++  'monitoring.scheduler.age': '最后一次成功运行时长',
++  'monitoring.scheduler.threshold': '阈值',
++  'monitoring.scheduler.evidence': '证据',
++  'monitoring.scheduler.evidencePresent': '证据可用',
++  'monitoring.scheduler.evidenceMissing': '无可靠证据 — 不判定为健康',
++  'monitoring.scheduler.health.RUNNING': '运行中',
++  'monitoring.scheduler.health.STALLED': '已停滞',
++  'monitoring.scheduler.health.DISABLED': '按策略停用',
++  'monitoring.scheduler.health.UNKNOWN': '未知',
++  'monitoring.incidents.title': '事件中心',
++  'monitoring.incidents.subtitle': '确认（ACK）不等于恢复，告警送达也不代表事件已解决。',
++  'monitoring.incidents.open': '未关闭',
++  'monitoring.incidents.acked': '已确认',
++  'monitoring.incidents.resolved': '已解决',
++  'monitoring.incidents.empty': '暂无事件。',
++  'monitoring.incidents.escalation': '升级',
++  'monitoring.incidents.openedAt': '开启时间',
++  'monitoring.incidents.updatedAt': '更新时间',
++  'monitoring.incidents.ackedAt': '确认时间',
++  'monitoring.incidents.notAcked': '未确认',
++  'monitoring.incidents.closedReason': '关闭原因',
++  'monitoring.incidents.recovered': '实际恢复',
++  'monitoring.incidents.stillOpen': '尚未解决',
++  'monitoring.incidentStatus.OPEN': '未关闭',
++  'monitoring.incidentStatus.ACK': '已确认',
++  'monitoring.incidentStatus.RESOLVED': '已解决',
++  'monitoring.severity.WARNING': '警告',
++  'monitoring.severity.CRITICAL': '严重',
++  'monitoring.delivery.title': '告警投递',
++  'monitoring.delivery.subtitle': '仅表示通知状态，不代表事件状态。',
++  'monitoring.delivery.attempts': '尝试次数',
++  'monitoring.delivery.delivered': '已送达',
++  'monitoring.delivery.retrying': '重试中',
++  'monitoring.delivery.deadLetters': '死信',
++  'monitoring.delivery.primary': '主通道',
++  'monitoring.delivery.backup': '备用通道',
++  'monitoring.delivery.unconfigured': '未配置',
++  'monitoring.delivery.failures': '通知失败',
++  'monitoring.delivery.unprocessed': '未处理条目',
++  'monitoring.delivery.lastDelivered': '最后成功投递',
++  'monitoring.delivery.state': '投递状态',
++  'monitoring.deliveryState.DELIVERED': '已送达',
++  'monitoring.deliveryState.PENDING': '待处理',
++  'monitoring.deliveryState.RETRYING': '重试中',
++  'monitoring.deliveryState.DEAD_LETTER': '死信',
++  'monitoring.deliveryState.NONE': '无记录',
++  'monitoring.provider.ok': '正常',
++  'monitoring.provider.failing': '失败',
++  'monitoring.provider.unconfigured': '未配置',
++  'monitoring.provider.unknown': '未知',
++  'monitoring.health.title': '监控自身健康',
++  'monitoring.health.subtitle': '监控停滞信号 — 不能替代独立监督者。',
++  'monitoring.health.lastEvaluation': '最后评估',
++  'monitoring.health.evaluationAge': '评估时长',
++  'monitoring.health.tickAge': '投递循环时长',
++  'monitoring.health.stalled': '循环停滞',
++  'monitoring.health.stalledYes': '已停滞',
++  'monitoring.health.stalledNo': '运行中',
++  'monitoring.health.storage': '监控存储',
++  'monitoring.health.degraded': '降级',
++  'monitoring.health.healthyStorage': '正常',
++  'monitoring.health.supervisor': '独立监督者',
++  'monitoring.health.supervisorDeployed': '已部署',
++  'monitoring.health.supervisorNotDeployed': '未部署',
++  'monitoring.limits.title': '运行限制',
++  'monitoring.limits.subtitle': '阅读状态时需同时了解的已知限制。',
++  'monitoring.limits.readOnly': '只读：不提供停止、重启、确认或重发操作。',
++  'monitoring.limits.noSource': '尚未接入安全数据源；页面显示“不可用”，而非使用未受保护的端点。',
++  'monitoring.limits.supervisor': '独立监督者（AD-P2-07）尚未部署；监控器不能自证健康。',
++  'monitoring.limits.storage': '监控存储为本地文件；两次写入之间崩溃可能丢失最后一次变更。',
++  'monitoring.unit.now': '刚刚',
++  'monitoring.unit.second': '秒',
++  'monitoring.unit.minute': '分钟',
++  'monitoring.unit.hour': '小时',
++  'monitoring.unit.day': '天',
+   'adminObs.title': '可观测性',
+   'adminObs.subtitle': '实时指标、集中日志与告警 — 真实服务器数据。',
+   'adminObs.tab.overview': '概览',
+diff --git a/packages/web/src/lib/types.ts b/packages/web/src/lib/types.ts
+index 3757333..8e08e86 100644
+--- a/packages/web/src/lib/types.ts
++++ b/packages/web/src/lib/types.ts
+@@ -1841,7 +1841,7 @@ export interface AlertEventRow {
+   id: string;
+   rule: string;
+   severity: string;
+-  status: 'FIRING' | 'RESOLVED';
++  status: 'FIRING' | 'RESOLVED' | 'CLOSED';
+   summary: string;
+   details: Record<string, unknown> | null;
+   notifiedChannel: string | null;
