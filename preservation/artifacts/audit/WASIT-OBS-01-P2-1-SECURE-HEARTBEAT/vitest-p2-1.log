@@ -1,0 +1,18 @@
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/p2-1-heartbeat-emitter.test.ts
+
+ RUN  v2.1.9 /workspace/project/wasit-platform999/packages/server
+
+stderr | tests/p2-1-heartbeat-emitter.test.ts > External heartbeat — failure isolation > stops itself when the monitor reports a duplicate instance id
+{"time":"2026-12-08T09:49:09.262Z","level":"error","msg":"external heartbeat: monitor reports a duplicate instance id","instanceId":"api-1"}
+
+stderr | tests/p2-1-heartbeat-emitter.test.ts > External heartbeat — failure isolation > refuses a second emitter with the same instance id in the same process
+{"time":"2026-12-08T09:49:09.263Z","level":"error","msg":"external heartbeat: instance id already active in this process","instanceId":"api-1"}
+
+ ✓ tests/p2-1-heartbeat-emitter.test.ts (26 tests) 55ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  09:49:06
+   Duration  3.14s (transform 1.66s, setup 0ms, collect 2.85s, tests 55ms, environment 0ms, prepare 48ms)
+

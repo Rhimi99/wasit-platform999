@@ -1,0 +1,13 @@
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run --config /workspace/integration/node_modules/.p4-pure.config.mts
+
+ RUN  v2.1.9 /workspace/integration/packages/server
+
+ ✓ tests/unit/test-db-guard.test.ts (10 tests) 6ms
+ ✓ tests/unit/tax-bridge.test.ts (24 tests) 8ms
+
+ Test Files  2 passed (2)
+      Tests  34 passed (34)
+   Start at  11:41:44
+   Duration  516ms (transform 236ms, setup 0ms, collect 311ms, tests 14ms, environment 0ms, prepare 172ms)
+

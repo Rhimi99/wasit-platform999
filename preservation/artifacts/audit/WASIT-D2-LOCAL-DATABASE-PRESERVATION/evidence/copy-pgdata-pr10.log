@@ -1,0 +1,8 @@
+=== D2 copy: pgdata-pr10  2026-12-09T09:45:12Z ===
+pre: files=3202 entries=3231
+archive: 20980429 bytes  sha256=f017fbc869247f5d00588031a0f07bedc8b1fbf3c6b70a96c9a30a6e5279000b
+archive entries(non-dir)=3202
+source unchanged during copy: YES
+root dir perms match: 700 100 102
+extract matches source: METADATA=YES CONTENT=YES (3202 files)
+RESULT=pgdata-pr10|OK|bytes=20980429|sha256=f017fbc869247f5d00588031a0f07bedc8b1fbf3c6b70a96c9a30a6e5279000b|files=3202|entries=3202

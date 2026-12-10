@@ -1,0 +1,857 @@
+nohup: ignoring input
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/money-path-invariants.test.ts tests/payments.test.ts tests/settlement-ledger.test.ts tests/payout-provider.test.ts tests/m22-t1-payout-schema.test.ts tests/m22-t2-suborder-payout.test.ts tests/m23-t2-suborder-settlement.test.ts tests/m24-t21-refund-allocation-schema.test.ts tests/m24-t22-refund-allocation.test.ts tests/m24-t23-refund-suborder-status.test.ts tests/m24-t24-refund-attribution-view.test.ts tests/lc04-refund-external-proof.test.ts tests/manual-payment-completion.test.ts tests/manual-payment-completion-guard.test.ts tests/order-commission-rate-fields.test.ts tests/order-confirmation-payment-guard.test.ts tests/payment-fee-policy.test.ts tests/payment-methods.test.ts tests/revenue.test.ts tests/finance-routes.test.ts
+
+ RUN  v2.1.9 /workspace/integration/packages/server
+
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'drizzle-kit' migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/workspace/integration/packages/server/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[⢿] applying migrations...[2K[1G[⣻] applying migrations...[2K[1G[⣽] applying migrations...[2K[1G[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[✓] migrations applied successfully!npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'tsx' src/scripts/seed.ts
+Seeding database...
+Seed complete.
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > creates a payment intent with a real provider and is idempotent by key
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > creates a payment intent with a real provider and is idempotent by key
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > rejects an unsigned webhook and accepts a signed one, settling payment once
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > rejects an unsigned webhook and accepts a signed one, settling payment once
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > marks a payment failed via webhook and is idempotent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > marks a payment failed via webhook and is idempotent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > refunds a paid order (full), writes a REFUND ledger DEBIT, and is idempotent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > refunds a paid order (full), writes a REFUND ledger DEBIT, and is idempotent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > supports partial refunds and prevents over-refunding
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > supports partial refunds and prevents over-refunding
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > refuses to refund an unpaid order
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > refuses to refund an unpaid order
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > exposes the refund state needed by the admin orders UI projection
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > exposes the refund state needed by the admin orders UI projection
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > does not leak payment data to unrelated users (ownership enforced)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > does not leak payment data to unrelated users (ownership enforced)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > PHASE A — Payment provider / intent / webhooks / refunds > does not leak payment data to unrelated users (ownership enforced)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-1 — transactions.status reflects the real payment state > creates the transaction PENDING (not PAID) and promotes it only on payment success
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-1 — transactions.status reflects the real payment state > creates the transaction PENDING (not PAID) and promotes it only on payment success
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-1 — transactions.status reflects the real payment state > marks the transaction FAILED (not PAID) when the provider reports failure
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-1 — transactions.status reflects the real payment state > marks the transaction FAILED (not PAID) when the provider reports failure
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-4 — webhook idempotency key is claimed only by a terminal event > lets pending → succeeded with the same eventId reach the terminal side-effect
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-4 — webhook idempotency key is claimed only by a terminal event > lets pending → succeeded with the same eventId reach the terminal side-effect
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-4 — webhook idempotency key is claimed only by a terminal event > keeps terminal replays idempotent and records the terminal event exactly once
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-4 — webhook idempotency key is claimed only by a terminal event > keeps terminal replays idempotent and records the terminal event exactly once
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-5 — refunds reverse COMMISSION and PAYMENT_FEE proportionally > fully reverses commission and payment fee on a full refund
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-5 — refunds reverse COMMISSION and PAYMENT_FEE proportionally > fully reverses commission and payment fee on a full refund
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-5 — refunds reverse COMMISSION and PAYMENT_FEE proportionally > reverses only the refunded share on a partial refund and never over-reverses
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payments.test.ts > RC-5 — refunds reverse COMMISSION and PAYMENT_FEE proportionally > reverses only the refunded share on a partial refund and never over-reverses
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/payments.test.ts (16 tests) 4385ms
+   ✓ PHASE A — Payment provider / intent / webhooks / refunds > creates a payment intent with a real provider and is idempotent by key 384ms
+   ✓ PHASE A — Payment provider / intent / webhooks / refunds > rejects an unsigned webhook and accepts a signed one, settling payment once 312ms
+   ✓ PHASE A — Payment provider / intent / webhooks / refunds > refunds a paid order (full), writes a REFUND ledger DEBIT, and is idempotent 345ms
+   ✓ PHASE A — Payment provider / intent / webhooks / refunds > supports partial refunds and prevents over-refunding 325ms
+   ✓ PHASE A — Payment provider / intent / webhooks / refunds > exposes the refund state needed by the admin orders UI projection 303ms
+   ✓ PHASE A — Payment provider / intent / webhooks / refunds > does not leak payment data to unrelated users (ownership enforced) 314ms
+   ✓ RC-1 — transactions.status reflects the real payment state > creates the transaction PENDING (not PAID) and promotes it only on payment success 317ms
+   ✓ RC-4 — webhook idempotency key is claimed only by a terminal event > keeps terminal replays idempotent and records the terminal event exactly once 314ms
+   ✓ RC-5 — refunds reverse COMMISSION and PAYMENT_FEE proportionally > fully reverses commission and payment fee on a full refund 311ms
+   ✓ RC-5 — refunds reverse COMMISSION and PAYMENT_FEE proportionally > reverses only the refunded share on a partial refund and never over-reverses 320ms
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 1. a single-seller order lists that seller with cap, commission and no refunds
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 1. a single-seller order lists that seller with cap, commission and no refunds
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 2. a multi-seller order lists each seller independently with its own cap
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 2. a multi-seller order lists each seller independently with its own cap
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 2. a multi-seller order lists each seller independently with its own cap
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 3. a partial refund shows the refunded and remaining amounts per seller, without moving status
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 3. a partial refund shows the refunded and remaining amounts per seller, without moving status
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 3. a partial refund shows the refunded and remaining amounts per seller, without moving status
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 4. a full refund of one seller marks only that suborder REFUNDED and reverses only its commission
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 4. a full refund of one seller marks only that suborder REFUNDED and reverses only its commission
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 4. a full refund of one seller marks only that suborder REFUNDED and reverses only its commission
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 5. a full refund of all sellers marks every suborder REFUNDED and reverses every commission
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 5. a full refund of all sellers marks every suborder REFUNDED and reverses every commission
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 5. a full refund of all sellers marks every suborder REFUNDED and reverses every commission
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 6. the reversed commission is read from the ledger, not recomputed (a half refund reverses half)
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 6. the reversed commission is read from the ledger, not recomputed (a half refund reverses half)
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 7. a customer, a merchant, a supplier party and a support operator are refused; an admin is allowed
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 7. a customer, a merchant, a supplier party and a support operator are refused; an admin is allowed
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 7. a customer, a merchant, a supplier party and a support operator are refused; an admin is allowed
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 8. an order with no refunds returns an empty refund list and zeroed amounts
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 8. an order with no refunds returns an empty refund list and zeroed amounts
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 10. reading the view writes nothing (no ledger, refund or suborder change)
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 10. reading the view writes nothing (no ledger, refund or suborder change)
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t24-refund-attribution-view.test.ts > M2.4-T2.4 — refund attribution view: access control and safety > 10. reading the view writes nothing (no ledger, refund or suborder change)
+[mail:log] to=a***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/m24-t24-refund-attribution-view.test.ts (11 tests) 3953ms
+   ✓ M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 1. a single-seller order lists that seller with cap, commission and no refunds 436ms
+   ✓ M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 2. a multi-seller order lists each seller independently with its own cap 401ms
+   ✓ M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 3. a partial refund shows the refunded and remaining amounts per seller, without moving status 394ms
+   ✓ M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 4. a full refund of one seller marks only that suborder REFUNDED and reverses only its commission 376ms
+   ✓ M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 5. a full refund of all sellers marks every suborder REFUNDED and reverses every commission 450ms
+   ✓ M2.4-T2.4 — refund attribution view: shape and per-seller breakdown > 6. the reversed commission is read from the ledger, not recomputed (a half refund reverses half) 316ms
+   ✓ M2.4-T2.4 — refund attribution view: access control and safety > 7. a customer, a merchant, a supplier party and a support operator are refused; an admin is allowed 529ms
+   ✓ M2.4-T2.4 — refund attribution view: access control and safety > 10. reading the view writes nothing (no ledger, refund or suborder change) 433ms
+ ✓ tests/m22-t2-suborder-payout.test.ts (21 tests) 719ms
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 1. allocates a partial refund to a single seller suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 1. allocates a partial refund to a single seller suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 1. allocates a partial refund to a single seller suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 2. allocates one refund across several seller suborders
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 2. allocates one refund across several seller suborders
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 2. allocates one refund across several seller suborders
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 3. a full refund with no explicit allocation is distributed by actual refundable amounts
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 3. a full refund with no explicit allocation is distributed by actual refundable amounts
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 3. a full refund with no explicit allocation is distributed by actual refundable amounts
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 4. accepts a line-level attribution to a line of the same suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 4. accepts a line-level attribution to a line of the same suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: structure and happy paths > 4. accepts a line-level attribution to a line of the same suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 5. rejects a line allocated to a seller that does not own it
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 5. rejects a line allocated to a seller that does not own it
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 5. rejects a line allocated to a seller that does not own it
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 7. rejects an allocation that exceeds the suborder refundable amount
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 7. rejects an allocation that exceeds the suborder refundable amount
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 7. rejects an allocation that exceeds the suborder refundable amount
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 8. rejects a partial refund whose allocations do not sum to the amount
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 8. rejects a partial refund whose allocations do not sum to the amount
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 8. rejects a partial refund whose allocations do not sum to the amount
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 9. rejects a partial refund of a multi-seller order that names no seller suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 9. rejects a partial refund of a multi-seller order that names no seller suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 9. rejects a partial refund of a multi-seller order that names no seller suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 10. rejects a duplicate allocation for the same suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 10. rejects a duplicate allocation for the same suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: rejections > 10. rejects a duplicate allocation for the same suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 11. two concurrent refunds of the same remainder never exceed the total
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 11. two concurrent refunds of the same remainder never exceed the total
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 11. two concurrent refunds of the same remainder never exceed the total
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 12. idempotent replay creates no additional allocations
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 12. idempotent replay creates no additional allocations
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 12. idempotent replay creates no additional allocations
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 14. writes no REFUND ledger entry and does not touch order state at creation
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 14. writes no REFUND ledger entry and does not touch order state at creation
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t22-refund-allocation.test.ts > M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 14. writes no REFUND ledger entry and does not touch order state at creation
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/m24-t22-refund-allocation.test.ts (14 tests) 5444ms
+   ✓ M2.4-T2.2 — refund allocation: structure and happy paths > 1. allocates a partial refund to a single seller suborder 508ms
+   ✓ M2.4-T2.2 — refund allocation: structure and happy paths > 2. allocates one refund across several seller suborders 375ms
+   ✓ M2.4-T2.2 — refund allocation: structure and happy paths > 3. a full refund with no explicit allocation is distributed by actual refundable amounts 379ms
+   ✓ M2.4-T2.2 — refund allocation: structure and happy paths > 4. accepts a line-level attribution to a line of the same suborder 359ms
+   ✓ M2.4-T2.2 — refund allocation: rejections > 5. rejects a line allocated to a seller that does not own it 371ms
+   ✓ M2.4-T2.2 — refund allocation: rejections > 6. rejects an allocation whose suborder belongs to a different parent order 697ms
+   ✓ M2.4-T2.2 — refund allocation: rejections > 7. rejects an allocation that exceeds the suborder refundable amount 355ms
+   ✓ M2.4-T2.2 — refund allocation: rejections > 8. rejects a partial refund whose allocations do not sum to the amount 362ms
+   ✓ M2.4-T2.2 — refund allocation: rejections > 9. rejects a partial refund of a multi-seller order that names no seller suborder 365ms
+   ✓ M2.4-T2.2 — refund allocation: rejections > 10. rejects a duplicate allocation for the same suborder 374ms
+   ✓ M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 11. two concurrent refunds of the same remainder never exceed the total 375ms
+   ✓ M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 12. idempotent replay creates no additional allocations 396ms
+   ✓ M2.4-T2.2 — refund allocation: concurrency, idempotency, legacy > 14. writes no REFUND ledger entry and does not touch order state at creation 384ms
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion moves per-seller suborder status > 1. a full refund marks every suborder REFUNDED
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion moves per-seller suborder status > 1. a full refund marks every suborder REFUNDED
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion moves per-seller suborder status > 1. a full refund marks every suborder REFUNDED
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion moves per-seller suborder status > 2. a partial refund leaves the suborder in its fulfilment state and does not touch the sibling
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion moves per-seller suborder status > 2. a partial refund leaves the suborder in its fulfilment state and does not touch the sibling
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion moves per-seller suborder status > 2. a partial refund leaves the suborder in its fulfilment state and does not touch the sibling
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion reverses commission per seller > 3. reverses only the refunded seller's commission share, leaving the other seller intact
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion reverses commission per seller > 3. reverses only the refunded seller's commission share, leaving the other seller intact
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion reverses commission per seller > 3. reverses only the refunded seller's commission share, leaving the other seller intact
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion reverses commission per seller > 4. a full refund reverses every seller commission plus the buyer commission and the fee
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion reverses commission per seller > 4. a full refund reverses every seller commission plus the buyer commission and the fee
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — refund completion reverses commission per seller > 4. a full refund reverses every seller commission plus the buyer commission and the fee
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — a refunded suborder cannot be settled > 5. settlement of a refunded suborder is refused
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — a refunded suborder cannot be settled > 5. settlement of a refunded suborder is refused
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — a refunded suborder cannot be settled > 5. settlement of a refunded suborder is refused
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — idempotency and legacy safety > 6. replaying completion writes no extra reversal and does not re-move the suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — idempotency and legacy safety > 6. replaying completion writes no extra reversal and does not re-move the suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/m24-t23-refund-suborder-status.test.ts > M2.4-T2.3 — idempotency and legacy safety > 6. replaying completion writes no extra reversal and does not re-move the suborder
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/m24-t23-refund-suborder-status.test.ts (7 tests) 2796ms
+   ✓ M2.4-T2.3 — refund completion moves per-seller suborder status > 1. a full refund marks every suborder REFUNDED 563ms
+   ✓ M2.4-T2.3 — refund completion moves per-seller suborder status > 2. a partial refund leaves the suborder in its fulfilment state and does not touch the sibling 411ms
+   ✓ M2.4-T2.3 — refund completion reverses commission per seller > 3. reverses only the refunded seller's commission share, leaving the other seller intact 442ms
+   ✓ M2.4-T2.3 — refund completion reverses commission per seller > 4. a full refund reverses every seller commission plus the buyer commission and the fee 420ms
+   ✓ M2.4-T2.3 — a refunded suborder cannot be settled > 5. settlement of a refunded suborder is refused 411ms
+   ✓ M2.4-T2.3 — idempotency and legacy safety > 6. replaying completion writes no extra reversal and does not re-move the suborder 388ms
+stdout | tests/revenue.test.ts > revenue routes — validation and RBAC > rejects invalid scenario payload (422) with field-level details
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/revenue.test.ts > revenue routes — validation and RBAC > rejects CUSTOMER (403) — REVENUE_* is granted only to SUPER_ADMIN
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/revenue.test.ts > revenue routes — validation and RBAC > lets SUPER_ADMIN read the report (200) and writes audit
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/revenue.test.ts > getRevenueProfitability — aggregated from real tables > computes commission/paymentFees/refunds from transaction_ledger (CREDIT − DEBIT)
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/revenue.test.ts > scenario reports — listing and owner isolation > lists own scenario reports (owner-scoped, 200)
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/revenue.test.ts > scenario reports — listing and owner isolation > blocks reading another user's scenarios (403 after ApiError.forbidden fix)
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/revenue.test.ts > scenario reports — listing and owner isolation > blocks reading another user's scenarios (403 after ApiError.forbidden fix)
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/revenue.test.ts (16 tests) 788ms
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rejects CONFIRMED for an UNPAID order and decrements no stock
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rejects CONFIRMED for an UNPAID order and decrements no stock
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rejects CONFIRMED while payment is PENDING (intent created, not paid)
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rejects CONFIRMED while payment is PENDING (intent created, not paid)
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rejects CONFIRMED after the payment FAILED
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rejects CONFIRMED after the payment FAILED
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a payment for a DIFFERENT order does not unlock confirmation of this one
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a payment for a DIFFERENT order does not unlock confirmation of this one
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a payment for a DIFFERENT order does not unlock confirmation of this one
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a payment for a DIFFERENT order does not unlock confirmation of this one
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a mismatch between the confirmed amount and the order total is refused (defence in depth)
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a mismatch between the confirmed amount and the order total is refused (defence in depth)
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > blocks a seller from confirming an order they own but that is unpaid
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > blocks a seller from confirming an order they own but that is unpaid
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > an ADMIN cannot bypass the payment guard on an order they do not own
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > an ADMIN cannot bypass the payment guard on an order they do not own
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > confirms a PAID order, decrements stock once, and is idempotent on repeat
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > confirms a PAID order, decrements stock once, and is idempotent on repeat
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > two concurrent confirmations decrement stock exactly once
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > two concurrent confirmations decrement stock exactly once
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rolls back the status change atomically when the stock commit fails
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > rolls back the status change atomically when the stock commit fails
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a replayed success webhook applies once and creates no duplicate PAID state
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > a replayed success webhook applies once and creates no duplicate PAID state
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > confirmation never lifts the ledger to SETTLED (Payment ≠ Settlement)
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-confirmation-payment-guard.test.ts > SEC-03 — order confirmation requires a confirmed payment > confirmation never lifts the ledger to SETTLED (Payment ≠ Settlement)
+[mail:log] to=o***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/order-confirmation-payment-guard.test.ts (12 tests) 2735ms
+   ✓ SEC-03 — order confirmation requires a confirmed payment > a payment for a DIFFERENT order does not unlock confirmation of this one 373ms
+   ✓ SEC-03 — order confirmation requires a confirmed payment > an ADMIN cannot bypass the payment guard on an order they do not own 314ms
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > never writes SETTLED when only the payment is confirmed
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > never writes SETTLED when only the payment is confirmed
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > promotes the ledger to SETTLED only when settlement evidence arrives
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > promotes the ledger to SETTLED only when settlement evidence arrives
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > does not settle an order whose payment was never confirmed
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > does not settle an order whose payment was never confirmed
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > rejects settlement evidence whose amount does not match the intent
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > rejects settlement evidence whose amount does not match the intent
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > rejects a payment confirmation whose amount does not match the intent
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Payment ≠ Settlement > rejects a payment confirmation whose amount does not match the intent
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — a demo provider cannot fabricate settlement > refuses a SETTLEMENT_CONFIRMED assertion from the offline provider
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — a demo provider cannot fabricate settlement > refuses a SETTLEMENT_CONFIRMED assertion from the offline provider
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Commission Earned ≠ Received, refunds stay book entries > writes a full refund as a PENDING reversal and keeps refund status independent
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — Commission Earned ≠ Received, refunds stay book entries > writes a full refund as a PENDING reversal and keeps refund status independent
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — a commission ledger entry carries its own share rate > records the buyer share at 2%, not the 4% basket total
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — a commission ledger entry carries its own share rate > records the buyer share at 2%, not the 4% basket total
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — no implicit transitions > leaves the transaction PENDING until the provider confirms it
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/money-path-invariants.test.ts > Money path — no implicit transitions > leaves the transaction PENDING until the provider confirms it
+[mail:log] to=i***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/money-path-invariants.test.ts (10 tests) 2736ms
+   ✓ Money path — Payment ≠ Settlement > never writes SETTLED when only the payment is confirmed 430ms
+   ✓ Money path — Payment ≠ Settlement > promotes the ledger to SETTLED only when settlement evidence arrives 355ms
+   ✓ Money path — Payment ≠ Settlement > rejects settlement evidence whose amount does not match the intent 302ms
+   ✓ Money path — Commission Earned ≠ Received, refunds stay book entries > writes a full refund as a PENDING reversal and keeps refund status independent 302ms
+stdout | tests/finance-routes.test.ts > P3 finance routes — authentication and permission > refuses a CUSTOMER (no money-movement permission)
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > an ADMIN creates a payout via HTTP; it starts as CREATED
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > an ADMIN creates a payout via HTTP; it starts as CREATED
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > dispatching over HTTP reaches PROCESSING, never COMPLETED
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > dispatching over HTTP reaches PROCESSING, never COMPLETED
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > reading a payout over HTTP returns its persisted state
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > reading a payout over HTTP returns its persisted state
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > rejects a payout for an unsettled transaction (settlement is a precondition)
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/finance-routes.test.ts > P3 finance routes — payout cannot be forced to COMPLETED > rejects a payout for an unsettled transaction (settlement is a precondition)
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/finance-routes.test.ts (16 tests) 2751ms
+   ✓ P3 finance routes — payout cannot be forced to COMPLETED > an ADMIN creates a payout via HTTP; it starts as CREATED 363ms
+   ✓ P3 finance routes — payout cannot be forced to COMPLETED > dispatching over HTTP reaches PROCESSING, never COMPLETED 357ms
+   ✓ P3 finance routes — payout cannot be forced to COMPLETED > reading a payout over HTTP returns its persisted state 308ms
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > GET /api/payments/methods requires auth and lists providers with method capabilities
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > GET /api/payments/methods requires auth and lists providers with method capabilities
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > stores the chosen method on the intent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > stores the chosen method on the intent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > rejects a method the active provider does not support
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > rejects a method the active provider does not support
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > rejects a method that is unsupported even when the provider is unconfigured
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Multi-method payment kernel > rejects a method that is unsupported even when the provider is unconfigured
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > creates a Flouci intent with a hosted checkout URL and verifies via provider status
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > creates a Flouci intent with a hosted checkout URL and verifies via provider status
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > rejects a forged callback whose provider amount does not match the intent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > rejects a forged callback whose provider amount does not match the intent
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > a FAILURE status on recheck marks the payment failed
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > a FAILURE status on recheck marks the payment failed
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > rejects a callback payload that carries no payment id
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Unsigned provider (status recheck) end-to-end > rejects a callback payload that carries no payment id
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Payment method availability matches the resolver > advertises the offline harness only while demo payment mode is on
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-methods.test.ts > Payment method availability matches the resolver > advertises the offline harness only while demo payment mode is on
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stderr | tests/payment-methods.test.ts > Payment method availability matches the resolver > advertises the offline harness only while demo payment mode is on
+{"time":"2026-12-09T18:05:24.974Z","level":"error","msg":"request failed","traceId":"51e76a6483c6425398648382faec7a27","method":"POST","route":"/api/payments/orders/:orderId/intent","status":503,"durationMs":1.81,"spanId":"ca799ae1a6f4e8d4"}
+
+ ✓ tests/payment-methods.test.ts (10 tests) 1522ms
+ ✓ tests/m23-t2-suborder-settlement.test.ts (20 tests) 387ms
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > PAID alone never produces SETTLED and never creates a SETTLEMENT entry
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > PAID alone never produces SETTLED and never creates a SETTLEMENT entry
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects a settlement transition without a settlementRef
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects a settlement transition without a settlementRef
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects settlement on an order whose payment was never confirmed
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects settlement on an order whose payment was never confirmed
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > writes exactly one SETTLEMENT entry with a valid reference, and is idempotent on replay
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > writes exactly one SETTLEMENT entry with a valid reference, and is idempotent on replay
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects a second settlement carrying a different reference
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects a second settlement carrying a different reference
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects amount and currency mismatches, leaving the ledger untouched
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement ledger requires evidence > rejects amount and currency mismatches, leaving the ledger untouched
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement stays fee-gated by provider capability > a provider without settlementEvidence cannot cause a SETTLEMENT entry
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement stays fee-gated by provider capability > a provider without settlementEvidence cannot cause a SETTLEMENT entry
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement stays fee-gated by provider capability > promotes the ledger through the settlement-capable provider webhook
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — settlement stays fee-gated by provider capability > promotes the ledger through the settlement-capable provider webhook
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — no party writes SETTLED outside the settlement service > the payment webhook path cannot produce a SETTLEMENT entry
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/settlement-ledger.test.ts > PS-01 — no party writes SETTLED outside the settlement service > the payment webhook path cannot produce a SETTLEMENT entry
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/settlement-ledger.test.ts (9 tests) 2974ms
+   ✓ PS-01 — settlement ledger requires evidence > PAID alone never produces SETTLED and never creates a SETTLEMENT entry 427ms
+   ✓ PS-01 — settlement ledger requires evidence > rejects a settlement transition without a settlementRef 328ms
+   ✓ PS-01 — settlement ledger requires evidence > writes exactly one SETTLEMENT entry with a valid reference, and is idempotent on replay 313ms
+   ✓ PS-01 — settlement ledger requires evidence > rejects a second settlement carrying a different reference 338ms
+   ✓ PS-01 — settlement stays fee-gated by provider capability > a provider without settlementEvidence cannot cause a SETTLEMENT entry 301ms
+   ✓ PS-01 — settlement stays fee-gated by provider capability > promotes the ledger through the settlement-capable provider webhook 372ms
+   ✓ PS-01 — no party writes SETTLED outside the settlement service > the payment webhook path cannot produce a SETTLEMENT entry 305ms
+ ✓ tests/payout-provider.test.ts (20 tests) 240ms
+ ✓ tests/m24-t21-refund-allocation-schema.test.ts (13 tests) 314ms
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > lets an ADMIN complete a manual payment and moves intent/payment/order to PAID
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > lets an ADMIN complete a manual payment and moves intent/payment/order to PAID
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > records an audit entry naming the operator, the reference and the action
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > records an audit entry naming the operator, the reference and the action
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > is idempotent: completing the same order twice does not double-apply
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > is idempotent: completing the same order twice does not double-apply
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > refuses a missing payment reference with a validation error
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > refuses a missing payment reference with a validation error
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > fails closed outside demo payment mode
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > fails closed outside demo payment mode
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stderr | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > fails closed outside demo payment mode
+{"time":"2026-12-09T18:05:35.954Z","level":"error","msg":"request failed","traceId":"7fd49d15c6124d2bb183c3c5bbbf9811","method":"POST","route":"/api/admin/finance/manual-completions","status":503,"durationMs":2.06,"spanId":"a61d1e134836a983"}
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > never confirms an intent belonging to a non-manual provider
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > never confirms an intent belonging to a non-manual provider
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > rejects a CUSTOMER and a MERCHANT (no access to the admin money desk)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > rejects a CUSTOMER and a MERCHANT (no access to the admin money desk)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > refuses an anonymous caller with 401
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > refuses an anonymous caller with 401
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > exposes an eligibility view that reflects demo mode and provider
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/manual-payment-completion.test.ts > PS-02 — manual payment completion > exposes an eligibility view that reflects demo mode and provider
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/manual-payment-completion.test.ts (10 tests) 3298ms
+   ✓ PS-02 — manual payment completion > lets an ADMIN complete a manual payment and moves intent/payment/order to PAID 435ms
+   ✓ PS-02 — manual payment completion > records an audit entry naming the operator, the reference and the action 309ms
+   ✓ PS-02 — manual payment completion > is idempotent: completing the same order twice does not double-apply 380ms
+   ✓ PS-02 — manual payment completion > refuses a missing payment reference with a validation error 352ms
+   ✓ PS-02 — manual payment completion > fails closed outside demo payment mode 376ms
+   ✓ PS-02 — manual payment completion > never confirms an intent belonging to a non-manual provider 334ms
+   ✓ PS-02 — manual payment completion > rejects a CUSTOMER and a MERCHANT (no access to the admin money desk) 557ms
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > an offline provider cannot complete a refund: no ledger, no REFUNDED order
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > an offline provider cannot complete a refund: no ledger, no REFUNDED order
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > refuses a signature-verified refund webhook from a demo provider
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > refuses a signature-verified refund webhook from a demo provider
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > completes the refund only with trusted external evidence
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > completes the refund only with trusted external evidence
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > rejects evidence whose amount does not match the refund and moves nothing
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > rejects evidence whose amount does not match the refund and moves nothing
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > is idempotent: completing twice writes a single reversal
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > is idempotent: completing twice writes a single reversal
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > records the proof source in the audit trail, not just the outcome
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/lc04-refund-external-proof.test.ts > LC-04 — refund is only financially successful on external proof > records the proof source in the audit trail, not just the outcome
+[mail:log] to=l***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/lc04-refund-external-proof.test.ts (6 tests) 2196ms
+   ✓ LC-04 — refund is only financially successful on external proof > an offline provider cannot complete a refund: no ledger, no REFUNDED order 455ms
+   ✓ LC-04 — refund is only financially successful on external proof > refuses a signature-verified refund webhook from a demo provider 362ms
+   ✓ LC-04 — refund is only financially successful on external proof > completes the refund only with trusted external evidence 370ms
+   ✓ LC-04 — refund is only financially successful on external proof > rejects evidence whose amount does not match the refund and moves nothing 306ms
+   ✓ LC-04 — refund is only financially successful on external proof > is idempotent: completing twice writes a single reversal 335ms
+   ✓ LC-04 — refund is only financially successful on external proof > records the proof source in the audit trail, not just the outcome 367ms
+ ✓ tests/m22-t1-payout-schema.test.ts (6 tests) 114ms
+stdout | tests/order-commission-rate-fields.test.ts > order-create commission rate contract > returns the seller and buyer commission rates for a single-seller order
+[mail:log] to=c***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-commission-rate-fields.test.ts > order-create commission rate contract > returns the seller and buyer commission rates for a single-seller order
+[mail:log] to=c***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-commission-rate-fields.test.ts > order-create commission rate contract > returns the aggregated rates for a multi-seller order
+[mail:log] to=c***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-commission-rate-fields.test.ts > order-create commission rate contract > returns the aggregated rates for a multi-seller order
+[mail:log] to=c***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/order-commission-rate-fields.test.ts > order-create commission rate contract > returns the aggregated rates for a multi-seller order
+[mail:log] to=c***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/order-commission-rate-fields.test.ts (2 tests) 428ms
+stdout | tests/payment-fee-policy.test.ts > Payment Fee Policy Engine (no hardcoded fees) > reads the fee rate from the DB policy and not from source
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-fee-policy.test.ts > Payment Fee Policy Engine (no hardcoded fees) > reads the fee rate from the DB policy and not from source
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-fee-policy.test.ts > Payment Fee Policy Engine (no hardcoded fees) > uses the default seeded policy (2%) when no dedicated one matches
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/payment-fee-policy.test.ts > Payment Fee Policy Engine (no hardcoded fees) > uses the default seeded policy (2%) when no dedicated one matches
+[mail:log] to=f***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/payment-fee-policy.test.ts (2 tests) 448ms
+ ✓ tests/manual-payment-completion-guard.test.ts (4 tests) 4ms
+
+ Test Files  20 passed (20)
+      Tests  225 passed (225)
+   Start at  18:04:38
+   Duration  66.93s (transform 2.14s, setup 0ms, collect 20.78s, tests 38.23s, environment 3ms, prepare 943ms)
+

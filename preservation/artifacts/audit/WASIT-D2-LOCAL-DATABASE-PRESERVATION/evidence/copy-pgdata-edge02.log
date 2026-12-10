@@ -1,0 +1,8 @@
+=== D2 copy: pgdata-edge02  2026-12-09T09:44:26Z ===
+pre: files=3181 entries=3209
+archive: 26642440 bytes  sha256=005a9cf15d64ba57b1fed2f3bbf0ae75a384af05292f93518e058a50630b8105
+archive entries(non-dir)=3181
+source unchanged during copy: YES
+root dir perms match: 700 100 102
+extract matches source: METADATA=YES CONTENT=YES (3181 files)
+RESULT=pgdata-edge02|OK|bytes=26642440|sha256=005a9cf15d64ba57b1fed2f3bbf0ae75a384af05292f93518e058a50630b8105|files=3181|entries=3181

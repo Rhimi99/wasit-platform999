@@ -1,0 +1,76 @@
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/observability.test.ts --reporter=verbose
+
+ RUN  v2.1.9 /workspace/project/wasit-platform999/packages/server
+
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'drizzle-kit' migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/workspace/project/wasit-platform999/packages/server/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[✓] migrations applied successfully!npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'tsx' src/scripts/seed.ts
+Seeding database...
+Seed complete.
+stderr | tests/observability.test.ts > Structured logger and redaction > buffers recent records with the trace id and reflects the level filter
+{"time":"2026-12-08T09:11:49.258Z","level":"error","msg":"boom","traceId":"trace-1"}
+
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > parses a valid traceparent
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > rejects malformed, all-zero, and version ff headers
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > generates a fresh trace when no header is present
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > inherits a bare x-trace-id that is a 32-hex id
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > formats an outbound traceparent carrying the current span as parent
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > propagates an inbound trace id through the response header
+ ✓ tests/observability.test.ts > Trace context (W3C traceparent) > does not adopt a bogus x-trace-id
+ ✓ tests/observability.test.ts > Metrics registry > renders counters, gauges and histogram buckets in Prometheus format
+ ✓ tests/observability.test.ts > Metrics registry > computes quantiles from histogram buckets
+ ✓ tests/observability.test.ts > Metrics registry > records each HTTP request with a normalised route label
+ ✓ tests/observability.test.ts > Structured logger and redaction > redacts secrets before a record is stored or printed
+ ✓ tests/observability.test.ts > Structured logger and redaction > buffers recent records with the trace id and reflects the level filter
+ ✓ tests/observability.test.ts > Alert engine > fires once, persists the event, and does not re-fire while firing
+stderr | tests/observability.test.ts > Alert engine > fires the database-down rule when the probe throws
+{"time":"2026-12-08T09:11:49.290Z","level":"error","msg":"alert rule evaluation failed","rule":"test_rule","error":"boom"}
+
+stderr | tests/observability.test.ts > Alert engine > never lets an evaluation refresh the scheduler heartbeat
+{"time":"2026-12-08T09:11:49.318Z","level":"error","msg":"alert rule evaluation failed","rule":"test_rule_throws","error":"boom"}
+
+ ✓ tests/observability.test.ts > Alert engine > resolves when the condition clears and records the resolution
+ ✓ tests/observability.test.ts > Alert engine > fires the database-down rule when the probe throws
+ ✓ tests/observability.test.ts > Alert engine > registers the scheduler-staleness rule in the default rule set when monitoring is on
+ ✓ tests/observability.test.ts > Alert engine > stays quiet while the alert loop keeps beating
+ ✓ tests/observability.test.ts > Alert engine > fires once the heartbeat is older than the threshold
+ ✓ tests/observability.test.ts > Alert engine > keeps the alert firing while evaluations continue without a new beat
+ ✓ tests/observability.test.ts > Alert engine > never lets an evaluation refresh the scheduler heartbeat
+ ✓ tests/observability.test.ts > Alert engine > does not refresh the heartbeat when the evaluation pass itself fails
+ ✓ tests/observability.test.ts > Alert engine > does not produce false alerts when evaluation is re-run
+ ✓ tests/observability.test.ts > Alert engine > grants one window of grace when no heartbeat exists yet, then fires
+ ✓ tests/observability.test.ts > Alert engine > resolves the staleness alert when the loop beats again
+ ✓ tests/observability.test.ts > Alert engine > fires backup_stale when the heartbeat is missing or old, quiet when fresh
+ ✓ tests/observability.test.ts > Alert engine > keeps backup_stale inert when no heartbeat is configured
+ ✓ tests/observability.test.ts > Alert engine > resolves an orphaned FIRING row left by a restart instead of duplicating it
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > never registers the rule while the scheduler is disabled
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > never registers the rule while alert monitoring is disabled
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > registers the rule when the scheduler and monitoring are both enabled
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > does not raise a false CRITICAL when the scheduler is not required
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > fires once the heartbeat is stale while monitoring is enabled
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > resolves the alert when the heartbeat returns
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > leaves every other default rule untouched in both modes
+ ✓ tests/observability.test.ts > Scheduler-staleness registration follows runtime config (R-1) > returns to the configured behaviour when the flags change back
+ ✓ tests/observability.test.ts > Scheduler-staleness lifecycle when monitoring is switched off (R-1b) > closes the open alert when alert monitoring is turned off
+ ✓ tests/observability.test.ts > Scheduler-staleness lifecycle when monitoring is switched off (R-1b) > closes the open alert when the scheduler is turned off
+ ✓ tests/observability.test.ts > Scheduler-staleness lifecycle when monitoring is switched off (R-1b) > records the closure as a configuration event, not a recovery
+ ✓ tests/observability.test.ts > Scheduler-staleness lifecycle when monitoring is switched off (R-1b) > re-enabling starts a clean cycle without inherited alerts
+ ✓ tests/observability.test.ts > Scheduler-staleness lifecycle when monitoring is switched off (R-1b) > does not touch open alerts of other rules
+ ✓ tests/observability.test.ts > Observability API > exposes Prometheus metrics at /metrics
+ ✓ tests/observability.test.ts > Observability API > refuses admin observability routes without a session
+ ✓ tests/observability.test.ts > Observability API > lets an admin read metrics, logs, alerts and trigger an evaluation
+ ✓ tests/observability.test.ts > Observability API > rejects an invalid logs level query with a field error
+ ✓ tests/observability.test.ts > Observability API > does not expose metrics when METRICS_ENABLED is off
+ ✓ tests/observability.test.ts > Notifier resolution > falls back to the log notifier by default and reports it on health
+ ✓ tests/observability.test.ts > Notifier resolution > resolves the configured notifier through the resolver
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  09:11:42
+   Duration  7.05s (transform 1.68s, setup 0ms, collect 2.89s, tests 483ms, environment 0ms, prepare 49ms)
+

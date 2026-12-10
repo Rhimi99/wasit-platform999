@@ -1,0 +1,14 @@
+== A: NODE_ENV=test, no DATABASE_URL ==
+THREW: DATABASE_URL is not set; refusing to fall back to the development database in a test run
+== B: NODE_ENV=development, no DATABASE_URL ==
+NO_THROW (pool created lazily)
+== C: guard matrix ==
+REJECT unset :: Refusing to run database tests: TEST_DATABASE_URL is not set (there is no fallback target)
+REJECT localhost:5432 :: Refusing to run database tests: TEST_DATABASE_URL host must be 127
+REJECT 127.0.0.1:5432 :: Refusing to run database tests: TEST_DATABASE_URL port must be 5434 (got "5432")
+REJECT 127.0.0.1:5434/wasit_dev :: Refusing to run database tests: TEST_DATABASE_URL database must be wasit_test (got "wasit_dev")
+ACCEPT 127.0.0.1:5434/wasit_test -> 127.0.0.1:5434/wasit_test
+== D: ffmpeg-static ==
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+== E: piper ==
+not installed

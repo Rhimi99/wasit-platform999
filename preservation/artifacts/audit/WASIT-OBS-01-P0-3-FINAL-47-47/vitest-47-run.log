@@ -1,0 +1,30 @@
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/observability.test.ts
+
+ RUN  v2.1.9 /workspace/project/wasit-platform999/packages/server
+
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'drizzle-kit' migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/workspace/project/wasit-platform999/packages/server/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[✓] migrations applied successfully!npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'tsx' src/scripts/seed.ts
+Seeding database...
+Seed complete.
+stderr | tests/observability.test.ts > Structured logger and redaction > buffers recent records with the trace id and reflects the level filter
+{"time":"2026-12-08T09:11:33.689Z","level":"error","msg":"boom","traceId":"trace-1"}
+
+stderr | tests/observability.test.ts > Alert engine > fires the database-down rule when the probe throws
+{"time":"2026-12-08T09:11:33.720Z","level":"error","msg":"alert rule evaluation failed","rule":"test_rule","error":"boom"}
+
+stderr | tests/observability.test.ts > Alert engine > never lets an evaluation refresh the scheduler heartbeat
+{"time":"2026-12-08T09:11:33.746Z","level":"error","msg":"alert rule evaluation failed","rule":"test_rule_throws","error":"boom"}
+
+ ✓ tests/observability.test.ts (47 tests) 499ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  09:11:27
+   Duration  6.93s (transform 1.67s, setup 0ms, collect 2.84s, tests 499ms, environment 0ms, prepare 49ms)
+

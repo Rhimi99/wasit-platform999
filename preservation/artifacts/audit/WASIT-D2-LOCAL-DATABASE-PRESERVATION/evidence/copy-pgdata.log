@@ -1,0 +1,10 @@
+=== D2 copy: pgdata  2026-12-09T09:43:44Z ===
+pre: files=3188 entries=3216
+archive: 33403196 bytes  sha256=8807595bafb06f27e941d0fbdad349708e1aa1837ea656444baa877aa83c315a
+archive entries(non-dir)=3188
+source unchanged during copy: YES
+rm: cannot remove '/tmp/d2-verify/pgdata/pgdata': Permission denied
+root dir perms match: 750 100 102
+extract matches source: METADATA=YES CONTENT=YES (3188 files)
+rm: cannot remove '/tmp/d2-verify/pgdata/pgdata': Permission denied
+RESULT=pgdata|OK|bytes=33403196|sha256=8807595bafb06f27e941d0fbdad349708e1aa1837ea656444baa877aa83c315a|files=3188|entries=3188

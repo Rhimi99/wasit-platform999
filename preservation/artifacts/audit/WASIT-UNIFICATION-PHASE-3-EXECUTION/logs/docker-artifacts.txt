@@ -1,0 +1,8 @@
+== docker version ==
+client=29.10.0 server=29.10.0
+== image ==
+sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+== container (stopped) ==
+wasit-test-pg-03 | Exited (0) 19 seconds ago | 
+== run args ==
+["POSTGRES_DB=postgres","POSTGRES_HOST_AUTH_METHOD=trust","POSTGRES_USER=wasit","PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin","GOSU_VERSION=1.20","LANG=en_US.utf8","PG_MAJOR=16","PG_VERSION=16.16-1.pgdg13+1","PGDATA=/var/lib/postgresql/data"] | {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"5434"}]}

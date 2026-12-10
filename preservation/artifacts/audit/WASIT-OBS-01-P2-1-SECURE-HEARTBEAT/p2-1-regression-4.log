@@ -1,0 +1,82 @@
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/read-cache.test.ts tests/edge-trusted-proxy.test.ts tests/sms.test.ts tests/ai-rate-limit-hardening-01.test.ts
+
+ RUN  v2.1.9 /workspace/project/wasit-platform999/packages/server
+
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'drizzle-kit' migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/workspace/project/wasit-platform999/packages/server/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[✓] migrations applied successfully!npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'tsx' src/scripts/seed.ts
+Seeding database...
+Seed complete.
+ ✓ tests/edge-trusted-proxy.test.ts (25 tests) 230ms
+stderr | tests/ai-rate-limit-hardening-01.test.ts > hardening — readiness > reports an unreachable store without leaking the driver message
+{"time":"2026-12-08T09:48:26.857Z","level":"error","msg":"rate-limit store probe failed","store":"postgres","error":"password authentication failed for user \"wasit\" at 10.0.0.7"}
+
+stderr | tests/ai-rate-limit-hardening-01.test.ts > hardening — readiness > reports a deployed tier without a shared store as not ready
+{"time":"2026-12-08T09:48:26.858Z","level":"error","msg":"rate-limit store cannot be constructed","error":"Refusing to use the in-process rate-limit store in production: counters must be shared"}
+
+ ✓ tests/ai-rate-limit-hardening-01.test.ts (28 tests) 4635ms
+   ✓ hardening — boot refusal > production refuses the escape hatch even when the shared store is configured 302ms
+   ✓ hardening — boot refusal > production refuses to disable the durable requirement 303ms
+   ✓ hardening — boot refusal > starts when a deployed tier is configured correctly 310ms
+   ✓ hardening — boot refusal > refuses to serve when the shared store cannot answer at boot 2166ms
+stdout | tests/sms.test.ts > SMS — transport resolution > the log transport records a send without throwing
+[sms:log] to=*******3456 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > registration stores the normalized phone and unverified state
+[mail:log] to=s***@wasit.tn subject="Confirmez votre e-mail — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > sends a code, audits it, and verifies the phone with the dev seam
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > sends a code, audits it, and verifies the phone with the dev seam
+[sms:log] to=*******9001 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > sends a code, audits it, and verifies the phone with the dev seam
+[sms:log] to=*******9001 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > rejects a wrong code and blocks after the attempt cap
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > rejects a wrong code and blocks after the attempt cap
+[sms:log] to=*******9002 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > rejects a code with the wrong shape before touching the DB
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > rejects a code with the wrong shape before touching the DB
+[sms:log] to=*******9003 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > issues a fresh code on resend, invalidating the previous one
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > issues a fresh code on resend, invalidating the previous one
+[sms:log] to=*******9004 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > issues a fresh code on resend, invalidating the previous one
+[sms:log] to=*******9004 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > issues a fresh code on resend, invalidating the previous one
+[sms:log] to=*******9004 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > refuses to send a code once the phone is already verified
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > refuses to send a code once the phone is already verified
+[sms:log] to=*******9005 (no SMS gateway configured)
+
+stdout | tests/sms.test.ts > SMS — phone verification end to end (real DB, no mocks) > refuses to send a code once the phone is already verified
+[sms:log] to=*******9005 (no SMS gateway configured)
+
+ ✓ tests/sms.test.ts (17 tests) 612ms
+ ✓ tests/read-cache.test.ts (9 tests) 349ms
+
+ Test Files  4 passed (4)
+      Tests  79 passed (79)
+   Start at  09:48:15
+   Duration  15.72s (transform 1.69s, setup 0ms, collect 5.74s, tests 5.83s, environment 1ms, prepare 186ms)
+

@@ -1,0 +1,26 @@
+npm notice run @wasit/watchdog@0.1.0 npx
+npm notice run 'vitest' run
+
+ RUN  v2.1.9 /workspace/project/wasit-platform999/watchdog
+
+ ✓ tests/delivery-retry.test.ts (10 tests) 15ms
+ ✓ tests/delivery-storage.test.ts (6 tests) 23ms
+ ✓ tests/contract.test.ts (18 tests) 13ms
+ ✓ tests/delivery-escalation.test.ts (7 tests) 13ms
+ ✓ tests/watchdog.test.ts (9 tests) 17ms
+ ✓ tests/storage.test.ts (5 tests) 12ms
+ ✓ tests/incidents.test.ts (6 tests) 19ms
+ ✓ tests/delivery-integration.test.ts (5 tests) 16ms
+ ✓ tests/security.test.ts (6 tests) 35ms
+ ✓ tests/scheduler.test.ts (9 tests) 10ms
+ ✓ tests/fleet.test.ts (8 tests) 7ms
+ ✓ tests/delivery-security.test.ts (5 tests) 9ms
+ ✓ tests/server.test.ts (4 tests) 7ms
+ ✓ tests/delivery-providers.test.ts (5 tests) 53ms
+ ✓ tests/delivery-monitor.test.ts (4 tests) 8ms
+
+ Test Files  15 passed (15)
+      Tests  107 passed (107)
+   Start at  10:23:31
+   Duration  1.49s (transform 359ms, setup 0ms, collect 875ms, tests 256ms, environment 3ms, prepare 1.03s)
+

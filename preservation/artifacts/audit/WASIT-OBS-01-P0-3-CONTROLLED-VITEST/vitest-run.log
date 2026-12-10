@@ -1,0 +1,50 @@
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/observability.test.ts
+
+ RUN  v2.1.9 /workspace/project/wasit-platform999/packages/server
+
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'drizzle-kit' migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/workspace/project/wasit-platform999/packages/server/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[✓] migrations applied successfully!npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'tsx' src/scripts/seed.ts
+Seeding database...
+Seed complete.
+stderr | tests/observability.test.ts > Structured logger and redaction > buffers recent records with the trace id and reflects the level filter
+{"time":"2026-12-08T08:58:53.189Z","level":"error","msg":"boom","traceId":"trace-1"}
+
+stderr | tests/observability.test.ts > Alert engine > fires the database-down rule when the probe throws
+{"time":"2026-12-08T08:58:53.221Z","level":"error","msg":"alert rule evaluation failed","rule":"test_rule","error":"boom"}
+
+stderr | tests/observability.test.ts > Alert engine > never lets an evaluation refresh the scheduler heartbeat
+{"time":"2026-12-08T08:58:53.250Z","level":"error","msg":"alert rule evaluation failed","rule":"test_rule_throws","error":"boom"}
+
+ ❯ tests/observability.test.ts (47 tests | 1 failed) 501ms
+   × Alert engine > does not refresh the heartbeat when the evaluation pass itself fails 13ms
+     → expected [Function] to throw error including 'db write failed' but got 'open is not iterable'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/observability.test.ts > Alert engine > does not refresh the heartbeat when the evaluation pass itself fails
+AssertionError: expected [Function] to throw error including 'db write failed' but got 'open is not iterable'
+
+Expected: "db write failed"
+Received: "open is not iterable"
+
+ ❯ tests/observability.test.ts:423:5
+    421|     } as unknown as typeof db;
+    422| 
+    423|     await expect(evaluateAlerts(failingDb, [rule])).rejects.toThrow('d…
+       |     ^
+    424|     expect(heartbeatSnapshot(ALERT_LOOP_HEARTBEAT).lastBeatAt?.getTime…
+    425|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 46 passed (47)
+   Start at  08:58:45
+   Duration  7.67s (transform 1.69s, setup 0ms, collect 2.90s, tests 501ms, environment 0ms, prepare 104ms)
+

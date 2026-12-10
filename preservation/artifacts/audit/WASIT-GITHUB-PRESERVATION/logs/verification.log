@@ -1,0 +1,20 @@
+== date ==
+2026-12-10T12:05:02Z
+== branch/head ==
+integration/unification-01
+08a04234a3fdb94d1071c833235c19aeee47326a
+== remote refs ==
+08a04234a3fdb94d1071c833235c19aeee47326a	refs/heads/integration/unification-01
+dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9	refs/heads/master
+== counts ==
+total_local=300 total_remote=300 ahead_of_master=54 unpushed=0
+== tree diff local vs remote ==
+diff_lines=0
+== last commit ==
+08a04234a3fdb94d1071c833235c19aeee47326a test(db): pin the test database target and drop development fallbacks
+== status ==
+0
+== original repo ==
+feat/obs-01-p2-5-monitoring-drills
+dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+49

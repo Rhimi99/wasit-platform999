@@ -1,0 +1,2 @@
+time="2026-12-09T18:17:45.665663973Z" level=info msg="cleaning up dead shim" id=81fd01eee9a426abbf61648abe8e3a816dff8ed0200424784fb3468332948d2a namespace=moby
+time="2026-12-09T18:17:45.665769733Z" level=info msg="received task-delete event from containerd" container=81fd01eee9a426abbf61648abe8e3a816dff8ed0200424784fb3468332948d2a module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"

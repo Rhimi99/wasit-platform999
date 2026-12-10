@@ -1,0 +1,222 @@
+nohup: ignoring input
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'vitest' run tests/tax-engine.test.ts tests/global-tax-engine.test.ts tests/intermediary-commission-tax.test.ts tests/r2-tool-gateway.test.ts tests/ai-gateway-enforcement-01.test.ts tests/ai-killswitch-fleet-01.test.ts tests/perm01a-staff-desk-access.test.ts tests/perm01c-rbac-cleanup.test.ts tests/rbac02-staff-management.test.ts tests/sec04b-entity-read-access.test.ts tests/unit/agent-scope-enforcement.test.ts tests/wcdc-01.test.ts tests/wcdc-02-delegation.test.ts tests/wcdc-06-review-followups.test.ts tests/wcdc-10-delegation-cap.test.ts tests/wcdc-hardening.test.ts tests/wcdc-emergency-unblock-hardening.test.ts tests/wcdc-f08-recovery-ui.test.ts
+
+ RUN  v2.1.9 /workspace/integration/packages/server
+
+npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'drizzle-kit' migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/workspace/integration/packages/server/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[⢿] applying migrations...[2K[1G[⣻] applying migrations...[2K[1G[⣽] applying migrations...[2K[1G[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[✓] migrations applied successfully!npm notice run wasit-business-global@0.1.0 npx
+npm notice run 'tsx' src/scripts/seed.ts
+Seeding database...
+Seed complete.
+stderr | tests/ai-killswitch-fleet-01.test.ts > FLEET-01 — the control store failing means refuse, never allow > fails closed over HTTP and in the service when the table cannot be read
+{"time":"2026-12-09T18:03:06.936Z","level":"error","msg":"ai execution switch read failed","error":"Failed query: select \"scope\", \"target_key\", \"stopped\", \"reason\", \"actor_id\", \"version\", \"updated_at\" from \"ai_execution_switches\"\nparams: "}
+
+stderr | tests/ai-killswitch-fleet-01.test.ts > FLEET-01 — the control store failing means refuse, never allow > fails closed over HTTP and in the service when the table cannot be read
+{"time":"2026-12-09T18:03:06.941Z","level":"error","msg":"ai execution switch read failed","error":"Failed query: select \"scope\", \"target_key\", \"stopped\", \"reason\", \"actor_id\", \"version\", \"updated_at\" from \"ai_execution_switches\"\nparams: "}
+
+stderr | tests/ai-killswitch-fleet-01.test.ts > FLEET-01 — the control store failing means refuse, never allow > fails closed over HTTP and in the service when the table cannot be read
+{"time":"2026-12-09T18:03:06.943Z","level":"error","msg":"ai execution switch read failed","error":"Failed query: select \"scope\", \"target_key\", \"stopped\", \"reason\", \"actor_id\", \"version\", \"updated_at\" from \"ai_execution_switches\"\nparams: "}
+
+ ✓ tests/ai-killswitch-fleet-01.test.ts (17 tests) 5487ms
+   ✓ FLEET-01 — one instance stops an agent, another instance refuses it > is enforced across pools, and only for the stopped agent 481ms
+   ✓ FLEET-01 — the global stop covers every execution path > refuses all agents, Copilot, Supervisor, the scheduler, recovery and tools 528ms
+   ✓ FLEET-01 — nothing new starts after the stop is acknowledged > cancels queued work instead of re-queuing it, and refuses new tasks 421ms
+   ✓ FLEET-01 — the control store failing means refuse, never allow > fails closed over HTTP and in the service when the table cannot be read 317ms
+   ✓ FLEET-01 — audit records who/what/why/version, and stays silent on no-ops > records the stop, skips an unchanged stop, and flags a non-independent resume 323ms
+   ✓ FLEET-01 — RBAC on the control surface > refuses anonymous, customer and support callers; ADMIN cannot lift a global stop 607ms
+   ✓ FLEET-01 — concurrency: a stop racing task creation > leaves no queued task and no successful creation after the stop commits 405ms
+   ✓ FLEET-01 — an agent stop belongs to that agent only, under lock > a stop waits for the in-flight creation and then refuses the next one 785ms
+ ✓ tests/wcdc-01.test.ts (32 tests) 2422ms
+   ✓ WCDC detection from real requests > detects a brute-force pattern and a credential-stuffing pattern 310ms
+ ✓ tests/ai-gateway-enforcement-01.test.ts (34 tests) 2286ms
+   ✓ Phase 3 — deactivation, failure reporting and audit availability > maps a failed run to a non-success HTTP status 306ms
+ ✓ tests/r2-tool-gateway.test.ts (58 tests) 139ms
+ ✓ tests/global-tax-engine.test.ts (68 tests) 41ms
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — who may reach the staff desk > rejects every business role
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — who may reach the staff desk > rejects every business role
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — who may reach the staff desk > rejects every business role
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — who may reach the staff desk > rejects every business role
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — the list is staff only > never returns a business account and never leaks credential material
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — creating a staff account > creates the account, assigns the role and sends an invite instead of a password
+[mail:log] to=r***@wasit.tn subject="إعادة تعيين كلمة المرور — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — creating a staff account > refuses to mint a SUPER_ADMIN, an unknown role, or a duplicate email
+[mail:log] to=s***@wasit.tn subject="إعادة تعيين كلمة المرور — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — account protection > keeps staff accounts out of the legacy users status route
+[mail:log] to=r***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/rbac02-staff-management.test.ts > RBAC-02 — the activity feed > returns the staff timeline without secrets
+[mail:log] to=r***@wasit.tn subject="إعادة تعيين كلمة المرور — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/rbac02-staff-management.test.ts (19 tests) 4671ms
+   ✓ RBAC-02 — who may reach the staff desk > rejects every business role 423ms
+   ✓ RBAC-02 — the list is staff only > never returns a business account and never leaks credential material 317ms
+   ✓ RBAC-02 — changing a role > replaces the staff role, revokes live sessions and audits before/after 371ms
+   ✓ RBAC-02 — changing a role > refuses SUPER_ADMIN as the new role and refuses to re-role a SUPER_ADMIN 414ms
+   ✓ RBAC-02 — account protection > disables a staff member, revokes the session and blocks the login 373ms
+   ✓ RBAC-02 — account protection > keeps staff accounts out of the legacy users status route 499ms
+stderr | tests/wcdc-emergency-unblock-hardening.test.ts > the counter fails closed > refuses the call when the store cannot answer, and keeps the block
+{"time":"2026-12-09T18:03:27.491Z","level":"error","msg":"emergency-unblock counter unavailable","store":"unresolved","error":"counter store down"}
+
+stderr | tests/wcdc-emergency-unblock-hardening.test.ts > the counter fails closed > refuses the call when the store cannot answer, and keeps the block
+{"time":"2026-12-09T18:03:27.498Z","level":"error","msg":"request failed","traceId":"1bb73337e7074302897a7bfe5bb81fd8","method":"POST","route":"/api/admin/security/emergency-unblock","status":503,"durationMs":8.49,"spanId":"f89867e00c3bfba0"}
+
+stderr | tests/wcdc-emergency-unblock-hardening.test.ts > alerting cannot be flooded > keeps the refusal, the audit and the limit when delivery fails
+{"time":"2026-12-09T18:03:28.465Z","level":"error","msg":"emergency-unblock alert could not be delivered","error":"notifier down"}
+
+ ✓ tests/wcdc-emergency-unblock-hardening.test.ts (27 tests) 2657ms
+   ✓ per-account budget on the recovery path > does not grant a new bucket when the caller changes address 506ms
+ ✓ tests/wcdc-06-review-followups.test.ts (17 tests) 3458ms
+   ✓ WCDC-06-A — a visit writes one refusal row, not eight > collapses a page load into one row, keeps it across reloads, and still records every actor 359ms
+   ✓ WCDC-06-B — expiresAt accepts a zone and refuses ambiguity > reads Z and +01:00 as the same instant, and stores UTC 435ms
+   ✓ WCDC-06-D — the list names the last person who amended > keeps the untouched grant blank while a neighbour is amended 305ms
+   ✓ WCDC-06 — the delegation model is unchanged > still refuses self-issue, grant-to-customer, a second administrator and post-revocation reads 464ms
+ ✓ tests/wcdc-02-delegation.test.ts (12 tests) 2705ms
+   ✓ WCDC-02 — issuing, amending, revoking > rejects a self-issued grant, a grant to another ADMIN, and a grant to a non-ADMIN 498ms
+ ✓ tests/wcdc-10-delegation-cap.test.ts (32 tests) 2753ms
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B A — anonymous visitor sees only the public projection > supplier list and profile expose public fields only
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B A — anonymous visitor sees only the public projection > merchant list and profile expose public fields only
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B A — anonymous visitor sees only the public projection > company list and profile hide legal/tax identifiers
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B B — private data is owner/staff only > the supplier owner receives contacts; another seller and the public do not
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B B — private data is owner/staff only > the supplier owner receives contacts; another seller and the public do not
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B B — private data is owner/staff only > staff (SUPPORT) receive contacts; ADMIN and SUPER_ADMIN too
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B B — private data is owner/staff only > company legal identifiers go to the owner and staff only
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B B — private data is owner/staff only > company legal identifiers go to the owner and staff only
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B C — inactive entities are 404 to the public > an inactive supplier is hidden from the public but visible to owner and staff
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B C — inactive entities are 404 to the public > an inactive supplier is hidden from the public but visible to owner and staff
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B C — inactive entities are 404 to the public > an inactive merchant and company are 404 to the public, 200 to owner
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B C — inactive entities are 404 to the public > an inactive merchant and company are 404 to the public, 200 to owner
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B D — IDOR: public projection is readable, private data is not > every role may read the public projection of a foreign entity, none may read its private data
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B D — IDOR: public projection is readable, private data is not > every role may read the public projection of a foreign entity, none may read its private data
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B D — IDOR: public projection is readable, private data is not > every role may read the public projection of a foreign entity, none may read its private data
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B D — IDOR: public projection is readable, private data is not > every role may read the public projection of a foreign entity, none may read its private data
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B D — IDOR: public projection is readable, private data is not > every role may read the public projection of a foreign entity, none may read its private data
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B E — supplier directory hides contact PII from non-staff > a seller-role caller gets the directory without contactEmail/contactPhone; staff get them
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B E — supplier directory hides contact PII from non-staff > a seller-role caller gets the directory without contactEmail/contactPhone; staff get them
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B F — marketplace/search/SEO compatibility > the public search endpoint still returns entity groups with the public projection
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/sec04b-entity-read-access.test.ts > SEC-04B F — marketplace/search/SEO compatibility > structured-data (JSON-LD) still resolves a public supplier
+[mail:log] to=s***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/sec04b-entity-read-access.test.ts (12 tests) 2775ms
+   ✓ SEC-04B B — private data is owner/staff only > staff (SUPPORT) receive contacts; ADMIN and SUPER_ADMIN too 477ms
+   ✓ SEC-04B D — IDOR: public projection is readable, private data is not > every role may read the public projection of a foreign entity, none may read its private data 734ms
+ ✓ tests/tax-engine.test.ts (26 tests) 509ms
+stderr | tests/wcdc-f08-recovery-ui.test.ts > the screen while the address is blocked > fails closed when the counter store cannot answer
+{"time":"2026-12-09T18:03:49.018Z","level":"error","msg":"emergency-unblock counter unavailable","store":"unresolved","error":"counter store down"}
+
+stderr | tests/wcdc-f08-recovery-ui.test.ts > the screen while the address is blocked > fails closed when the counter store cannot answer
+{"time":"2026-12-09T18:03:49.025Z","level":"error","msg":"request failed","traceId":"7560f9953b5f43328e5620dcf94705a0","method":"POST","route":"/api/admin/security/emergency-unblock","status":503,"durationMs":8.6,"spanId":"bf320b22b946c4ad"}
+
+ ✓ tests/wcdc-f08-recovery-ui.test.ts (16 tests) 779ms
+ ✓ tests/wcdc-hardening.test.ts (20 tests) 1094ms
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > SUPPLIER self-service creates its own supplier (201)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > MERCHANT self-service creates its own merchant (201)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > COMPANY self-service creates its own company (201)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > a seller role cannot create a different entity kind (403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > CUSTOMER cannot create merchant or company (403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > MERCHANT edits its own profile but not another merchant profile (200 / 403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > MERCHANT edits its own profile but not another merchant profile (200 / 403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > COMPANY edits its own profile but not another company profile (200 / 403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > COMPANY edits its own profile but not another company profile (200 / 403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > SUPPLIER adds a contact to its own profile but not to another supplier (201 / 403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > SUPPLIER adds a contact to its own profile but not to another supplier (201 / 403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R1 — business-entity create/update guards > ADMIN cannot edit another party's merchant profile (ownership is not bypassed) (403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R2 — reports desk and tax desk permission binding > MERCHANT is refused the reports endpoint (403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+stdout | tests/perm01c-rbac-cleanup.test.ts > PERM-01C R2 — reports desk and tax desk permission binding > MERCHANT and SUPPORT are refused tax jurisdictions (403)
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/perm01c-rbac-cleanup.test.ts (23 tests) 2323ms
+stdout | tests/perm01a-staff-desk-access.test.ts > PERM-01A — CUSTOMER cannot reach any staff or admin desk > returns 403 on every desk and general admin surface
+[mail:log] to=p***@wasit.tn subject="أكد بريدك الإلكتروني — WASIT BUSINESS GLOBAL" (no SMTP configured)
+
+ ✓ tests/perm01a-staff-desk-access.test.ts (18 tests) 2579ms
+ ✓ tests/intermediary-commission-tax.test.ts (23 tests) 19ms
+ ✓ tests/unit/agent-scope-enforcement.test.ts (9 tests) 33ms
+
+ Test Files  18 passed (18)
+      Tests  463 passed (463)
+   Start at  18:02:56
+   Duration  63.27s (transform 2.19s, setup 0ms, collect 18.32s, tests 36.73s, environment 3ms, prepare 878ms)
+
