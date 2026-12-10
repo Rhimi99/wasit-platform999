@@ -1,0 +1,60 @@
+worktree /workspace/project/wasit-platform999
+HEAD dbe4ac8fc206e4ce0df78dc31e8758e991cdbdd9
+branch refs/heads/feat/obs-01-p2-5-monitoring-drills
+
+worktree /workspace/wt/p1-iso
+HEAD 6b21027a746a5e9759f1b690e2624f5fde80785c
+branch refs/heads/p1-test-isolation-01
+
+worktree /workspace/wt/p2-01-hono
+HEAD e4cc3c8cd44b17da6e2ca4ec5ebbea5965f1ab0f
+branch refs/heads/wasit-p2-01-hono-security
+
+worktree /workspace/wt/p2-02-pr4
+HEAD c18489014a32ddbb3012113b9700dfc166b674d7
+branch refs/heads/wasit-p2-02-pr4-conflicts
+
+worktree /workspace/wt/p2-05-audit
+HEAD a7fa4e78281d35e4272f7434e56558aceda1a7ee
+detached
+
+worktree /workspace/wt/voice-pack-01
+HEAD b797be388eae707fcb994f46993b8e54a1c76f3c
+branch refs/heads/fix/voice-pack-repair-01
+
+worktree /workspace/wt/wcdc-01
+HEAD 66931015c43f81a539425538f70e2a1459d9bb7d
+branch refs/heads/feat/wcdc-02-security-read-delegation
+
+worktree /workspace/wt/wcdc-04
+HEAD 78fc83d63b438eac82eb677be4dd31329fa08c5f
+branch refs/heads/fix/wcdc-hardening-01
+
+worktree /workspace/wt/wcdc-06
+HEAD fd722db26adba6b12b18103653f2ca217f9445a6
+branch refs/heads/fix/wcdc-06-review-followups
+
+worktree /workspace/wt/wcdc-08
+HEAD 7a70a2bec6bbc5d2e4df4e062e88c01f6bdc4606
+branch refs/heads/fix/wcdc-08-ci-branch-filters
+
+worktree /workspace/wt/wcdc-10
+HEAD 4f696a069a76914e2a3715f70dab204256a092c2
+branch refs/heads/fix/wcdc-10-delegation-cap
+
+worktree /workspace/wt/wcdc-11-integration
+HEAD 6c4e94fa8b5f3ee0de4b7ce9c37e2d8a72c77cef
+branch refs/heads/verify/wcdc-11-stack
+
+worktree /workspace/wt/wcdc-12-verify
+HEAD f39ff49ac26cd635b5f4a26ad33d0b31772ed8b4
+branch refs/heads/verify/wcdc-12-on-master
+
+worktree /workspace/wt/wcdc-13-verify
+HEAD c4ef5e4a11e3c1460ac672e620bcca4550b63d81
+branch refs/heads/verify/wcdc-13-on-master
+
+worktree /workspace/wt/wcdc-15-verify
+HEAD 66bf453560a3ab07ee4782b1a1c6920b864381d0
+branch refs/heads/verify/wcdc-15-on-master
+

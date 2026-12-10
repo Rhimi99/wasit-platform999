@@ -1,0 +1,21 @@
+Supersede rule for this package
+===============================
+The main archive ALL-AUDIT-<stamp>.tar.gz was captured at 09:29Z (389 files).
+These 6 files were created or updated afterwards and are stored in
+ALL-AUDIT-D1-ADDENDUM-<stamp>.tar.gz:
+
+  NEW       WASIT-PHASE-0-PRESERVATION-PLAN/10-D1-EXECUTION-REPORT-AR.md
+  NEW       WASIT-PHASE-0-PRESERVATION-PLAN/evidence/42-D1-restore-refs-layout.txt
+  NEW       WASIT-PHASE-0-PRESERVATION-PLAN/evidence/43-D1-restore-special-refs.txt
+  NEW       WASIT-PHASE-0-PRESERVATION-PLAN/evidence/44-D1-phaseL-final-state.txt
+  NEW       WASIT-PHASE-0-PRESERVATION-PLAN/evidence/45-D1-baseline-comparison.txt
+  UPDATED   WASIT-PHASE-0-PRESERVATION-PLAN/06-BACKUP-AND-RESTORE-STRATEGY-AR.md
+            (adds the restore-drill finding: clone does not restore refs/backup, refs/recovery)
+
+Extraction order:
+  tar -xzf ALL-AUDIT-<stamp>.tar.gz            -C <target>
+  tar -xzf ALL-AUDIT-D1-ADDENDUM-<stamp>.tar.gz -C <target>
+
+The addendum version wins for any path present in both.
+Verify with: sha256sum -c FILES-CURRENT-sha256.txt   (394 files, all OK)
+Nothing was overwritten or deleted inside either archive.
