@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import { ApiError } from '@wasit/shared';
 import type { DB } from '../../db/client';
 import { cities, countries, currencies, exchangeRates, languages, regions } from '../../db/schema/geo';
+import { parseMarketPolicy } from '../../lib/market-policy';
 
 type CountryRow = typeof countries.$inferSelect;
 type RegionRow = typeof regions.$inferSelect;
@@ -284,6 +285,88 @@ export async function getLanguageByCode(db: DB, code: string): Promise<LanguageR
 
   if (rows.length === 0) throw ApiError.notFound('Language not found');
   return rows[0];
+}
+
+export interface MarketRow {
+  id: string;
+  code: string;
+  iso3: string | null;
+  name: string;
+  nameAr: string | null;
+  nameFr: string | null;
+  currencyCode: string;
+  currencySymbol: string | null;
+  currencyDecimals: number;
+  defaultLanguage: string;
+  /** Market operating mode declared by the country's policy config. */
+  mode: 'trade' | 'browse';
+  /** True when the market may transact (orders/payments), not merely be browsed. */
+  tradeEnabled: boolean;
+  /** A configured tax rule exists for this jurisdiction. */
+  taxConfigured: boolean;
+  productCount: number;
+  regionCount: number;
+}
+
+export interface MarketList {
+  defaultMarket: string | null;
+  items: MarketRow[];
+}
+
+/**
+ * Markets = active countries plus the commercial configuration that actually
+ * makes them usable: currency, default language, operating mode, tax readiness
+ * and how much catalogue they hold. Only `isActive` countries are listed — an
+ * inactive row is a candidate, not a market.
+ */
+export async function listMarkets(db: DB): Promise<MarketList> {
+  const rows = await db
+    .select({
+      id: countries.id,
+      code: countries.code,
+      iso3: countries.iso3,
+      name: countries.name,
+      nameAr: countries.nameAr,
+      nameFr: countries.nameFr,
+      currencyCode: countries.currencyCode,
+      defaultLanguage: countries.defaultLanguage,
+      policyConfig: countries.policyConfig,
+      currencySymbol: currencies.symbol,
+      currencyDecimals: currencies.decimals,
+      productCount: sql<number>`(select count(*)::int from products p where p.country_id = ${countries.id} and p.status = 'ACTIVE')`,
+      regionCount: sql<number>`(select count(*)::int from regions r where r.country_id = ${countries.id} and r.is_active = true)`,
+      taxConfigured: sql<boolean>`exists (select 1 from tax_jurisdictions t where t.country_id = ${countries.id} and t.status = 'CONFIGURED')`,
+    })
+    .from(countries)
+    .leftJoin(currencies, eq(currencies.code, countries.currencyCode))
+    .where(eq(countries.isActive, true))
+    .orderBy(asc(countries.name));
+
+  const items: MarketRow[] = rows.map((row) => {
+    const config = parseMarketPolicy(row.policyConfig);
+    return {
+      id: row.id,
+      code: row.code,
+      iso3: row.iso3,
+      name: row.name,
+      nameAr: row.nameAr,
+      nameFr: row.nameFr,
+      currencyCode: row.currencyCode,
+      currencySymbol: row.currencySymbol,
+      currencyDecimals: row.currencyDecimals ?? 2,
+      defaultLanguage: row.defaultLanguage,
+      mode: config.mode,
+      tradeEnabled: config.tradeEnabled,
+      taxConfigured: Boolean(row.taxConfigured),
+      productCount: Number(row.productCount ?? 0),
+      regionCount: Number(row.regionCount ?? 0),
+    };
+  });
+
+  const declared = rows.find((row) => parseMarketPolicy(row.policyConfig).isDefault);
+  const fallbackDefault = items.find((m) => m.code === 'TN') ?? items[0];
+
+  return { defaultMarket: declared?.code ?? fallbackDefault?.code ?? null, items };
 }
 
 export async function listExchangeRates(

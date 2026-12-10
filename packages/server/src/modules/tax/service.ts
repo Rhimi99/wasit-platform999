@@ -6,7 +6,13 @@ import { countries } from '../../db/schema/geo';
 import { newId } from '../../lib/ids';
 import { toDecimal } from '../../lib/money';
 import { writeAudit } from '../../lib/audit';
-import { resolveTax, listTaxJurisdictions, type TaxResolution } from '../../lib/tax';
+import {
+  resolveTax,
+  listTaxJurisdictions,
+  type TaxResolution,
+  type TaxScope,
+  type TaxParty,
+} from '../../lib/tax';
 import { resolveCountryPolicyGap } from '../../lib/country-policy-gaps';
 
 /**
@@ -58,6 +64,12 @@ export async function resolveTaxForMarket(
     taxType: string;
     amount: string;
     currencyCode: string;
+    /** Where the supply takes place; the registry needs it, policy rows do not. */
+    scope?: TaxScope;
+    /** Customer type; same. */
+    party?: TaxParty;
+    /** Transaction date the rule must be in force on. Defaults to now. */
+    at?: string | Date;
     recordGap?: boolean;
   },
 ): Promise<TaxResolution> {

@@ -1,10 +1,15 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { db, closeDb } from '../src/db/client.js';
 import { users, roles, userRoles } from '../src/db/schema/auth.js';
 import { agentTasks } from '../src/db/schema/agents.js';
-import { products, categories } from '../src/db/schema/products.js';
+import { products, categories, productImages } from '../src/db/schema/products.js';
 import { suppliers } from '../src/db/schema/trade.js';
 import { mediaAssets } from '../src/db/schema/media.js';
 import { createAgentTask, decideAgentTask } from '../src/modules/ai/agents.js';
@@ -12,6 +17,10 @@ import { generateMarketingVideo } from '../src/modules/media/service.js';
 import { measureMp4DurationSeconds } from '../src/lib/media/mp4.js';
 import { cleanupOwnedRows } from './support/ownership-cleanup.js';
 import { resolveVoice } from '../src/lib/media/tts.js';
+import { ffmpegBin } from '../src/lib/media/binaries.js';
+import { probeImage } from '../src/lib/media/image-probe.js';
+import { resolveMediaStorage } from '../src/lib/media/resolve.js';
+import { productImageUrl } from '../src/modules/media/images.js';
 
 // Rendering a real advert needs the local voice engine. Without it the gate
 // fails by design, so the render-dependent cases are skipped rather than
@@ -87,6 +96,52 @@ async function createProduct(sellerId: string, status: 'ACTIVE' | 'DRAFT' = 'ACT
   return id;
 }
 
+const execFileAsync = promisify(execFile);
+const storedKeys: string[] = [];
+
+/**
+ * Gives a product a real photograph the way the upload route does: a READY
+ * media asset in the private store plus the product_images link that points at
+ * it. The video pipeline reads exactly these two rows.
+ */
+async function attachProductImage(productId: string, ownerUserId: string): Promise<string> {
+  const dir = await mkdtemp(path.join(tmpdir(), 'it-video-img-'));
+  const file = path.join(dir, 'photo.png');
+  await execFileAsync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1200x1500', '-frames:v', '1', '-y', file]);
+  const bytes = await readFile(file);
+  const probe = probeImage(bytes);
+  if (!probe) throw new Error('fixture is not a decodable image');
+  await rm(dir, { recursive: true, force: true });
+
+  const assetId = randomUUID();
+  const storageKey = `products/${productId}/${assetId}.png`;
+  await resolveMediaStorage().put({ key: storageKey, body: bytes, contentType: probe.mimeType });
+  storedKeys.push(storageKey);
+  await db.insert(mediaAssets).values({
+    id: assetId,
+    ownerUserId,
+    kind: 'IMAGE',
+    status: 'READY',
+    title: 'IT product photo',
+    productId,
+    storageKey,
+    mimeType: probe.mimeType,
+    extension: 'png',
+    sizeBytes: bytes.length,
+    width: String(probe.width),
+    height: String(probe.height),
+  });
+  await db.insert(productImages).values({
+    id: randomUUID(),
+    productId,
+    url: productImageUrl(productId, assetId),
+    altText: 'IT product photo',
+    sortOrder: 0,
+    isPrimary: true,
+  });
+  return assetId;
+}
+
 /** Runs a gated task to completion, approving it as a separate SUPER_ADMIN. */
 async function runVideoTask(requestedBy: string, input: Record<string, unknown>) {
   const created = await createAgentTask(
@@ -102,7 +157,7 @@ async function runVideoTask(requestedBy: string, input: Record<string, unknown>)
   const done = await decideAgentTask(db, created.id, approver, 'APPROVE', 'it approval', AUDIT);
   // Approval executes inline and returns the completed task (status may still
   // read `approved` when the executor finished within the same call).
-  expect(['succeeded', 'approved']).toContain(done.status);
+  expect(['succeeded', 'approved'], JSON.stringify(done.error)).toContain(done.status);
   expect(done.error).toBeNull();
   const advice = JSON.parse((done.result as { advice: string }).advice);
   return { task: done, advice };
@@ -126,6 +181,11 @@ async function mediaAssetCountForProduct(productId: string): Promise<number> {
 }
 
 afterAll(async () => {
+  if (createdProductIds.length > 0) {
+    await db.delete(productImages).where(inArray(productImages.productId, createdProductIds));
+    await db.delete(mediaAssets).where(inArray(mediaAssets.productId, createdProductIds));
+  }
+  for (const key of storedKeys) await resolveMediaStorage().delete(key).catch(() => undefined);
   if (createdAssetIds.length > 0) {
     await db.delete(mediaAssets).where(inArray(mediaAssets.id, createdAssetIds));
   }
@@ -146,6 +206,7 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
     const supplierUser = await createUser('SUPPLIER');
     const supplierId = await createSupplier(supplierUser);
     const productId = await createProduct(supplierId);
+    await attachProductImage(productId, supplierUser);
     const before = await mediaAssetCountForProduct(productId);
 
     const { advice } = await runVideoTask(supplierUser, { productId, durationSeconds: 60 });
@@ -177,6 +238,9 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
     // plus a full decode — not by its extension.
     expect(advice.render.status).toBe('READY');
     expect(advice.qualityGate.passed).toBe(true);
+    expect(advice.images).toMatchObject({ required: true, used: 1 });
+    expect(advice.images.assets[0].width).toBe(1200);
+    expect(advice.qualityGate.checks.some((c: { id: string }) => c.id === 'image.frame_presence')).toBe(true);
     expect(advice.qualityGate.checks.every((c: { passed: boolean }) => c.passed)).toBe(true);
     expect(advice.qualityGate.metrics.audio.present).toBe(true);
     expect(advice.qualityGate.metrics.audio.loudnessLufs).toBeLessThan(-9);
@@ -271,6 +335,7 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
     const owner = await createUser('SUPPLIER');
     const ownerSupplier = await createSupplier(owner);
     const productId = await createProduct(ownerSupplier);
+    await attachProductImage(productId, owner);
 
     const admin = await createUser('SUPER_ADMIN');
     const { advice } = await runVideoTask(admin, { productId, durationSeconds: 35, language: 'ar' });
@@ -294,4 +359,23 @@ describe.skipIf(!voiceReady)('AI — Marketing Video Agent (real DB)', () => {
     expect(asset.downloadable).toBe(true);
     expect(await mediaAssetCountForProduct(productId)).toBe(before + 1);
   }, 300_000);
+
+  it('refuses to render a product without a photograph instead of inventing one', async () => {
+    const supplierUser = await createUser('SUPPLIER');
+    const supplierId = await createSupplier(supplierUser);
+    const productId = await createProduct(supplierId);
+
+    const { advice } = await runVideoTask(supplierUser, { productId });
+    expect(advice.refused).toBe(true);
+    expect(advice.error.code).toBe('PRODUCT_IMAGE_REQUIRED');
+    expect(advice.images).toMatchObject({ required: true, used: 0 });
+    expect(advice.render).toBeUndefined();
+
+    // The public endpoint applies the same rule, so neither path can ship a
+    // "product video" that never shows the product.
+    await expect(
+      generateMarketingVideo(db, { userId: supplierUser, roles: ['SUPPLIER'] }, { productId }, AUDIT),
+    ).rejects.toMatchObject({ code: 'PRODUCT_IMAGE_REQUIRED' });
+    expect(await mediaAssetCountForProduct(productId)).toBe(0);
+  }, 120_000);
 });

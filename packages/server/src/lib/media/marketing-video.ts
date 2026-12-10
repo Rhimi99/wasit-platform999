@@ -6,6 +6,7 @@ import { env } from '../env.js';
 import { mixVoiceoverTrack } from './audio-mix.js';
 import { ffmpegBin } from './binaries.js';
 import { MUSIC_PROVENANCE, renderMusicBed } from './music.js';
+import { imagePlateFilter, productBoxFor, type RenderImageInput } from './render-image.js';
 import { resolveVoice, synthesizeSpeech, type VideoLanguage, type VoiceDefinition } from './tts.js';
 import {
   buildVideoScript,
@@ -103,6 +104,8 @@ export function wrapForSubtitle(text: string, maxChars: number, language: VideoL
 }
 
 export interface SceneTimeline extends ScriptScene {
+  /** Set when this scene is composed on one of the merchant's photographs. */
+  imageAssetId?: string;
   startSeconds: number;
   endSeconds: number;
   durationSeconds: number;
@@ -179,6 +182,8 @@ export function planTimeline(
   return { scenes, totalSeconds: total };
 }
 
+export type CopyLayout = 'TEXT_ONLY' | 'PRODUCT';
+
 export function buildMarketingAss(
   timeline: PlannedTimeline,
   language: VideoLanguage,
@@ -186,13 +191,14 @@ export function buildMarketingAss(
   width: number,
   height: number,
   facts?: { brand?: string | null; price?: string | null; currencyCode?: string | null },
+  layout: CopyLayout = 'TEXT_ONLY',
 ): { ass: string; cues: number } {
   const palette = paletteFor(style);
   const font = fontFor(language);
   const subtitleChars = language === 'zh' ? 16 : 34;
   const margin = Math.round(width * 0.07);
 
-  const titleBase = Math.round(height / 13);
+  const titleBase = Math.round(height / (layout === 'PRODUCT' ? 16 : 13));
   const bulletSize = Math.round(height / 30);
   const subtitleSize = Math.round(height / 32);
   const ctaSize = Math.round(height / 21);
@@ -210,7 +216,7 @@ export function buildMarketingAss(
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
     `Style: Brand,${font},${brandSize},${assColour(palette.accent)},&H64000000,&H00000000,1,0,0,0,100,100,3,0,1,2,0,7,${margin},${margin},${Math.round(height * 0.055)},1`,
-    `Style: Title,${font},${titleBase},${assColour(palette.fg)},&H70000000,&H00000000,1,0,0,0,100,100,0,0,1,3,1,8,${margin},${margin},${Math.round(height * 0.15)},1`,
+    `Style: Title,${font},${titleBase},${assColour(palette.fg)},&H70000000,&H00000000,1,0,0,0,100,100,0,0,1,3,1,8,${margin},${margin},${Math.round(height * (layout === 'PRODUCT' ? 0.10 : 0.15))},1`,
     `Style: Bullet,${font},${bulletSize},${assColour(palette.fg)},&H60000000,&H00000000,0,0,0,0,100,100,0,0,1,2,1,5,${margin},${margin},0,1`,
     `Style: Quote,${font},${bulletSize},${assColour(palette.accent)},&H60000000,&H00000000,0,1,0,0,100,100,0,0,1,2,1,5,${margin},${margin},0,1`,
     `Style: Price,${font},${priceSize},${assColour(palette.to)},${assColour(palette.accent)},&H00000000,1,0,0,0,100,100,0,0,3,${Math.round(height / 90)},0,5,${margin},${margin},0,1`,
@@ -224,6 +230,14 @@ export function buildMarketingAss(
 
   let cues = 0;
   const total = timeline.totalSeconds;
+  // With a photograph the product owns the 30–66% band: copy moves above and
+  // below it instead of being drawn across the product itself.
+  const productLayout = layout === 'PRODUCT';
+  const priceY = Math.round(height * (productLayout ? 0.21 : 0.45));
+  const captionY = Math.round(height * (productLayout ? 0.265 : 0.525));
+  const bulletTop = Math.round(height * (productLayout ? 0.7 : 0.52));
+  const bulletStep = Math.round(height * (productLayout ? 0.055 : 0.06));
+  const ctaY = Math.round(height * (productLayout ? 0.73 : 0.5));
 
   // Wordmark and progress rail are drawn once and stay for the whole cut.
   lines.push(
@@ -250,7 +264,7 @@ export function buildMarketingAss(
       const fittedCta = fitTitle(scene.headline, ctaSize, width - margin * 3, language, height);
       lines.push(
         `Dialogue: 0,${assTime(headlineStart)},${assTime(headlineEnd)},Cta,,0,0,0,,` +
-          `{\\fad(220,220)\\an5\\pos(${Math.round(width / 2)},${Math.round(height * 0.5)})\\fs${fittedCta}}${assEscape(scene.headline)}`,
+          `{\\fad(220,220)\\an5\\pos(${Math.round(width / 2)},${ctaY})\\fs${fittedCta}}${assEscape(scene.headline)}`,
       );
       cues += 1;
     } else {
@@ -271,21 +285,20 @@ export function buildMarketingAss(
       const fittedPrice = fitTitle(priceText, priceSize, width - margin * 4, language, height);
       lines.push(
         `Dialogue: 0,${assTime(headlineStart)},${assTime(headlineEnd)},Price,,0,0,0,,` +
-          `{\\fad(260,260)\\fs${fittedPrice}\\pos(${Math.round(width / 2)},${Math.round(height * 0.45)})}${assEscape(priceText)}`,
+          `{\\fad(260,260)\\fs${fittedPrice}\\pos(${Math.round(width / 2)},${priceY})}${assEscape(priceText)}`,
       );
       cues += 1;
       const caption = [facts.currencyCode, facts.brand].filter(Boolean).join('  ·  ');
       if (caption) {
         lines.push(
           `Dialogue: 0,${assTime(headlineStart + 0.5)},${assTime(headlineEnd)},Quote,,0,0,0,,` +
-            `{\\fad(260,260)\\an5\\pos(${Math.round(width / 2)},${Math.round(height * 0.525)})}${assEscape(caption)}`,
+            `{\\fad(260,260)\\an5\\pos(${Math.round(width / 2)},${captionY})}${assEscape(caption)}`,
         );
         cues += 1;
       }
     }
 
     const bullets = scene.bullets.filter(Boolean);
-    const bulletTop = Math.round(height * 0.52);
     bullets.forEach((bullet, bulletIndex) => {
       const start = headlineStart + 0.35 + bulletIndex * 0.55;
       if (start >= headlineEnd) return;
@@ -294,7 +307,7 @@ export function buildMarketingAss(
       // stacked layout already separates the items.
       const rtl = language === 'ar' || language === 'ar-TN';
       const prefix = scene.kind === 'detail' || rtl ? '' : '•  ';
-      const y = bulletTop + bulletIndex * Math.round(height * 0.06);
+      const y = bulletTop + bulletIndex * bulletStep;
       lines.push(
         `Dialogue: 0,${assTime(start)},${assTime(headlineEnd)},${styleName},,0,0,0,,` +
           `{\\fad(220,220)\\an5\\pos(${Math.round(width / 2)},${y})}${assEscape(prefix + bullet)}`,
@@ -333,6 +346,8 @@ export function fitTitle(text: string, baseSize: number, maxWidth: number, langu
 
 export interface ProduceInput {
   facts: ProductFacts;
+  /** The merchant's photographs. Empty means a text-only cut. */
+  images?: RenderImageInput[];
   language: VideoLanguage;
   objective: MarketingObjective;
   audience: 'B2B' | 'B2C';
@@ -350,6 +365,8 @@ export interface ProducedVideo {
   /** Set when the language has no usable voice — the render still happens. */
   voiceGap: string | null;
   music: typeof MUSIC_PROVENANCE;
+  /** Images that were actually composited, in scene order. */
+  images: RenderImageInput[];
   subtitleCues: number;
   frames: { width: number; height: number; fps: number };
 }
@@ -362,8 +379,25 @@ async function renderSceneClip(
   height: number,
   fps: number,
   reverse: boolean,
+  image?: { path: string; width: number; height: number },
 ): Promise<void> {
   const duration = scene.durationSeconds;
+
+  if (image) {
+    const box = productBoxFor(image.width, image.height, width, height);
+    await run(ffmpegBin(), [
+      '-hide_banner', '-loglevel', 'error',
+      '-loop', '1', '-framerate', String(fps), '-t', duration.toFixed(3), '-i', image.path,
+      '-filter_complex', imagePlateFilter(box, width, height, fps, duration),
+      '-map', '[v]',
+      '-t', duration.toFixed(3),
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+      '-r', String(fps),
+      '-y', outFile,
+    ], { timeout: 180_000, maxBuffer: 8 * 1024 * 1024 });
+    return;
+  }
+
   const x1 = reverse ? 0 : width;
   const y1 = reverse ? 0 : height;
   const source =
@@ -417,11 +451,31 @@ export async function produceMarketingVideo(input: ProduceInput): Promise<Produc
   }
 
   const timeline = planTimeline(script, voiceSeconds, input.targetSeconds);
-  const { ass, cues } = buildMarketingAss(timeline, input.language, input.style, width, height, {
-    brand: input.facts.brand,
-    price: input.facts.price,
-    currencyCode: input.facts.currencyCode,
-  });
+  const images = (input.images ?? []).filter((image) => image.bytes.length > 0);
+
+  // One file per distinct asset; a 5-image cut writes 5 files, not 25.
+  const imageFiles = new Map<string, string>();
+  for (const image of images) {
+    if (imageFiles.has(image.assetId)) continue;
+    const extension = image.mimeType === 'image/png' ? 'png' : image.mimeType === 'image/webp' ? 'webp' : 'jpg';
+    const file = path.join(input.workDir, `image-${image.assetId}.${extension}`);
+    await writeFile(file, image.bytes);
+    imageFiles.set(image.assetId, file);
+  }
+
+  const { ass, cues } = buildMarketingAss(
+    timeline,
+    input.language,
+    input.style,
+    width,
+    height,
+    {
+      brand: input.facts.brand,
+      price: input.facts.price,
+      currencyCode: input.facts.currencyCode,
+    },
+    images.length > 0 ? 'PRODUCT' : 'TEXT_ONLY',
+  );
   const assPath = path.join(input.workDir, 'overlay.ass');
   await writeFile(assPath, ass, 'utf8');
 
@@ -429,7 +483,18 @@ export async function produceMarketingVideo(input: ProduceInput): Promise<Produc
   for (let i = 0; i < timeline.scenes.length; i += 1) {
     const scene = timeline.scenes[i];
     const clipPath = path.join(input.workDir, `scene-${scene.index}.mp4`);
-    await renderSceneClip(scene, palette, clipPath, width, height, fps, i % 2 === 1);
+    const image = images.length > 0 ? images[i % images.length] : null;
+    if (image) scene.imageAssetId = image.assetId;
+    await renderSceneClip(
+      scene,
+      palette,
+      clipPath,
+      width,
+      height,
+      fps,
+      i % 2 === 1,
+      image ? { path: imageFiles.get(image.assetId) as string, width: image.width, height: image.height } : undefined,
+    );
     clipPaths.push(clipPath);
   }
 
@@ -510,6 +575,7 @@ export async function produceMarketingVideo(input: ProduceInput): Promise<Produc
     voice: resolved.voice,
     voiceGap: resolved.reason,
     music: MUSIC_PROVENANCE,
+    images,
     subtitleCues: cues,
     frames: { width, height, fps },
   };

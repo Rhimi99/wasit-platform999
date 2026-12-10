@@ -14,6 +14,7 @@ import { env } from '../../lib/env.js';
 import { Semaphore } from '../../lib/concurrency/semaphore.js';
 import { resolveMediaStorage, resolveVideoProvider } from '../../lib/media/resolve.js';
 import { measureMp4DurationSeconds } from '../../lib/media/mp4.js';
+import { loadProductImages } from '../../lib/media/product-image-source.js';
 import { downloadTtlSeconds, signDownloadToken, verifyDownloadToken } from '../../lib/media/tokens.js';
 import type { RenderSpec } from '../../lib/media/video-types.js';
 
@@ -222,6 +223,24 @@ export async function generateMarketingVideo(
   const storage = resolveMediaStorage();
   const sellerName = (await sellerDisplayName(db, product.sellerId, product.sellerType)) ?? null;
 
+  // The merchant's own photograph, read from `media_assets` under this product.
+  // No caller-supplied path or URL is accepted anywhere in this path.
+  const loadedImages = await loadProductImages(db, product.id, { limit: 1 });
+  const productImage = loadedImages.images[0] ?? null;
+  if (!productImage) {
+    // A product advert without the product is not a product advert. The caller
+    // is told what to fix instead of receiving a text-only video that pretends
+    // to show the item.
+    const detail = loadedImages.rejected.length > 0
+      ? ` (${loadedImages.rejected.length} image(s) were rejected: ${loadedImages.rejected.map((r) => r.reason).join(', ')})`
+      : '';
+    throw new ApiError(
+      422,
+      'PRODUCT_IMAGE_REQUIRED',
+      `This product has no usable photograph, so a marketing video cannot be generated${detail}.`,
+    );
+  }
+
   const spec: RenderSpec = {
     productId: product.id,
     productName: localizedName(product, language),
@@ -230,7 +249,8 @@ export async function generateMarketingVideo(
     price: product.basePrice,
     currencyCode: product.currencyCode,
     sellerName,
-    imageUrl: null,
+    imageUrl: productImage ? `media-asset:${productImage.assetId}` : null,
+    images: productImage ? [productImage] : [],
     language,
     audience,
     style,
@@ -256,7 +276,17 @@ export async function generateMarketingVideo(
     extension: 'mp4',
     provider: provider.id,
     language,
-    generationSpec: { audience, style, durationSeconds, requestedBy: actor.userId },
+    generationSpec: {
+      audience,
+      style,
+      durationSeconds,
+      requestedBy: actor.userId,
+      imagesUsed: 1,
+      imageAssetId: productImage.assetId,
+      imageSha256: productImage.sha256,
+      imagePolicy: 'GEOMETRIC_ONLY',
+      rejectedImages: loadedImages.rejected,
+    },
   });
 
   const startedAt = Date.now();
@@ -331,7 +361,16 @@ export async function generateMarketingVideo(
       action: 'MEDIA.MARKETING_VIDEO_GENERATED',
       entityType: 'MEDIA_ASSET',
       entityId: assetId,
-      after: { productId: product.id, provider: rendered.provider, language, style, audience, sizeBytes: stored.size },
+      after: {
+        productId: product.id,
+        provider: rendered.provider,
+        language,
+        style,
+        audience,
+        sizeBytes: stored.size,
+        imagesUsed: 1,
+        imageAssetId: productImage.assetId,
+      },
     });
 
     return { ...toView(updated, publicOrigin()), requestId };

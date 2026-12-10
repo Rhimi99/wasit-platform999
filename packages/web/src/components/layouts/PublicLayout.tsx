@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n-context';
 import { useAuth } from '@/lib/auth-context';
 import { useCart } from '@/lib/cart';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { MarketSwitcher } from '@/components/MarketSwitcher';
 import { CookieSettingsLink } from '@/components/CookieConsent';
 import { Brand } from '@/components/brand/Brand';
 
@@ -80,11 +81,11 @@ export function PublicHeader({ dark = false }: { dark?: boolean }) {
           scrolled ? 'h-[64px] lg:h-[76px]' : 'h-[72px] sm:h-[80px] lg:h-[100px]'
         }`}
       >
-        <div className="min-w-0 shrink">
+        <div className="shrink-0">
           <Brand compact light={dark} />
         </div>
 
-        <nav className="mx-auto hidden h-full items-center gap-9 xl:flex" aria-label={t('nav.home')}>
+        <nav className="mx-auto hidden h-full items-center gap-5 xl:flex 2xl:gap-9" aria-label={t('nav.home')}>
           {NAV_LINKS.map((l) => {
             const isActive = l.to === '/';
             return (
@@ -123,6 +124,9 @@ export function PublicHeader({ dark = false }: { dark?: boolean }) {
               </span>
             )}
           </Link>
+          <div className="hidden sm:block">
+            <MarketSwitcher dark={dark} />
+          </div>
           <LanguageSwitcher dark={dark} />
           {isAuthenticated ? (
             <>
@@ -202,6 +206,10 @@ export function PublicHeader({ dark = false }: { dark?: boolean }) {
             >
               {t('nav.priceComparison')}
             </Link>
+            <div className="mt-3 flex items-center gap-2">
+              <MarketSwitcher dark={dark} full />
+              <LanguageSwitcher dark={dark} />
+            </div>
             {!isAuthenticated ? (
               <div className="mt-4 flex gap-2">
                 <Link to="/login" onClick={() => setMenuOpen(false)} className={dark ? 'lp-btn-ghost-dark flex-1' : 'lp-btn-outline flex-1'}>{t('lp.nav.login')}</Link>

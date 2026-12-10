@@ -10,6 +10,7 @@ import { writeAudit } from '../audit';
 import { alertEvents } from '../../db/schema/observability';
 import type { AlertNotification, AlertSeverity, AlertStatus } from './alert-port';
 import { resolveAlertNotifier } from './resolve-notifier';
+import { ALERT_LOOP_HEARTBEAT, heartbeatSnapshot, resetHeartbeats } from './heartbeat';
 
 /**
  * Alert engine.
@@ -121,21 +122,37 @@ function rateLimitRule(threshold: number): AlertRule {
 }
 
 /**
- * Overdue alert evaluation: if a previous evaluation was expected but the
- * scheduler has not run, that is itself an incident signal (the background job
- * died). We compare wall clock against the last successful evaluation.
+ * Overdue alert evaluation: the alert loop must prove it is still running by
+ * writing a heartbeat from its timer. Staleness is measured against that
+ * heartbeat only — never against the time of an evaluation, because an operator
+ * (or the admin route) can trigger an evaluation at any moment and that must not
+ * make a dead loop look alive.
+ *
+ * With no heartbeat yet, the baseline is process start, so a fresh process gets
+ * one full window of grace instead of paging on boot. A process whose loop never
+ * starts still fires once that window passes.
  */
-export function schedulerStaleRule(maxStaleMinutes: number): AlertRule {
+export const SCHEDULER_STALE_RULE = 'alert_scheduler_stale';
+
+export function schedulerStaleRule(
+  maxStaleMinutes: number,
+  heartbeat: string = ALERT_LOOP_HEARTBEAT,
+): AlertRule {
   return {
-    name: 'alert_scheduler_stale',
+    name: SCHEDULER_STALE_RULE,
     severity: 'CRITICAL',
     summary: `Alert scheduler has not run in ${maxStaleMinutes} minutes`,
-    async evaluate() {
-      const last = lastEvaluationAt;
-      if (!last) return null; // first run has nothing to compare against
-      const staleMinutes = (Date.now() - last.getTime()) / 60000;
+    async evaluate({ now }) {
+      const beat = heartbeatSnapshot(heartbeat, now.getTime());
+      const staleMinutes = beat.ageMs / 60_000;
       if (staleMinutes <= maxStaleMinutes) return null;
-      return { staleMinutes: Number(staleMinutes.toFixed(1)), threshold: maxStaleMinutes };
+      return {
+        staleMinutes: Number(staleMinutes.toFixed(1)),
+        threshold: maxStaleMinutes,
+        heartbeat,
+        lastBeatAt: beat.lastBeatAt?.toISOString() ?? null,
+        baselineAt: beat.baselineAt.toISOString(),
+      };
     },
   };
 }
@@ -178,14 +195,81 @@ export function backupStaleRule(
   };
 }
 
+/**
+ * How long the alert loop may go without a heartbeat before it is declared dead.
+ * Three missed cycles of OBS_ALERT_INTERVAL_MINUTES, with a 15-minute floor so a
+ * very fast interval does not page on a single scheduling hiccup.
+ */
+function alertSchedulerStaleMinutes(): number {
+  return Math.max(env.OBS_ALERT_INTERVAL_MINUTES * 3, 15);
+}
+
+/**
+ * Scheduler silence is only an incident when the platform actually runs the
+ * in-process scheduler and its alert loop. Both switches are off by default, so
+ * a deployment that does not run them (external cron, tests, one-off commands)
+ * must not be paged for a loop it never asked for. R-1.
+ */
+export function schedulerMonitoringEnabled(): boolean {
+  return env.SCHEDULER_ENABLED && env.OBS_ALERTS_ENABLED;
+}
+
+/**
+ * Disabling scheduler monitoring is not a recovery. An alert opened while
+ * monitoring was on would otherwise stay FIRING forever — the rule is no longer
+ * evaluated, so nothing can ever transition it — and the admin surface would
+ * keep reporting a phantom incident. Close it explicitly instead, recording why
+ * (R-1b). The row is kept: history is not rewritten, only its terminal state.
+ */
+async function closeStaleAlertForDisabledMonitoring(db: DB, now: Date): Promise<void> {
+  const open = await db
+    .select()
+    .from(alertEvents)
+    .where(and(eq(alertEvents.rule, SCHEDULER_STALE_RULE), eq(alertEvents.status, 'FIRING')));
+  states.delete(SCHEDULER_STALE_RULE);
+  if (open.length === 0) return;
+
+  for (const row of open) {
+    const previous = (row.details as Record<string, unknown> | null) ?? {};
+    await db
+      .update(alertEvents)
+      .set({
+        status: 'CLOSED',
+        details: { ...previous, closedReason: 'monitoring_disabled', closedAt: now.toISOString() },
+      })
+      .where(eq(alertEvents.id, row.id));
+    await writeAudit(
+      db,
+      {},
+      {
+        action: 'OBSERVABILITY.ALERT_CLOSED_MONITORING_DISABLED',
+        entityType: 'ALERT',
+        entityId: row.id,
+        before: { status: 'FIRING', details: row.details },
+        after: { status: 'CLOSED', closedReason: 'monitoring_disabled' },
+      },
+    );
+    logger.info(`alert CLOSED (monitoring disabled): ${SCHEDULER_STALE_RULE}`, {
+      rule: SCHEDULER_STALE_RULE,
+      eventId: row.id,
+    });
+  }
+}
+
 export function defaultRules(): AlertRule[] {
-  return [
+  const rules: AlertRule[] = [
     databaseDownRule,
     errorRatioRule(0.25),
     p95LatencyRule(2.5),
     rateLimitRule(200),
     backupStaleRule(),
   ];
+  // Only when both are enabled can a heartbeat ever exist; registering the rule
+  // otherwise would guarantee a permanent CRITICAL on the next evaluation.
+  if (schedulerMonitoringEnabled()) {
+    rules.push(schedulerStaleRule(alertSchedulerStaleMinutes()));
+  }
+  return rules;
 }
 
 let lastEvaluationAt: Date | null = null;
@@ -243,7 +327,12 @@ export async function evaluateAlerts(
   const now = new Date();
   const fired: string[] = [];
   const resolved: string[] = [];
-  lastEvaluationAt = now;
+
+  // Monitoring switched off while an alert was open: close it as such rather
+  // than leaving it FIRING or later reporting it as a recovery (R-1b).
+  if (!schedulerMonitoringEnabled() && !rules.some((r) => r.name === SCHEDULER_STALE_RULE)) {
+    await closeStaleAlertForDisabledMonitoring(db, now);
+  }
 
   for (const rule of rules) {
     let details: Record<string, unknown> | null = null;
@@ -323,6 +412,10 @@ export async function evaluateAlerts(
     }
   }
 
+  // Telemetry for the admin surface: the timestamp of the last pass that ran to
+  // completion. It is never read by a rule — a rule that inferred liveness from
+  // this would consider itself alive precisely because it was asked.
+  lastEvaluationAt = now;
   return { evaluated: rules.length, fired, resolved };
 }
 
@@ -374,4 +467,5 @@ export function resetAlertState(): void {
   states.clear();
   lastEvaluationAt = null;
   rehydrated = false;
+  resetHeartbeats();
 }

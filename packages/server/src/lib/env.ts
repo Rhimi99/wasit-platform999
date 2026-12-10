@@ -90,6 +90,12 @@ const envSchema = z.object({
   // `flouci` and `clictopay` are online adapters; `manual` is the offline desk
   // used for development and testing (no network, no real money).
   PAYMENT_PROVIDER: z.enum(['noop', 'manual', 'open-checkout', 'flouci', 'clictopay', 'sandbox']).default('noop'),
+  /**
+   * GMI-01 — the owner declares a contracted AML/sanctions screening provider.
+   * It is a gate for opening a market for trade, never a claim of compliance:
+   * an empty value keeps every market's trade mode closed by policy.
+   */
+  AML_PROVIDER: z.string().default(''),
   PAYMENT_API_KEY: z.string().optional(),
   PAYMENT_BASE_URL: z.string().optional(),
   /** HMAC secret used to sign/verify provider webhooks (manual / open-checkout). */
@@ -556,6 +562,15 @@ const envSchema = z.object({
     .default('true')
     .transform((v) => v === 'true'),
   METRICS_TOKEN: z.string().optional(),
+  // External heartbeat (P2-1). Off unless URL + signing secret + instance id are
+  // all present: an emitter that cannot be authenticated or identified must not
+  // run, and it must never invent a shared identity (AD-P2-02/AD-P2-03).
+  EXTERNAL_HEARTBEAT_URL: z.string().default(''),
+  EXTERNAL_HEARTBEAT_SECRET: z.string().optional(),
+  EXTERNAL_HEARTBEAT_KEY_ID: z.string().default('k1'),
+  EXTERNAL_HEARTBEAT_INTERVAL_SECONDS: z.coerce.number().int().positive().default(30),
+  EXTERNAL_HEARTBEAT_TIMEOUT_MS: z.coerce.number().int().positive().default(3000),
+  INSTANCE_ID: z.string().default(''),
   // Read cache for hot, rarely-changing reference reads (geo catalogue,
   // categories, SEO sitemap). Disabled by default so tests and one-off commands
   // always see the source; each deployment enables it with a TTL it is happy to
@@ -770,6 +785,7 @@ if (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') {
       SMS_HTTP_PASSWORD: env.SMS_HTTP_PASSWORD,
       METRICS_TOKEN: env.METRICS_TOKEN,
       OBS_ALERT_WEBHOOK_TOKEN: env.OBS_ALERT_WEBHOOK_TOKEN,
+      EXTERNAL_HEARTBEAT_SECRET: env.EXTERNAL_HEARTBEAT_SECRET,
     }),
   ];
   if (violations.length > 0) {

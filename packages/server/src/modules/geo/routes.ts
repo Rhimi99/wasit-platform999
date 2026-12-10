@@ -19,6 +19,7 @@ import {
   listCurrencies,
   listExchangeRates,
   listLanguages,
+  listMarkets,
   listRegionsByCountry,
 } from './service.js';
 
@@ -61,6 +62,16 @@ geoRoutes.get('/countries', validateQuery(countriesQuerySchema), async (c) => {
     () => listCountries(ctx.db, query),
   );
    return c.json({ success: true, data: result });
+});
+
+/**
+ * Commercial markets: active countries with currency, default language, mode
+ * and catalogue size. Not cached like the rest of the geo namespace because
+ * `productCount` moves whenever a seller publishes or archives a product.
+ */
+geoRoutes.get('/markets', async (c) => {
+  const ctx = getContext(c);
+  return c.json({ success: true, data: await listMarkets(ctx.db) });
 });
 
 geoRoutes.get('/countries/by-code/:code', async (c) => {

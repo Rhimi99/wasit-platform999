@@ -1440,6 +1440,42 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'SMS';
+
+export type NotificationCategory =
+  | 'MESSAGE'
+  | 'ORDER'
+  | 'PAYMENT'
+  | 'REFUND'
+  | 'DISPUTE'
+  | 'INVENTORY'
+  | 'VERIFICATION'
+  | 'RISK'
+  | 'AI'
+  | 'PAYOUT';
+
+export interface NotificationPreferenceRow {
+  channel: NotificationChannel;
+  category: NotificationCategory;
+  enabled: boolean;
+  /** False when this is the default and the user has not chosen anything yet. */
+  explicit: boolean;
+  updatedAt: string | null;
+}
+
+export interface NotificationPreferenceMatrix {
+  channels: NotificationChannel[];
+  categories: NotificationCategory[];
+  rows: NotificationPreferenceRow[];
+  mandatoryCategories: NotificationCategory[];
+}
+
+export interface NotificationPreferenceInput {
+  channel: NotificationChannel;
+  category: NotificationCategory;
+  enabled: boolean;
+}
+
 export interface NotificationListResponse {
   items: NotificationItem[];
   page: number;
@@ -1682,6 +1718,169 @@ export interface AdminDisputePolicy {
   updatedAt: string;
 }
 
+/** PR-02 slice 1 — Entities Desk (merchants / suppliers / companies). */
+export type AdminEntityType = 'merchant' | 'supplier' | 'company';
+
+export interface AdminEntitySummary {
+  type: AdminEntityType;
+  total: number;
+  active: number;
+  inactive: number;
+  verified: number;
+  unverified: number;
+  newLast30Days: number;
+}
+
+export interface AdminEntityRow {
+  type: AdminEntityType;
+  id: string;
+  name: string;
+  slug: string;
+  verified: boolean;
+  isActive: boolean;
+  createdAt: string;
+  ownerEmail: string | null;
+  ownerActive: boolean | null;
+  countryCode: string | null;
+  productCount: number;
+  orderCount: number;
+  gmv: string;
+}
+
+export interface AdminEntityList {
+  items: AdminEntityRow[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminEntityDetail {
+  type: AdminEntityType;
+  entity: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    verified: boolean;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+    countryCode: string | null;
+    countryName: string | null;
+    registrationNumber: string | null;
+    taxId: string | null;
+    industry: string | null;
+  };
+  owner: { id: string; email: string; isActive: boolean; createdAt: string } | null;
+  metrics: {
+    products: number;
+    publishedProducts: number;
+    orders: number;
+    gmv: string;
+    openDisputes: number;
+    openDisputeValue: string;
+  };
+  trust: { score: number; level: string } | null;
+  verification: { status: string; targetLevel: string; submittedAt: string } | null;
+  recentOrders: Array<{
+    id: string;
+    orderNumber: string;
+    status: string;
+    grandTotal: string;
+    currencyCode: string;
+    createdAt: string;
+  }>;
+}
+
+/** PR-02 slice 2 — Categories Desk (read-only). */
+export interface AdminCategorySummary {
+  total: number;
+  active: number;
+  inactive: number;
+  roots: number;
+  children: number;
+  maxDepth: number;
+  withProducts: number;
+  empty: number;
+  totalProducts: number;
+  publishedProducts: number;
+  newLast30Days: number;
+}
+
+export interface AdminCategoryRow {
+  id: string;
+  name: string;
+  nameAr: string | null;
+  nameFr: string | null;
+  slug: string;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  parentId: string | null;
+  parentName: string | null;
+  depth: number;
+  path: string;
+  childrenCount: number;
+  productCount: number;
+  publishedProductCount: number;
+  subtreeProductCount: number;
+}
+
+export interface AdminCategoryList {
+  items: AdminCategoryRow[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminCategoryDetail {
+  category: {
+    id: string;
+    name: string;
+    nameAr: string | null;
+    nameFr: string | null;
+    slug: string;
+    description: string | null;
+    icon: string | null;
+    isActive: boolean;
+    sortOrder: number;
+    parentId: string | null;
+    parentName: string | null;
+    depth: number;
+    path: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  ancestors: Array<{ id: string; name: string; depth: number }>;
+  children: Array<{
+    id: string;
+    name: string;
+    isActive: boolean;
+    sortOrder: number;
+    productCount: number;
+    childrenCount: number;
+  }>;
+  metrics: {
+    directProducts: number;
+    publishedProducts: number;
+    draftProducts: number;
+    subtreeProducts: number;
+    subtreePublishedProducts: number;
+    children: number;
+    descendants: number;
+  };
+  recentProducts: Array<{
+    id: string;
+    name: string;
+    status: string;
+    isPublished: boolean;
+    basePrice: string;
+    currencyCode: string;
+    sellerType: string;
+    createdAt: string;
+  }>;
+}
+
 export interface AdminRetentionPolicy {
   id: string;
   name: string;
@@ -1841,7 +2040,7 @@ export interface AlertEventRow {
   id: string;
   rule: string;
   severity: string;
-  status: 'FIRING' | 'RESOLVED';
+  status: 'FIRING' | 'RESOLVED' | 'CLOSED';
   summary: string;
   details: Record<string, unknown> | null;
   notifiedChannel: string | null;
@@ -1855,6 +2054,163 @@ export interface AlertEvaluationResult {
   evaluated: number;
   fired: string[];
   resolved: string[];
+}
+
+/**
+ * One supervisor escalation case as the GM sees it. Cases live in
+ * `alert_events` with a `supervisor.` rule prefix and have their own lifecycle
+ * (OPEN → ACKNOWLEDGED → RESOLVED), separate from platform alert rules.
+ */
+export interface EscalationRow {
+  id: string;
+  code: string;
+  severity: 'INFO' | 'WARNING' | 'HIGH' | 'CRITICAL';
+  status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
+  title: string;
+  recommendation: string;
+  recommendationKey: string;
+  agentKey: string | null;
+  taskId: string | null;
+  runId: string | null;
+  evidence: Record<string, unknown>;
+  occurrences: number;
+  createdAt: string;
+  updatedAt: string;
+  acknowledgedAt: string | null;
+  acknowledgedBy: { id: string; name: string } | null;
+  resolvedAt: string | null;
+  resolvedBy: { id: string; name: string } | null;
+  resolutionNote: string | null;
+}
+
+export interface EscalationListResponse {
+  items: EscalationRow[];
+  total: number;
+  lastScanAt: string | null;
+}
+
+export interface EscalationScanResult {
+  skipped: boolean;
+  findings: number;
+  opened: number;
+  escalated: number;
+}
+
+/**
+ * OBS-OPS-01 operational snapshot — one read answering "is the platform
+ * healthy, are the agents working, what needs a decision".
+ *
+ * Numbers that cannot be trusted arrive as null with a reason in
+ * `unavailable[]`; the UI must show the reason instead of a zero.
+ */
+export interface OperationsSnapshot {
+  generatedAt: string;
+  window: { from: string; to: string };
+  /** Actions the caller may take; independent of the right to read the desk. */
+  capabilities: { aiEscalations: boolean };
+  platform: {
+    db: { status: 'up' | 'down'; latencyMs: number | null; error: string | null };
+    http: {
+      requests: number;
+      errors: number;
+      errorRatio: number | null;
+      p95Seconds: number | null;
+      slowestRoute: string | null;
+      topErrorRoutes: Array<{ route: string; method: string; errors: number }>;
+    };
+    rateLimitRejections: number;
+    backup: {
+      configured: boolean;
+      heartbeat: string;
+      lastSuccessAt: string | null;
+      ageHours: number | null;
+      maxAgeHours: number;
+    };
+    killSwitch: { enabled: boolean; source: 'database' | 'env' | 'unavailable' };
+  };
+  scheduler: {
+    running: boolean;
+    startedAt: string | null;
+    jobs: Array<{
+      name: string;
+      lastRunAt: string | null;
+      lastDurationMs: number | null;
+      lastOutcome: 'ok' | 'failed' | 'skipped' | 'never';
+      consecutiveFailures: number;
+      totalRuns: number;
+      totalFailures: number;
+      lastError: string | null;
+    }>;
+    alertsLastEvaluatedAt: string | null;
+    escalationsLastScanAt: string | null;
+    supervisorLastCycleAt: string | null;
+  };
+  agents: {
+    catalogue: {
+      total: number;
+      executable: number;
+      declaredOnly: number;
+      copilot: boolean;
+      registryStatus: { ACTIVE: number; PAUSED: number; DISABLED: number; total: number };
+    };
+    tasks: {
+      byStatus: Record<string, number>;
+      last24h: Record<string, number>;
+      stalled: { count: number; oldestAgeMinutes: number | null; thresholdMinutes: number };
+      pendingApprovals: number;
+    };
+    runs: {
+      active: number;
+      stuck: number;
+      failedSteps: number;
+      awaitingRetrySteps: number;
+      contained: number;
+      budgetExceeded: number;
+      lastCycleAt: string | null;
+    };
+    escalations: { open: number; lastScanAt: string | null };
+    performance24h: {
+      attempts: number;
+      succeeded: number;
+      failed: number;
+      successRate: number | null;
+      scopeFailures: number;
+      worstAgents: Array<{ agentKey: string; attempts: number; failed: number; successRate: number | null }>;
+    };
+    cost24h: {
+      status: 'available' | 'unavailable';
+      reason: string | null;
+      byCurrency: Array<{ currencyCode: string; cost: string; requests: number }>;
+      metricCoveragePercent: number | null;
+    };
+  };
+  alerts: {
+    firing: ObservabilityFiringAlert[];
+    lastEvaluatedAt: string | null;
+    notifier: { notifier: string; available: boolean };
+    firingCount: number;
+    acknowledgedFiring: number;
+  };
+  notifications: {
+    byStatus: Record<string, number>;
+    recentFailures: Array<{
+      id: string;
+      eventType: string;
+      channel: string;
+      attempts: number;
+      lastError: string | null;
+      createdAt: string;
+    }>;
+    failedLast24h: number;
+  };
+  recentEvents: Array<{
+    action: string;
+    entityType: string;
+    entityId: string | null;
+    createdAt: string;
+    metadata: unknown;
+  }>;
+  unavailable: string[];
 }
 
 /**

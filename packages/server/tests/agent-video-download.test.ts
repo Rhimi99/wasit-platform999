@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { mkdir, stat, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { promisify } from 'node:util';
 import path from 'node:path';
 import argon2 from 'argon2';
 import { eq } from 'drizzle-orm';
@@ -12,10 +15,15 @@ import { users, roles, userRoles } from '../src/db/schema/auth.js';
 import { agentTasks } from '../src/db/schema/agents.js';
 import { auditLogs } from '../src/db/schema/audit.js';
 import { suppliers } from '../src/db/schema/trade.js';
-import { products, categories } from '../src/db/schema/products.js';
+import { products, categories, productImages } from '../src/db/schema/products.js';
+import { mediaAssets } from '../src/db/schema/media.js';
 import { env } from '../src/lib/env.js';
 import { cleanupOwnedRows } from './support/ownership-cleanup.js';
 import { resolveVoice } from '../src/lib/media/tts.js';
+import { ffmpegBin } from '../src/lib/media/binaries.js';
+import { probeImage } from '../src/lib/media/image-probe.js';
+import { resolveMediaStorage } from '../src/lib/media/resolve.js';
+import { productImageUrl } from '../src/modules/media/images.js';
 
 /**
  * AI-FIRST-COMPLETION-04 — agent video delivery + retention.
@@ -32,6 +40,45 @@ const createdTaskIds: string[] = [];
 
 const app = createApp();
 const AUDIT = { actorId: 'afc04-video' };
+const execFileAsync = promisify(execFile);
+
+/**
+ * P2: the agent only renders a product advert when the product has a real
+ * photograph, so this fixture stores one the same way an upload does.
+ */
+async function attachProductImage(productId: string, ownerUserId: string): Promise<void> {
+  const dir = await mkdtemp(path.join(tmpdir(), 'afc04-img-'));
+  const file = path.join(dir, 'photo.png');
+  await execFileAsync(ffmpegBin(), ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1200x1500', '-frames:v', '1', '-y', file]);
+  const bytes = await readFile(file);
+  await rm(dir, { recursive: true, force: true });
+  const probe = probeImage(bytes);
+  if (!probe) throw new Error('fixture is not a decodable image');
+  const assetId = randomUUID();
+  const storageKey = `products/${productId}/${assetId}.png`;
+  await resolveMediaStorage().put({ key: storageKey, body: bytes, contentType: probe.mimeType });
+  await db.insert(mediaAssets).values({
+    id: assetId,
+    ownerUserId,
+    kind: 'IMAGE',
+    status: 'READY',
+    title: 'AFC04 product photo',
+    productId,
+    storageKey,
+    mimeType: probe.mimeType,
+    extension: 'png',
+    sizeBytes: bytes.length,
+    width: String(probe.width),
+    height: String(probe.height),
+  });
+  await db.insert(productImages).values({
+    id: randomUUID(),
+    productId,
+    url: productImageUrl(productId, assetId),
+    sortOrder: 0,
+    isPrimary: true,
+  });
+}
 
 function makeClient() {
   let cookie = '';
@@ -125,6 +172,7 @@ describe.skipIf(resolveVoice('en').voice === null)('AFC-04 — agent video downl
     staff = await insertUser('SUPER_ADMIN');
     const sellerId = await insertSupplier(owner.id, 'AFC04 Video Supplier');
     const productId = await insertProduct(sellerId, 'AFC04 Video Product');
+    await attachProductImage(productId, owner.id);
 
     const created = await createAgentTask(
       db,

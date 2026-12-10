@@ -1,0 +1,134 @@
+# EDGE-01 — nginx خلف Cloudflare (مثال تصميم، غير مُركَّب)
+#
+# لا يُنسخ إلى الإنتاج قبل: موافقة GM، تنفيذ EDGE-01B (DNS)، EDGE-01C (قفل الأصل)،
+# وEDGE-01D (TLS/HSTS/CSP مع أسبوع Report-Only للـCSP).
+#
+# يفترض هذا الملف:
+#   * nginx هو المُنهي لـTLS على الأصل، وCloudflare هو الواجهة العامة.
+#   * الأصل لا يُنشر في DNS، والمنفذ 443 لا يقبل إلا نطاقات Cloudflare (جدار ناري).
+#   * Authenticated Origin Pulls مُفعَّل (mTLS) — انظر ssl_client_certificate أدناه.
+#   * التطبيق يضبط TRUSTED_PROXY_HOPS=1 وTRUSTED_PROXY_CIDRS=<شبكة nginx فقط>.
+
+# ---------------------------------------------------------------------------
+# 1) استعادة عنوان الزائر — فقط من نطاقات Cloudflare الرسمية
+#    تُولَّد هذه القائمة بـ deploy/edge/sync-cloudflare-ranges.sh
+#    (https://www.cloudflare.com/ips-v4 · https://www.cloudflare.com/ips-v6)
+# ---------------------------------------------------------------------------
+# IPv4
+set_real_ip_from 173.245.48.0/20;
+set_real_ip_from 103.21.244.0/22;
+set_real_ip_from 103.22.200.0/22;
+set_real_ip_from 103.31.4.0/22;
+set_real_ip_from 141.101.64.0/18;
+set_real_ip_from 108.162.192.0/18;
+set_real_ip_from 190.93.240.0/20;
+set_real_ip_from 188.114.96.0/20;
+set_real_ip_from 197.234.240.0/22;
+set_real_ip_from 198.41.128.0/17;
+set_real_ip_from 162.158.0.0/15;
+set_real_ip_from 104.16.0.0/13;
+set_real_ip_from 104.24.0.0/14;
+set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
+# IPv6
+set_real_ip_from 2400:cb00::/32;
+set_real_ip_from 2606:4700::/32;
+set_real_ip_from 2803:f800::/32;
+set_real_ip_from 2405:b500::/32;
+set_real_ip_from 2405:8100::/32;
+set_real_ip_from 2a06:98c0::/29;
+set_real_ip_from 2c0f:f248::/32;
+
+real_ip_header   CF-Connecting-IP;
+real_ip_recursive on;
+
+upstream wasit_api {
+    server api:3000;
+}
+
+# ---------------------------------------------------------------------------
+# 2) HTTP → HTTPS فقط (لا خدمة محتوى على 80)
+# ---------------------------------------------------------------------------
+server {
+    listen 80;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+# ---------------------------------------------------------------------------
+# 3) HTTPS
+# ---------------------------------------------------------------------------
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # TLS 1.2 كحد أدنى، 1.3 مُفضَّل. الشهادات تُدار بـACME (Let's Encrypt).
+    ssl_certificate     /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Authenticated Origin Pulls: Cloudflare يقدّم شهادة عميل؛ غيرها يُرفض.
+    ssl_client_certificate /etc/nginx/tls/cloudflare-origin-pull-ca.pem;
+    ssl_verify_client on;
+
+    # --- ترويسات الأمان -----------------------------------------------------
+    # HSTS: ابدأ بـmax-age=300 ثم ارفعها. لا preload قبل تغطية كل النطاقات الفرعية.
+    add_header Strict-Transport-Security "max-age=300" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+
+    # CSP للـSPA — تُشغَّل أولًا كـContent-Security-Policy-Report-Only لمدة أسبوع،
+    # ثم تُفعَّل بعد التأكد من عدم كسر أي صفحة (تقرير console/Report-URI).
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+
+    # لا تكشف إصدار الخادم
+    server_tokens off;
+
+    # --- أصول ثابتة ---------------------------------------------------------
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # --- API ----------------------------------------------------------------
+    location /api/ {
+        proxy_pass http://wasit_api;
+        proxy_http_version 1.1;
+
+        # سلسلة من قفزة واحدة: نستبدل ولا نُلحق. أي قيمة أرسلها العميل تُهمَل،
+        # و$remote_addr هنا هو عنوان الزائر بعد real_ip أعلاه.
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Port  443;
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout    180s;
+        proxy_read_timeout    180s;
+        client_max_body_size  20m;
+    }
+
+    # لوحة المقاييس لا تُخدم عبر الحافة إطلاقًا.
+    location = /metrics { return 404; }
+
+    location = /sitemap.xml { proxy_pass http://wasit_api; proxy_set_header Host $host; }
+    location = /robots.txt  { proxy_pass http://wasit_api; proxy_set_header Host $host; }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

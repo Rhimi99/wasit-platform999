@@ -5,9 +5,12 @@ import { shouldRedirectToLegalAcceptance, redirectToLegalAcceptance } from './le
 import type {
   AdminStats, AdminAdSummary, AdminCampaignRow, ApiResponse, CampaignDetail, CampaignListResponse, CampaignStats,
   AdminDisputePolicy, AdminRetentionPolicy, CountryPolicyGap, CopilotReport, CopilotRequestView,
+  AdminEntityDetail, AdminEntityList, AdminEntitySummary, AdminEntityType,
+  AdminCategoryDetail, AdminCategoryList, AdminCategorySummary,
   Category, CompanySummary, ConversionSnapshot, Country, Currency, MediaAsset,
   DailyKpiRow, DashboardReportRow, CohortRow, UnitEconomics, DisputeAppealRow, DisputeAssistantView, DisputeDetail, DisputeSummary, InventoryItem, InventoryItemDetail, InventoryMovement, Language, LedgerEntry,
   MerchantSummary, MessagingSearchResponse, MyAnalyticsOverview, NotificationListResponse, Order, OrderStatus, PaginationInfo,
+  NotificationPreferenceMatrix, NotificationPreferenceInput,
   FavoriteRow, LibraryEntityType, LibraryListResponse, SavedItemRow, SearchHistoryRow,
   JsonLd, LoginResponse, MfaEnrollment, MfaStatus,
   PlatformOverview, ProductDetail, ProductSummary, RetentionSnapshot, RevenueBreakdown, RiskEventRow, RiskProfileRow, SearchResponse, ServedAdRow, SupplierSummary, ThreadDetail,
@@ -34,6 +37,7 @@ import type {
   AiProviderList, AiProviderRow, AiProviderUsage, AiProviderTestResult,
   AiSpendOverview, AiSpendLimitList, AiSpendLimitRow, AiSpendGuard,
   ObservabilityDashboard, ObservabilityLogRecord, ObservabilityFiringAlert, AlertEventRow, AlertEvaluationResult,
+  OperationsSnapshot, EscalationRow, EscalationListResponse, EscalationScanResult,
   WebhookFailureRow, WebhookFailuresResponse,
   DeletionRequestRow, DeletionStage, RetentionSweepResult, FieldError,
   OwnedEntity, BuyerRelation, PartnerRelation, DirectorySupplierRow, DirectoryMerchantRow, DirectoryListResponse,
@@ -332,6 +336,330 @@ export interface SecurityAtRiskSession {
   sessionIp: string | null;
   lastSeenAt: string | null;
   addressesSeen: number;
+}
+
+
+export type MarketEntryDecision = 'GO' | 'REVIEW' | 'NO-GO';
+
+export interface MarketEntrySourcedValue {
+  value: unknown;
+  confidence: 'OFFICIAL' | 'ESTIMATE' | 'UNKNOWN';
+  source: string | null;
+  asOf: string | null;
+  note?: string;
+}
+
+export interface MarketEntryScenario {
+  name: 'conservative' | 'base' | 'optimistic';
+  monthlyOrders: string;
+  averageOrderValue: string;
+  commission: string;
+  goodsTax: string;
+  commissionTax: string;
+  paymentFee: string;
+  fxCost: string;
+  customsDuty: string;
+  complianceCost: string;
+  operatingCost: string;
+  marginPerOrder: string;
+  marginRate: string;
+  monthlyMargin: string;
+  breakEvenOrders: number | null;
+}
+
+export interface MarketEntryEvaluation {
+  market: string;
+  countryName: string;
+  currencyCode: string;
+  evaluatedAt: string;
+  decision: MarketEntryDecision;
+  headline: string;
+  blockers: { code: string; category: 'LEGAL' | 'DATA' | 'TAX' | 'ECONOMIC' | 'COMPLIANCE'; message: string }[];
+  missingInputs: string[];
+  tax: {
+    countryCode: string;
+    standardRate: string | null;
+    standardRuleId: string | null;
+    standardEffectiveFrom: string | null;
+    commissionRuleId: string | null;
+    commissionRate: string | null;
+    verifiedRules: number;
+    needsVerificationRules: number;
+    expiredRules: string[];
+    unusableRules: string[];
+    eInvoicing: string;
+    commissionTaxStatus: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';
+    commissionTaxRate: string | null;
+    commissionTaxSettled: boolean;
+    commissionTaxResponsible: { registrant: string; filer: string; payer: string } | null;
+    marketplaceCollectsTax: boolean | null;
+    withholdingApplies: boolean | null;
+    citations: string[];
+    notes: string[];
+  };
+  commissionTax: {
+    status: 'VERIFIED' | 'NEEDS_VERIFICATION' | 'LEGAL_REVIEW_REQUIRED' | 'NOT_APPLICABLE' | 'NO_STUDY';
+    rate: string | null;
+    settled: boolean;
+    responsible: { registrant: string; filer: string; payer: string; invoiceIssuer: string } | null;
+    reverseCharge: boolean | null;
+    openQuestions: string[];
+    citations: string[];
+  } | null;
+  scenarios: MarketEntryScenario[];
+  assumptions: {
+    commissionPolicy: { sellerRate: string; buyerRate: string; policyRef: string };
+    stress: { aovDown: string; volumeDown: string; costUp: string; source: string };
+    inputs: Record<string, MarketEntrySourcedValue>;
+  };
+  sources: string[];
+  rulesVersion: string;
+}
+
+export interface MarketEntryDecisionRecord {
+  seq: number;
+  actorId: string;
+  market: string;
+  decision: MarketEntryDecision;
+  reason: string;
+  evidenceHash: string;
+  rulesVersion: string;
+  evaluatedAt: string;
+  recordedAt: string;
+  prevHash: string | null;
+  hash: string;
+}
+
+
+// ---- Commercial pilot (measurement only; never activates a market) ----
+export type PilotEvidenceClass = 'MEASURED' | 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
+
+export interface PilotMetrics {
+  currency: string;
+  totalRecords: number;
+  completed: number;
+  synthetic: { total: number; completed: number; excluded: boolean };
+  gmv: string;
+  averageBasket: string;
+  commission: { seller: string; buyer: string; total: string; integrityOk: boolean };
+  payment: { fees: string; refundFees: string; settlementFees: string; refundedFees: string; hasUnknownFees: boolean };
+  costs: { acquisition: string; operations: string; support: string; compliance: string; total: string };
+  netContribution: string;
+  contributionPerOrder: string;
+  goodsVatPassThrough: string;
+  statuses: { status: string; count: number; share: string }[];
+  channels: { channel: string; count: number; gmv: string; commission: string; share: string }[];
+  scopes: { scope: string; count: number; gmv: string; share: string }[];
+  missing: { field: string; records: number }[];
+  confidence: 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH';
+  confidenceReasons: string[];
+  firstOccurredAt: string | null;
+  lastOccurredAt: string | null;
+  days: number;
+  fixedCosts: { monthly: string; period: string | null; evidenced: boolean } | null;
+}
+
+export interface PilotConventionRow {
+  convention: 'HT' | 'TTC' | 'SPLIT';
+  label: string;
+  contribution: string;
+  contributionRate: string;
+  vatRemitted: string;
+  note: string;
+}
+
+export interface PilotFeasibility {
+  currency: string;
+  measured: {
+    completed: number;
+    gmv: string;
+    commission: string;
+    paymentFees: string;
+    costs: string;
+    contribution: string;
+    contributionPerOrder: string;
+    goodsVatPassThrough: string;
+  };
+  conventions: PilotConventionRow[];
+  projection: {
+    basis: 'MEASURED_AVERAGE';
+    ordersPerMonth: number;
+    monthly: { revenue: string; paymentFees: string; costs: string; contribution: string };
+    annual: { revenue: string; paymentFees: string; costs: string; contribution: string };
+    fixedMonthly: string | null;
+    monthlyAfterFixed: string | null;
+    breakEvenOrders: number | null;
+    caveat: string;
+  };
+}
+
+// ---- Pilot operations centre ----
+export type PilotStatus = 'NOT_STARTED' | 'PREPARATION' | 'BLOCKED' | 'READY_FOR_APPROVAL';
+
+export interface PilotConditionEvidence {
+  id: string;
+  kind: string;
+  reference: string;
+  documentHash: string;
+  issuedAt: string;
+  attachedAt: string;
+  attachedBy: string;
+  note: string | null;
+}
+
+export interface PilotCondition {
+  code: string;
+  status: 'OPEN' | 'CLOSED';
+  requirement: string;
+  owner: string;
+  reason: string;
+  evidenceKind: string;
+  evidenceCount: number;
+  lastUpdatedAt: string;
+  updatedBy: string;
+  evidence: PilotConditionEvidence[];
+}
+
+export interface PilotParty {
+  id: string;
+  kind: 'B2B' | 'B2C';
+  role: 'SELLER' | 'BUYER';
+  verification: 'SYNTHETIC_UNVERIFIED' | 'SYNTHETIC_VERIFIED';
+  registeredAt: string;
+  eligible: boolean;
+  synthetic: true;
+  channel: 'B2B' | 'B2C';
+}
+
+export interface PilotOperationStep {
+  stage: string;
+  reached: boolean;
+  at: string | null;
+  actor: string | null;
+}
+
+export interface PilotOperation {
+  id: string;
+  channel: string;
+  scope: string;
+  category: string;
+  goodsValue: string;
+  sellerId: string;
+  buyerId: string;
+  stage: string;
+  stageIndex: number;
+  steps: PilotOperationStep[];
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED';
+  lastUpdated: string;
+  commission: string;
+  evidence: { unknowns: number; measured: number; recorded: boolean };
+  blockers: string[];
+  /** Same order as `blockers`; translated by the interface, `blockers` is the fallback. */
+  blockerCodes?: string[];
+  history: { stage: string; at: string; actor: string; detail: string }[];
+}
+
+export interface PilotDashboard {
+  status: PilotStatus;
+  statusNote: string;
+  gate: {
+    decision: 'GO' | 'REVIEW' | 'NO-GO';
+    basis: string;
+    activation: 'BLOCKED';
+    costEvidence: string;
+    reasons: string[];
+    /** Same order as `reasons`; translated by the interface, `reasons` is the fallback. */
+    reasonCodes?: string[];
+    conditions: { code: string; owner: string; status: string; requirement: string }[];
+  };
+  counts: {
+    real: number;
+    synthetic: number;
+    completed: number;
+    cancelled: number;
+    refunded: number;
+    pending: number;
+    rejected: number;
+    inProgress: number;
+    b2b: number;
+    b2c: number;
+    domestic: number;
+    crossBorder: number;
+  };
+  sample: {
+    targetOrders: number;
+    targetDays: number;
+    completed: number;
+    days: number;
+    percent: number;
+    complete: boolean;
+    checks: { code: string; ok: boolean; detail: string }[];
+    split: { b2b: number; b2c: number; domestic: number; crossBorder: number };
+  };
+  parties: { total: number; sellers: number; buyers: number; b2b: number; b2c: number; eligible: number; items: PilotParty[] };
+  conditions: PilotCondition[];
+  capabilities: {
+    canActivateMarket: false;
+    canRecordRealTransaction: false;
+    canCloseConditionWithoutEvidence: false;
+    requiresOwnerApproval: true;
+  };
+}
+
+export interface PilotEvidenceReview {
+  classes: { evidence: string; fields: number; records: number }[];
+  warnings: { code: string; severity: 'ERROR' | 'WARNING'; detail: string; count: number }[];
+  rows: {
+    recordId: string;
+    synthetic: boolean;
+    field: string;
+    evidence: string;
+    value: string | null;
+    source: string | null;
+    measuredAt: string | null;
+    enteredBy: string;
+  }[];
+}
+
+export interface PilotEconomicsPanel {
+  actual: { metrics: PilotMetrics; report: PilotFeasibility; summary: { basis: string; caveats: string[] }; label: string };
+  synthetic: { metrics: PilotMetrics; report: PilotFeasibility; illustrativeOnly: true; label: string };
+  conventions: { convention: string; revenue: string; contribution: string; note: string }[];
+  fixedCosts: { monthly: string; period: string | null } | null;
+}
+
+export interface PilotEventLog {
+  integrity: { ok: boolean; brokenAt: number | null };
+  entries: { seq: number; at: string; actor: string; action: string; recordId: string; field: string | null; reason: string | null }[];
+  gateBlockers: string[];
+  gateBlockerCodes?: string[];
+}
+
+export interface PilotSummary {
+  metrics: PilotMetrics;
+  report: PilotFeasibility;
+  sufficiency: { sufficient: boolean; reasons: string[]; completed: number; days: number };
+}
+
+export interface PilotGateResult {
+  decision: 'GO' | 'REVIEW' | 'NO-GO';
+  headline: string;
+  blockers: { code: string; category: string; message: string }[];
+  sufficiency: { sufficient: boolean; reasons: string[]; completed: number; days: number };
+  economics: { basis: string; dataQuality: string; base: { totalRevenue: string; netProfit: string; marginRate: string } | null; caveats: string[] } | null;
+  activation: string;
+}
+
+export interface PilotAuditEntry {
+  seq: number;
+  at: string;
+  actor: string;
+  action: 'CREATED' | 'EVIDENCE_UPDATED' | 'FIXED_COSTS_UPDATED';
+  recordId: string;
+  field: string | null;
+  before: unknown;
+  after: unknown;
+  reason: string | null;
 }
 
 export const api = {
@@ -847,6 +1175,58 @@ export const api = {
   async adminSetProductStatus(id: string, status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED' | 'SUSPENDED') {
     return request<{ success: boolean }>(`/api/products/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
   },
+  // ---- PR-02 slice 2: Categories Desk (read-only) ----
+  async adminCategorySummary() {
+    return request<AdminCategorySummary>('/api/admin/categories/summary');
+  },
+  async adminCategories(params: {
+    q?: string;
+    status?: 'all' | 'active' | 'inactive';
+    level?: 'all' | 'root' | 'child' | 'leaf';
+    parentId?: string;
+    hasProducts?: 'all' | 'yes' | 'no';
+    page?: number;
+    pageSize?: number;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.status && params.status !== 'all') qs.set('status', params.status);
+    if (params.level && params.level !== 'all') qs.set('level', params.level);
+    if (params.parentId) qs.set('parentId', params.parentId);
+    if (params.hasProducts && params.hasProducts !== 'all') qs.set('hasProducts', params.hasProducts);
+    if (params.page) qs.set('page', String(params.page));
+    if (params.pageSize) qs.set('pageSize', String(params.pageSize));
+    const suffix = qs.toString();
+    return request<AdminCategoryList>(`/api/admin/categories${suffix ? `?${suffix}` : ''}`);
+  },
+  async adminCategoryDetail(id: string) {
+    return request<AdminCategoryDetail>(`/api/admin/categories/${id}`);
+  },
+
+  // ---- PR-02 slice 1: Entities Desk (read-only) ----
+  async adminEntitySummary() {
+    return request<{ items: AdminEntitySummary[] }>('/api/admin/entities/summary');
+  },
+  async adminEntities(params: {
+    type: AdminEntityType;
+    q?: string;
+    status?: 'all' | 'active' | 'inactive';
+    verified?: 'all' | 'yes' | 'no';
+    page?: number;
+    pageSize?: number;
+  }) {
+    const qs = new URLSearchParams({ type: params.type });
+    if (params.q) qs.set('q', params.q);
+    if (params.status && params.status !== 'all') qs.set('status', params.status);
+    if (params.verified && params.verified !== 'all') qs.set('verified', params.verified);
+    if (params.page) qs.set('page', String(params.page));
+    if (params.pageSize) qs.set('pageSize', String(params.pageSize));
+    return request<AdminEntityList>(`/api/admin/entities?${qs.toString()}`);
+  },
+  async adminEntityDetail(type: AdminEntityType, id: string) {
+    return request<AdminEntityDetail>(`/api/admin/entities/${type}/${id}`);
+  },
+
   async adminSetUserStatus(id: string, isActive: boolean) {
     return request('/api/admin/users/' + id + '/status', { method: 'PATCH', body: JSON.stringify({ isActive }) });
   },
@@ -1028,6 +1408,190 @@ export const api = {
       body: JSON.stringify(data),
     });
   },
+  // ---- TAX & MARKET ENTRY GATE (admin:policies to read, SUPER_ADMIN to record) ----
+  async adminMarketEntry(at?: string) {
+    return request<{ at: string; evaluations: MarketEntryEvaluation[] }>(
+      `/api/admin/market-entry${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+  async adminMarketEntryOne(code: string, at?: string) {
+    return request<MarketEntryEvaluation>(
+      `/api/admin/market-entry/${encodeURIComponent(code)}${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+  async adminMarketEntryDecide(code: string, data: { decision: MarketEntryDecision; reason: string }) {
+    return request<{ record: MarketEntryDecisionRecord; evaluation: MarketEntryEvaluation }>(
+      `/api/admin/market-entry/${encodeURIComponent(code)}/decision`,
+      { method: 'POST', body: JSON.stringify(data) },
+    );
+  },
+  async adminMarketEconomics(at?: string) {
+    return request<{ at: string; economics: MarketEconomics[] }>(
+      `/api/admin/market-entry/economics${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+
+  async adminMarketEconomicsRecompute(
+    code: string,
+    body: {
+      at?: string;
+      overrides?: Record<string, { value: string; quality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED'; source: string | null; asOf: string | null }>;
+      scenarios?: { name: 'conservative' | 'base' | 'optimistic'; aovDelta: string; volumeDelta: string; costDelta: string }[];
+    },
+  ) {
+    return request<MarketEconomics>(`/api/admin/market-entry/economics/${encodeURIComponent(code)}`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  async adminMarketEconomicsOne(code: string, at?: string) {
+    return request<MarketEconomics>(
+      `/api/admin/market-entry/economics/${encodeURIComponent(code)}${at ? `?at=${encodeURIComponent(at)}` : ''}`,
+    );
+  },
+
+  // ---- Commercial pilot ----
+  async pilotSummary() {
+    return request<PilotSummary>('/api/admin/pilot/summary');
+  },
+
+  async pilotGate() {
+    return request<PilotGateResult>('/api/admin/pilot/gate');
+  },
+
+  async pilotTransactions() {
+    return request<{ transactions: unknown[] }>('/api/admin/pilot/transactions');
+  },
+
+  async pilotAudit() {
+    return request<{ entries: PilotAuditEntry[]; integrity: { ok: boolean; brokenAt: number | null } }>(
+      '/api/admin/pilot/audit',
+    );
+  },
+
+  // ---- Pilot operations centre (staff only; never activates the market) ----
+  async pilotDashboard() {
+    return request<PilotDashboard>('/api/admin/pilot/operations/dashboard');
+  },
+
+  async pilotOperations() {
+    return request<{ operations: PilotOperation[] }>('/api/admin/pilot/operations');
+  },
+
+  async pilotOpenOperation(payload: {
+    id: string;
+    channel: 'B2B' | 'B2C';
+    scope: 'DOMESTIC' | 'CROSS_BORDER';
+    category: string;
+    goodsValue: string;
+    sellerId: string;
+    buyerId: string;
+    idempotencyKey?: string | null;
+  }) {
+    return request<PilotOperation>('/api/admin/pilot/operations', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async pilotAdvanceOperation(id: string, payload: Record<string, unknown>) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/operations/${encodeURIComponent(id)}/advance`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async pilotConditions() {
+    return request<{ conditions: PilotCondition[]; status: PilotStatus }>('/api/admin/pilot/conditions');
+  },
+
+  async pilotAttachConditionEvidence(code: string, payload: { reference: string; documentHash: string; issuedAt: string; note?: string | null }) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/conditions/${encodeURIComponent(code)}/evidence`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async pilotCloseCondition(code: string, reason: string) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/conditions/${encodeURIComponent(code)}/close`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  async pilotReopenCondition(code: string, reason: string) {
+    return request<Record<string, unknown>>(`/api/admin/pilot/conditions/${encodeURIComponent(code)}/reopen`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  async pilotParties() {
+    return request<{ parties: PilotParty[] }>('/api/admin/pilot/parties');
+  },
+
+  async pilotRegisterParty(payload: { id: string; kind: 'B2B' | 'B2C'; role: 'SELLER' | 'BUYER'; channel: 'B2B' | 'B2C' }) {
+    return request<PilotParty>('/api/admin/pilot/parties', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async pilotSetPartyEligibility(id: string, eligible: boolean, reason: string) {
+    return request<PilotParty>(`/api/admin/pilot/parties/${encodeURIComponent(id)}/eligibility`, {
+      method: 'POST',
+      body: JSON.stringify({ eligible, reason }),
+    });
+  },
+
+  async pilotEvidence() {
+    return request<PilotEvidenceReview>('/api/admin/pilot/evidence');
+  },
+
+  async pilotEconomics() {
+    return request<PilotEconomicsPanel>('/api/admin/pilot/economics');
+  },
+
+  async pilotEvents() {
+    return request<PilotEventLog>('/api/admin/pilot/events');
+  },
+
+  async pilotRecordTransaction(payload: unknown) {
+    return request<{ id: string; deduplicated: boolean; fingerprint: string }>('/api/admin/pilot/transactions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async adminMarketEntryJournal() {
+    return request<{ entries: MarketEntryDecisionRecord[]; integrity: { ok: boolean; brokenAt: number | null } }>(
+      '/api/admin/market-entry/decisions',
+    );
+  },
+  // ---- GMI-01: market desk (read for admin:policies, write for SUPER_ADMIN) ----
+  async adminMarkets() {
+    return request<{
+      items: {
+        countryId: string;
+        code: string;
+        name: string;
+        isActive: boolean;
+        mode: 'trade' | 'browse';
+        tradeEnabled: boolean;
+        isDefault: boolean;
+        currencyCode: string | null;
+        defaultLanguage: string | null;
+        ready: boolean;
+        missing: string[];
+        checks: { key: string; label: string; mandatory: boolean; passed: boolean; detail?: string }[];
+      }[];
+    }>('/api/admin/markets');
+  },
+  async setAdminMarketMode(code: string, data: { mode: 'trade' | 'browse'; reason: string; confirm: true }) {
+    return request<{
+      code: string;
+      before: { mode: 'trade' | 'browse'; tradeEnabled: boolean };
+      after: { mode: 'trade' | 'browse'; tradeEnabled: boolean };
+    }>(`/api/admin/markets/${encodeURIComponent(code)}/mode`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
   async listDisputeAppeals(id: string) {
     return request<{ items: DisputeAppealRow[] }>(`/api/disputes/${id}/appeals`);
   },
@@ -1200,6 +1764,15 @@ export const api = {
   },
   async markAllNotificationsRead() {
     return request<{ count: number }>('/api/notifications/read-all', { method: 'POST' });
+  },
+  async notificationPreferences() {
+    return request<NotificationPreferenceMatrix>('/api/notifications/preferences');
+  },
+  async updateNotificationPreferences(preferences: NotificationPreferenceInput[]) {
+    return request<NotificationPreferenceMatrix>('/api/notifications/preferences', {
+      method: 'PUT',
+      body: JSON.stringify({ preferences }),
+    });
   },
 
   // ---- Ads ----
@@ -1762,6 +2335,51 @@ export const api = {
   async adminEvaluateAlerts() {
     return request<AlertEvaluationResult>('/api/admin/observability/alerts/evaluate', { method: 'POST' });
   },
+  async adminObservabilityOperations() {
+    return request<OperationsSnapshot>('/api/admin/observability/operations');
+  },
+  async adminAcknowledgeAlert(id: string, note?: string) {
+    return request<AlertEventRow>(`/api/admin/observability/alerts/${id}/acknowledge`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    });
+  },
+  async adminResolveAlert(id: string, note: string) {
+    return request<AlertEventRow>(`/api/admin/observability/alerts/${id}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    });
+  },
+
+  // ---- Supervisor escalations (server enforces ADMIN_AI) ----
+  async adminEscalations(params: { status?: string; severity?: string; agentKey?: string; limit?: number; offset?: number } = {}) {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set('status', params.status);
+    if (params.severity) qs.set('severity', params.severity);
+    if (params.agentKey) qs.set('agentKey', params.agentKey);
+    if (params.limit) qs.set('limit', String(params.limit));
+    if (params.offset) qs.set('offset', String(params.offset));
+    const suffix = qs.toString() ? `?${qs}` : '';
+    return request<EscalationListResponse>(`/api/admin/ai/escalations${suffix}`);
+  },
+  async adminAcknowledgeEscalation(id: string, note?: string) {
+    return request<EscalationRow>(`/api/admin/ai/escalations/${id}/acknowledge`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    });
+  },
+  async adminResolveEscalation(id: string, note: string) {
+    return request<EscalationRow>(`/api/admin/ai/escalations/${id}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    });
+  },
+  async adminScanEscalations() {
+    return request<EscalationScanResult>('/api/admin/ai/escalations/scan', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
 
   // ---- Webhook failure desk (server enforces REFUND_MANAGE → ADMIN/SUPER_ADMIN) ----
   async adminWebhookFailures(params: { limit?: number; offset?: number } = {}) {
@@ -2040,13 +2658,17 @@ function directoryQuery(params: { q?: string; page?: number; pageSize?: number; 
   return qs.toString();
 }
 
-export function formatMoney(value: string | number | undefined | null, currencyCode = 'TND'): string {
+export function formatMoney(
+  value: string | number | undefined | null,
+  currencyCode = 'TND',
+  locale = 'fr-TN',
+): string {
   if (value === undefined || value === null || value === '') return '—';
   const num = Number(value);
   if (Number.isNaN(num)) return String(value);
   // An empty code would make Intl throw and blank the page; a quote with no
   // priceable line legitimately has none.
-  return new Intl.NumberFormat('fr-TN', { style: 'currency', currency: currencyCode || 'TND' }).format(num);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode || 'TND' }).format(num);
 }
 
 export function formatDate(value: string | Date | undefined | null): string {
@@ -2069,3 +2691,42 @@ export async function apiCall<T>(
     return { data: null, error: apiErrorMessage(e), errorObject: e instanceof ApiClientError ? e : undefined };
   }
 }
+export type EconomicScenario = {
+  name: 'conservative' | 'base' | 'optimistic';
+  gmv: string;
+  sellerCommission: string;
+  buyerCommission: string;
+  totalRevenue: string;
+  paymentCost: string;
+  fxCost: string;
+  customsCost: string;
+  complianceCost: string;
+  operatingCost: string;
+  commissionTax: string;
+  goodsTaxPassThrough: string;
+  netProfit: string;
+  marginRate: string;
+  breakEvenOrders: number | null;
+  ceilingMarginRate: string;
+  minViableOrders: number | null;
+};
+
+export type MarketEconomics = {
+  market: string;
+  currencyCode: string;
+  evaluatedAt: string;
+  basis: 'EVIDENCE' | 'HYPOTHESIS' | 'INSUFFICIENT';
+  dataQuality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN';
+  scenarios: EconomicScenario[];
+  missingInputs: string[];
+  assumedInputs: { field: string; note: string }[];
+  includesCommissionTax: boolean;
+  commissionTaxStatus: string;
+  caveats: string[];
+  fixedMonthlyCost: string;
+  scenarioDefinition: { name: 'conservative' | 'base' | 'optimistic'; aovDelta: string; volumeDelta: string; costDelta: string }[];
+  responsible: { registrant: string; filer: string; payer: string; invoiceIssuer: string } | null;
+  inputs: Record<string, { value: unknown; quality: 'VERIFIED' | 'ESTIMATED' | 'ASSUMED' | 'UNKNOWN'; source: string | null; asOf: string | null; note?: string }>;
+  sources: string[];
+  recommendation: { market: string; recommendation: 'GO' | 'REVIEW' | 'NO-GO'; reasons: string[] };
+};

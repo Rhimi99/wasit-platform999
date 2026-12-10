@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import type { ProductSummary } from '@/lib/types';
 import { formatMoney } from '@/lib/api';
+import { intlLocale } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n-context';
 import { Badge } from './ui';
 
 export function ProductCard({ product, compact = false }: { product: ProductSummary; compact?: boolean }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <Link
       to={`/products/${product.id}`}
@@ -30,7 +31,7 @@ export function ProductCard({ product, compact = false }: { product: ProductSumm
         </h3>
         {product.brand && <p className="text-xs text-slate-400">{product.brand}</p>}
         <div className="mt-auto flex items-baseline justify-between pt-2">
-          <span className="text-base font-bold text-wasit-700">{formatMoney(product.basePrice, product.currencyCode)}</span>
+          <span className="text-base font-bold text-wasit-700">{formatMoney(product.basePrice, product.currencyCode, intlLocale(locale))}</span>
           {product.moq ? (
             <span className="text-xs text-slate-400">{t('marketplace.moq')}: {product.moq}</span>
           ) : null}

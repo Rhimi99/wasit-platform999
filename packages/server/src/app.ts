@@ -41,6 +41,8 @@ import { riskRoutes } from './modules/risk/routes.js';
 import { disputeRoutes, publicDisputeRoutes } from './modules/disputes/routes.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { staffRoutes } from './modules/staff/routes.js';
+import { adminEntitiesRoutes } from './modules/admin/entities-routes.js';
+import { adminCategoriesRoutes } from './modules/admin/categories-routes.js';
 import { adminEnginesRoutes } from './modules/admin/engines-routes.js';
 import { adminAiRoutes } from './modules/admin/ai-routes.js';
 import { gmRoutes } from './modules/admin/gm/routes.js';
@@ -49,6 +51,9 @@ import { adminAiSpendRoutes } from './modules/admin/ai-spend-routes.js';
 import { adminAnalyticsRoutes } from './modules/admin/analytics-routes.js';
 import { adminPolicyRoutes } from './modules/admin/policy-routes.js';
 import { adminCountryRoutes } from './modules/admin/country-routes.js';
+import { adminMarketRoutes } from './modules/admin/market-routes.js';
+import { pilotRoutes } from './modules/admin/pilot-routes.js';
+import { marketEntryRoutes } from './modules/market-entry/routes.js';
 import { adsRoutes } from './modules/ads/routes.js';
 import { aiRoutes } from './modules/ai/routes.js';
 import { mediaRoutes } from './modules/media/routes.js';
@@ -261,6 +266,10 @@ export function createApp(): Hono {
   app.route('/api/admin/privacy', adminPrivacyRoutes);
   app.route('/api/admin/policies', adminPolicyRoutes);
   app.route('/api/admin/countries', adminCountryRoutes);
+  app.route('/api/admin/markets', adminMarketRoutes);
+  app.route('/api/admin/market-entry', marketEntryRoutes);
+  // Commercial pilot desk: measurements only, no trading, no market activation.
+  app.route('/api/admin/pilot', pilotRoutes);
   // Registered before the broad `/api/admin` mounts: Hono dispatches to the
   // first mount that matches, so a later one would answer 404 for these paths.
   app.route('/api/admin/ai/providers', adminAiProviderRoutes);
@@ -270,6 +279,8 @@ export function createApp(): Hono {
   // per-endpoint permissions (read vs respond) are the ones that apply.
   app.route('/api/admin/security', securityRoutes);
   app.route('/api/admin', adminRoutes);
+  app.route('/api/admin', adminEntitiesRoutes);
+  app.route('/api/admin', adminCategoriesRoutes);
   app.route('/api/admin', adminEnginesRoutes);
   app.route('/api/admin/ai', adminAiRoutes);
   // GM command center (WASIT-GM-DASHBOARD-01): read-only aggregation, gated by

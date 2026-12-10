@@ -1,6 +1,24 @@
 # CHECKPOINT — WASIT BUSINESS GLOBAL
 
-آخر تحديث: **2026-11-25**
+آخر تحديث: **2026-12-09**
+
+## UNIFICATION-02 — إغلاق الفجوات محلياً (PARTIAL — 2026-12-09)
+
+### ما نُفِّذ
+- **جسر الضرائب موصول:** `resolveTax` صار يسأل `PolicyThenRegistryProvider` — `ConfiguredTaxRuleProvider` (قرار بشري) أولاً، ثم `RegistryTaxRuleProvider` (دراسة 17 سوقاً، `commit` ⇒ `ACTIVE` فقط). كل ما ليس `ACTIVE` (أو بلا تاريخ بدء/منتهٍ/مُلتبس) يبقى `DECISION_REQUIRED`، وعطل السجل يُلتقط ⇒ `REGISTRY_UNAVAILABLE` بلا تعطيل التداول. **صفر قاعدة `ACTIVE` اليوم ⇒ لا تغيير سلوكي.**
+- **`GAP_REGISTER` §38:** إعادة عدّ من الصفوف لا من النثر — **61 DONE · 5 PARTIAL · 16 OPEN · 4 BLOCKED = 86**؛ أُزيل تكرار 9 صفوف، وأُضيفت §6 (15 معرّفاً لم تُحتسب قط)، ولكل فجوة غير مغلقة مالك وظيفي وخطوة إغلاق.
+- **إصلاح انحدار `secret-scan`:** ثلاثة حرفيات أضافتها الفروع المدمجة كانت تُفشل الحارس؛ صارت تُعلن نفسها كـfixtures (`sample-`/`dummy-`) دون إضعاف الفحص.
+
+### الإثبات (مُشغَّل فعلاً)
+- `tests/unit/tax-bridge.test.ts` **24/24** · ملفات الخادم بلا قاعدة **72/73 ملفاً، 1086 ناجحاً، 14 متخطّى، 0 فاشل** · `tsc` server = 0 · `tsc` web = 0 · `vitest` web **122/122** · `vite build` ناجح · 0 علامات تعارض.
+
+### المحظور (بانتظار موافقة)
+- حزمة الخادم الكاملة و3 حالات الجسر في `tests/tax-engine.test.ts` تحتاج `127.0.0.1:5434/wasit_test` (لا PostgreSQL يعمل، ولم تُنفَّذ migrations/seeds).
+- `PR-02` بقي PARTIAL (مكاتب Currencies/Languages/Commissions)، و`LC-01`/`LC-04` بانتظار نصوص قانونية.
+
+### ملاحظة
+لم يُبدأ OBS-01 أو AI HUB أو Marketing Video Agent من جديد — كلها أعمال معتمدة قائمة، وهذه الجولة إصلاح فجوات فقط.
+
 
 ## B2B-01 phase 4 — قبول عرض وتحويله إلى طلب (COMPLETE_VERIFIED — 2026-11-25)
 
@@ -1552,3 +1570,15 @@ npm run test:e2e          # Playwright، يشغّل server + web تلقائيا�
 - **الأرقام**: الحزمة **2527/2527** (190 ملفًا) `exit 0` · Typecheck (server+web) = **0** · `vite build` ناجح.
 - **ملاحظة معلنة**: `formatDate` يمرّر `'fr-TN'` صراحةً فتظهر `déc. 2026 25` داخل واجهة عربية/إنجليزية/صينية — يخص كل الشاشات، سُجِّل `I18N-DATE-01` (DECISION REQUIRED) ولم يُغيَّر هنا.
 - **لم يُلمس**: `master`، لا Migration، لا Seed، لا تغيير في RBAC أو النموذج التجاري أو الدفع/Ledger/Settlement، وقيد `B2B-01-P4-A` ما زال `DECISION REQUIRED`.
+## Milestone — PR-10 Notification Preferences: تحقّق E2E وإغلاق مشروط (2026-11-25)
+
+- **ما كان ناقصاً**: سطح التفضيلات (Backend + `/dashboard/settings`) كان مُنفَّذاً ومُتحقَّقاً باختبارات تكامل **11/11**، لكن **E2E لم يُشغَّل إطلاقاً** — كان مكتوباً فقط. أي أن ادّعاء «يعمل في المتصفح» كان بلا دليل.
+- **ما شُغِّل فعلياً**: قاعدة E2E **معزولة** (`wasit_pr10_e2e` على عنقود PostgreSQL منفصل بمنفذ 5434) عبر `drizzle-kit migrate` + `seed.ts`، ثم `npx playwright test e2e/notification-preferences.spec.ts` مع `E2E_API_URL=:3100` و`E2E_WEB_URL=:5199`. **لم يُلمَس `wasit_dev` ولا `wasit_demo` ولا `master`**، ولم تُستخدم أي mocks أو اعتراض شبكة.
+- **النتيجة**: **9/9 ناجحة** — عرض المصفوفة (30 مفتاحاً، زر حفظ معطّل)، الحفظ + إعادة التحميل + استعادة الحساب المشترك، فئة مجهولة ⇒ 422، حساب جديد كله مفعّل و`explicit:false`، تغيير **خلية واحدة فقط**، عزل مستخدمين، زائر ⇒ 401 للقراءة والكتابة، أربع لغات مع `dir` صحيح، وهاتف 390×844 (وصول لعمود SMS + حفظ يبقى + لا تمرير للصفحة).
+- **ثلاثة عيوب كشفها أول تشغيل حقيقي**:
+  1. محدّد E2E خاطئ (`[data-testid^="notif-pref-"] input[...]` يبحث عن `input` داخل عنصر يحمل الـtestid، والـtestid على `<input>` نفسه) ⇒ 0 بدل 30 — **أُصلح**.
+  2. `request.newContext()` يرث `storageState` من `test.use`، فكان «الزائر» يحمل كوكي العميل ويحصل 200 — **أُصلح** بتمرير `{ cookies: [], origins: [] }`.
+  3. `scrollLeft` لا يحترم RTL ⇒ قياس العمود الأخير خارج الشاشة — **أُصلح** بـ`scrollIntoViewIfNeeded()`.
+- **فجوتان قائمتان قبل PR-10 كشفهما التحقّق (لم تُصلحا — قرار مطلوب)**: `RBAC-NOTIF-01` (`MARKETER`/`RISK` ⇒ **403** على تفضيلات إشعاراتهما؛ أُثبت بطلب حقيقي مقابل `DISPUTE` ⇒ 200) و`UI-MOBILE-01` (شريط لوحة التحكّم `w-60` بلا نقطة كسر ⇒ على 390px: `aside=240` · `main=150` · البطاقة `68` مقابل جدول `181`).
+- **اختبار خادم إضافي**: حالة تزامن (4 `PUT` متزامنة لنفس الزوج ⇒ صف واحد والقيمة المخزَّنة = المخدومة) ⇒ `tests/pr10-notification-preferences.test.ts` **12/12**، الحزمة الكاملة **2054/2054** (158 ملفاً)، والوحدات المجاورة (messaging/disputes/verification/inventory/ai-sup02) **81/81**، `tsc` للخادم والواجهة **0 أخطاء**، `vite build` ناجح.
+- **الحالة**: PR-10 = `COMPLETED` (لا `COMPLETE_VERIFIED`) لأن سياسة الفئات الإلزامية وربط التسليم ما زالت `DECISION REQUIRED` (`PR-10-A`).

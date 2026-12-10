@@ -8,6 +8,8 @@
  * provider is registered in `resolve.ts`, exactly like the payments/AI ports.
  */
 
+import type { RenderImageInput } from './render-image.js';
+
 /** Everything the renderer needs, derived from live WASIT product data. */
 export interface RenderSpec {
   productId: string;
@@ -18,7 +20,13 @@ export interface RenderSpec {
   price?: string | null;
   currencyCode: string;
   sellerName?: string | null;
+  /**
+   * Opaque reference (`media-asset:<id>`) for traceability. Renderers must
+   * never fetch it: the bytes travel in `images`, and a URL is not a file.
+   */
   imageUrl?: string | null;
+  /** The merchant's own photographs, already validated and hashed. */
+  images?: RenderImageInput[];
   language: 'ar' | 'fr' | 'en' | 'zh';
   audience: 'B2B' | 'B2C';
   style: 'MODERN' | 'MINIMAL' | 'BOLD' | 'ELEGANT';

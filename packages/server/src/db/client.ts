@@ -11,9 +11,16 @@ import * as schema from './schema/index';
 
 const { Pool } = pg;
 
-const connectionString =
-  process.env.DATABASE_URL ??
-  'postgresql://wasit:wasit_dev_password@localhost:5432/wasit_dev';
+const connectionString = (() => {
+  const configured = process.env.DATABASE_URL;
+  if (configured) return configured;
+  const isTest = process.env.NODE_ENV === 'test' || process.env.VITEST === 'true' || process.env.VITEST === '1';
+  if (isTest) {
+    // A test run must never reach the development database through this default.
+    throw new Error('DATABASE_URL is not set; refusing to fall back to the development database in a test run');
+  }
+  return 'postgresql://wasit:wasit_dev_password@localhost:5432/wasit_dev';
+})();
 
 const pool = new Pool({ connectionString });
 

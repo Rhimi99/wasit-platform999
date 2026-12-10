@@ -1,0 +1,90 @@
+import type { CountryTaxProfile } from '../../types.js';
+import { cite, exemptSupply, official, reverseCharge, rule, sellerVat } from './_helpers.js';
+
+const SECONDARY = 'Reported by secondary sources; the authority page was not retrieved in this environment, so this entry is not usable for computation.';
+
+export const ae: CountryTaxProfile = {
+  countryCode: 'AE',
+  name: { en: 'United Arab Emirates', ar: 'الإمارات العربية المتحدة', fr: 'Émirats arabes unis' },
+  currencyCode: 'AED',
+  languages: ['ar', 'en'],
+  authority: {
+    name: 'Federal Tax Authority (FTA)',
+    nameLocal: 'الهيئة الاتحادية للضرائب',
+    url: 'https://tax.gov.ae',
+    confidence: 'NEEDS_VERIFICATION',
+  },
+  corporateIncomeTax: {
+    headlineRate: '0.09',
+    notes: 'Federal corporate tax 9% above the threshold (0% below); free-zone regimes differ.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'Corporate tax', notes: SECONDARY })],
+  },
+  eInvoicing: {
+    status: 'PHASING_IN',
+    model: 'PEPPOL-based e-invoicing',
+    notes: 'Phased rollout announced; the mandatory dates must be confirmed with the FTA.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'E-invoicing', notes: SECONDARY })],
+  },
+  marketplace: {
+    deemedSupplier: null,
+    platformCollectsTax: null,
+    notes: 'No deemed-supplier rule identified for goods marketplaces.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'VAT for e-commerce', notes: SECONDARY })],
+  },
+  withholding: {
+    applies: null,
+    notes: 'No general withholding on services identified.',
+    citations: [cite({ authority: 'Federal Tax Authority', title: 'Withholding tax', notes: SECONDARY })],
+  },
+  customs: {
+    notes: 'Import VAT 5% plus customs duty on most goods; free-zone movements have special rules.',
+    citations: [cite({ authority: 'Federal Customs Authority', title: 'Customs duty', notes: SECONDARY })],
+  },
+  rules: [
+    rule({
+      id: 'AE-VAT-STANDARD',
+      countryCode: 'AE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'STANDARD',
+      rate: '0.05',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: '2018-01-01',
+      status: 'VERIFIED',
+      liability: sellerVat(),
+      citations: [official({ authority: "UAE Federal Legislation Portal", title: "Federal Decree-Law No. (8) of 2017 on Value Added Tax - Art. 3", url: "https://uaelegislation.gov.ae/en/legislations/1227/download", article: "Art. 3 (rate) and Art. 85 (entry into force)", publishedAt: "2017-08-23", lastCheckedAt: "2026-11-20", notes: "Art. 3 sets the standard rate at 5%. Art. 85: the Decree-Law enters into force on 1 January 2018." })],
+      notes: "5% standard rate since 2018-01-01. Free-zone treatment depends on the designated-zone rules and is not modelled here.",
+    }),
+    rule({
+      id: 'AE-VAT-ZERO',
+      countryCode: 'AE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'DOMESTIC',
+      party: 'ANY',
+      effectiveFrom: '2018-01-01',
+      status: 'VERIFIED',
+      liability: sellerVat(),
+      citations: [official({ authority: "UAE Federal Legislation Portal", title: "Federal Decree-Law No. (8) of 2017 on Value Added Tax - zero rate chapter", url: "https://uaelegislation.gov.ae/en/legislations/1227/download", article: "Art. 44-45 and Art. 85", publishedAt: "2017-08-23", lastCheckedAt: "2026-11-20", notes: "Federal Decree-Law 8/2017: the zero-rate chapter (art. 44-45) applies with the rest of the law, and art. 85 sets entry into force on 1 January 2018." })],
+      notes: "0% for the domestic supplies listed in the zero-rate chapter. Article numbering shifts between published versions (44/45); read the chapter, not the number.",
+    }),
+    rule({
+      id: 'AE-VAT-EXPORT-ZERO',
+      countryCode: 'AE',
+      taxType: 'VAT',
+      regime: 'VAT',
+      category: 'ZERO',
+      rate: '0.00',
+      scope: 'EXPORT',
+      party: 'ANY',
+      effectiveFrom: '2018-01-01',
+      status: 'VERIFIED',
+      liability: reverseCharge(),
+      citations: [official({ authority: "UAE Federal Legislation Portal", title: "Federal Decree-Law No. (8) of 2017 on Value Added Tax - zero rate chapter", url: "https://uaelegislation.gov.ae/en/legislations/1227/download", article: "Art. 45 and Art. 85", publishedAt: "2017-08-23", lastCheckedAt: "2026-11-20", notes: "Federal Decree-Law 8/2017: the zero-rate chapter (art. 44-45) applies with the rest of the law, and art. 85 sets entry into force on 1 January 2018." })],
+      notes: "0% on exports and international transport outside the GCC implementing states, since 2018-01-01.",
+    }),
+  ],
+};
